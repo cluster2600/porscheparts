@@ -86,7 +86,11 @@
    "a straight light line across the chamber wall that v2 does not show"
   ],
   "cannot_tell": "a culled view does not separate a face BRepMesh left without a triangulation (781 here) from a reversed face",
-  "limits": "visual QA of a coarse mesh made for the render; says nothing about accuracy, and the gaps are the mesh's, which inherits the B-rep's faces"
+  "limits": "visual QA of a coarse mesh made for the render; says nothing about accuracy, and the gaps are the mesh's, which inherits the B-rep's faces",
+  "preview_without_strict": {
+   "tool": "cad-skill preview.py --views multi without --strict, on the same mesh",
+   "result": "stopped by the agent after 13 min 38 s of CPU without an image, to free memory for make check; the culled views stand in for it"
+  }
  },
  "attempts": [
   {
