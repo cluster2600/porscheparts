@@ -1,0 +1,1542 @@
+{
+ "schema": "935-cad-twin-brep-body/1",
+ "issue": "#695",
+ "acceptance": {
+  "file": "params/brep-acceptance.json",
+  "commit": "fd52ea1b862cd2d2225a2af0d4f92aad10fd78b3",
+  "committed": "2026-11-22T11:27:21+01:00"
+ },
+ "reference": {
+  "body": "v2-loft-s025",
+  "scorecard": "params/scorecard-v2-loft-s025.json",
+  "control": "params/scorecard-v2-loft-s025-rescore.json",
+  "control_result": {
+   "compared": 46,
+   "largest_share_difference": 0.0,
+   "largest_percentile_difference_mm": 0.0,
+   "same_surface": true,
+   "reproduced": true,
+   "reference_used": "committed"
+  }
+ },
+ "method": {
+  "tool": "source/brep_body.py: OCCT (OCP 7.9) BRep_Builder, no Boolean; source/brep_validity.py and source/brep_tess_probe.py for the checks that ran; source/score_twin.py and source/brep_compare.py are the scorecard and the comparison of a scored attempt (they need the acceptance's tessellation and did not run on b2); source/render_brep_check.py for the visual check",
+  "scripts": {
+   "build": "source/brep_body.py as committed in 3297bd40 (SHA-256 67a6d841...), unchanged for check and tess; export() changed afterwards and was not run on b2"
+  },
+  "input": "the v2 body v2-loft-s025 (closed triangle solid, double precision) and the ends of its 410 band files",
+  "steps": [
+   "walls cut at the 411 section heights where a triangle crosses one (none did)",
+   "caps: connected horizontal triangles at one height and normal sign, one planar face each",
+   "strips: a band's wall that is an annulus between one bottom and one top ring becomes two degree (1, 1) B-spline faces ruled between the rings, the map between the rings by closest points and a longest increasing subsequence",
+   "segments: inside a wall that is not an annulus, runs of triangles between one bottom and one top ring become ruled faces bounded by the body's own rulings",
+   "planar polygons (from attempt b2): leftover wall triangles that are exactly coplanar with a neighbour are merged into one planar face; the rest stay single planar triangles",
+   "edges: the polylines where two faces meet, as degree-1 B-splines in chord length, with exact pcurves",
+   "shells from face connectivity; the largest is the outer shell, the others are the enclosed voids"
+  ],
+  "inferred_closure": "each face carries observed or inferred_closure by the rule of the acceptance file, written into the STEP as a name and a display colour"
+ },
+ "render": {
+  "schema": "935-cad-twin-brep-visual-check/1",
+  "date": "2026-11-25",
+  "read_by": "the agent, on the PNG files; private, geometry-bearing, not committed",
+  "mesh": {
+   "purpose": "visual check only; not the scorecard's tessellation and outside the acceptance's settings",
+   "tool": "BRepMesh_IncrementalMesh(shape, linear, relative=False, angular, parallel=True)",
+   "linear_deflection_mm": 0.25,
+   "angular_deflection_rad": 1.0,
+   "triangles": 3393524,
+   "faces_without_triangulation": 781,
+   "area_mm2": 199952.5,
+   "stl_sha256": "41b1c57fba04a07e3e157e80cbbbd76ed17447e3e1369779502ef889ed0f2468"
+  },
+  "mesh_faces_without_triangulation_by_kind": {
+   "cap": 756,
+   "triangle": 18,
+   "planar": 7,
+   "strip": 0,
+   "segment": 0
+  },
+  "images": [
+   {
+    "file": "render-b2-culled.png",
+    "sha256": "c9dbc9416f5f9fba05bc87dd2b53dc4101e382bb607ec72ef628ebb51431a9e3",
+    "tool": "source/render_brep_check.py render: eight orthographic views, flat normals, back faces culled, dark-blue background, pyrender on llvmpipe under xvfb-run"
+   },
+   {
+    "file": "render-v2-culled.png",
+    "sha256": "e33ca7c27526b624cacfe001b364bf3b5698f432e734e224b0ff17e8a5cdb6f3",
+    "tool": "the same renderer on the v2 body (surface SHA-256 6a18e8c4...), for comparison view by view"
+   }
+  ],
+  "strict_gate": {
+   "tool": "cad-skill preview.py --views multi --strict on the render mesh",
+   "result": "refused: the mesh is not watertight, no image",
+   "triangles_after_loader": 3393218,
+   "bounding_box_mm": [
+    117.5,
+    228.8,
+    94.6
+   ]
+  },
+  "seen": [
+   "the head is whole and recognisable: fins, both ports, the chamber with two throats and two plug bores, the spring pockets, the cam-side face; same outline as v2 in all eight views",
+   "no stray shell: nothing outside the outline",
+   "see-through gaps where v2 is closed: a long slit beside the left spring pocket on the cam side, a small triangular hole at the lug end of the cam side, slits along two fin edges on the x+ side and between the cam-side face and the fins below it, a small gap inside one valve throat",
+   "a straight light line across the chamber wall that v2 does not show"
+  ],
+  "cannot_tell": "a culled view does not separate a face BRepMesh left without a triangulation (781 here) from a reversed face",
+  "limits": "visual QA of a coarse mesh made for the render; says nothing about accuracy, and the gaps are the mesh's, which inherits the B-rep's faces"
+ },
+ "attempts": [
+  {
+   "attempt": "b1",
+   "build": {
+    "schema": "935-cad-twin-brep-build/1",
+    "started_utc": "2026-11-22T11:07:48+00:00",
+    "script_sha256": "d15fafa2a5b640bc20f8f330dab0532e2dc7f5733ae53ab1a0321dd850c1b90f",
+    "method": "one process: caps, annular strips (two ruled halves), ruled segments with the body's rulings inside wall groups that are not annuli, every other wall triangle one planar face; then BRepCheck and tessellation in the same process",
+    "groups": {
+     "caps": 22936,
+     "strips": 2323,
+     "segments": 918,
+     "wall_triangles_not_in_a_strip": 198841,
+     "why_not_a_strip": {
+      "not two boundary loops": 137
+     }
+    },
+    "v2_area_share_by_group_kind": {
+     "cap": 0.2005,
+     "strip_or_segment": 0.6825,
+     "triangle": 0.1169
+    },
+    "outcome": "killed by the 6 GiB memory cap (exit 137) inside BRepCheck_Analyzer, 636 s after the start, with about 230,000 faces; no check, volume or tessellation was produced. Exit 137 is the cap, not a verdict",
+    "seconds": {
+     "groups": 222.7,
+     "faces": 356.8,
+     "shells": 56.8
+    }
+   },
+   "export": null,
+   "evaluation": {
+    "validity": {},
+    "scorecard": {},
+    "failed": [
+     "not completed: killed by the 6 GiB memory cap (exit 137) inside BRepCheck_Analyzer, 636 s after the start, with about 230,000 faces; no check, volume or tessellation was produced. Exit 137 is the cap, not a verdict"
+    ],
+    "not_executed": [],
+    "accepted": false
+   },
+   "built_after_acceptance": true
+  },
+  {
+   "attempt": "b2",
+   "build": {
+    "schema": "935-cad-twin-brep-build/1",
+    "started_utc": "2026-11-22T11:28:00+00:00",
+    "script_sha256": "67a6d84129ab7b094b47ccb10cd77bdbea5680ce57453a4358b3a88600de8bbd",
+    "input": {
+     "file": "v2-loft-s025.npz",
+     "sha256": "96c813d0a80885246997aadcdcc93795fe796a6dc1ceb8985779a2686d6a9cc3",
+     "triangles": 2262390,
+     "vertices": 1130973
+    },
+    "slicing": {
+     "section_levels": 411,
+     "levels_from": "ends of the band files",
+     "band_files": 410,
+     "triangles_cut": 0,
+     "triangles_after": 2262390,
+     "vertices_after": 1130973
+    },
+    "groups": {
+     "caps": 22936,
+     "strips": 2323,
+     "segments": 1193,
+     "planar_polygons": 26230,
+     "wall_triangles_not_in_a_strip": 10980,
+     "why_not_a_strip": {
+      "not two boundary loops": 137
+     }
+    },
+    "faces": {
+     "total": 65985,
+     "planar_caps": 22936,
+     "ruled_strip_halves": 4646,
+     "ruled_segments": 1193,
+     "planar_polygons": 26230,
+     "planar_triangles": 10980,
+     "cap_loops": 49467
+    },
+    "v2_area_share_by_face_kind": {
+     "cap": 0.20052,
+     "strip": 0.51597,
+     "triangle": 0.00463,
+     "segment": 0.16715,
+     "planar": 0.11173
+    },
+    "edges": 143643,
+    "vertices": 77745,
+    "strip_surface_poles": 2642982,
+    "shells": 1,
+    "inner_shells": 0,
+    "strip_faces_reversed": 674,
+    "construction_edges_not_used_by_two_faces": 0,
+    "brep_bin": {
+     "bytes": 221948528,
+     "sha256": "987f872ece93df9ef432c733ded226695ad23c50b69a6b073f9e3dd91c76d20e"
+    },
+    "seconds": {
+     "groups": 291.5,
+     "faces": 166.7,
+     "shells": 42.7
+    },
+    "check": {
+     "brepcheck_valid": false,
+     "brepcheck_problems": {
+      "wire:BRepCheck_SelfIntersectingWire": 30,
+      "face:BRepCheck_UnorientableShape": 34,
+      "face:BRepCheck_InvalidImbricationOfWires": 1,
+      "face:BRepCheck_IntersectingWires": 2,
+      "faces_listed": [
+       [
+        116,
+        "strip",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        6126,
+        "segment",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        6257,
+        "segment",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        23655,
+        "cap",
+        "BRepCheck_InvalidImbricationOfWires"
+       ],
+       [
+        23743,
+        "strip",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32839,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32841,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32844,
+        "planar",
+        "BRepCheck_IntersectingWires"
+       ],
+       [
+        32847,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32855,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32860,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        32861,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35470,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35478,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35694,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35783,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35924,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        35997,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        36004,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        36007,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        36252,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        38741,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        44035,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        44065,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45220,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45276,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45278,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45281,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45290,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45324,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45380,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45396,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45431,
+        "planar",
+        "BRepCheck_IntersectingWires"
+       ],
+       [
+        45552,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        45553,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        54495,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ],
+       [
+        54502,
+        "planar",
+        "BRepCheck_UnorientableShape"
+       ]
+      ]
+     },
+     "solids": 1,
+     "shells": 1,
+     "faces": 65985,
+     "edges_with_one_face": 0,
+     "edges_with_more_than_two_faces": 0,
+     "volume_mm3": 1091893.4,
+     "volume_integration": "BRepGProp adaptive, eps 1e-06",
+     "seconds": {
+      "brepcheck": 1048.4,
+      "total": 1447.5
+     }
+    },
+    "free_bounds": {
+     "tool": "ShapeAnalysis_FreeBounds(shape, splitclosed=False, splitopen=True, checkinternaledges=False), topological (no sewing tolerance); ShapeAnalysis_Shell.CheckOrientedShells(alsofree=True)",
+     "root_shape_type": "TopAbs_SOLID",
+     "solids": 1,
+     "shells": 1,
+     "faces": 65985,
+     "free_edges_in_closed_wires": 0,
+     "free_edges_in_open_wires": 0,
+     "shell_free_edges": 0,
+     "shell_bad_edges_same_direction_twice": 159,
+     "seconds": {
+      "free_bounds": 4.7,
+      "total": 5.1
+     },
+     "brepcheck_faces_located": [
+      {
+       "face": 116,
+       "kind": "strip",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.5,
+        -18.6,
+        1.6
+       ],
+       "size_mm": [
+        0.3,
+        10.7,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 16
+      },
+      {
+       "face": 6126,
+       "kind": "segment",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.5,
+        -9.3,
+        3.7
+       ],
+       "size_mm": [
+        0.3,
+        2.1,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 6
+      },
+      {
+       "face": 6257,
+       "kind": "segment",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.4,
+        -13.1,
+        4.5
+       ],
+       "size_mm": [
+        0.1,
+        3.6,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 5
+      },
+      {
+       "face": 23655,
+       "kind": "cap",
+       "status": "BRepCheck_InvalidImbricationOfWires",
+       "centre_mm": [
+        -6.8,
+        -104.0,
+        85.5
+       ],
+       "size_mm": [
+        3.3,
+        0.3,
+        0.0
+       ],
+       "wires": 2,
+       "edges": 4
+      },
+      {
+       "face": 23743,
+       "kind": "strip",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -7.4,
+        67.9,
+        85.5
+       ],
+       "size_mm": [
+        33.4,
+        36.5,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 100
+      },
+      {
+       "face": 32839,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -60.9,
+        -44.2,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        2.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 15
+      },
+      {
+       "face": 32841,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.0,
+        -42.2,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        0.9,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 10
+      },
+      {
+       "face": 32844,
+       "kind": "planar",
+       "status": "BRepCheck_IntersectingWires",
+       "centre_mm": [
+        -60.9,
+        -41.2,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        1.0,
+        0.2
+       ],
+       "wires": 2,
+       "edges": 16
+      },
+      {
+       "face": 32847,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -60.9,
+        -38.2,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        1.5,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 21
+      },
+      {
+       "face": 32855,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.1,
+        -39.8,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        1.5,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 16
+      },
+      {
+       "face": 32860,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.0,
+        -36.3,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        2.5,
+        0.2
+       ],
+       "wires": 2,
+       "edges": 27
+      },
+      {
+       "face": 32861,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -60.9,
+        -36.3,
+        8.7
+       ],
+       "size_mm": [
+        0.1,
+        2.5,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 13
+      },
+      {
+       "face": 35470,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -0.9,
+        -104.4,
+        15.2
+       ],
+       "size_mm": [
+        12.3,
+        0.1,
+        0.2
+       ],
+       "wires": 2,
+       "edges": 24
+      },
+      {
+       "face": 35478,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        5.4,
+        -104.4,
+        15.2
+       ],
+       "size_mm": [
+        0.2,
+        0.2,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 26
+      },
+      {
+       "face": 35694,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -56.4,
+        -77.2,
+        15.4
+       ],
+       "size_mm": [
+        0.8,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 13
+      },
+      {
+       "face": 35783,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -53.1,
+        -77.7,
+        15.4
+       ],
+       "size_mm": [
+        2.8,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 26
+      },
+      {
+       "face": 35924,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -45.4,
+        -78.6,
+        15.4
+       ],
+       "size_mm": [
+        2.8,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 33
+      },
+      {
+       "face": 35997,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -42.0,
+        -78.8,
+        15.4
+       ],
+       "size_mm": [
+        3.5,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 41
+      },
+      {
+       "face": 36004,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -42.9,
+        -78.5,
+        15.4
+       ],
+       "size_mm": [
+        0.3,
+        0.2,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 13
+      },
+      {
+       "face": 36007,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -42.4,
+        -78.6,
+        15.4
+       ],
+       "size_mm": [
+        0.8,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 15
+      },
+      {
+       "face": 36252,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -61.3,
+        -32.1,
+        15.6
+       ],
+       "size_mm": [
+        0.2,
+        0.3,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 10
+      },
+      {
+       "face": 38741,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -60.4,
+        -65.6,
+        20.9
+       ],
+       "size_mm": [
+        0.3,
+        0.0,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 8
+      },
+      {
+       "face": 44035,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        45.2,
+        49.4,
+        38.9
+       ],
+       "size_mm": [
+        1.0,
+        0.0,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 19
+      },
+      {
+       "face": 44065,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        45.7,
+        49.7,
+        38.9
+       ],
+       "size_mm": [
+        0.4,
+        0.4,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 19
+      },
+      {
+       "face": 45220,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -41.6,
+        -50.3,
+        43.3
+       ],
+       "size_mm": [
+        0.3,
+        0.0,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 14
+      },
+      {
+       "face": 45276,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -40.9,
+        -50.0,
+        43.4
+       ],
+       "size_mm": [
+        0.3,
+        0.2,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 19
+      },
+      {
+       "face": 45278,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -40.9,
+        -50.0,
+        43.3
+       ],
+       "size_mm": [
+        0.3,
+        0.2,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 7
+      },
+      {
+       "face": 45281,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -40.6,
+        -49.9,
+        43.4
+       ],
+       "size_mm": [
+        0.3,
+        0.0,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 19
+      },
+      {
+       "face": 45290,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -38.4,
+        -48.1,
+        43.3
+       ],
+       "size_mm": [
+        2.6,
+        2.6,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 57
+      },
+      {
+       "face": 45324,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -36.1,
+        -44.9,
+        43.3
+       ],
+       "size_mm": [
+        0.0,
+        0.3,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 13
+      },
+      {
+       "face": 45380,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -35.4,
+        -42.9,
+        43.3
+       ],
+       "size_mm": [
+        0.0,
+        0.8,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 27
+      },
+      {
+       "face": 45396,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -35.2,
+        -41.8,
+        43.2
+       ],
+       "size_mm": [
+        0.0,
+        1.0,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 16
+      },
+      {
+       "face": 45431,
+       "kind": "planar",
+       "status": "BRepCheck_IntersectingWires",
+       "centre_mm": [
+        -34.9,
+        -39.5,
+        43.2
+       ],
+       "size_mm": [
+        0.0,
+        3.0,
+        0.1
+       ],
+       "wires": 2,
+       "edges": 63
+      },
+      {
+       "face": 45552,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -35.1,
+        -37.1,
+        43.2
+       ],
+       "size_mm": [
+        0.0,
+        1.3,
+        0.1
+       ],
+       "wires": 1,
+       "edges": 13
+      },
+      {
+       "face": 45553,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        -35.0,
+        -37.9,
+        43.2
+       ],
+       "size_mm": [
+        0.2,
+        0.3,
+        0.1
+       ],
+       "wires": 2,
+       "edges": 33
+      },
+      {
+       "face": 54495,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        50.2,
+        -73.1,
+        61.0
+       ],
+       "size_mm": [
+        0.0,
+        0.3,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 8
+      },
+      {
+       "face": 54502,
+       "kind": "planar",
+       "status": "BRepCheck_UnorientableShape",
+       "centre_mm": [
+        50.6,
+        -73.1,
+        61.0
+       ],
+       "size_mm": [
+        0.3,
+        0.3,
+        0.2
+       ],
+       "wires": 1,
+       "edges": 8
+      }
+     ]
+    },
+    "area_by_face_kind": {
+     "tool": "BRepGProp.SurfaceProperties_s per face, adaptive, eps 1e-06; shares on absolute areas",
+     "total_mm2": 189514.6,
+     "signed_total_mm2": 189514.6,
+     "area_mm2": {
+      "cap": 38659.0,
+      "strip": 96818.3,
+      "triangle": 893.4,
+      "segment": 31602.9,
+      "planar": 21540.9
+     },
+     "share": {
+      "cap": 0.20399,
+      "strip": 0.51088,
+      "triangle": 0.00471,
+      "segment": 0.16676,
+      "planar": 0.11366
+     },
+     "faces": {
+      "cap": 22936,
+      "strip": 4646,
+      "triangle": 10980,
+      "segment": 1193,
+      "planar": 26230
+     },
+     "faces_with_negative_area": {
+      "cap": 1,
+      "strip": 0,
+      "triangle": 0,
+      "segment": 0,
+      "planar": 0
+     },
+     "negative_area_mm2": {
+      "cap": 0.0,
+      "strip": -0.0,
+      "triangle": -0.0,
+      "segment": -0.0,
+      "planar": -0.0
+     },
+     "against_v2_triangles": {
+      "rule": "signed BRepGProp area minus the v2 area of the triangles it was built from; a strip counted whole (its two halves); counted when beyond 1% and 0.01 mm2",
+      "strips_compared_whole": true,
+      "compared": {
+       "cap": 22936,
+       "strip": 2323,
+       "triangle": 10980,
+       "segment": 1193,
+       "planar": 26230
+      },
+      "differing": {
+       "cap": 0,
+       "strip": 1071,
+       "triangle": 0,
+       "segment": 583,
+       "planar": 0
+      },
+      "sum_abs_difference_mm2": {
+       "cap": 0.0,
+       "strip": 2690.21,
+       "triangle": 0.0,
+       "segment": 629.17,
+       "planar": 0.0
+      },
+      "sum_signed_difference_mm2": {
+       "cap": 0.0,
+       "strip": -2657.59,
+       "triangle": 0.0,
+       "segment": -621.76,
+       "planar": 0.0
+      },
+      "relative_difference_p01_p50_p99": {
+       "cap": [
+        -0.0,
+        0.0,
+        0.0
+       ],
+       "strip": [
+        -0.0559,
+        -0.0083,
+        0.0028
+       ],
+       "triangle": [
+        -0.0,
+        0.0,
+        0.0
+       ],
+       "segment": [
+        -0.1511,
+        -0.0084,
+        0.0528
+       ],
+       "planar": [
+        -0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "largest_abs_difference_mm2": 169.67
+     },
+     "seconds": 111.2
+    }
+   },
+   "export": null,
+   "evaluation": {
+    "validity": {
+     "brepcheck": {
+      "value": false,
+      "problems": {
+       "wire:BRepCheck_SelfIntersectingWire": 30,
+       "face:BRepCheck_UnorientableShape": 34,
+       "face:BRepCheck_InvalidImbricationOfWires": 1,
+       "face:BRepCheck_IntersectingWires": 2
+      },
+      "passed": false
+     },
+     "one_solid": {
+      "value": {
+       "solids": 1,
+       "root_shape_type": "TopAbs_SOLID",
+       "shells": 1
+      },
+      "passed": true
+     },
+     "closed": {
+      "value": {
+       "shapeanalysis_free_edges": 0,
+       "edges_with_one_face": 0
+      },
+      "passed": true
+     },
+     "volume": {
+      "value": 1091893.4,
+      "reference": 1095426.1,
+      "relative_difference": -0.003225,
+      "passed": true
+     },
+     "not_a_triangle_copy": {
+      "value": 0.00471,
+      "area_share_by_face_kind": {
+       "cap": 0.20399,
+       "strip": 0.51088,
+       "triangle": 0.00471,
+       "segment": 0.16676,
+       "planar": 0.11366
+      },
+      "faces_by_kind": {
+       "total": 65985,
+       "planar_caps": 22936,
+       "ruled_strip_halves": 4646,
+       "ruled_segments": 1193,
+       "planar_polygons": 26230,
+       "planar_triangles": 10980,
+       "cap_loops": 49467
+      },
+      "executed": true,
+      "passed": true
+     },
+     "step_round_trip": {
+      "value": null,
+      "executed": false,
+      "passed": false
+     }
+    },
+    "scorecard": {},
+    "failed": [
+     "validity:brepcheck"
+    ],
+    "not_executed": [
+     "validity:step_round_trip",
+     "scorecard:tolerances_and_oracle",
+     "differing_regions",
+     "inferred_closure"
+    ],
+    "accepted": false
+   },
+   "built_after_acceptance": true,
+   "tessellation_probe": {
+    "schema": "935-cad-twin-brep-tess-probe/1",
+    "seed": 695,
+    "per_kind": 25,
+    "method": "each sampled face meshed alone with BRepMesh_IncrementalMesh(face, linear, relative=False, angular, parallel=False), its mesh freed after counting; estimate = sample triangles per mm2 of v2 area times the v2 area of all faces of the kind",
+    "ruled_faces_sampled_u_poles": {
+     "min": 2,
+     "median": 41.0,
+     "max": 1196
+    },
+    "settings": [
+     {
+      "linear_deflection_mm": 0.01,
+      "angular_deflection_rad": 0.1,
+      "admitted_by_acceptance": true,
+      "by_kind": {
+       "cap": {
+        "faces_of_kind": 22936,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.9,
+        "sample_triangles": 442,
+        "sample_largest_face_triangles": 96,
+        "estimated_triangles": 9002715,
+        "sample_seconds": 0.0
+       },
+       "strip": {
+        "faces_of_kind": 4646,
+        "sampled": 25,
+        "sample_v2_area_mm2": 130.91,
+        "sample_triangles": 1262879,
+        "sample_largest_face_triangles": 395321,
+        "estimated_triangles": 959608424,
+        "sample_seconds": 37.8
+       },
+       "triangle": {
+        "faces_of_kind": 10980,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.66,
+        "sample_triangles": 25,
+        "sample_largest_face_triangles": 1,
+        "estimated_triangles": 13466,
+        "sample_seconds": 0.0
+       },
+       "segment": {
+        "faces_of_kind": 1193,
+        "sampled": 25,
+        "sample_v2_area_mm2": 744.27,
+        "sample_triangles": 7243016,
+        "sample_largest_face_triangles": 1156317,
+        "estimated_triangles": 313601736,
+        "sample_seconds": 690.6
+       },
+       "planar": {
+        "faces_of_kind": 26230,
+        "sampled": 25,
+        "sample_v2_area_mm2": 21.63,
+        "sample_triangles": 45,
+        "sample_largest_face_triangles": 10,
+        "estimated_triangles": 44817,
+        "sample_seconds": 0.3
+       }
+      },
+      "estimated_triangles": 1282271159,
+      "times_v2_triangles": 566.8,
+      "sample_seconds": 728.7
+     },
+     {
+      "linear_deflection_mm": 0.1,
+      "angular_deflection_rad": 0.5,
+      "admitted_by_acceptance": false,
+      "by_kind": {
+       "cap": {
+        "faces_of_kind": 22936,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.9,
+        "sample_triangles": 173,
+        "sample_largest_face_triangles": 41,
+        "estimated_triangles": 3523687,
+        "sample_seconds": 0.0
+       },
+       "strip": {
+        "faces_of_kind": 4646,
+        "sampled": 25,
+        "sample_v2_area_mm2": 130.91,
+        "sample_triangles": 12041,
+        "sample_largest_face_triangles": 6273,
+        "estimated_triangles": 9149447,
+        "sample_seconds": 0.7
+       },
+       "triangle": {
+        "faces_of_kind": 10980,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.66,
+        "sample_triangles": 25,
+        "sample_largest_face_triangles": 1,
+        "estimated_triangles": 13466,
+        "sample_seconds": 0.0
+       },
+       "segment": {
+        "faces_of_kind": 1193,
+        "sampled": 25,
+        "sample_v2_area_mm2": 744.27,
+        "sample_triangles": 78867,
+        "sample_largest_face_triangles": 18050,
+        "estimated_triangles": 3414714,
+        "sample_seconds": 3.5
+       },
+       "planar": {
+        "faces_of_kind": 26230,
+        "sampled": 25,
+        "sample_v2_area_mm2": 21.63,
+        "sample_triangles": 45,
+        "sample_largest_face_triangles": 10,
+        "estimated_triangles": 44817,
+        "sample_seconds": 0.0
+       }
+      },
+      "estimated_triangles": 16146132,
+      "times_v2_triangles": 7.1,
+      "sample_seconds": 4.3
+     },
+     {
+      "linear_deflection_mm": 0.25,
+      "angular_deflection_rad": 1.0,
+      "admitted_by_acceptance": false,
+      "by_kind": {
+       "cap": {
+        "faces_of_kind": 22936,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.9,
+        "sample_triangles": 121,
+        "sample_largest_face_triangles": 29,
+        "estimated_triangles": 2464544,
+        "sample_seconds": 0.0
+       },
+       "strip": {
+        "faces_of_kind": 4646,
+        "sampled": 25,
+        "sample_v2_area_mm2": 130.91,
+        "sample_triangles": 3095,
+        "sample_largest_face_triangles": 1341,
+        "estimated_triangles": 2351760,
+        "sample_seconds": 0.1
+       },
+       "triangle": {
+        "faces_of_kind": 10980,
+        "sampled": 25,
+        "sample_v2_area_mm2": 1.66,
+        "sample_triangles": 25,
+        "sample_largest_face_triangles": 1,
+        "estimated_triangles": 13466,
+        "sample_seconds": 0.0
+       },
+       "segment": {
+        "faces_of_kind": 1193,
+        "sampled": 25,
+        "sample_v2_area_mm2": 744.27,
+        "sample_triangles": 10384,
+        "sample_largest_face_triangles": 2690,
+        "estimated_triangles": 449597,
+        "sample_seconds": 0.4
+       },
+       "planar": {
+        "faces_of_kind": 26230,
+        "sampled": 25,
+        "sample_v2_area_mm2": 21.63,
+        "sample_triangles": 45,
+        "sample_largest_face_triangles": 10,
+        "estimated_triangles": 44817,
+        "sample_seconds": 0.0
+       }
+      },
+      "estimated_triangles": 5324184,
+      "times_v2_triangles": 2.4,
+      "sample_seconds": 0.6
+     }
+    ],
+    "seconds": 736.9
+   },
+   "why_not_scored": {
+    "tessellation_rule": "BRepMesh_IncrementalMesh, absolute linear deflection at most 0.01 mm, angular at most 0.1 rad (params/brep-acceptance.json)",
+    "most_lenient_admitted_setting": [
+     0.01,
+     0.1
+    ],
+    "estimated_triangles": 1282271159,
+    "times_v2_triangles": 566.8,
+    "estimated_triangles_by_kind": {
+     "cap": 9002715,
+     "strip": 959608424,
+     "triangle": 13466,
+     "segment": 313601736,
+     "planar": 44817
+    },
+    "whole_shape_run": {
+     "date": "2026-11-25",
+     "wall_s": 59.0,
+     "peak_rss_gib": null,
+     "cap": "6 GiB",
+     "exit": 143,
+     "what": "brep_body.py tess at its default 0.005 mm, 0.1 rad",
+     "outcome": "killed by the memory cap (systemd scope oom-kill 59 s after the start); the cap, not a verdict"
+    },
+    "reading": "every admitted setting is finer than the one measured and gives more triangles; the ruled faces are only C0 at every knot and the angular rule refines at each crease"
+   },
+   "costs": {
+    "schema": "935-cad-twin-brep-costs/1",
+    "attempt": "b2",
+    "host": "WSL2, 16 CPUs, 25 GB; owner cap 20 GB used; heavy jobs under one lock",
+    "stages": {
+     "build": {
+      "date": "2026-11-22",
+      "wall_s": 500.9,
+      "peak_rss_gib": null,
+      "cap": "not recorded",
+      "exit": 0
+     },
+     "check": {
+      "wall_s": 1452.4,
+      "peak_rss_gib": 2.25,
+      "exit": 0,
+      "date": "2026-11-25",
+      "cap": "6 GiB",
+      "what": "BRepCheck_Analyzer, adaptive volume, edge uses (brep_body.py check)"
+     },
+     "validity": {
+      "wall_s": 119.1,
+      "peak_rss_gib": 0.91,
+      "exit": 0,
+      "date": "2026-11-25",
+      "cap": "2 GiB",
+      "what": "free bounds, orientation, located faces, adaptive areas (brep_validity.py)"
+     },
+     "tess": {
+      "date": "2026-11-25",
+      "wall_s": 59.0,
+      "peak_rss_gib": null,
+      "cap": "6 GiB",
+      "exit": 143,
+      "what": "brep_body.py tess at its default 0.005 mm, 0.1 rad",
+      "outcome": "killed by the memory cap (systemd scope oom-kill 59 s after the start); the cap, not a verdict"
+     },
+     "tess_probe": {
+      "wall_s": 741.0,
+      "peak_rss_gib": 1.62,
+      "exit": 0,
+      "date": "2026-11-25",
+      "cap": "2 GiB",
+      "what": "brep_tess_probe.py, 25 faces per kind, three settings"
+     },
+     "render_tess": {
+      "wall_s": 85.4,
+      "peak_rss_gib": 4.45,
+      "exit": 0,
+      "date": "2026-11-25",
+      "cap": "6 GiB",
+      "what": "render_brep_check.py tess 0.25 mm 1.0 rad"
+     },
+     "render": {
+      "wall_s": 28.0,
+      "peak_rss_gib": 3.0,
+      "exit": 0,
+      "date": "2026-11-25",
+      "cap": "6 GiB",
+      "what": "render_brep_check.py render, eight culled views"
+     },
+     "preview_strict": {
+      "wall_s": 23.9,
+      "peak_rss_gib": 1.91,
+      "exit": 2,
+      "date": "2026-11-25",
+      "cap": "6 GiB",
+      "what": "preview.py --views multi --strict on the render mesh",
+      "outcome": "refused by the watertight gate"
+     }
+    }
+   }
+  }
+ ],
+ "verdict": {
+  "attempt": "b2",
+  "accepted": false,
+  "failed_items": [
+   "validity:brepcheck"
+  ],
+  "not_executed_items": [
+   "validity:step_round_trip",
+   "scorecard:tolerances_and_oracle",
+   "differing_regions",
+   "inferred_closure"
+  ],
+  "why_not_executed": {
+   "tessellation_rule": "BRepMesh_IncrementalMesh, absolute linear deflection at most 0.01 mm, angular at most 0.1 rad (params/brep-acceptance.json)",
+   "most_lenient_admitted_setting": [
+    0.01,
+    0.1
+   ],
+   "estimated_triangles": 1282271159,
+   "times_v2_triangles": 566.8,
+   "estimated_triangles_by_kind": {
+    "cap": 9002715,
+    "strip": 959608424,
+    "triangle": 13466,
+    "segment": 313601736,
+    "planar": 44817
+   },
+   "whole_shape_run": {
+    "date": "2026-11-25",
+    "wall_s": 59.0,
+    "peak_rss_gib": null,
+    "cap": "6 GiB",
+    "exit": 143,
+    "what": "brep_body.py tess at its default 0.005 mm, 0.1 rad",
+    "outcome": "killed by the memory cap (systemd scope oom-kill 59 s after the start); the cap, not a verdict"
+   },
+   "reading": "every admitted setting is finer than the one measured and gives more triangles; the ruled faces are only C0 at every knot and the angular rule refines at each crease"
+  }
+ },
+ "limits": "distances to the acquired scan and to the v2 body only; says nothing about unobserved geometry, physical calibration or function. The B-rep's own checks never certify it"
+}
