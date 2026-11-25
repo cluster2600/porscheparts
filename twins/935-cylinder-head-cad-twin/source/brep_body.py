@@ -41,13 +41,14 @@ Usage (one process per stage, so each starts from the shape alone):
       writes brep-body-tess.stl and brep-body-tess-faces.npy; adds "tessellation"
   brep_body.py export OUT_DIR TAGS.npy
       writes OUT_DIR/brep-body.step (names and colours by evidence class), reads
-      it back and checks it; writes brep-body-export.json
+      it back as text and as a shape and checks both; writes brep-body-export.json
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -1319,16 +1320,51 @@ def write_stl(path, tri):
         fh.write(rec.tobytes())
 
 
+STEP_FACE = re.compile(r"ADVANCED_FACE\('([^']*)'")
+STEP_RGB = re.compile(r"COLOUR_RGB\('[^']*',\s*([-0-9.Ee+]+),\s*([-0-9.Ee+]+),\s*([-0-9.Ee+]+)\)")
+
+
+def classes_in_step(step, tags):
+    """Read the written STEP as text: each ADVANCED_FACE's name, and the colours it defines, against the tags."""
+
+    named = {"observed": 0, "inferred_closure": 0}
+    unnamed = other = styled = 0
+    rgb = set()
+    with open(step, encoding="latin-1") as fh:          # line by line: the STEP of the body is large
+        for line in fh:
+            styled += line.count("STYLED_ITEM(")
+            for name in STEP_FACE.findall(line):
+                cls = name.split(":", 1)[0]
+                if not name:
+                    unnamed += 1
+                elif cls in named:
+                    named[cls] += 1
+                else:
+                    other += 1
+            rgb.update(tuple(round(float(x), 3) for x in m) for m in STEP_RGB.findall(line))
+    want = {tuple(round(c, 3) for c in COLOURS[k]) for k, t in (("observed", 0), ("inferred_closure", 1))
+            if (tags == t).any()}
+    expected = {"observed": int((tags == 0).sum()), "inferred_closure": int((tags == 1).sum())}
+    return {"faces_named": named, "faces_expected": expected, "faces_unnamed": unnamed, "faces_other_name": other,
+            "colours_rgb": [list(c) for c in sorted(rgb)], "styled_items": styled,
+            "passed": named == expected and unnamed == 0 and other == 0 and want <= rgb}
+
+
 def export(out_dir, tags_npy):
-    """STEP with one name and display colour per face, read back and checked."""
+    """STEP with one name and display colour per face, read back and checked.
+
+    OCCT drops sub-shape names unless write.stepcaf.subshapes.name is set, and
+    since 7.5 it reads Quantity_TOC_RGB as linear and writes sRGB; the colours
+    of hypotheses.json are given as sRGB so that the file carries them as
+    declared. classes_in_step() reads the file back as text to show both.
+    """
 
     from OCP.BRepCheck import BRepCheck_Analyzer
     from OCP.BinTools import BinTools
-    from OCP.BRep import BRep_Builder
     from OCP.IFSelect import IFSelect_RetDone
     from OCP.Interface import Interface_Static
-    from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB
-    from OCP.STEPCAFControl import STEPCAFControl_Writer
+    from OCP.Quantity import Quantity_Color, Quantity_TOC_sRGB
+    from OCP.STEPCAFControl import STEPCAFControl_Controller, STEPCAFControl_Writer
     from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader
     from OCP.TCollection import TCollection_ExtendedString
     from OCP.TDataStd import TDataStd_Name
@@ -1360,10 +1396,14 @@ def export(out_dir, tags_npy):
     for i, (fc, tag) in enumerate(zip(faces, tags)):
         cls = "inferred_closure" if tag else "observed"
         lab = st.AddSubShape(root, fc)
-        ct.SetColor(lab, Quantity_Color(*COLOURS[cls], Quantity_TOC_RGB), XCAFDoc_ColorSurf)
+        ct.SetColor(lab, Quantity_Color(*COLOURS[cls], Quantity_TOC_sRGB), XCAFDoc_ColorSurf)
         TDataStd_Name.Set_s(lab, TCollection_ExtendedString(f"{cls}:{names[kinds[i]]}:{i}"))
+    STEPCAFControl_Controller.Init_s()                  # registers the write.stepcaf.* switches
+    switches = {"write.step.schema": "AP214IS", "write.step.unit": "MM", "write.stepcaf.subshapes.name": 1}
     Interface_Static.SetCVal_s("write.step.schema", "AP214IS")
     Interface_Static.SetCVal_s("write.step.unit", "MM")
+    if not Interface_Static.SetIVal_s("write.stepcaf.subshapes.name", 1):
+        raise RuntimeError("write.stepcaf.subshapes.name is not available")
     w = STEPCAFControl_Writer()
     w.SetColorMode(True)
     w.SetNameMode(True)
@@ -1372,12 +1412,15 @@ def export(out_dir, tags_npy):
     step = out / "brep-body.step"
     if w.Write(str(step)) != IFSelect_RetDone:
         raise RuntimeError("STEP write failed")
+    del w, doc, st, ct, root
     t_write = time.time() - t0
+    in_step = classes_in_step(step, tags)
     r = STEPControl_Reader()
     if r.ReadFile(str(step)) != IFSelect_RetDone:
         raise RuntimeError("STEP read failed")
     r.TransferRoots()
     back = r.OneShape()
+    del r
 
     def count(s, kind):
         e, n = TopExp_Explorer(s, kind), 0
@@ -1390,14 +1433,15 @@ def export(out_dir, tags_npy):
         "schema": "935-cad-twin-brep-export/1",
         "step": {"file": step.name, "bytes": step.stat().st_size, "sha256": sha256_file(step),
                  "schema": "AP214IS", "unit": "mm", "faces_named_and_coloured": len(faces)},
+        "writer_switches": switches,
         "classes": {"observed": int((tags == 0).sum()), "inferred_closure": int((tags == 1).sum())},
+        "classes_in_step": in_step,
         "read_back": {"solids": count(back, TopAbs_SOLID), "faces": count(back, TopAbs_FACE),
                       "brepcheck_valid": bool(BRepCheck_Analyzer(back, True).IsValid())},
         "seconds": {"write": round(t_write, 1), "read_and_check": round(time.time() - t0 - t_write, 1)},
     }
     write_json(out / "brep-body-export.json", rec)
     print(json.dumps(rec, indent=1))
-    del BRep_Builder
     return rec
 
 
