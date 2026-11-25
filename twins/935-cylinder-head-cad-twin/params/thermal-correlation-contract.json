@@ -6,7 +6,7 @@
   "rule": "This contract was written and committed before any solve of the correlation. It fixes the operating points, the location compared, the one input that may be adjusted and its range, the rule that carries the fit to the held-out points, the tolerance and the verdict. Nothing in it may change after the first solve; a later change needs a new contract and keeps this one.",
   "label_if_it_passes": "correlated to a published operating point under declared hypotheses",
   "never_label": ["validated", "measured", "calibrated to this engine", "engine temperature"],
-  "search_verdict": "No head temperature of a 911, 930, 934 or 935 engine at a stated operating point could be opened on 2026-11-22. The closest complete published operating data with a sensor position are NACA's for air-cooled aircraft cylinders. They are used here through hypothesis H16; the search and the leads that could replace them are in docs/research/935-thermal-operating-point-20261122.md.",
+  "search_verdict": "No head temperature of a 911, 930, 934 or 935 engine at a stated operating point could be opened on 2026-11-22. The closest complete published operating data with a sensor position are NACA's for air-cooled aircraft cylinders. They are used here through hypothesis H20; the search and the leads that could replace them are in docs/research/935-thermal-operating-point-20261122.md.",
   "model": {
     "script": "source/thermal_correlation.py, which drives source/assembly_heat_paths.py unchanged",
     "case": ["params/assembly-case.json", "params/assembly-heat-paths-case.json"],
@@ -70,7 +70,7 @@
     "model": "the area-weighted mean temperature of the head alloy on the faces of the plug-seat joint, that is the alloy side of the 'seat' segment of each plug (the annulus between the thread bore and the plug body on the fitted seat face)",
     "compared": "the hotter of the two plugs (plug_x_plus, plug_x_minus): NACA's value is the maximum over the cylinders and its plug is the rear one, the hotter by practice",
     "also_reported": ["the other plug", "the plug side of the same faces", "the peak of every zone of the heat-path screen", "heat by group"],
-    "hypothesis": "H16-operating-point-transfer"
+    "hypothesis": "H20-operating-point-transfer"
   },
   "inputs_set_to_the_operating_point": {
     "air.sink_temperature_C": {"normal_rated": 15.56, "military": 15.56, "take_off": 37.78, "why": "the cooling-air temperature of the row; the barrel fins take their sink from the air as in the heat-path case"},
@@ -107,9 +107,9 @@
     "partly_correlated": "the fit lies inside the declared range and holdout A is within the tolerance, holdout B is not",
     "failed": "any other outcome; a failed correlation is kept as failed",
     "hypotheses_after": {
-      "H12": "narrowed to the fitted gas-side factor, under H16, only if correlated; kept otherwise. It is never retired: the operating point is not of this engine",
+      "H12": "narrowed to the fitted gas-side factor, under H20, only if correlated; kept otherwise. It is never retired: the operating point is not of this engine",
       "H11": "kept: no material or contact is adjusted",
-      "H16": "added by this contract; retired only by a head temperature of this head type measured at a stated operating point"
+      "H20": "added by this contract; retired only by a head temperature of this head type measured at a stated operating point"
     }
   },
   "alloy_consequence": {

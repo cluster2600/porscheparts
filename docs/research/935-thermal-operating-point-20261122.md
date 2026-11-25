@@ -3,7 +3,7 @@
 Search of 22 November 2026, for issue #702. **Nothing here is a measurement
 of the scanned head or of a 935 engine.** Each value is a published value of
 another engine, with its source, how it was read and how far it is from this
-head. The values used by the correlation are declared as hypothesis H16 in
+head. The values used by the correlation are declared as hypothesis H20 in
 the twin's [register](../../twins/935-cylinder-head-cad-twin/hypotheses.json);
 the correlation rule is in the
 [contract](../../twins/935-cylinder-head-cad-twin/params/thermal-correlation-contract.json),
@@ -28,7 +28,7 @@ hold them are behind paywalls. The closest complete published data with a
 sensor position are NACA's measurements on air-cooled aircraft cylinders:
 power, speed, manifold pressure, cooling-air state and the temperature under
 the rear spark plug, public domain. The correlation uses one NACA table
-through hypothesis H16, and says how far it is from this head.
+through hypothesis H20, and says how far it is from this head.
 
 ## Values used
 
@@ -115,7 +115,7 @@ acurazine.com (403), kfz-tech.de (429, too many requests), stuttcars.com
 host), porscheplanes.com (no address), porscheaviation.com (redirects to an
 unrelated shop).
 
-## What would replace H16
+## What would replace H20
 
 In order of value, each through a registered source or a contributor
 ([decision 0019](../decisions/0019-accept-contributed-measurements.md)):
