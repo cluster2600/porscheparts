@@ -195,7 +195,9 @@ class Solid:
         self.bcs = []
         self.force_scale = 0.0
         self.refactor = True
-        self.counts = {"newton_iterations": 0, "linear_iterations": 0, "increments": 0, "line_searches": 0, "factorisations": 0}
+        self.counts = {"newton_iterations": 0, "linear_iterations": 0, "increments": 0, "line_searches": 0, "factorisations": 0,
+                       "uncompressed_factorisations": 0}
+        self.factorisation_failures = []                          # MUMPS's own diagnosis of each failed blr factorisation
 
     @staticmethod
     def _orthonormal(vectors):
@@ -283,6 +285,45 @@ class Solid:
         self.fpetsc.set_bc(b, self.bcs)
         return b.norm()
 
+    def _uncompressed_solve(self, label):
+        """The same solve once more after a fresh blr factorisation failed. MUMPS's own diagnosis (INFOG(1),
+        INFOG(2)) is kept; the failed factor is dropped, because PETSc keeps a failed MUMPS factorisation (its
+        numeric phase returns early once INFOG(1) < 0); the factorisation is made again from the analysis,
+        without compression (dropping parameter CNTL(7) = 0) and with 100% more working space (ICNTL(14)); the
+        declared settings return for the factorisations after it. Added on 2026-12-02 after c4s3-l12 failed at
+        release (PETSc reason -11) with no MUMPS code in its log; a run in which no blr factorisation fails takes
+        exactly the same path as before."""
+
+        PETSc, ksp = self.PETSc, self.ksp
+        pc = ksp.getPC()
+        factor = pc.getFactorMatrix()
+        event = {"label": label, "ksp_reason": int(ksp.getConvergedReason()),
+                 "mumps_infog_1": int(factor.getMumpsInfog(1)), "mumps_infog_2": int(factor.getMumpsInfog(2))}
+        cntl7, icntl14 = factor.getMumpsCntl(7), factor.getMumpsIcntl(14)
+        pc.reset()
+        ksp.setOperators(self.A)
+        pc.setType("cholesky")
+        pc.setFactorSolverType("mumps")
+        opts = PETSc.Options()
+        opts["mat_mumps_cntl_7"] = 0.0
+        opts["mat_mumps_icntl_14"] = 100
+        ksp.setFromOptions()
+        self.A.setOption(PETSc.Mat.Option.SPD, True)
+        self.counts["factorisations"] += 1
+        self.counts["uncompressed_factorisations"] += 1
+        ksp.solve(self.b, self.du.x.petsc_vec)
+        self.counts["linear_iterations"] += ksp.getIterationNumber()
+        factor = pc.getFactorMatrix()
+        event.update({"ksp_reason_uncompressed": int(ksp.getConvergedReason()),
+                      "mumps_infog_1_uncompressed": int(factor.getMumpsInfog(1))})
+        opts["mat_mumps_cntl_7"] = cntl7
+        del opts["mat_mumps_icntl_14"]
+        factor.setMumpsCntl(7, cntl7)
+        factor.setMumpsIcntl(14, icntl14)
+        self.factorisation_failures.append(event)
+        if self.comm.rank == 0:
+            print(f"blr factorisation failed, made again uncompressed: {json.dumps(event)}", flush=True)
+
     def equilibrium(self, label=""):
         """Newton iterations on the displacement at the current temperatures and state; then the state is advanced."""
 
@@ -308,6 +349,8 @@ class Solid:
                     self.counts["factorisations"] += 1
                     self.ksp.solve(self.b, self.du.x.petsc_vec)
                     self.counts["linear_iterations"] += self.ksp.getIterationNumber()
+                if self.ksp.getConvergedReason() <= 0:            # a fresh compressed factorisation failed
+                    self._uncompressed_solve(label)
                 self.refactor = self.ksp.getIterationNumber() > BLR_REFACTOR_ABOVE
             else:
                 self.counts["factorisations"] += int(self.solver == "mumps")
@@ -608,6 +651,7 @@ def mechanics(run_dir, out_dir, *options) -> None:
         "schema": "935-cad-twin-build-sim-dolfinx/1", "date": time.strftime("%Y-%m-%d"), "level": level,
         "tool": f"DOLFINx {dolfinx.__version__}", "processes": comm.size, "linear_solver": solver,
         "temperature_increments_per_step": increments, "wall_seconds": round(time.time() - started, 1), "counts": body.counts,
+        "factorisation_failures": body.factorisation_failures,
         "nodes": int(len(xyz)), "cells": int(len(conn)), "unknowns": int(3 * len(xyz)),
         "stress_free_temperature_K": t_relax, "yield_MPa_by_temperature_C": mat["yield_MPa_by_temperature_C"],
         "largest_displacement_during_the_build_by_lump": growth, "states": states,
