@@ -127,7 +127,12 @@ docker run --rm --memory=5g --memory-swap=5g --cpus=2 --user "$(id -u):$(id -g)"
   3dprinting993-cadsim:dev -I /src/thermal_correlation.py run /p/work /params /p/summary.json /heavy.lock
 "$PY" -I "$HERE/thermal_correlation.py" record "$CW/summary.json" "$PARAMS" "$PARAMS/thermal-correlation.json"
 
-# Port CFD: the audit only. It finds no admissible fluid domain, so no solver runs.
+# Valves, seats and guides from published values (H16), the port domain under the declared
+# rule H17, the inferred area by region, then the audit. Gate 2 fails on both domains, so no
+# solver runs (params/port-cfd.json).
+MEM=5G cap "$PY" -I "$HERE/valve_seat_guide.py" "$PARAMS" "$PRIV/valve-seat-guide-$STAMP"
+MEM=5G cap "$PY" -I "$HERE/port_domain.py" "$PRIV" "$PARAMS" "$TWIN/hypotheses.json" "$PRIV/port-domain-$STAMP"
+MEM=5G cap "$PY" -I "$HERE/inferred_share.py" "$PRIV" "$PARAMS"
 "$PY" -I "$HERE/audit_port_domain.py" "$PARAMS" "$TWIN/hypotheses.json" "$PARAMS/port-cfd-audit.json"
 
 # AM screen (Adamantine runs in rombur/adamantine:1.1, capped at 4 GiB).
