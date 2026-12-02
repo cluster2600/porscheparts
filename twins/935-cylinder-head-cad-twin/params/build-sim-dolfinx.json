@@ -1,6 +1,6 @@
 {
  "schema": "935-cad-twin-build-sim-dolfinx-record/1",
- "date": "2026-11-22",
+ "date": "2026-12-02",
  "scope": "The mechanics of the build screen solved a second time, by a second program: the cells, the lumps, the temperatures at the end of each lump and the declared material are those of build_sim.py (params/build-sim-case.json, params/build-sim.json). Nothing here is a new hypothesis; only the solver changes, and with it the size of model this host can run.",
  "input_audit": {
   "geometry": "the print-body occupancy (params/print-body.json) cut into cells by build_sim.py prepare, flange y+ on the plate",
@@ -1855,6 +1855,544 @@
    },
    "script_sha256_at_launch": "4354cc9e99aea6c09356ae3ee67c115b7dcb9eb3fa9b73937dadd135482541cb",
    "ran_on": "this host (WSL2), the image run by docker"
+  },
+  "c4s2-l12": {
+   "cell_mm": 2.0,
+   "lump_height_mm": 12.0,
+   "tool": "DOLFINx 0.11.0.post0",
+   "processes": 4,
+   "linear_solver": "blr",
+   "temperature_increments_per_step": 2,
+   "wall_seconds": 8205.2,
+   "counts": {
+    "newton_iterations": 255,
+    "linear_iterations": 5420,
+    "increments": 41,
+    "line_searches": 12,
+    "factorisations": 112
+   },
+   "nodes": 246687,
+   "cells": 211440,
+   "unknowns": 740061,
+   "stress_free_temperature_K": 836.15,
+   "yield_MPa_by_temperature_C": [
+    [
+     25,
+     322
+    ],
+    [
+     100,
+     298
+    ],
+    [
+     200,
+     236
+    ],
+    [
+     300,
+     143
+    ],
+    [
+     400,
+     25
+    ],
+    [
+     600,
+     25
+    ]
+   ],
+   "largest_displacement_during_the_build_by_lump": [
+    {
+     "lump": 0,
+     "largest_displacement_mm": 0.1908
+    },
+    {
+     "lump": 1,
+     "largest_displacement_mm": 0.4289
+    },
+    {
+     "lump": 2,
+     "largest_displacement_mm": 0.8204
+    },
+    {
+     "lump": 3,
+     "largest_displacement_mm": 1.1912
+    },
+    {
+     "lump": 4,
+     "largest_displacement_mm": 1.4374
+    },
+    {
+     "lump": 5,
+     "largest_displacement_mm": 1.6409
+    },
+    {
+     "lump": 6,
+     "largest_displacement_mm": 1.7669
+    },
+    {
+     "lump": 7,
+     "largest_displacement_mm": 1.9364
+    },
+    {
+     "lump": 8,
+     "largest_displacement_mm": 2.0335
+    },
+    {
+     "lump": 9,
+     "largest_displacement_mm": 2.0565
+    },
+    {
+     "lump": 10,
+     "largest_displacement_mm": 2.0536
+    },
+    {
+     "lump": 11,
+     "largest_displacement_mm": 2.0409
+    },
+    {
+     "lump": 12,
+     "largest_displacement_mm": 2.0353
+    },
+    {
+     "lump": 13,
+     "largest_displacement_mm": 2.0347
+    },
+    {
+     "lump": 14,
+     "largest_displacement_mm": 2.0291
+    },
+    {
+     "lump": 15,
+     "largest_displacement_mm": 2.0253
+    },
+    {
+     "lump": 16,
+     "largest_displacement_mm": 2.0243
+    },
+    {
+     "lump": 17,
+     "largest_displacement_mm": 2.0262
+    },
+    {
+     "lump": 18,
+     "largest_displacement_mm": 2.0267
+    }
+   ],
+   "states": {
+    "end_of_build_hot": {
+     "largest_displacement_mm": 2.0267,
+     "von_mises_MPa": {
+      "cell_mean_median": 201.5,
+      "cell_mean_p95": 282.2,
+      "integration_point_max": 307.2
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.0,
+     "equivalent_plastic_strain": {
+      "median": 0.00115,
+      "p95": 0.00788,
+      "max": 0.05016
+     }
+    },
+    "room_temperature_on_plate": {
+     "largest_displacement_mm": 1.9175,
+     "von_mises_MPa": {
+      "cell_mean_median": 222.9,
+      "cell_mean_p95": 311.1,
+      "integration_point_max": 340.0
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.1647,
+     "equivalent_plastic_strain": {
+      "median": 0.00115,
+      "p95": 0.00788,
+      "max": 0.05016
+     }
+    },
+    "released": {
+     "largest_displacement_mm": 2.8994,
+     "von_mises_MPa": {
+      "cell_mean_median": 216.6,
+      "cell_mean_p95": 314.6,
+      "integration_point_max": 349.2
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.0932,
+     "equivalent_plastic_strain": {
+      "median": 0.00116,
+      "p95": 0.00793,
+      "max": 0.05016
+     }
+    }
+   },
+   "release": {
+    "held_nodes": [
+     48673,
+     79635,
+     75764
+    ],
+    "change_of_shape_at_release_largest_mm": 0.7972,
+    "best_fit_uniform_shrinkage": -0.00562,
+    "distortion_after_release_rigid_motion_and_uniform_shrinkage_removed_mm": {
+     "largest": 1.8381,
+     "p95": 0.8394,
+     "median": 0.3287,
+     "largest_at_build_coordinates_mm": [
+      8.0,
+      8.0,
+      60.0
+     ]
+    }
+   },
+   "script_sha256_at_launch": "d8a5aab996b72cdeaa82d25291a3abc074d11c0a79a5cffd62fd530cf4e18d23",
+   "ran_on": "this host (WSL2), the image run by docker"
+  },
+  "c4s2-l4": {
+   "cell_mm": 2.0,
+   "lump_height_mm": 4.0,
+   "tool": "DOLFINx 0.11.0.post0",
+   "processes": 12,
+   "linear_solver": "blr",
+   "temperature_increments_per_step": 2,
+   "wall_seconds": 9593.3,
+   "counts": {
+    "newton_iterations": 648,
+    "linear_iterations": 13416,
+    "increments": 115,
+    "line_searches": 7,
+    "factorisations": 294
+   },
+   "nodes": 246687,
+   "cells": 211440,
+   "unknowns": 740061,
+   "stress_free_temperature_K": 836.15,
+   "yield_MPa_by_temperature_C": [
+    [
+     25,
+     322
+    ],
+    [
+     100,
+     298
+    ],
+    [
+     200,
+     236
+    ],
+    [
+     300,
+     143
+    ],
+    [
+     400,
+     25
+    ],
+    [
+     600,
+     25
+    ]
+   ],
+   "largest_displacement_during_the_build_by_lump": [
+    {
+     "lump": 0,
+     "largest_displacement_mm": 0.0948
+    },
+    {
+     "lump": 1,
+     "largest_displacement_mm": 0.1452
+    },
+    {
+     "lump": 2,
+     "largest_displacement_mm": 0.2274
+    },
+    {
+     "lump": 3,
+     "largest_displacement_mm": 0.3212
+    },
+    {
+     "lump": 4,
+     "largest_displacement_mm": 0.4925
+    },
+    {
+     "lump": 5,
+     "largest_displacement_mm": 0.6774
+    },
+    {
+     "lump": 6,
+     "largest_displacement_mm": 0.8977
+    },
+    {
+     "lump": 7,
+     "largest_displacement_mm": 1.0478
+    },
+    {
+     "lump": 8,
+     "largest_displacement_mm": 1.1746
+    },
+    {
+     "lump": 9,
+     "largest_displacement_mm": 1.3284
+    },
+    {
+     "lump": 10,
+     "largest_displacement_mm": 1.435
+    },
+    {
+     "lump": 11,
+     "largest_displacement_mm": 1.5274
+    },
+    {
+     "lump": 12,
+     "largest_displacement_mm": 1.6182
+    },
+    {
+     "lump": 13,
+     "largest_displacement_mm": 1.7074
+    },
+    {
+     "lump": 14,
+     "largest_displacement_mm": 1.9033
+    },
+    {
+     "lump": 15,
+     "largest_displacement_mm": 2.0522
+    },
+    {
+     "lump": 16,
+     "largest_displacement_mm": 2.1506
+    },
+    {
+     "lump": 17,
+     "largest_displacement_mm": 2.2188
+    },
+    {
+     "lump": 18,
+     "largest_displacement_mm": 2.2479
+    },
+    {
+     "lump": 19,
+     "largest_displacement_mm": 2.2762
+    },
+    {
+     "lump": 20,
+     "largest_displacement_mm": 2.3002
+    },
+    {
+     "lump": 21,
+     "largest_displacement_mm": 2.3285
+    },
+    {
+     "lump": 22,
+     "largest_displacement_mm": 2.348
+    },
+    {
+     "lump": 23,
+     "largest_displacement_mm": 2.3597
+    },
+    {
+     "lump": 24,
+     "largest_displacement_mm": 2.3735
+    },
+    {
+     "lump": 25,
+     "largest_displacement_mm": 2.3974
+    },
+    {
+     "lump": 26,
+     "largest_displacement_mm": 2.4222
+    },
+    {
+     "lump": 27,
+     "largest_displacement_mm": 2.4412
+    },
+    {
+     "lump": 28,
+     "largest_displacement_mm": 2.4554
+    },
+    {
+     "lump": 29,
+     "largest_displacement_mm": 2.4652
+    },
+    {
+     "lump": 30,
+     "largest_displacement_mm": 2.4695
+    },
+    {
+     "lump": 31,
+     "largest_displacement_mm": 2.4697
+    },
+    {
+     "lump": 32,
+     "largest_displacement_mm": 2.4681
+    },
+    {
+     "lump": 33,
+     "largest_displacement_mm": 2.4651
+    },
+    {
+     "lump": 34,
+     "largest_displacement_mm": 2.4615
+    },
+    {
+     "lump": 35,
+     "largest_displacement_mm": 2.4581
+    },
+    {
+     "lump": 36,
+     "largest_displacement_mm": 2.4554
+    },
+    {
+     "lump": 37,
+     "largest_displacement_mm": 2.4537
+    },
+    {
+     "lump": 38,
+     "largest_displacement_mm": 2.4526
+    },
+    {
+     "lump": 39,
+     "largest_displacement_mm": 2.4517
+    },
+    {
+     "lump": 40,
+     "largest_displacement_mm": 2.4507
+    },
+    {
+     "lump": 41,
+     "largest_displacement_mm": 2.4493
+    },
+    {
+     "lump": 42,
+     "largest_displacement_mm": 2.4479
+    },
+    {
+     "lump": 43,
+     "largest_displacement_mm": 2.4463
+    },
+    {
+     "lump": 44,
+     "largest_displacement_mm": 2.4453
+    },
+    {
+     "lump": 45,
+     "largest_displacement_mm": 2.4447
+    },
+    {
+     "lump": 46,
+     "largest_displacement_mm": 2.4441
+    },
+    {
+     "lump": 47,
+     "largest_displacement_mm": 2.4435
+    },
+    {
+     "lump": 48,
+     "largest_displacement_mm": 2.4429
+    },
+    {
+     "lump": 49,
+     "largest_displacement_mm": 2.4425
+    },
+    {
+     "lump": 50,
+     "largest_displacement_mm": 2.4425
+    },
+    {
+     "lump": 51,
+     "largest_displacement_mm": 2.4424
+    },
+    {
+     "lump": 52,
+     "largest_displacement_mm": 2.4424
+    },
+    {
+     "lump": 53,
+     "largest_displacement_mm": 2.4425
+    },
+    {
+     "lump": 54,
+     "largest_displacement_mm": 2.4425
+    },
+    {
+     "lump": 55,
+     "largest_displacement_mm": 2.4426
+    }
+   ],
+   "states": {
+    "end_of_build_hot": {
+     "largest_displacement_mm": 2.4426,
+     "von_mises_MPa": {
+      "cell_mean_median": 205.3,
+      "cell_mean_p95": 283.9,
+      "integration_point_max": 326.8
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.0001,
+     "equivalent_plastic_strain": {
+      "median": 0.00342,
+      "p95": 0.01113,
+      "max": 0.06692
+     }
+    },
+    "room_temperature_on_plate": {
+     "largest_displacement_mm": 2.3845,
+     "von_mises_MPa": {
+      "cell_mean_median": 227.2,
+      "cell_mean_p95": 313.2,
+      "integration_point_max": 361.5
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.1682,
+     "equivalent_plastic_strain": {
+      "median": 0.00342,
+      "p95": 0.01113,
+      "max": 0.06692
+     }
+    },
+    "released": {
+     "largest_displacement_mm": 3.263,
+     "von_mises_MPa": {
+      "cell_mean_median": 217.0,
+      "cell_mean_p95": 316.5,
+      "integration_point_max": 367.7
+     },
+     "share_of_part_cells_within_5_percent_of_room_yield": 0.1031,
+     "equivalent_plastic_strain": {
+      "median": 0.00345,
+      "p95": 0.01122,
+      "max": 0.06692
+     }
+    }
+   },
+   "release": {
+    "held_nodes": [
+     48673,
+     79635,
+     75764
+    ],
+    "change_of_shape_at_release_largest_mm": 0.9674,
+    "best_fit_uniform_shrinkage": -0.004774,
+    "distortion_after_release_rigid_motion_and_uniform_shrinkage_removed_mm": {
+     "largest": 2.2658,
+     "p95": 0.8147,
+     "median": 0.2487,
+     "largest_at_build_coordinates_mm": [
+      124.0,
+      12.0,
+      44.0
+     ]
+    }
+   },
+   "script_sha256_at_launch": "d8a5aab996b72cdeaa82d25291a3abc074d11c0a79a5cffd62fd530cf4e18d23",
+   "ran_on": {
+    "machine": "a rented container instance (Vast.ai), the image pulled by digest",
+    "cpu": "Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz",
+    "cpus_allowed": 42.24,
+    "memory_allowed_GiB": 341.9,
+    "image": "dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece",
+    "tool_reported": "0.11.0.post0",
+    "processes": 12,
+    "started_utc": "2026-12-02T16:45:23Z",
+    "largest_resident_GiB_sampled_each_minute": 17.8,
+    "witness": "witness-vast-20261202/witness.json",
+    "witness_on_that_machine_passed": true
+   }
   }
  },
  "cell_size_at_the_same_lump_height": [
@@ -2156,6 +2694,91 @@
      }
     ],
     "worst_points_of_the_two_finest_apart_mm": 114.1,
+    "verdict": "not_settled"
+   }
+  }
+ },
+ "fixed_solid_rows": {
+  "rule_file": "params/build-sim-fixed-solid-rule.json",
+  "rule_sha256": "5630962a431ccb3fd63f64936428e88e346d817f5220c4b8526f80ce82d004ea",
+  "threshold": 0.05,
+  "worst_points_apart_mm": 12.0,
+  "reading": "a change is within the threshold when its size is, either sign; the distance between worst points is taken in twin coordinates, because each level's build coordinates start at its own footprint corner",
+  "rows": {
+   "lumps_12_mm_on_the_4_mm_cut": {
+    "levels": [
+     "c4-l12",
+     "c4s2-l12",
+     "c4s3-l12"
+    ],
+    "missing": [
+     "c4s3-l12"
+    ],
+    "verdict": null
+   },
+   "lumps_4_mm_on_the_4_mm_cut": {
+    "levels": [
+     {
+      "level": "c4-l4",
+      "cell_mm": 4.0,
+      "solver": "CalculiX",
+      "median": 0.2409,
+      "p95": 0.7506,
+      "largest": 1.619,
+      "largest_at_build_coordinates_mm": [
+       124.0,
+       12.0,
+       44.0
+      ],
+      "build_origin_at_twin_coordinates_mm": [
+       -71.125,
+       119.125,
+       -9.125
+      ],
+      "largest_at_twin_coordinates_mm": [
+       52.875,
+       75.125,
+       2.875
+      ],
+      "part_volume_mm3": 1109504.0,
+      "support_cells": 3550,
+      "support_envelope_mm3": 227200.0
+     },
+     {
+      "level": "c4s2-l4",
+      "cell_mm": 2.0,
+      "solver": "DOLFINx",
+      "median": 0.2487,
+      "p95": 0.8147,
+      "largest": 2.2658,
+      "largest_at_build_coordinates_mm": [
+       124.0,
+       12.0,
+       44.0
+      ],
+      "build_origin_at_twin_coordinates_mm": [
+       -71.125,
+       119.125,
+       -9.125
+      ],
+      "largest_at_twin_coordinates_mm": [
+       52.875,
+       75.125,
+       2.875
+      ],
+      "part_volume_mm3": 1109504.0,
+      "support_cells": 28400,
+      "support_envelope_mm3": 227200.0
+     }
+    ],
+    "changes_of_the_largest": [
+     {
+      "from": "c4-l4",
+      "to": "c4s2-l4",
+      "fine_over_coarse": 0.3995
+     }
+    ],
+    "worst_points_of_the_two_finest_apart_mm": 0.0,
     "verdict": "not_settled"
    }
   }

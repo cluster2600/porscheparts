@@ -278,12 +278,18 @@ dfx 8 12g mechanics /bs/c4-l8 /work/c4-l8-mumps-8p --solver mumps
 dfx 8 12g mechanics /bs/c4-l8 /work/c4-l8-gamg-8p --solver gamg
 dfx 4 12g mechanics /bs/c4-l8 /work/c4-l8-blr-4p --solver blr
 dfx 4 18g mechanics /bs/c2-l8 /work/c2-l8-blr-4p --solver blr
+dfx 4 15g mechanics /bs/c4s2-l12 /work/c4s2-l12-blr-4p --solver blr     # fixed solid, 2.3 h (#706)
 # c2-l12, c2-l4 and c1.5-l12 need 17, 20 and 54 GiB and do not fit this host: they run on a rented machine
 # from the same image, script and run folders, with rented/run_remote.sh (the bar witness first, then
 # "run c2-l12 8", "run c2-l4 12" and "run c1.5-l12 16"). RENTED_DX names the copy of that machine's /root/dx;
 # rented/where_from_receipts.py turns it into run folders with where.json. The replay stops without it.
 "$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX:?copy of /root/dx from the rented machine}" "$DX" "$DFX_IMAGE" \
   c2-l12-blr-8p c2-l4-blr-12p c1.5-l12-blr-16p
+# The fixed-solid levels c4s2-l4 (12 processes) and c4s3-l12 (20) ran side by side on a second rented machine of
+# the same kind (2026-12-02, rented/run_remote.sh, "run c4s3-l12 20" and "run c4s2-l4 12"); RENTED_DX_2 names the
+# copy of its /root/dx. c4s3-l12 failed at release there; its rerun is replayed from a third copy once it lands.
+"$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX_2:?copy of /root/dx from the second rented machine}" "$DX" "$DFX_IMAGE" \
+  --witness=witness-vast-20261202 c4s2-l4-blr-12p
 for run in c4-l8-mumps-8p c4-l8-gamg-8p c4-l8-blr-4p; do
   "$PY" -I "$HERE/build_sim_dolfinx.py" compare "$BS/c4-l8" "$DX/$run" "$PARAMS/build-sim-dolfinx-acceptance.json" "$DX/compare-${run%-*}.json"
 done
