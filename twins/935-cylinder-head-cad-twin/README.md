@@ -2554,6 +2554,189 @@ contact is not admissible. The [parameter set](params/valve-train-parameters.jso
 of this head has every entry null, each with its blocker: #698 and a
 contributed measurement under decision 0019.
 
+### Stress, fatigue and the alloy pick under declared loads, 2026-12-02 ([load case](params/mechanical-load-case.json), [properties](params/head-alloy-properties.json), [convergence rule](params/head-stress-convergence-rule.json), [compromise rule](params/alloy-compromise-rule.json), [record](params/head-stress-screen.json), [picture](media/head-stress.png))
+
+Issues #703, #704 and #705 asked for the head's stress under its loads, cold
+and hot, a fatigue screen, and a choice of alloy. Four rules were committed
+before any stress was computed (commit 8597675c, 2026-11-22): the load case,
+the alloy properties, a convergence rule and a compromise rule. Their
+hypotheses are H21 to H26, renumbered on 2026-12-02 without other change, and
+a test pins the SHA-256 of each rule file. Nothing below moved a rule to fit a
+result.
+
+**This is a linear elastic screen under declared hypotheses, not a
+qualification.** A cylinder head is a highly loaded engine part. No alloy,
+process or part is qualified or released here: the head needs documented
+professional review (Wolfe Classics, by the owner's decision of 2026-11-22,
+not contacted by this work) and physical validation before any use.
+
+**What is loaded, and how.** The body is the v2 CAD body without the guide
+and plug cylinders, its every edge rounded by a declared Gaussian of 0.5 mm
+(H21). Each value below is a fit, a published value of another engine, or a
+declared hypothesis:
+
+| Load | Value | Standing |
+|---|---|---|
+| stud preload | 16.5 kN on each of the 4 fitted studs (11 to 22 kN), on a 20 mm nut bearing on the fitted counterbore floor | 33 Nm on M10 nuts from the 911 manual of 1972 to 1981, nut factor 0.2 (0.15 to 0.3, generic) (H22) |
+| hot stud force | equal to the preload (swept to +50 % and +100 %) | no expansion, modulus or length of this engine's studs found (H22) |
+| peak firing pressure | 12 MPa (10 to 16.7 MPa) on the chamber, the valve seats and the plug threads | the limit of modern turbocharged research engines; no 930, 934 or 935 value found (H23) |
+| gas share on the studs | 0 (swept to 0.3) | the barrel takes the gas force (H22) |
+| hot field | the heat-path field at the published loading with oil, at each candidate's lowest published conductivity | a hypothesis screen, uncorrelated with an engine (H12 to H15) |
+| support | frictionless, normal to the fitted register floor between the bore and collar radii; two vertices hold in-plane rigid motion | no barrel body, no separation; the support is checked for tension after the solve (H24) |
+| guide press fit | a 1 MPa unit case on each guide bore | no published interference for this head: not applied |
+| seat inserts | not modelled; the hot loss of interference is computed | no insert diameter acquired (H05) |
+
+Each candidate's cases are linear combinations of nine unit cases solved on
+one stiffness per mesh: preload, gas, the two guide bores, and the hot field
+at each of the five conductivities. The thermal stress scales with each
+candidate's modulus times expansion; the room-temperature modulus is used, the
+conservative choice for a thermal stress (H25).
+
+**The solver, and why not the direct one.** DOLFINx 0.11 in the pinned
+image, quadratic displacement (P2) on straight tetrahedra, as the convergence
+rule prescribes. The direct solver passed its witness but could not solve the
+head on this host: its Cholesky factor of L0 alone holds 1.42 billion entries,
+18.8 GB in core on one process and 22.1 GB on four, above the 12 GB
+cap; out of core on two processes it had written 54 % of its 11.6 GB of
+factors after 2.8 h, and was stopped. The levels were therefore solved
+with conjugate gradients on algebraic multigrid (PETSc GAMG with the six
+rigid-body modes), stopped at a relative residual of 1e-10. Three checks admit
+it:
+
+- the rule's witness, on 1 and 4 processes: hoop stress at the bore 0.12 % from
+  Lamé (limit 2 %), radial displacement 0.04 % (1 %), axial stress of the
+  heated ring 4e-9 (1 %), largest stress of the free block 4e-10 of E α ΔT
+  (0.1 %), the same on 1 and 4 processes within 1.4e-9 (1e-6);
+- the same witness against the direct solver on the same mesh: 4e-9;
+- the head itself, against the direct solver in core on a coarse mesh of the
+  same surface (T6, 306,090 dofs): over the nine unit cases the von Mises
+  fields differ by at most 3.4e-8 of their peak.
+
+**Three levels, the same for every case.** L0 is the reference surface at
+3.5 mm. The studied locations were chosen on L0 by the rule; L1 remeshes a
+sphere of 12 mm about each at 1.75 mm, and L2 adds a sphere of 6 mm at
+0.875 mm. Every case of every candidate is read on these three meshes, and the
+record checks that the spheres chosen again from L0 are the spheres the
+surfaces were remeshed with. One solve at a time, four processes, under the
+host's 12 GB cap:
+
+| Level | Refined spheres | Surface faces | Tetrahedra | P2 dofs | Wall time | Peak memory |
+|---|---|---|---|---|---|---|
+| L0 | none | 51,248 | 249,371 | 1,143,711 | 471 s | 5.4 GB |
+| L1 | 7 at 1.75 mm | 54,752 | 271,645 | 1,243,137 | 914 s | 6.0 GB |
+| L2 | 7 more at 0.875 mm | 57,498 | 292,118 | 1,332,975 | 2,152 s | 6.6 GB |
+
+Every unit case closed below a relative residual of 1e-10. Near the
+locations the median surface edge is 1.7 to 3.2 mm on L0, 1.6 to 1.8 mm on L1
+and 0.90 to 0.95 mm on L2.
+
+![Von Mises stress of the finest level in the cold assembly, from above and below, and in hot firing of stress-relieved AlSi10Mg, with the seven studied locations numbered and coloured by convergence class, and the peak at each location against the mesh size](media/head-stress.png)
+
+**The seven studied locations.** Locations closer than 15 mm share a zone,
+which gives five zones. The cold locations are the same for every candidate;
+each candidate's hot firing chose three of the four hot ones:
+
+| No. | Where | Case | Peak on L0 / L1 / L2 | Class |
+|---|---|---|---|---|
+| 1 | support face, at the edge of the stud passage x+ y− | cold | 122 / 109 / 112 MPa | converged |
+| 2 | 1.5 mm under the nut seat of stud x− y+, inside the nut bearing | cold | 109 / 105 / 111 MPa | not converged, still rising |
+| 3 | under the same nut seat, 2.7 mm deep | cold | 98 / 112 / 111 MPa | converged |
+| 4 | support face, at the edge of the stud passage x+ y−, 4 mm from 1 | hot, all seven | 447 / 202 / 380 MPa (AlSi10Mg) | not converged in every candidate |
+| 5 | support face, at its inner edge where the chamber begins | hot, all seven | 213 / 219 / 318 MPa | diverging in every candidate, slope 0.53 to 0.56 |
+| 6 | support face, at the edge of the stud passage x+ y+ | hot, AlSi10Mg stress-relieved and CP1 | 208 / 346 / 292 MPa | not converged |
+| 7 | support face, at its inner edge, 10 mm from 6 | hot, the other five | 213 / 278 / 388 MPa (AlSi10Mg T6) | diverging in every candidate, slope 0.42 to 0.48 |
+
+Of the 24 readings (3 cold, 3 hot for each of 7 candidates), 2 are converged,
+10 not converged and 12 diverging. **No hot reading converged.**
+
+- **The cold assembly converged.** Its peaks, 111 to 112 MPa on L2, sit at the
+  stud passage on the support and under the nut seat of the stud x− y+. The
+  room-temperature margin is 1.49 for stress-relieved AlSi10Mg and 2.2 to 4.2
+  for the others, marked "at most" because location 2 was still rising. At the
+  upper end of the preload range (22 kN) it falls to 1.1.
+- **Every hot location lies on the edge of the declared support (H24).** The
+  rigid, frictionless support ends at the chamber and at the stud passages,
+  and the thermal bowing of the deck is held flat against it. Locations 5 and
+  7 rise on every level with a log-log slope near 0.5, the signature of a
+  stiff punch edge: they are singular corners of the support hypothesis, and
+  no stress is quoted there. Location 4 rose by 88 % from L1 to L2 (slope 0.9);
+  the rule classes it "not converged" rather than diverging only because its
+  L0 peak sits on a tetrahedron of quality 0.04, which made L0 read higher than
+  L1. Location 6 rose and then fell.
+- **The support pulls on the head when hot.** The normal stress on the
+  support is tensile over 1.6 % of its area in the cold assembly, but over 31
+  to 34 % in hot assembly and 37 to 39 % in hot firing, up to 373 MPa. A
+  barrel collar cannot pull: the no-separation premise of H24 fails in every
+  hot case, so the hot stresses at the support are a property of that
+  hypothesis, not of the head. A unilateral contact with the barrel would be
+  needed to read them. The integral of the smoothed vertex stresses over the
+  support recovers 56 % of the applied cold load, so the record reads the
+  support for the sign of its stress and quotes no reaction.
+- **Where a margin can be computed, the elastic stress is above the hot
+  yield.** At location 4 (292 °C) stress-relieved AlSi10Mg carries at most
+  380 MPa against a yield of 112 MPa, a margin of at most 0.29; at location 6
+  (309 °C) 292 MPa against 104 MPa, 0.36. AlSi10Mg T6 gives at most 0.29 at
+  location 4. AlSi7Mg (yield published to 200 °C), Al-Mg-Sc (to 300 °C, its
+  location sits at 301 °C), A20X (to 250 °C), CP1 and Al5X1 (room temperature
+  only) have no published yield at their locations, and nothing is
+  extrapolated. No declared sweep moves the smallest hot margin of either
+  AlSi10Mg condition above 0.33: preload 11 to 22 kN, peak pressure 10 to
+  16.7 MPa, hot stud force +50 and +100 %, gas share 0.3.
+- **Fatigue (#704) is computable for the two AlSi10Mg conditions only.** Their
+  fatigue points (92, 74 and 30 MPa fully reversed at 20, 200 and 350 °C) come
+  from coupons of other heat treatments, the last from an abstract (H26). At location 4 the firing cycle
+  has an amplitude of 39 MPa about a mean of 343 MPa; against 47 MPa and a
+  tensile strength of 136 MPa at 292 °C, Goodman gives at most 0.30 (0.37 at
+  location 6). Both means exceed the hot yield, so the elastic mean is not a
+  stress the alloy can hold, and the start-stop range (446 MPa against a
+  shakedown limit of 278 MPa) means every start yields again: low-cycle,
+  thermo-mechanical fatigue, for which no strain-life data at temperature is
+  held. No life is stated. The other five candidates have no fatigue data at
+  temperature.
+- **Guide and seat fits.** No guide interference is published for this head,
+  so the guide fit is reported per 0.01 mm of diametral interference: a
+  bronze guide in AlSi10Mg presses its bore at 20 MPa, and the head around
+  it carries 41 to 45 MPa von Mises at the median, 99 to 127 MPa at the 95th
+  percentile. At the heat-path field's seat temperatures, 349 to 408 °C, the
+  seat inserts lose 0.145 to 0.256 mm of diametral interference (40 to 60 mm
+  insert diameter), as much as or more than the 0.12 to 0.20 mm published for
+  aluminium heads: hot, the inserts would be loose.
+
+**The alloy pick (#705), as the compromise rule writes it.** No candidate is
+excluded on the cold margin. Tier A, a hot margin at every quoted location,
+holds the two AlSi10Mg conditions: 0.295 (stress-relieved) and 0.291 (T6),
+both "at most", tied within 10 %. The tie goes to the better data: the
+stress-relieved yield curve is published for that condition (Q1), while T6
+borrows it above room temperature (Q2). Tier B holds the five with no hot
+margin, ordered by printability on the EP-M300 and then by temperature: CP1,
+AlSi7Mg, Al-Mg-Sc, Al5X1, A20X.
+
+**The pick is `alsi10mg-stress-relieved`, and it does not survive the
+screened temperature:** its smallest hot margin is at most 0.29, a deficit of
+at least 70 % of the stress. The rule says what that means: the pick names
+the least deficit under the rule, not an alloy fit for the head. Two further
+readings limit it:
+
+- The deciding numbers sit on the edge of a support whose premise fails
+  hot. **On strength at temperature the data cannot decide** between the
+  candidates; it does say that every field is above the published head
+  limits (235 to 250 °C) and that, held as declared, every candidate yields
+  at the support edge.
+- Where a diverging location dropped out, the rule's "next highest
+  location" is read among the three studied for that case: a location
+  farther down would need its own refinement, which the convergence rule does
+  not provide. Stress-relieved AlSi10Mg therefore rests on two locations and
+  T6 on one.
+
+Not done: the process card. The rule picks an alloy condition only. The
+machine stays the one the owner accepted on 2026-11-11, the Eplus3D EP-M300,
+which lists AlSi10Mg; no process card of that machine (parameters, heat
+treatment, coupon data) has been opened, so #705 stays open on the card and
+on the owner's decision. Nothing here is a design allowable. The head needs a unilateral contact with the barrel,
+a measured or correlated hot field (#702), fatigue data at 250 to 350 °C for
+the chosen condition and process, professional review (Wolfe Classics) and
+physical validation before any of these numbers can support a design.
+
 ### Prepared work: what the four parts that never ran need ([register](params/prepared-work.json))
 
 Four parts of this twin never ran: port flow, fatigue, valve-train dynamics
@@ -2566,11 +2749,13 @@ A search of published documents on 2026-11-16 ([note](../../docs/research/935-he
 [record](../../docs/research/935-head-published-data-20261116/findings.json)) added what the *Held* lines below call published:
 values of other heads and of test coupons, each with its source and how it
 was read. It moved no part out of its blocked state.
+The stress screen of 2026-12-02 ([section above](#stress-fatigue-and-the-alloy-pick-under-declared-loads-2026-12-02-load-case-properties-convergence-rule-compromise-rule-record-picture)) added a load case and a
+Goodman screen to the fatigue part; it stays blocked.
 
 | Part | State | Tool | Witness of the tool |
 |---|---|---|---|
 | Port flow | blocked on geometry: gate 2 (acquired port walls) fails on both ports, also on the declared domain of 2026-11-22 | OpenFOAM with foamlib ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)); Gmsh for meshing ([AGENT_TOOL_GUIDE.md](../../docs/AGENT_TOOL_GUIDE.md)) | [openfoam-poiseuille-f25](../../outils/benchmarks/openfoam-poiseuille-f25): exists with its test ([test_openfoam_poiseuille_f25.py](../../tests/test_openfoam_poiseuille_f25.py)); to be rerun on the image used before any port case |
-| Fatigue | blocked on a stress history and on material data | pyLife 2.3 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)): rainflow counting, Wöhler curves, Miner damage | [witness_rainflow_miner.py](../../benchmarks/fatigue-postprocessor/witness_rainflow_miner.py): passed on 2026-11-10 ([results-20261110.json](../../benchmarks/fatigue-postprocessor/results-20261110.json)): rainflow against the ASTM E1049 table, Basquin and Miner against a closed form |
+| Fatigue | blocked on material data and on the support model: no fatigue points between 250 and 350 °C for a stated condition and process, and every hot stress of the screen sits on the edge of a support that pulls on the head | pyLife 2.3 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)): rainflow counting, Wöhler curves, Miner damage | [witness_rainflow_miner.py](../../benchmarks/fatigue-postprocessor/witness_rainflow_miner.py): passed on 2026-11-10 ([results-20261110.json](../../benchmarks/fatigue-postprocessor/results-20261110.json)): rainflow against the ASTM E1049 table, Basquin and Miner against a closed form |
 | Valve-train dynamics | blocked on kinematics: no cam, rocker, spring or mass data for this head | MuJoCo 3.9.0 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md), 2026-11-22, #699): the cam enters as its lift law on a translating body; a contact on a turning cam is not admissible | [dynamics_witness.py](source/dynamics_witness.py): passed on 2026-11-22 at the second declared attempt ([dynamics-witness.json](params/dynamics-witness.json)): a natural frequency and two modes within 3e-7, the contact force of a preloaded follower within 5e-6 of its peak, the float speed within 5e-5, three planted faults caught; the first attempt, a turning cam, failed ([record](params/dynamics-witness-rotating-cam.json)) |
 | Drawing | reference sheet of the 11 confirmed features drawn (#708); a dimensioned drawing waits for a scale, more features and sourced tolerances | build123d projection to DXF, with ezdxf dimensions and a title block ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md), 2026-11-19, #708) | [drawing_witness.py](source/drawing_witness.py): passed on 2026-11-19 ([drawing-witness.json](params/drawing-witness.json)): three views of a known solid read back from DXF; one third-angle sheet whose seven dimensions show their own measurement at 3.5 mm from definition points on drawn edges, and whose title block reads back field by field; five planted faults caught; sections not checked |
 
@@ -2584,11 +2769,11 @@ was read. It moved no part out of its blocked state.
 
 **Fatigue:** damage of the head under a stated duty, for a stated alloy and process.
 
-- Held: temperature fields of the head in an assembly, four load cases ([assembly-thermal.json](params/assembly-thermal.json): a hypothesis screen: declared films and conductivities, no engine correlation); temperature fields of the head with a barrel, oil on the cam side and a conductance at each joint, four load cases and a sweep of every new value ([assembly-heat-paths.json](params/assembly-heat-paths.json): a hypothesis screen: declared joints, barrel and oil (H13 to H15), no engine correlation); residual stress after the build, on voxel cells ([build-sim.json](params/build-sim.json): a screen: the stress sits on the declared yield curve and is not a prediction); published static strengths of the candidate alloys ([alloy-strength.json](params/alloy-strength.json): published values, most not re-read, none a design allowable); one fatigue number for AlSi10Mg ([eos-m290-alsi10mg-30um.json](../../catalog/manufacturing/processes/eos-m290-alsi10mg-30um.json): one point, fully reversed, test temperature not stated, turned coupons, another machine: not a curve and not a part allowable); published fatigue sets of printed AlSi10Mg: 20 points as built and after two low-temperature treatments, one fully reversed strength with its fit, two sets after ageing at 177 °C, and three single strengths at 200 and 350 °C from abstracts ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): published and read, not admitted as material data; the three sets with points or a fit do not state their test temperature, the sets disagree (60 against 110 MPa fully reversed), and none has points at the head's temperature).
-- Missing: a mechanical load case of the head: stud preload, gas pressure on the chamber, seat and guide press fits (retires H03 for the studs); a converged stress field under that load case, cold and hot; an S-N curve for the alloy as printed, in the build direction, at the head's temperature; the duty: how many cycles at which load.
+- Held: temperature fields of the head in an assembly, four load cases ([assembly-thermal.json](params/assembly-thermal.json): a hypothesis screen: declared films and conductivities, no engine correlation); temperature fields of the head with a barrel, oil on the cam side and a conductance at each joint, four load cases and a sweep of every new value ([assembly-heat-paths.json](params/assembly-heat-paths.json): a hypothesis screen: declared joints, barrel and oil (H13 to H15), no engine correlation); residual stress after the build, on voxel cells ([build-sim.json](params/build-sim.json): a screen: the stress sits on the declared yield curve and is not a prediction); published static strengths of the candidate alloys ([alloy-strength.json](params/alloy-strength.json): published values, most not re-read, none a design allowable); one fatigue number for AlSi10Mg ([eos-m290-alsi10mg-30um.json](../../catalog/manufacturing/processes/eos-m290-alsi10mg-30um.json): one point, fully reversed, test temperature not stated, turned coupons, another machine: not a curve and not a part allowable); published fatigue sets of printed AlSi10Mg: 20 points as built and after two low-temperature treatments, one fully reversed strength with its fit, two sets after ageing at 177 °C, and three single strengths at 200 and 350 °C from abstracts ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): published and read, not admitted as material data; the three sets with points or a fit do not state their test temperature, the sets disagree (60 against 110 MPa fully reversed), and none has points at the head's temperature); a mechanical load case of the head: stud preload, peak firing pressure, the barrel support, a unit case for each guide fit, the hot loss of seat-insert interference ([mechanical-load-case.json](params/mechanical-load-case.json): written before any stress: values of other engines and declared hypotheses (H21 to H24); nothing measured on this head); a stress screen at three mesh levels, cold assembly and hot firing, for seven alloy conditions, with Goodman factors where published fatigue points reach the location's temperature ([head-stress-screen.json](params/head-stress-screen.json): a linear elastic screen: the cold assembly converged; no hot reading converged, every hot location lies on the edge of a support that is in tension over a third of its area when hot (H24 fails there); Goodman at most 0.30 for AlSi10Mg; no life stated).
+- Missing: the stud specification and tightening procedure and a peak cylinder pressure of this engine (the load case holds values of other engines) (retires H03 for the studs, H22, H23); a converged hot stress field: a unilateral contact with the barrel in place of the bilateral support, on a correlated hot field (retires H24); an S-N curve for the alloy as printed, in the build direction, at the head's temperature; the duty: how many cycles at which load (retires H26).
 - A contribution must hold: alloy, powder lot, machine, layer thickness, build orientation and heat treatment of the coupons; surface state (as built or machined), stress ratio, test temperature and run-out definition; the raw points, not only a fitted curve; an explicit licence to use and redistribute the data.
-- First steps once the inputs exist: write the load case beside the assembly thermal case, every value with its source; solve cold assembly and hot firing on the same mesh; mesh sensitivity at the three highest locations; rerun the pyLife witness, then count damage with the stated curve; report the sensitivity to the curve before any life; keep the result a screen: no life is stated for a part without process-specific data (docs/SAFETY.md).
-- Runnable today: the tool witness only.
+- First steps once the inputs exist: solve again with the barrel as a unilateral contact on the same three levels (source/head_stress.py); the hot locations must leave the support edge or converge there; rerun the pyLife witness, then count damage with the stated curve; report the sensitivity to the curve before any life; keep the result a screen: no life is stated for a part without process-specific data (docs/SAFETY.md).
+- Runnable today: the tool witness, and the Goodman screen of params/head-stress-screen.json; no damage count.
 
 **Valve-train dynamics:** valve motion, spring margin and seating at stated engine speeds.
 
@@ -2656,7 +2841,8 @@ contributor. No contributor is named here, and none has been asked.
 | Build screen | print-body occupancy, [declared case](params/build-sim-case.json) | [build-sim.json](params/build-sim.json), [build-sim-dolfinx.json](params/build-sim-dolfinx.json); private decks, fields and two [pictures](media/build-sim-result.png) | three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) written before those runs | done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of the rule; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false |
 | Support layout | print-body occupancy, [declared rules](params/support-design-case.json) | [support-design.json](params/support-design.json); private envelope and a [picture](media/support-layout.png) | four shapes with hand-computed answers ([witnesses](params/support-design-witness.json)); the totals before exemption equal the orientation screen's | done as a layout by rule: 470,700 mm³ of envelope, 15% of the part melted in walls, 48% standing on the part, 26% of the supported surface without straight lateral access; no build processor, removal not judged |
 | Melt-pool check | the build screen's declared laser and material values | [melt-pool-check.json](params/melt-pool-check.json); private fields; [chart](media/melt-pool-width.png) and [animation](media/melt-pool.gif) | Rosenthal's point source within 0.2%; three meshes; energy balance | done as a check: 290 µm at the declared absorptivity (240 µm with latent heat) against 215 to 230 µm published nearest to this setting; conduction only, nothing calibrated |
-| Fatigue, valve-train dynamics, drawing | none | [prepared-work.json](params/prepared-work.json); [drawing-tool witness](params/drawing-witness.json); [dynamics-tool witness](params/dynamics-witness.json); [valve-train parameters](params/valve-train-parameters.json) | every path of the register exists; the drawing tool reads back three views of a known solid; the dynamics tool meets its closed forms at the second declared attempt | not run: no stress history or S-N data, no cam, spring or masses, 11 of 32 features confirmed. [Prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register): tool, witness, held and missing inputs for each |
+| Stress, fatigue screen, alloy pick (#703 to #705) | [load case](params/mechanical-load-case.json), [properties](params/head-alloy-properties.json), the heat-path field, H21 to H26 | [head-stress-screen.json](params/head-stress-screen.json), [picture](media/head-stress.png); private meshes and unit cases | [rules](params/head-stress-convergence-rule.json) committed before any stress, pinned by hash; the solver witness on 1 and 4 processes; GAMG against MUMPS on the witness and on the head's T6 mesh (3.4e-8); three levels on the same zones | done as a screen: the cold assembly converged (111 to 112 MPa); no hot reading converged, every hot location lies on the edge of a support that pulls on the head when hot; the [compromise rule](params/alloy-compromise-rule.json) picks stress-relieved AlSi10Mg, which does not survive (hot margin at most 0.29); no life, no process card; [section](#stress-fatigue-and-the-alloy-pick-under-declared-loads-2026-12-02-load-case-properties-convergence-rule-compromise-rule-record-picture) |
+| Fatigue, valve-train dynamics, drawing | none | [prepared-work.json](params/prepared-work.json); [drawing-tool witness](params/drawing-witness.json); [dynamics-tool witness](params/dynamics-witness.json); [valve-train parameters](params/valve-train-parameters.json) | every path of the register exists; the drawing tool reads back three views of a known solid; the dynamics tool meets its closed forms at the second declared attempt | not run: no S-N data at the head's temperature for a stated process and no converged hot stress (row above), no cam, spring or masses, 11 of 32 features confirmed. [Prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register): tool, witness, held and missing inputs for each |
 
 ## Limits
 
@@ -2691,6 +2877,15 @@ contributor. No contributor is named here, and none has been asked.
 - The melt-pool check is heat conduction on one track. It shows which
   absorptivity the published widths correspond to on that model; it calibrates
   nothing, and the build screen's declared value is unchanged.
+- The stress screen is linear elastic, on loads of other engines and
+  declared hypotheses, a bilateral rigid support and the uncorrelated hot
+  field. Its cold peaks converge. Its hot peaks lie on the edge of that
+  support, which the solution itself shows pulling on the head, so they
+  describe the support hypothesis (H24) more than the head. Its Goodman
+  factors rest on fatigue points of other heat treatments, and no life is
+  stated. The alloy pick is the compromise rule's output, not an alloy fit
+  for the head; nothing is qualified without professional review (Wolfe
+  Classics) and physical validation.
 - The prepared work is a register of what is missing. It holds no result, and
   it names no contributor.
 - No port-flow result exists. The audit found no admissible fluid domain,
