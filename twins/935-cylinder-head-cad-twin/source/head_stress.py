@@ -331,7 +331,7 @@ class Elastic:
     that share a vertex with the cell volume as weight.
     """
 
-    def __init__(self, xyz, tets, faces, face_group, n_groups, nu, solver="mumps", log=print):
+    def __init__(self, xyz, tets, faces, face_group, n_groups, nu, solver="mumps", log=None):
         from mpi4py import MPI
         from petsc4py import PETSc
         import basix.ufl
@@ -342,7 +342,8 @@ class Elastic:
         self.MPI, self.PETSc, self.fem, self.fpetsc, self.ufl = MPI, PETSc, fem, fpetsc, ufl
         self.comm = comm = MPI.COMM_WORLD
         self.rank = comm.rank
-        self.log = log
+        t_start = time.time()
+        self.log = log or (lambda msg: print(f"[{time.time() - t_start:8.1f} s] {msg}", flush=True) if comm.rank == 0 else None)
         self.n_nodes = len(xyz) if self.rank == 0 else 0
         self.n_nodes = comm.bcast(self.n_nodes, root=0)
         element = basix.ufl.element("Lagrange", "tetrahedron", 1, shape=(3,))
@@ -427,24 +428,62 @@ class Elastic:
                 self.bcs.append(fem.dirichletbc(zero, dofs, V.sub(c)))
 
     def factorise(self):
+        """MUMPS Cholesky (METIS ordering in serial, PT-Scotch in parallel), or conjugate gradients on
+        algebraic multigrid with the rigid-body modes as near null space (``solver = "gamg"``)."""
+
         PETSc, fpetsc = self.PETSc, self.fpetsc
         t0 = time.time()
         self.A = fpetsc.assemble_matrix(self.a, bcs=self.bcs)
         self.A.assemble()
+        self.log(f"assembled in {time.time() - t0:.1f} s")
         self.ksp = ksp = PETSc.KSP().create(self.comm)
         ksp.setOperators(self.A)
-        ksp.setType("preonly")
         pc = ksp.getPC()
-        pc.setType("cholesky")
-        pc.setFactorSolverType("mumps")
         opts = PETSc.Options()
-        opts["mat_mumps_icntl_14"] = 80
+        if self.solver == "mumps":
+            ksp.setType("preonly")
+            pc.setType("cholesky")
+            pc.setFactorSolverType("mumps")
+            if self.comm.size == 1:
+                opts["mat_mumps_icntl_7"] = 5                     # METIS
+            else:
+                opts["mat_mumps_icntl_28"] = 2                    # parallel analysis
+                opts["mat_mumps_icntl_29"] = 1                    # PT-Scotch
+            opts["mat_mumps_icntl_14"] = 50
+            self.A.setOption(PETSc.Mat.Option.SPD, True)
+        else:
+            ksp.setType("cg")
+            ksp.setTolerances(rtol=1.0e-10, atol=1.0e-30, max_it=5000)
+            pc.setType("gamg")
+            opts["pc_gamg_threshold"] = 0.01
+            opts["mg_levels_ksp_type"] = "chebyshev"
+            opts["mg_levels_pc_type"] = "jacobi"
+            opts["mg_levels_ksp_max_it"] = 3
+            x = self.V.tabulate_dof_coordinates()
+            own = self.V.dofmap.index_map.size_local
+            modes = []
+            for k in range(6):
+                vec = self.A.createVecLeft()
+                block = np.zeros((own, 3))
+                xo = x[:own]
+                if k < 3:
+                    block[:, k] = 1.0
+                else:
+                    i, j = [(1, 2), (2, 0), (0, 1)][k - 3]
+                    block[:, i], block[:, j] = -xo[:, j], xo[:, i]
+                vec.setArray(block.ravel())
+                vec.assemble()
+                modes.append(vec)
+            for i, v in enumerate(modes):
+                for w in modes[:i]:
+                    v.axpy(-v.dot(w), w)
+                v.normalize()
+            self.A.setNearNullSpace(PETSc.NullSpace().create(vectors=modes, comm=self.comm))
         ksp.setFromOptions()
-        self.A.setOption(PETSc.Mat.Option.SPD, True)
         ksp.setUp()
         self.factor_s = time.time() - t0
         self.dofs = self.V.dofmap.index_map.size_global * 3
-        self.log(f"factorised {self.dofs} dofs in {self.factor_s:.1f} s")
+        self.log(f"{self.solver}: set up {self.dofs} dofs in {self.factor_s:.1f} s")
 
     def set_temperature(self, by_input_node):
         self.T.x.array[:] = np.asarray(by_input_node)[self.s_in]
@@ -704,7 +743,7 @@ def prepare_level(tets_npz, params, hp_work, thermal_dir, out_npz, report) -> No
     print(json.dumps(rep, indent=1))
 
 
-def solve_level(level_npz, params, out_npz, report) -> None:
+def solve_level(level_npz, params, out_npz, report, solver="mumps") -> None:
     """Unit cases on one mesh level (DOLFINx, MPI): stud force, gas pressure, guide fits, each thermal field."""
 
     from mpi4py import MPI
@@ -720,7 +759,7 @@ def solve_level(level_npz, params, out_npz, report) -> None:
                                                   "fields": sorted(k for k in data if k.startswith("T_"))}, root=0)
     xyz = data["xyz"] if data else None
     el = Elastic(xyz, data["tets"] if data else None, data["faces"] if data else None, data["group"] if data else None,
-                 len(GROUPS), float(lc["material_model"]["poisson_ratio"]["value"]), log=lambda *a: None)
+                 len(GROUPS), float(lc["material_model"]["poisson_ratio"]["value"]), solver=solver)
     gi = {g: i + 1 for i, g in enumerate(GROUPS)}
     el.fix(component_faces=[(2, gi["support"])], vertices=[(meta["hold_a"], (0, 1)), (meta["hold_b"], (1,))])
     el.factorise()
@@ -769,6 +808,216 @@ def solve_level(level_npz, params, out_npz, report) -> None:
         print(json.dumps(rep, indent=1))
 
 
+# ---------------------------------------------------------------- the screen: cases, locations, margins, rank
+
+HOLD_EXCLUSION_MM = 5.0        # vertices this close to a point hold are left out of the peak search
+LOCATION_APART_MM = 15.0       # params/head-stress-convergence-rule.json
+PEAK_RADIUS_MM = 3.0
+
+
+def table(points, t):
+    """Straight line between published temperatures; None outside them (never extrapolated)."""
+
+    keys = sorted(float(k) for k in points)
+    if not keys or t < keys[0] - 1e-9 or t > keys[-1] + 1e-9:
+        return None
+    vals = [float(points[f"{k:g}"]) if f"{k:g}" in points else float(points[str(int(k))]) for k in keys]
+    return float(np.interp(t, keys, vals))
+
+
+def loads_of(lc, overrides=None):
+    o = overrides or {}
+    st, gas = lc["studs"], lc["gas"]
+    pre = o.get("preload_kN", st["preload_kN"]["value"])
+    hot = pre * (1.0 + o.get("hot_force_factor", st["hot_force_factor"]["value"]))
+    p = o.get("peak_pressure_MPa", gas["peak_pressure_MPa"]["value"])
+    share = o.get("gas_load_share", st["gas_load_share"]["value"])
+    gas_per_stud_kN = p * np.pi / 4.0 * gas["bore_mm"]["value"] ** 2 / 1000.0 / st["count"]["value"]
+    return {"preload_kN": pre, "hot_kN": hot, "p_MPa": p, "firing_stud_kN": hot + share * gas_per_stud_kN,
+            "gas_force_per_stud_kN": gas_per_stud_kN}
+
+
+def case_tensors(U, cand, lc, overrides=None):
+    """Cold assembly, hot assembled and hot firing stress (Voigt rows) of one candidate."""
+
+    L = loads_of(lc, overrides)
+    scale = cand["modulus_GPa"]["value"] * 1000.0 * cand["expansion_per_K"]["value"] / (E_REF * ALPHA_REF)
+    scale *= (overrides or {}).get("thermal_scale", 1.0)
+    th = U[f"thermal_k{cand['field_conductivity_W_per_mK']:g}"]
+    cold = L["preload_kN"] * U["stud_1kN_each"]
+    hot0 = L["hot_kN"] * U["stud_1kN_each"] + scale * th
+    hot1 = L["firing_stud_kN"] * U["stud_1kN_each"] + scale * th + L["p_MPa"] * U["gas_1MPa"]
+    return cold, hot0, hot1
+
+
+def pick_locations(xyz, vm, allowed, n=3):
+    order = np.argsort(-np.where(allowed, vm, -np.inf))
+    out = []
+    for i in order:
+        if not allowed[i]:
+            break
+        if all(np.linalg.norm(xyz[i] - xyz[j]) > LOCATION_APART_MM for j in out):
+            out.append(int(i))
+        if len(out) == n:
+            break
+    return out
+
+
+def status_of(p):
+    p0, p1, p2 = p
+    d01, d12 = p1 - p0, p2 - p1
+    slope = float(np.log(p2 / p1) / np.log(2.0)) if p1 > 0 and p2 > 0 else None
+    if d01 > 0 and d12 > 0 and d12 >= 0.7 * d01:
+        s = "diverging"
+    elif abs(d12) <= 0.05 * p2 and abs(d12) <= 0.5 * abs(d01) + 1e-12:
+        s = "converged"
+    else:
+        s = "not_converged"
+    return {"status": s, "d01_MPa": round(d01, 2), "d12_MPa": round(d12, 2), "log_log_slope": None if slope is None else round(slope, 3),
+            "rising": bool(d12 > 0)}
+
+
+def screen(params, work, out_dir) -> None:
+    """Combine the unit cases of the three levels into every candidate's cases; locations, convergence,
+    margins, fatigue, the rank of the compromise rule. ``work`` holds L0, L1, L2 (level-*.npz, unit-*.npz)."""
+
+    params, work, out_dir = Path(params), Path(work), Path(out_dir)
+    lc = load_case(params)
+    props = json.loads((params / "head-alloy-properties.json").read_text())["candidates"]
+    levels = []
+    for name in ("L0", "L1", "L2"):
+        if not (work / f"unit-{name}.npz").exists():
+            break
+        lv = np.load(work / f"level-{name}.npz")
+        un = np.load(work / f"unit-{name}.npz")
+        levels.append({"name": name, "xyz": lv["xyz"], "faces": lv["faces"], "group": lv["group"],
+                       "holds": [int(lv["hold_a"]), int(lv["hold_b"])], "T": {k[2:]: lv[k] for k in lv.files if k.startswith("T_")},
+                       "U": {k: un[k].astype(np.float64) for k in un.files},
+                       "report": json.loads((work / f"solve-{name}.json").read_text())})
+    base = levels[0]
+
+    def allowed_of(lv):
+        ok = np.ones(len(lv["xyz"]), dtype=bool)
+        for h in lv["holds"]:
+            ok &= np.linalg.norm(lv["xyz"] - lv["xyz"][h], axis=1) > HOLD_EXCLUSION_MM
+        return ok
+
+    # locations on L0
+    allowed0 = allowed_of(base)
+    cases = {}
+    cold0 = loads_of(lc)["preload_kN"] * base["U"]["stud_1kN_each"]
+    cases["cold"] = pick_locations(base["xyz"], von_mises(cold0), allowed0)
+    for c in props:
+        _, _, hot1 = case_tensors(base["U"], c, lc)
+        cases[f"hot:{c['id']}"] = pick_locations(base["xyz"], von_mises(hot1), allowed0)
+    zones = []
+    for key, locs in cases.items():
+        for i in locs:
+            p = base["xyz"][i]
+            if not any(np.linalg.norm(p - np.asarray(z["centre"])) < LOCATION_APART_MM for z in zones):
+                zones.append({"centre": [round(float(x), 3) for x in p], "from": key})
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "zones.json").write_text(json.dumps(zones, indent=2) + "\n")
+    rows = []
+    for z in zones:
+        for r, s in ((12.0, 1.75), (6.0, 0.875)):
+            rows.append({"centre": z["centre"], "radius_mm": r, "size_mm": s})
+    (out_dir / "zones-L1.json").write_text(json.dumps([r for r in rows if r["size_mm"] == 1.75], indent=2) + "\n")
+    (out_dir / "zones-L2.json").write_text(json.dumps(rows, indent=2) + "\n")
+    if len(levels) < 3:
+        print(json.dumps({"levels": len(levels), "zones": zones}, indent=1))
+        return
+    result = {"levels": [], "cases": {}, "candidates": {}}
+    for lv in levels:
+        rep = lv["report"]
+        result["levels"].append({"name": lv["name"], "vertices": int(len(lv["xyz"])), "dofs": rep["dofs"],
+                                 "factorise_s": rep["factorise_s"], "processes": rep["processes"]})
+    allowed = [allowed_of(lv) for lv in levels]
+
+    def peaks(key, field_of):
+        """Peak von Mises within the sphere of each location, on each level, and the vertex it sits on."""
+
+        out = []
+        fields = [field_of(lv) for lv in levels]
+        for i in cases[key]:
+            centre = base["xyz"][i]
+            vals, at = [], []
+            for lv, f, ok in zip(levels, fields, allowed):
+                near = np.flatnonzero((np.linalg.norm(lv["xyz"] - centre, axis=1) <= PEAK_RADIUS_MM) & ok)
+                vm = von_mises(f[near])
+                j = near[int(np.argmax(vm))]
+                vals.append(float(vm.max()))
+                at.append(int(j))
+            out.append({"location_mm": [round(float(x), 2) for x in centre], "peak_MPa": [round(v, 2) for v in vals],
+                        "vertex_on_L2": at[-1], **status_of(vals)})
+        return out
+
+    cold_rows = peaks("cold", lambda lv: loads_of(lc)["preload_kN"] * lv["U"]["stud_1kN_each"])
+    result["cases"]["cold_assembly"] = cold_rows
+    L2 = levels[-1]
+    for c in props:
+        cid = c["id"]
+        hot_rows = peaks(f"hot:{cid}", lambda lv, c=c: case_tensors(lv["U"], c, lc)[2])
+        cold2, hot0_2, hot1_2 = case_tensors(L2["U"], c, lc)
+        T2 = L2["T"][f"k{c['field_conductivity_W_per_mK']:g}"]
+        y20 = table(c["yield_MPa"]["points"], 20.0)
+        cold_m = []
+        for r in cold_rows:
+            ok = r["status"] != "diverging"
+            cold_m.append({"location_mm": r["location_mm"], "status": r["status"],
+                           "margin": round(y20 / r["peak_MPa"][-1], 3) if ok else None,
+                           "bound": "at most" if (ok and r["status"] == "not_converged" and r["rising"]) else None})
+        hot_m, fat = [], []
+        for r in hot_rows:
+            j = r["vertex_on_L2"]
+            t = float(T2[j])
+            ok = r["status"] != "diverging"
+            y = table(c["yield_MPa"]["points"], t)
+            u = table(c["tensile_MPa"]["points"], t)
+            vm = r["peak_MPa"][-1]
+            hot_m.append({"location_mm": r["location_mm"], "temperature_C": round(t, 1), "status": r["status"],
+                          "von_mises_MPa": vm, "yield_at_T_MPa": None if y is None else round(y, 1),
+                          "margin": None if (y is None or not ok) else round(y / vm, 3),
+                          "computable": bool(y is not None and ok),
+                          "bound": "at most" if (ok and y is not None and r["status"] == "not_converged" and r["rising"]) else None,
+                          "elastic_stress_above_hot_yield": None if y is None else bool(vm > y)})
+            # fatigue at the same vertex
+            rng = hot1_2[j] - hot0_2[j]
+            mean = 0.5 * (hot1_2[j] + hot0_2[j])
+            amp = 0.5 * float(von_mises(rng))
+            m = float(von_mises(mean)) * (1.0 if (mean[0] + mean[1] + mean[2]) >= 0 else -1.0)
+            pts = c["fatigue_amplitude_MPa"]["points"]
+            f_status, sa, n_f = "not_computable", None, None
+            if pts:
+                keys = sorted(float(k) for k in pts)
+                sa = table(pts, t)
+                if sa is None and t > keys[-1]:
+                    sa, f_status = float(pts[f"{keys[-1]:g}"]), "upper_bound"
+                elif sa is not None:
+                    f_status = "computed"
+                su = u if u is not None else None
+                if sa is not None and su is not None:
+                    n_f = 1.0 / (amp / sa + max(m, 0.0) / su)
+                elif sa is not None:
+                    f_status, n_f = "not_computable", None
+            shake = None
+            y_hot = y
+            if y_hot is not None:
+                rng_sc = float(von_mises(hot1_2[j] - cold2[j]))
+                shake = {"start_stop_range_MPa": round(rng_sc, 1), "limit_MPa": round(y20 + y_hot, 1),
+                         "elastic_shakedown_possible": bool(rng_sc <= y20 + y_hot)}
+            fat.append({"location_mm": r["location_mm"], "temperature_C": round(t, 1), "amplitude_MPa": round(amp, 2),
+                        "mean_MPa": round(m, 2), "fatigue_amplitude_at_T_MPa": None if sa is None else round(sa, 1),
+                        "tensile_at_T_MPa": None if u is None else round(u, 1), "goodman_factor": None if n_f is None else round(n_f, 3),
+                        "status": f_status, "mean_above_hot_yield": None if y is None else bool(abs(m) > y),
+                        "start_stop": shake})
+        result["cases"][f"hot_firing:{cid}"] = hot_rows
+        result["candidates"][cid] = {"cold": cold_m, "hot": hot_m, "fatigue": fat,
+                                     "peak_field_C": round(float(L2["T"][f"k{c['field_conductivity_W_per_mK']:g}"].max()), 1)}
+    (out_dir / "screen-raw.json").write_text(json.dumps({"zones": zones, **result}, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "cases"}, indent=1)[:20000])
+
+
 def kuhn_tets(nodes_shape):
     """Six tetrahedra per hexahedral cell of a structured (ni, nj, nk) node grid, all split along the same
     diagonal so that neighbouring cells conform. Node (i, j, k) has index (i * nj + j) * nk + k."""
@@ -799,7 +1048,7 @@ def oriented(xyz, tets):
     return tets
 
 
-def witness(out, size="1.0") -> None:
+def witness(out, size="1.0", solver="mumps") -> None:
     """Closed forms for the solver path: a thick cylinder under pressure, its free expansion, a free block
     with a linear temperature. Run with mpirun; rank 0 writes OUT."""
 
@@ -826,11 +1075,11 @@ def witness(out, size="1.0") -> None:
         r = np.hypot(c[:, 0], c[:, 1])
         groups = np.full(len(faces), 6, dtype=np.int32)                      # outer
         groups[(r < a + 1e-6 + 0.01 * a) & (np.einsum("ij,ij->i", n[:, :2], c[:, :2]) < 0)] = 1   # bore
-        groups[n[:, 0] < -0.99] = 2                                         # x = 0
-        groups[n[:, 1] < -0.99] = 3                                         # y = 0
-        groups[n[:, 2] < -0.99] = 4                                         # z = 0
-        groups[n[:, 2] > 0.99] = 5                                          # z = h
-    el = Elastic(xyz, tets, faces, groups, 6, nu, log=lambda *x: None)
+        groups[(np.abs(c[:, 0]) < 1e-9) & (n[:, 0] < -0.99)] = 2           # x = 0
+        groups[(np.abs(c[:, 1]) < 1e-9) & (n[:, 1] < -0.99)] = 3           # y = 0
+        groups[(np.abs(c[:, 2]) < 1e-9) & (n[:, 2] < -0.99)] = 4           # z = 0
+        groups[(np.abs(c[:, 2] - height) < 1e-9) & (n[:, 2] > 0.99)] = 5   # z = h
+    el = Elastic(xyz, tets, faces, groups, 6, nu, solver=solver)
     el.fix(component_faces=[(0, 2), (1, 3), (2, 4), (2, 5)])
     el.factorise()
     n_dofs = el.dofs
@@ -884,7 +1133,7 @@ def witness(out, size="1.0") -> None:
         groups = np.ones(len(faces), dtype=np.int32)
         corners = [int(np.argmin(np.linalg.norm(xyz - np.array(q), axis=1))) for q in ((0, 0, 0), (L, 0, 0), (0, W, 0))]
     corners = comm.bcast(corners, root=0)
-    el = Elastic(xyz, tets, faces, groups, 1, nu, log=lambda *x: None)
+    el = Elastic(xyz, tets, faces, groups, 1, nu, solver=solver)
     el.fix(vertices=[(corners[0], (0, 1, 2)), (corners[1], (1, 2)), (corners[2], (2,))])
     el.factorise()
     xs = comm.bcast(xyz[:, 0] if comm.rank == 0 else None, root=0)
@@ -897,14 +1146,14 @@ def witness(out, size="1.0") -> None:
                      "scale_E_alpha_dT_MPa": round(E_REF * ALPHA_REF * 120.0, 1), "relative_residual": float(rel)})
         Path(out).write_text(json.dumps({"schema": "935-cad-twin-head-stress-witness/1", "processes": comm.size,
                                          "mesh_size_mm": h, "element": "P2 tetrahedra on P1 geometry",
-                                         "solver": "MUMPS Cholesky (PETSc), one factorisation, unit cases as right-hand sides",
+                                         "solver": solver, "solver_note": "mumps: one Cholesky factorisation, unit cases as right-hand sides; gamg: conjugate gradients on algebraic multigrid, relative tolerance 1e-10",
                                          "rows": rows}, indent=2) + "\n")
         print(json.dumps(rows, indent=1))
 
 
 def main(argv) -> None:
     commands = {"thermal": thermal, "solid": solid, "remesh": remesh, "tetmesh": tetmesh, "witness": witness,
-                "prepare": prepare_level, "solve": solve_level}
+                "prepare": prepare_level, "solve": solve_level, "screen": screen}
     if len(argv) < 2 or argv[1] not in commands:
         raise SystemExit(__doc__)
     commands[argv[1]](*argv[2:])
