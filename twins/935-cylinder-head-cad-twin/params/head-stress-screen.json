@@ -1,0 +1,4711 @@
+{
+ "schema": "935-cad-twin-head-stress-screen/1",
+ "issues": [
+  703,
+  704,
+  705
+ ],
+ "rules": [
+  "params/mechanical-load-case.json",
+  "params/head-alloy-properties.json",
+  "params/head-stress-convergence-rule.json",
+  "params/alloy-compromise-rule.json"
+ ],
+ "rules_written_before_results": "commit 8597675c (2026-11-22); hypotheses renumbered H21 to H26 on 2026-12-02 without other change",
+ "claims": "a linear elastic screen under declared hypotheses (H21 to H26): stud preload, gas pressure and the uncorrelated heat-path field, on a body whose every corner is rounded by a declared 0.5 mm Gaussian. It qualifies no alloy, process or part and releases nothing; a cylinder head is a highly loaded engine part and needs documented professional review (Wolfe Classics, by owner decision of 2026-11-22) and physical validation before any use",
+ "solver": {
+  "code": "DOLFINx 0.11 (pinned image dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece)",
+  "element": "P2 displacement on straight (P1-geometry) tetrahedra",
+  "linear_solver": "conjugate gradients on PETSc GAMG (smoothed aggregation, the six rigid-body modes as near null space, Chebyshev-Jacobi smoothing), stopped at |b - A x| / |b| <= 1e-10, on 4 processes",
+  "why_not_direct": "see why_not_direct below, computed from the MUMPS analyses and the stopped run",
+  "admitted_by": [
+   "the solver witness on 1 and 4 processes, and against MUMPS on the same mesh (witness_gamg)",
+   "the head's own geometry: GAMG against MUMPS in core on the coarse T6 mesh (head_crosscheck)"
+  ],
+  "note": "issue #703's prompt named CalculiX; the convergence rule committed before any result chose DOLFINx P2 and this witness"
+ },
+ "witness": {
+  "rule": "params/head-stress-convergence-rule.json, solver_witness",
+  "mesh_size_mm": 1.0,
+  "dofs": [
+   321489,
+   54243
+  ],
+  "checks": {
+   "hoop_at_bore_mean": {
+    "value": 0.00115,
+    "limit": 0.02,
+    "passed": true
+   },
+   "radial_displacement_mean": {
+    "value": 0.000395,
+    "limit": 0.01,
+    "passed": true
+   },
+   "heated_ring_axial": {
+    "value": 2.77e-12,
+    "limit": 0.01,
+    "passed": true
+   },
+   "free_block_von_mises_over_E_alpha_dT": {
+    "value": 4.46e-11,
+    "limit": 0.001,
+    "passed": true
+   },
+   "same_on_1_and_4_processes": {
+    "value": 9e-13,
+    "limit": 1e-06,
+    "passed": true
+   },
+   "out_of_core_on_1_processes_against_in_core": {
+    "value": 3.43e-14,
+    "limit": 1e-06,
+    "passed": true,
+    "mesh_size_mm": 2.0
+   },
+   "out_of_core_on_2_processes_against_in_core": {
+    "value": 1.94e-13,
+    "limit": 1e-06,
+    "passed": true,
+    "mesh_size_mm": 2.0
+   }
+  },
+  "passed": true,
+  "processes_run": [
+   1,
+   4
+  ]
+ },
+ "witness_gamg": {
+  "rule": "params/head-stress-convergence-rule.json, solver_witness",
+  "mesh_size_mm": 1.0,
+  "dofs": [
+   321489,
+   54243
+  ],
+  "checks": {
+   "hoop_at_bore_mean": {
+    "value": 0.00115,
+    "limit": 0.02,
+    "passed": true
+   },
+   "radial_displacement_mean": {
+    "value": 0.000395,
+    "limit": 0.01,
+    "passed": true
+   },
+   "heated_ring_axial": {
+    "value": 3.98e-09,
+    "limit": 0.01,
+    "passed": true
+   },
+   "free_block_von_mises_over_E_alpha_dT": {
+    "value": 4.26e-10,
+    "limit": 0.001,
+    "passed": true
+   },
+   "same_on_1_and_4_processes": {
+    "value": 1.35e-09,
+    "limit": 1e-06,
+    "passed": true
+   },
+   "against_mumps_on_1_processes": {
+    "value": 3.98e-09,
+    "limit": 1e-06,
+    "passed": true
+   },
+   "against_mumps_on_4_processes": {
+    "value": 3.25e-09,
+    "limit": 1e-06,
+    "passed": true
+   }
+  },
+  "passed": true,
+  "processes_run": [
+   1,
+   4
+  ]
+ },
+ "direct_estimates_L0": {
+  "np1": {
+   "estimated_factor_entries": 1421355887,
+   "estimated_flops": 5779587798903.0,
+   "estimated_MB_in_core_max_process": 18847,
+   "estimated_MB_in_core_all_processes": 18847,
+   "estimated_MB_out_of_core_max_process": 2623,
+   "estimated_MB_out_of_core_all_processes": 2623
+  },
+  "np4": {
+   "estimated_factor_entries": 1428322706,
+   "estimated_flops": 5674437125706.0,
+   "estimated_MB_in_core_max_process": 6244,
+   "estimated_MB_in_core_all_processes": 22139,
+   "estimated_MB_out_of_core_max_process": 2020,
+   "estimated_MB_out_of_core_all_processes": 7638
+  }
+ },
+ "head_crosscheck": {
+  "mesh": "T6 trial mesh of the same reference surface: 6 mm surface, tetrahedra up to 8 mm",
+  "dofs": 306090,
+  "processes": 4,
+  "mumps": {
+   "analysis_s": 1.5,
+   "estimated_factor_entries": 204160129,
+   "estimated_MB_in_core_max_process": 920,
+   "estimated_MB_in_core_all_processes": 3197,
+   "estimated_MB_out_of_core_max_process": 376,
+   "estimated_MB_out_of_core_all_processes": 1330,
+   "estimated_flops": 321410039247.0,
+   "workspace_relaxation_percent": 50,
+   "ordering": "METIS, sequential analysis",
+   "out_of_core": false,
+   "factorisation_s": 12.9,
+   "factor_entries": 194615442,
+   "MB_in_core_max_process": 928,
+   "MB_in_core_all_processes": 3219
+  },
+  "cases": {
+   "stud_1kN_each": {
+    "peak_von_mises_per_unit": 6.6872,
+    "largest_von_mises_difference_over_peak": 6.95e-09,
+    "gamg_iterations": 101,
+    "gamg_relative_residual": 8.96e-11
+   },
+   "gas_1MPa": {
+    "peak_von_mises_per_unit": 32.5779,
+    "largest_von_mises_difference_over_peak": 8.55e-10,
+    "gamg_iterations": 101,
+    "gamg_relative_residual": 9.87e-11
+   },
+   "guide_fit_inlet_1MPa": {
+    "peak_von_mises_per_unit": 5.3268,
+    "largest_von_mises_difference_over_peak": 5.34e-10,
+    "gamg_iterations": 98,
+    "gamg_relative_residual": 9.26e-11
+   },
+   "guide_fit_exhaust_1MPa": {
+    "peak_von_mises_per_unit": 8.5572,
+    "largest_von_mises_difference_over_peak": 2.51e-09,
+    "gamg_iterations": 103,
+    "gamg_relative_residual": 8.52e-11
+   },
+   "thermal_k132": {
+    "peak_von_mises_per_unit": 191.8985,
+    "largest_von_mises_difference_over_peak": 2.34e-08,
+    "gamg_iterations": 99,
+    "gamg_relative_residual": 8.72e-11
+   },
+   "thermal_k150": {
+    "peak_von_mises_per_unit": 181.1616,
+    "largest_von_mises_difference_over_peak": 2.53e-08,
+    "gamg_iterations": 99,
+    "gamg_relative_residual": 8.91e-11
+   },
+   "thermal_k155": {
+    "peak_von_mises_per_unit": 178.4781,
+    "largest_von_mises_difference_over_peak": 2.58e-08,
+    "gamg_iterations": 99,
+    "gamg_relative_residual": 8.95e-11
+   },
+   "thermal_k160": {
+    "peak_von_mises_per_unit": 175.9084,
+    "largest_von_mises_difference_over_peak": 2.63e-08,
+    "gamg_iterations": 99,
+    "gamg_relative_residual": 9e-11
+   },
+   "thermal_k95": {
+    "peak_von_mises_per_unit": 221.3126,
+    "largest_von_mises_difference_over_peak": 3.42e-08,
+    "gamg_iterations": 99,
+    "gamg_relative_residual": 8.3e-11
+   }
+  },
+  "largest_difference_over_peak": 3.42e-08,
+  "limit": 1e-06,
+  "passed": true
+ },
+ "direct_out_of_core_L0_stopped": {
+  "what": "MUMPS Cholesky of L0 out of core (ICNTL(22)=1) on 2 processes, stopped by hand (SIGTERM) during the factorisation",
+  "from": [
+   "logs/ooc-direct-L0-np2-stopped.log",
+   "logs/L0-ooc-stopped-progress.txt"
+  ],
+  "analysis": {
+   "analysis_s": 8.6,
+   "estimated_factor_entries": 1449510989,
+   "estimated_MB_in_core_max_process": 10412,
+   "estimated_MB_in_core_all_processes": 20444,
+   "estimated_MB_out_of_core_max_process": 2759,
+   "estimated_MB_out_of_core_all_processes": 5235,
+   "workspace_relaxation_percent": 50,
+   "ordering": "METIS, sequential analysis"
+  },
+  "wall_s_at_stop": 10091.08,
+  "factor_bytes_written_at_stop": 6234742624,
+  "factor_bytes_expected": 11596087912,
+  "share_written": 0.538
+ },
+ "why_not_direct": "the MUMPS Cholesky of L0 needs 1.42e+09 factor entries and 5.8e+12 flops: 18.8 GB in core on 1 process and 22.1 GB on 4, above the 12 GB cap of this host. Out of core on 2 processes (5.2 GB in memory) it was stopped after 10,091 s with 54 % of its 11.6 GB of factors written: disk-bound on this host, and L1 and L2 are larger",
+ "levels": [
+  {
+   "name": "L0",
+   "surface_size_mm": 3.5,
+   "zones": {
+    "spheres": 0,
+    "sizes_mm": []
+   },
+   "self_intersection_repairs": 0,
+   "surface_faces": 51248,
+   "vertices": 53118,
+   "tets": 249371,
+   "dofs": 1143711,
+   "minSICN_p1": 0.3665,
+   "volume_mm3": 1081952.6,
+   "processes": 4,
+   "mumps": null,
+   "solve_wall_s": 470.7,
+   "memory": {
+    "max_rss_MB_per_process": [
+     1542.2,
+     1419.7,
+     1389.9,
+     1447.2
+    ],
+    "max_rss_MB_sum": 5799.1,
+    "cgroup_peak_MB": 5357.5
+   },
+   "largest_relative_residual": 9.699866547733186e-11,
+   "unit_npz_sha256": "b2b70ca63c64f982fbbea060f9fc1da0c286dac3608ca3b9e28a850d8307cd18",
+   "level_npz_sha256": "1c0b2faed2f633773ec34598a067891043446c2b2ac5159bd8d65713242c5136",
+   "net_applied_force_N": {
+    "stud_1kN_each": [
+     3.81,
+     34.39,
+     -3959.76
+    ],
+    "gas_1MPa": [
+     451.13,
+     -267.44,
+     6341.13
+    ],
+    "guide_fit_inlet_1MPa": [
+     -27.17,
+     64.85,
+     39.45
+    ],
+    "guide_fit_exhaust_1MPa": [
+     20.68,
+     56.47,
+     -31.28
+    ],
+    "thermal_k132": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k150": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k155": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k160": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k95": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "L1",
+   "surface_size_mm": 3.5,
+   "zones": {
+    "spheres": 7,
+    "sizes_mm": [
+     1.75
+    ]
+   },
+   "self_intersection_repairs": 0,
+   "surface_faces": 54752,
+   "vertices": 57676,
+   "tets": 271645,
+   "dofs": 1243137,
+   "minSICN_p1": 0.3532,
+   "volume_mm3": 1081966.1,
+   "processes": 4,
+   "mumps": null,
+   "solve_wall_s": 914.0,
+   "memory": {
+    "max_rss_MB_per_process": [
+     1707.1,
+     1563.2,
+     1542.1,
+     1595.2
+    ],
+    "max_rss_MB_sum": 6407.7,
+    "cgroup_peak_MB": 5963.6
+   },
+   "largest_relative_residual": 9.958875180084102e-11,
+   "unit_npz_sha256": "a5308942677a73ca3a4b932eb62f9c70d817919c4d7d1981198d57ba4b57cbb4",
+   "level_npz_sha256": "a008175848645c39173634dba52997b5e14847ae19c2af0154abd9925e6303fe",
+   "net_applied_force_N": {
+    "stud_1kN_each": [
+     -2.89,
+     41.0,
+     -3960.53
+    ],
+    "gas_1MPa": [
+     416.59,
+     -245.3,
+     6313.91
+    ],
+    "guide_fit_inlet_1MPa": [
+     -26.98,
+     64.79,
+     37.84
+    ],
+    "guide_fit_exhaust_1MPa": [
+     13.44,
+     57.64,
+     -32.82
+    ],
+    "thermal_k132": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k150": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k155": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k160": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k95": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "L2",
+   "surface_size_mm": 3.5,
+   "zones": {
+    "spheres": 14,
+    "sizes_mm": [
+     0.875,
+     1.75
+    ]
+   },
+   "self_intersection_repairs": 0,
+   "surface_faces": 57498,
+   "vertices": 61726,
+   "tets": 292118,
+   "dofs": 1332975,
+   "minSICN_p1": 0.3544,
+   "volume_mm3": 1081946.4,
+   "processes": 4,
+   "mumps": null,
+   "solve_wall_s": 2152.4,
+   "memory": {
+    "max_rss_MB_per_process": [
+     1850.9,
+     1728.5,
+     1692.1,
+     1722.2
+    ],
+    "max_rss_MB_sum": 6993.7,
+    "cgroup_peak_MB": 6551.1
+   },
+   "largest_relative_residual": 9.813295350923934e-11,
+   "unit_npz_sha256": "794132e3e9a8515b07580a1958c221fecd14a53e1862c23238e201afc0a96780",
+   "level_npz_sha256": "0e8db99d6109a7d99212c996a228bfa2036403167bbc21b2868c98912c0b012f",
+   "net_applied_force_N": {
+    "stud_1kN_each": [
+     11.0,
+     25.66,
+     -3964.2
+    ],
+    "gas_1MPa": [
+     456.59,
+     -257.11,
+     6301.6
+    ],
+    "guide_fit_inlet_1MPa": [
+     -25.35,
+     60.03,
+     34.45
+    ],
+    "guide_fit_exhaust_1MPa": [
+     18.45,
+     57.71,
+     -32.97
+    ],
+    "thermal_k132": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k150": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k155": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k160": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thermal_k95": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ],
+ "zones": {
+  "count": 5,
+  "studied_locations": 7,
+  "spheres_about_each_location": [
+   {
+    "radius_mm": 12.0,
+    "size_mm": 1.75
+   },
+   {
+    "radius_mm": 6.0,
+    "size_mm": 0.875
+   }
+  ],
+  "hold_exclusion_mm": 5.0,
+  "hold_exclusion_why": "the two point holds carry the in-plane resultant of each load case (net_applied_force_N) as a point force, a singularity of the model; vertices within this distance are left out of the peak search (code of 2026-11-22, before any result)"
+ },
+ "numbered_locations": [
+  {
+   "number": 1,
+   "vertex_L0": 1249,
+   "location_mm": [
+    38.28,
+    -34.62,
+    2.3
+   ],
+   "cases": [
+    "cold"
+   ]
+  },
+  {
+   "number": 2,
+   "vertex_L0": 39056,
+   "location_mm": [
+    -49.9,
+    39.57,
+    36.85
+   ],
+   "cases": [
+    "cold"
+   ]
+  },
+  {
+   "number": 3,
+   "vertex_L0": 39066,
+   "location_mm": [
+    -41.25,
+    51.82,
+    35.6
+   ],
+   "cases": [
+    "cold"
+   ]
+  },
+  {
+   "number": 4,
+   "vertex_L0": 2032,
+   "location_mm": [
+    34.38,
+    -36.12,
+    2.67
+   ],
+   "cases": [
+    "hot:alsi10mg-stress-relieved",
+    "hot:alsi10mg-t6",
+    "hot:alsi7mg-t6",
+    "hot:al-mg-sc-aged",
+    "hot:cp1-heat-treated",
+    "hot:al5x1-heat-treated",
+    "hot:a205-t7"
+   ]
+  },
+  {
+   "number": 5,
+   "vertex_L0": 1692,
+   "location_mm": [
+    40.18,
+    20.3,
+    2.21
+   ],
+   "cases": [
+    "hot:alsi10mg-stress-relieved",
+    "hot:alsi10mg-t6",
+    "hot:alsi7mg-t6",
+    "hot:al-mg-sc-aged",
+    "hot:cp1-heat-treated",
+    "hot:al5x1-heat-treated",
+    "hot:a205-t7"
+   ]
+  },
+  {
+   "number": 6,
+   "vertex_L0": 1769,
+   "location_mm": [
+    33.6,
+    42.63,
+    2.49
+   ],
+   "cases": [
+    "hot:alsi10mg-stress-relieved",
+    "hot:cp1-heat-treated"
+   ]
+  },
+  {
+   "number": 7,
+   "vertex_L0": 1757,
+   "location_mm": [
+    23.71,
+    40.21,
+    2.61
+   ],
+   "cases": [
+    "hot:alsi10mg-t6",
+    "hot:alsi7mg-t6",
+    "hot:al-mg-sc-aged",
+    "hot:al5x1-heat-treated",
+    "hot:a205-t7"
+   ]
+  }
+ ],
+ "status_count": {
+  "converged": 2,
+  "not_converged": 10,
+  "diverging": 12
+ },
+ "zones_match_the_meshed_spheres": {
+  "L1": true,
+  "L2": true
+ },
+ "cases": {
+  "cold_assembly": [
+   {
+    "location_mm": [
+     38.28,
+     -34.62,
+     2.3
+    ],
+    "peak_MPa": [
+     122.07,
+     108.85,
+     111.6
+    ],
+    "vertex_on_L2": 2134,
+    "peak_at_mm_L2": [
+     37.15,
+     -33.1,
+     2.56
+    ],
+    "status": "converged",
+    "d01_MPa": -13.21,
+    "d12_MPa": 2.75,
+    "log_log_slope": 0.036,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.475,
+      "tets": 38,
+      "tet_quality_min": 0.1152
+     },
+     {
+      "surface_edge_mm_median": 1.572,
+      "tets": 96,
+      "tet_quality_min": 0.2346
+     },
+     {
+      "surface_edge_mm_median": 0.907,
+      "tets": 401,
+      "tet_quality_min": 0.3358
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     -49.9,
+     39.57,
+     36.85
+    ],
+    "peak_MPa": [
+     109.47,
+     104.89,
+     111.25
+    ],
+    "vertex_on_L2": 42693,
+    "peak_at_mm_L2": [
+     -50.52,
+     39.09,
+     37.2
+    ],
+    "status": "not_converged",
+    "d01_MPa": -4.58,
+    "d12_MPa": 6.35,
+    "log_log_slope": 0.085,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 1.725,
+      "tets": 143,
+      "tet_quality_min": 0.2739
+     },
+     {
+      "surface_edge_mm_median": 1.602,
+      "tets": 203,
+      "tet_quality_min": 0.3206
+     },
+     {
+      "surface_edge_mm_median": 0.927,
+      "tets": 601,
+      "tet_quality_min": 0.3317
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     -41.25,
+     51.82,
+     35.6
+    ],
+    "peak_MPa": [
+     98.03,
+     112.15,
+     111.12
+    ],
+    "vertex_on_L2": 34882,
+    "peak_at_mm_L2": [
+     -40.82,
+     49.56,
+     36.24
+    ],
+    "status": "converged",
+    "d01_MPa": 14.11,
+    "d12_MPa": -1.02,
+    "log_log_slope": -0.013,
+    "rising": false,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.218,
+      "tets": 95,
+      "tet_quality_min": 0.3126
+     },
+     {
+      "surface_edge_mm_median": 1.77,
+      "tets": 237,
+      "tet_quality_min": 0.2343
+     },
+     {
+      "surface_edge_mm_median": 0.953,
+      "tets": 824,
+      "tet_quality_min": 0.3008
+     }
+    ],
+    "quoted": true
+   }
+  ],
+  "hot_firing:alsi10mg-stress-relieved": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     446.71,
+     202.34,
+     380.06
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -244.37,
+    "d12_MPa": 177.72,
+    "log_log_slope": 0.909,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     213.39,
+     219.29,
+     318.22
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 5.9,
+    "d12_MPa": 98.93,
+    "log_log_slope": 0.537,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     33.6,
+     42.63,
+     2.49
+    ],
+    "peak_MPa": [
+     208.19,
+     346.32,
+     291.59
+    ],
+    "vertex_on_L2": 2714,
+    "peak_at_mm_L2": [
+     33.98,
+     43.61,
+     2.52
+    ],
+    "status": "not_converged",
+    "d01_MPa": 138.13,
+    "d12_MPa": -54.73,
+    "log_log_slope": -0.248,
+    "rising": false,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.015,
+      "tets": 57,
+      "tet_quality_min": 0.2408
+     },
+     {
+      "surface_edge_mm_median": 1.605,
+      "tets": 69,
+      "tet_quality_min": 0.2868
+     },
+     {
+      "surface_edge_mm_median": 0.903,
+      "tets": 390,
+      "tet_quality_min": 0.3055
+     }
+    ],
+    "quoted": true
+   }
+  ],
+  "hot_firing:alsi10mg-t6": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     449.14,
+     205.3,
+     383.84
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -243.84,
+    "d12_MPa": 178.54,
+    "log_log_slope": 0.903,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     218.76,
+     224.54,
+     326.13
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 5.78,
+    "d12_MPa": 101.6,
+    "log_log_slope": 0.539,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     23.71,
+     40.21,
+     2.61
+    ],
+    "peak_MPa": [
+     212.68,
+     278.24,
+     387.65
+    ],
+    "vertex_on_L2": 2673,
+    "peak_at_mm_L2": [
+     22.32,
+     41.67,
+     2.36
+    ],
+    "status": "diverging",
+    "d01_MPa": 65.57,
+    "d12_MPa": 109.4,
+    "log_log_slope": 0.478,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.474,
+      "tets": 21,
+      "tet_quality_min": 0.4194
+     },
+     {
+      "surface_edge_mm_median": 1.812,
+      "tets": 73,
+      "tet_quality_min": 0.445
+     },
+     {
+      "surface_edge_mm_median": 0.919,
+      "tets": 449,
+      "tet_quality_min": 0.3003
+     }
+    ],
+    "quoted": false
+   }
+  ],
+  "hot_firing:alsi7mg-t6": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     451.32,
+     208.24,
+     387.48
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -243.09,
+    "d12_MPa": 179.24,
+    "log_log_slope": 0.896,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     224.15,
+     229.8,
+     334.08
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 5.65,
+    "d12_MPa": 104.28,
+    "log_log_slope": 0.54,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     23.71,
+     40.21,
+     2.61
+    ],
+    "peak_MPa": [
+     218.72,
+     286.63,
+     398.12
+    ],
+    "vertex_on_L2": 2673,
+    "peak_at_mm_L2": [
+     22.32,
+     41.67,
+     2.36
+    ],
+    "status": "diverging",
+    "d01_MPa": 67.92,
+    "d12_MPa": 111.48,
+    "log_log_slope": 0.474,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.474,
+      "tets": 21,
+      "tet_quality_min": 0.4194
+     },
+     {
+      "surface_edge_mm_median": 1.812,
+      "tets": 73,
+      "tet_quality_min": 0.445
+     },
+     {
+      "surface_edge_mm_median": 0.919,
+      "tets": 449,
+      "tet_quality_min": 0.3003
+     }
+    ],
+    "quoted": false
+   }
+  ],
+  "hot_firing:al-mg-sc-aged": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     464.89,
+     243.43,
+     424.32
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -221.47,
+    "d12_MPa": 180.9,
+    "log_log_slope": 0.802,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     23.71,
+     40.21,
+     2.61
+    ],
+    "peak_MPa": [
+     298.31,
+     398.08,
+     534.1
+    ],
+    "vertex_on_L2": 2673,
+    "peak_at_mm_L2": [
+     22.32,
+     41.67,
+     2.36
+    ],
+    "status": "diverging",
+    "d01_MPa": 99.77,
+    "d12_MPa": 136.02,
+    "log_log_slope": 0.424,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.474,
+      "tets": 21,
+      "tet_quality_min": 0.4194
+     },
+     {
+      "surface_edge_mm_median": 1.812,
+      "tets": 73,
+      "tet_quality_min": 0.445
+     },
+     {
+      "surface_edge_mm_median": 0.919,
+      "tets": 449,
+      "tet_quality_min": 0.3003
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     291.56,
+     295.3,
+     432.83
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 3.74,
+    "d12_MPa": 137.52,
+    "log_log_slope": 0.552,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   }
+  ],
+  "hot_firing:cp1-heat-treated": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     408.57,
+     185.23,
+     347.33
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -223.34,
+    "d12_MPa": 162.09,
+    "log_log_slope": 0.907,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     33.6,
+     42.63,
+     2.49
+    ],
+    "peak_MPa": [
+     190.9,
+     315.08,
+     265.22
+    ],
+    "vertex_on_L2": 2714,
+    "peak_at_mm_L2": [
+     33.98,
+     43.61,
+     2.52
+    ],
+    "status": "not_converged",
+    "d01_MPa": 124.19,
+    "d12_MPa": -49.86,
+    "log_log_slope": -0.249,
+    "rising": false,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.015,
+      "tets": 57,
+      "tet_quality_min": 0.2408
+     },
+     {
+      "surface_edge_mm_median": 1.605,
+      "tets": 69,
+      "tet_quality_min": 0.2868
+     },
+     {
+      "surface_edge_mm_median": 0.903,
+      "tets": 390,
+      "tet_quality_min": 0.3055
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     190.3,
+     196.04,
+     283.77
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 5.74,
+    "d12_MPa": 87.73,
+    "log_log_slope": 0.534,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   }
+  ],
+  "hot_firing:al5x1-heat-treated": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     450.35,
+     215.5,
+     393.47
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -234.85,
+    "d12_MPa": 177.97,
+    "log_log_slope": 0.869,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     239.4,
+     244.52,
+     356.41
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 5.13,
+    "d12_MPa": 111.89,
+    "log_log_slope": 0.544,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     23.71,
+     40.21,
+     2.61
+    ],
+    "peak_MPa": [
+     237.22,
+     312.88,
+     429.81
+    ],
+    "vertex_on_L2": 2673,
+    "peak_at_mm_L2": [
+     22.32,
+     41.67,
+     2.36
+    ],
+    "status": "diverging",
+    "d01_MPa": 75.67,
+    "d12_MPa": 116.93,
+    "log_log_slope": 0.458,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.474,
+      "tets": 21,
+      "tet_quality_min": 0.4194
+     },
+     {
+      "surface_edge_mm_median": 1.812,
+      "tets": 73,
+      "tet_quality_min": 0.445
+     },
+     {
+      "surface_edge_mm_median": 0.919,
+      "tets": 449,
+      "tet_quality_min": 0.3003
+     }
+    ],
+    "quoted": false
+   }
+  ],
+  "hot_firing:a205-t7": [
+   {
+    "location_mm": [
+     34.38,
+     -36.12,
+     2.67
+    ],
+    "peak_MPa": [
+     537.61,
+     281.29,
+     491.34
+    ],
+    "vertex_on_L2": 3083,
+    "peak_at_mm_L2": [
+     34.88,
+     -36.62,
+     2.99
+    ],
+    "status": "not_converged",
+    "d01_MPa": -256.32,
+    "d12_MPa": 210.05,
+    "log_log_slope": 0.805,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.298,
+      "tets": 42,
+      "tet_quality_min": 0.0393
+     },
+     {
+      "surface_edge_mm_median": 1.739,
+      "tets": 94,
+      "tet_quality_min": 0.2689
+     },
+     {
+      "surface_edge_mm_median": 0.901,
+      "tets": 389,
+      "tet_quality_min": 0.3138
+     }
+    ],
+    "quoted": true
+   },
+   {
+    "location_mm": [
+     23.71,
+     40.21,
+     2.61
+    ],
+    "peak_MPa": [
+     351.19,
+     467.55,
+     627.07
+    ],
+    "vertex_on_L2": 2673,
+    "peak_at_mm_L2": [
+     22.32,
+     41.67,
+     2.36
+    ],
+    "status": "diverging",
+    "d01_MPa": 116.36,
+    "d12_MPa": 159.52,
+    "log_log_slope": 0.424,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 2.474,
+      "tets": 21,
+      "tet_quality_min": 0.4194
+     },
+     {
+      "surface_edge_mm_median": 1.812,
+      "tets": 73,
+      "tet_quality_min": 0.445
+     },
+     {
+      "surface_edge_mm_median": 0.919,
+      "tets": 449,
+      "tet_quality_min": 0.3003
+     }
+    ],
+    "quoted": false
+   },
+   {
+    "location_mm": [
+     40.18,
+     20.3,
+     2.21
+    ],
+    "peak_MPa": [
+     346.64,
+     350.3,
+     514.64
+    ],
+    "vertex_on_L2": 2426,
+    "peak_at_mm_L2": [
+     41.77,
+     19.58,
+     2.13
+    ],
+    "status": "diverging",
+    "d01_MPa": 3.65,
+    "d12_MPa": 164.35,
+    "log_log_slope": 0.555,
+    "rising": true,
+    "mesh_within_3_mm": [
+     {
+      "surface_edge_mm_median": 3.028,
+      "tets": 28,
+      "tet_quality_min": 0.4701
+     },
+     {
+      "surface_edge_mm_median": 1.741,
+      "tets": 71,
+      "tet_quality_min": 0.4461
+     },
+     {
+      "surface_edge_mm_median": 0.93,
+      "tets": 431,
+      "tet_quality_min": 0.3353
+     }
+    ],
+    "quoted": false
+   }
+  ]
+ },
+ "candidates": {
+  "alsi10mg-stress-relieved": {
+   "alloy": "AlSi10Mg",
+   "condition": "stress relieved 350 degC 2 h (Lehmhus 2022)",
+   "field_conductivity_W_per_mK": 160.0,
+   "modulus_GPa": {
+    "value": 71.86,
+    "quality": "Q1",
+    "source": "lehmhus2022, Table A2, 0 degree, as-built surface, room temperature"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "Q2",
+    "source": "yang2018_jmr: 'CTE value between room temperature and 350 degC is 23.5 ppm/degC' (as built, after the first heating cycle)"
+   },
+   "thermal_scale_to_unit_case": 2.4124,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 1.487,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 1.492,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 1.493,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 291.6,
+     "status": "not_converged",
+     "von_mises_MPa": 380.06,
+     "yield_at_T_MPa": 112.1,
+     "yield_quality": "Q1",
+     "margin": 0.295,
+     "computable": true,
+     "bound": "at most",
+     "elastic_stress_above_hot_yield": true
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 340.5,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": 87.5,
+     "yield_quality": "Q1",
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      33.6,
+      42.63,
+      2.49
+     ],
+     "temperature_C": 308.5,
+     "status": "not_converged",
+     "von_mises_MPa": 291.59,
+     "yield_at_T_MPa": 103.6,
+     "yield_quality": "Q1",
+     "margin": 0.355,
+     "computable": true,
+     "bound": null,
+     "elastic_stress_above_hot_yield": true
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 291.6,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 343.42,
+     "fatigue_amplitude_at_T_MPa": 47.1,
+     "tensile_at_T_MPa": 136.1,
+     "goodman_factor": 0.298,
+     "status": "computed",
+     "why_not_computed": null,
+     "bound": "at most",
+     "mean_above_hot_yield": true,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": {
+      "start_stop_range_MPa": 446.3,
+      "limit_MPa": 278.0,
+      "elastic_shakedown_possible": false
+     }
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 340.5,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -375.66,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": 104.7,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      33.6,
+      42.63,
+      2.49
+     ],
+     "temperature_C": 308.5,
+     "amplitude_MPa": 22.91,
+     "mean_MPa": 268.86,
+     "fatigue_amplitude_at_T_MPa": 42.2,
+     "tensile_at_T_MPa": 125.2,
+     "goodman_factor": 0.372,
+     "status": "computed",
+     "why_not_computed": null,
+     "bound": null,
+     "mean_above_hot_yield": true,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": {
+      "start_stop_range_MPa": 346.1,
+      "limit_MPa": 269.5,
+      "elastic_shakedown_possible": false
+     }
+    }
+   ],
+   "peak_field_C": 367.23,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "alsi10mg-t6": {
+   "alloy": "AlSi10Mg",
+   "condition": "EOS T6 (530 degC 30 min, water quench, 165 degC 6 h)",
+   "field_conductivity_W_per_mK": 155.0,
+   "modulus_GPa": {
+    "value": 71.86,
+    "quality": "Q2",
+    "source": "lehmhus2022 (stress relieved); the EOS T6 sheet gives none"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "Q2",
+    "source": "yang2018_jmr (as built)"
+   },
+   "thermal_scale_to_unit_case": 2.4124,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 2.24,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 2.247,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 2.25,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 292.2,
+     "status": "not_converged",
+     "von_mises_MPa": 383.84,
+     "yield_at_T_MPa": 111.7,
+     "yield_quality": "Q2",
+     "margin": 0.291,
+     "computable": true,
+     "bound": "at most",
+     "elastic_stress_above_hot_yield": true
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 341.8,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": 86.9,
+     "yield_quality": "Q2",
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 323.6,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": 96.0,
+     "yield_quality": "Q2",
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 292.2,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 347.15,
+     "fatigue_amplitude_at_T_MPa": 46.9,
+     "tensile_at_T_MPa": 135.7,
+     "goodman_factor": 0.295,
+     "status": "computed",
+     "why_not_computed": null,
+     "bound": "at most",
+     "mean_above_hot_yield": true,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": {
+      "start_stop_range_MPa": 450.0,
+      "limit_MPa": 361.7,
+      "elastic_shakedown_possible": false
+     }
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 341.8,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -383.58,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": 103.9,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 323.6,
+     "amplitude_MPa": 54.12,
+     "mean_MPa": -441.5,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": 115.6,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": {
+      "20": 2000000,
+      "200": 2000000,
+      "350": 10000000
+     },
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 369.54,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "alsi7mg-t6": {
+   "alloy": "AlSi7Mg (EOS AlF357)",
+   "condition": "T6-like (540 degC 30 min, quench, 165 degC 6 h)",
+   "field_conductivity_W_per_mK": 150.0,
+   "modulus_GPa": {
+    "value": 71.8,
+    "quality": "Q1",
+    "source": "velo3d_f357, solution and aged, average (seller declaration)"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "hypothesis",
+    "hypothesis": "H25-elastic-screen",
+    "source": "none published in the sheets read; the AlSi10Mg value"
+   },
+   "thermal_scale_to_unit_case": 2.4104,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 2.375,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 2.382,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 2.385,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 292.9,
+     "status": "not_converged",
+     "von_mises_MPa": 387.48,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 343.1,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 324.6,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 292.9,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 350.74,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "no fatigue strength of LPBF AlSi7Mg at temperature in a source that could be opened",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 343.1,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -391.52,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 324.6,
+     "amplitude_MPa": 54.12,
+     "mean_MPa": -451.97,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 371.96,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "al-mg-sc-aged": {
+   "alloy": "Al-Mg-Sc (Scalmalloy class)",
+   "condition": "direct aged 325 degC 4 h",
+   "field_conductivity_W_per_mK": 95.0,
+   "modulus_GPa": {
+    "value": 68.0,
+    "quality": "Q1",
+    "source": "colibrium-m2s5-almgsc-revB, DA, vertical, room temperature"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "Q1",
+    "source": "3dsystems-scalmalloy-2022, 20 to 100 degC (seller declaration)"
+   },
+   "thermal_scale_to_unit_case": 2.2829,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 4.167,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 4.18,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 4.185,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 301.4,
+     "status": "not_converged",
+     "von_mises_MPa": 424.32,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 337.3,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 361.1,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 301.4,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 387.06,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "fatigue of LPBF Al-Mg-Sc found at room temperature only (95 to 125 MPa maximum stress at R = 0.1, 1e7)",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 337.3,
+     "amplitude_MPa": 54.12,
+     "mean_MPa": -587.97,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 361.1,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -490.19,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 408.07,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "cp1-heat-treated": {
+   "alloy": "Aheadd CP1 (Al-Fe-Zr)",
+   "condition": "heat treated 4 h at 400 degC",
+   "field_conductivity_W_per_mK": 160.0,
+   "modulus_GPa": {
+    "value": 70.0,
+    "quality": "hypothesis",
+    "hypothesis": "H25-elastic-screen",
+    "source": "no modulus published in the CP1 sheets read"
+   },
+   "expansion_per_K": {
+    "value": 2.2e-05,
+    "quality": "Q1",
+    "source": "eos-pds-cp1-m290-60um, 25 to 300 degC (condition not stated on the sheet)"
+   },
+   "thermal_scale_to_unit_case": 2.2,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 2.688,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 2.697,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 2.7,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 291.6,
+     "status": "not_converged",
+     "von_mises_MPa": 347.33,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      33.6,
+      42.63,
+      2.49
+     ],
+     "temperature_C": 308.5,
+     "status": "not_converged",
+     "von_mises_MPa": 265.22,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 340.5,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 291.6,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 310.67,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "no fatigue data of CP1 found",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      33.6,
+      42.63,
+      2.49
+     ],
+     "temperature_C": 308.5,
+     "amplitude_MPa": 22.91,
+     "mean_MPa": 242.5,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "no fatigue data of CP1 found",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 340.5,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -341.21,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 367.23,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "al5x1-heat-treated": {
+   "alloy": "EOS Al5X1",
+   "condition": "direct aged 6 h at 400 degC",
+   "field_conductivity_W_per_mK": 132.0,
+   "modulus_GPa": {
+    "value": 70.0,
+    "quality": "Q1",
+    "source": "eos-pds-al5x1-m290-40um, vertical"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "hypothesis",
+    "hypothesis": "H25-elastic-screen",
+    "source": "none published in the sheet read; the AlSi10Mg value"
+   },
+   "thermal_scale_to_unit_case": 2.35,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 3.405,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 3.416,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 3.42,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 295.4,
+     "status": "not_converged",
+     "von_mises_MPa": 393.47,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 348.4,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 328.4,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 295.4,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 356.56,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "no fatigue data of Al5X1 found",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 348.4,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -413.83,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 328.4,
+     "amplitude_MPa": 54.12,
+     "mean_MPa": -483.68,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 381.63,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  },
+  "a205-t7": {
+   "alloy": "A20X / A205 (Al-Cu-Ag-TiB2)",
+   "condition": "T7",
+   "field_conductivity_W_per_mK": 95.0,
+   "modulus_GPa": {
+    "value": 79.0,
+    "quality": "Q1",
+    "source": "eckart-a205-tis-2020, room temperature, T7 column"
+   },
+   "expansion_per_K": {
+    "value": 2.35e-05,
+    "quality": "hypothesis",
+    "hypothesis": "H25-elastic-screen",
+    "source": "none published in the sheets read; the AlSi10Mg value"
+   },
+   "thermal_scale_to_unit_case": 2.6521,
+   "cold": [
+    {
+     "location_mm": [
+      38.28,
+      -34.62,
+      2.3
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.6,
+     "margin": 3.584,
+     "bound": null
+    },
+    {
+     "location_mm": [
+      -49.9,
+      39.57,
+      36.85
+     ],
+     "status": "not_converged",
+     "von_mises_MPa": 111.25,
+     "margin": 3.596,
+     "bound": "at most"
+    },
+    {
+     "location_mm": [
+      -41.25,
+      51.82,
+      35.6
+     ],
+     "status": "converged",
+     "von_mises_MPa": 111.12,
+     "margin": 3.6,
+     "bound": null
+    }
+   ],
+   "hot": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 301.4,
+     "status": "not_converged",
+     "von_mises_MPa": 491.34,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 337.3,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 361.1,
+     "status": "diverging",
+     "von_mises_MPa": null,
+     "yield_at_T_MPa": null,
+     "yield_quality": null,
+     "margin": null,
+     "computable": false,
+     "bound": null,
+     "elastic_stress_above_hot_yield": null
+    }
+   ],
+   "fatigue": [
+    {
+     "location_mm": [
+      34.38,
+      -36.12,
+      2.67
+     ],
+     "temperature_C": 301.4,
+     "amplitude_MPa": 39.07,
+     "mean_MPa": 454.09,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "fatigue of LPBF A20X found at room temperature only (abstract)",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      23.71,
+      40.21,
+      2.61
+     ],
+     "temperature_C": 337.3,
+     "amplitude_MPa": 54.12,
+     "mean_MPa": -680.95,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    },
+    {
+     "location_mm": [
+      40.18,
+      20.3,
+      2.21
+     ],
+     "temperature_C": 361.1,
+     "amplitude_MPa": 57.84,
+     "mean_MPa": -572.02,
+     "fatigue_amplitude_at_T_MPa": null,
+     "tensile_at_T_MPa": null,
+     "goodman_factor": null,
+     "status": "not_computable",
+     "why_not_computed": "singular corner: no stress is quoted there",
+     "bound": null,
+     "mean_above_hot_yield": null,
+     "run_out_cycles": null,
+     "start_stop": null
+    }
+   ],
+   "peak_field_C": 408.07,
+   "peak_field_C_from": "the regenerated field (its report reproduces the heat-path record)"
+  }
+ },
+ "support": {
+  "alsi10mg-stress-relieved": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3156,
+    "largest_tension_MPa": 218.75,
+    "net_normal_force_kN": -87.085,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3717,
+    "largest_tension_MPa": 266.26,
+    "net_normal_force_kN": -44.199,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "alsi10mg-t6": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3156,
+    "largest_tension_MPa": 221.41,
+    "net_normal_force_kN": -87.716,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3717,
+    "largest_tension_MPa": 269.04,
+    "net_normal_force_kN": -44.83,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "alsi7mg-t6": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.318,
+    "largest_tension_MPa": 223.94,
+    "net_normal_force_kN": -88.331,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3717,
+    "largest_tension_MPa": 271.71,
+    "net_normal_force_kN": -45.445,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "al-mg-sc-aged": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.332,
+    "largest_tension_MPa": 259.07,
+    "net_normal_force_kN": -94.897,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3881,
+    "largest_tension_MPa": 316.29,
+    "net_normal_force_kN": -52.011,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "cp1-heat-treated": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3051,
+    "largest_tension_MPa": 194.49,
+    "net_normal_force_kN": -82.646,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.372,
+    "largest_tension_MPa": 241.88,
+    "net_normal_force_kN": -39.76,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "al5x1-heat-treated": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3218,
+    "largest_tension_MPa": 227.61,
+    "net_normal_force_kN": -89.599,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3739,
+    "largest_tension_MPa": 275.9,
+    "net_normal_force_kN": -46.713,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "a205-t7": {
+   "hot_assembled": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.336,
+    "largest_tension_MPa": 313.91,
+    "net_normal_force_kN": -104.316,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   },
+   "hot_firing": {
+    "support_area_mm2": 1252.9,
+    "share_of_area_in_tension": 0.3881,
+    "largest_tension_MPa": 372.93,
+    "net_normal_force_kN": -61.43,
+    "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+   }
+  },
+  "cold_assembly": {
+   "support_area_mm2": 1252.9,
+   "share_of_area_in_tension": 0.0156,
+   "largest_tension_MPa": 4.41,
+   "net_normal_force_kN": -36.67,
+   "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+  },
+  "cold_load_check": {
+   "applied_normal_load_kN": -65.41,
+   "integrated_kN": -36.67,
+   "recovered_share": 0.561,
+   "reading": "the net normal forces of this block are not quoted as reactions; the share of area in tension is read as a sign pattern"
+  }
+ },
+ "sensitivity": {
+  "alsi10mg-stress-relieved": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 2.23,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 402.0,
+      "margin": 0.279
+     },
+     {
+      "von_mises_MPa": 309.5,
+      "margin": 0.335
+     }
+    ],
+    "hot_margin_min": 0.279,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3938,
+     "largest_tension_MPa": 286.67,
+     "net_normal_force_kN": -31.976,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 1.115,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 358.3,
+      "margin": 0.313
+     },
+     {
+      "von_mises_MPa": 273.9,
+      "margin": 0.378
+     }
+    ],
+    "hot_margin_min": 0.313,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3577,
+     "largest_tension_MPa": 245.85,
+     "net_normal_force_kN": -56.423,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 1.487,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 367.8,
+      "margin": 0.305
+     },
+     {
+      "von_mises_MPa": 284.0,
+      "margin": 0.365
+     }
+    ],
+    "hot_margin_min": 0.305,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3647,
+     "largest_tension_MPa": 257.82,
+     "net_normal_force_kN": -51.347,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 1.487,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 409.1,
+      "margin": 0.274
+     },
+     {
+      "von_mises_MPa": 309.4,
+      "margin": 0.335
+     }
+    ],
+    "hot_margin_min": 0.274,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3956,
+     "largest_tension_MPa": 286.1,
+     "net_normal_force_kN": -27.403,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 1.487,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 347.5,
+      "margin": 0.322
+     },
+     {
+      "von_mises_MPa": 265.2,
+      "margin": 0.39
+     }
+    ],
+    "hot_margin_min": 0.322,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3446,
+     "largest_tension_MPa": 235.65,
+     "net_normal_force_kN": -62.534,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 1.487,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 323.9,
+      "margin": 0.33
+     },
+     {
+      "von_mises_MPa": 246.3,
+      "margin": 0.415
+     }
+    ],
+    "hot_margin_min": 0.33,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3146,
+     "largest_tension_MPa": 205.25,
+     "net_normal_force_kN": -80.869,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 1.487,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 356.0,
+      "margin": 0.315
+     },
+     {
+      "von_mises_MPa": 272.0,
+      "margin": 0.381
+     }
+    ],
+    "hot_margin_min": 0.315,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3577,
+     "largest_tension_MPa": 243.67,
+     "net_normal_force_kN": -57.729,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "alsi10mg-t6": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 3.36,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 405.8,
+      "margin": 0.275
+     }
+    ],
+    "hot_margin_min": 0.275,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3938,
+     "largest_tension_MPa": 289.45,
+     "net_normal_force_kN": -32.607,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 1.68,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 362.1,
+      "margin": 0.309
+     }
+    ],
+    "hot_margin_min": 0.309,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3577,
+     "largest_tension_MPa": 248.63,
+     "net_normal_force_kN": -57.053,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.24,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 371.6,
+      "margin": 0.301
+     }
+    ],
+    "hot_margin_min": 0.301,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.365,
+     "largest_tension_MPa": 260.6,
+     "net_normal_force_kN": -51.978,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.24,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 412.9,
+      "margin": 0.271
+     }
+    ],
+    "hot_margin_min": 0.271,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3987,
+     "largest_tension_MPa": 288.88,
+     "net_normal_force_kN": -28.033,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.24,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 351.3,
+      "margin": 0.318
+     }
+    ],
+    "hot_margin_min": 0.318,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.348,
+     "largest_tension_MPa": 238.43,
+     "net_normal_force_kN": -63.165,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.24,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 330.6,
+      "margin": 0.322
+     }
+    ],
+    "hot_margin_min": 0.322,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3225,
+     "largest_tension_MPa": 207.91,
+     "net_normal_force_kN": -81.5,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.24,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 359.8,
+      "margin": 0.311
+     }
+    ],
+    "hot_margin_min": 0.311,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3562,
+     "largest_tension_MPa": 246.45,
+     "net_normal_force_kN": -58.359,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "alsi7mg-t6": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 3.562,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 409.4,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.394,
+     "largest_tension_MPa": 292.12,
+     "net_normal_force_kN": -33.222,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 1.781,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 365.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3586,
+     "largest_tension_MPa": 251.29,
+     "net_normal_force_kN": -57.668,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.375,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 375.2,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3667,
+     "largest_tension_MPa": 263.26,
+     "net_normal_force_kN": -52.593,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.375,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 416.5,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3989,
+     "largest_tension_MPa": 291.54,
+     "net_normal_force_kN": -28.648,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.375,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 355.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.348,
+     "largest_tension_MPa": 241.09,
+     "net_normal_force_kN": -63.78,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.375,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 337.4,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3259,
+     "largest_tension_MPa": 210.47,
+     "net_normal_force_kN": -82.115,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.375,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 363.4,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.355,
+     "largest_tension_MPa": 249.11,
+     "net_normal_force_kN": -58.974,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "al-mg-sc-aged": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 6.25,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 446.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.409,
+     "largest_tension_MPa": 352.01,
+     "net_normal_force_kN": -39.788,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 3.125,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 402.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3709,
+     "largest_tension_MPa": 283.03,
+     "net_normal_force_kN": -64.234,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 4.167,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 411.9,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3798,
+     "largest_tension_MPa": 304.07,
+     "net_normal_force_kN": -59.159,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 4.167,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 453.7,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.4103,
+     "largest_tension_MPa": 345.0,
+     "net_normal_force_kN": -35.214,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 4.167,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 392.2,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3581,
+     "largest_tension_MPa": 269.07,
+     "net_normal_force_kN": -70.346,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 4.167,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 427.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3391,
+     "largest_tension_MPa": 236.42,
+     "net_normal_force_kN": -88.681,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 4.167,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 400.6,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3677,
+     "largest_tension_MPa": 280.05,
+     "net_normal_force_kN": -65.54,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "cp1-heat-treated": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 4.032,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 369.2,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 283.1,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.395,
+     "largest_tension_MPa": 262.3,
+     "net_normal_force_kN": -27.537,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 2.016,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 325.6,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 247.6,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3577,
+     "largest_tension_MPa": 221.47,
+     "net_normal_force_kN": -51.983,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 335.0,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 257.6,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3616,
+     "largest_tension_MPa": 233.44,
+     "net_normal_force_kN": -46.907,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 376.4,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 283.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3987,
+     "largest_tension_MPa": 261.72,
+     "net_normal_force_kN": -22.963,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 314.8,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 239.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3442,
+     "largest_tension_MPa": 211.27,
+     "net_normal_force_kN": -58.095,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 300.8,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 223.9,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3086,
+     "largest_tension_MPa": 182.84,
+     "net_normal_force_kN": -76.43,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 323.3,
+      "margin": null
+     },
+     {
+      "von_mises_MPa": 245.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3551,
+     "largest_tension_MPa": 219.29,
+     "net_normal_force_kN": -53.289,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "al5x1-heat-treated": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 5.108,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 415.3,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3975,
+     "largest_tension_MPa": 296.31,
+     "net_normal_force_kN": -34.49,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 2.554,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 371.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.358,
+     "largest_tension_MPa": 255.49,
+     "net_normal_force_kN": -58.937,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.405,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 381.1,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3667,
+     "largest_tension_MPa": 267.46,
+     "net_normal_force_kN": -53.861,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.405,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 422.7,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.4011,
+     "largest_tension_MPa": 295.74,
+     "net_normal_force_kN": -29.916,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.405,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 361.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3517,
+     "largest_tension_MPa": 245.28,
+     "net_normal_force_kN": -65.048,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.405,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 358.3,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3292,
+     "largest_tension_MPa": 214.67,
+     "net_normal_force_kN": -83.383,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.405,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 369.5,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3571,
+     "largest_tension_MPa": 253.31,
+     "net_normal_force_kN": -60.243,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ],
+  "a205-t7": [
+   {
+    "value": "preload_kN",
+    "set_to": 11.0,
+    "cold_von_mises_MPa": [
+     74.4,
+     74.2,
+     74.1
+    ],
+    "cold_margin_min": 5.376,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 513.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.4047,
+     "largest_tension_MPa": 408.66,
+     "net_normal_force_kN": -49.207,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "preload_kN",
+    "set_to": 22.0,
+    "cold_von_mises_MPa": [
+     148.8,
+     148.3,
+     148.2
+    ],
+    "cold_margin_min": 2.688,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 469.8,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3712,
+     "largest_tension_MPa": 337.21,
+     "net_normal_force_kN": -73.653,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 10.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.584,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 478.9,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3838,
+     "largest_tension_MPa": 360.72,
+     "net_normal_force_kN": -68.578,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "peak_pressure_MPa",
+    "set_to": 16.7,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.584,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 520.7,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.4095,
+     "largest_tension_MPa": 401.64,
+     "net_normal_force_kN": -44.633,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 0.5,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.584,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 459.1,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3581,
+     "largest_tension_MPa": 322.97,
+     "net_normal_force_kN": -79.765,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "hot_force_factor",
+    "set_to": 1.0,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.584,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 486.0,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3469,
+     "largest_tension_MPa": 286.28,
+     "net_normal_force_kN": -98.1,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   },
+   {
+    "value": "gas_load_share",
+    "set_to": 0.3,
+    "cold_von_mises_MPa": [
+     111.6,
+     111.2,
+     111.1
+    ],
+    "cold_margin_min": 3.584,
+    "hot_firing": [
+     {
+      "von_mises_MPa": 467.5,
+      "margin": null
+     }
+    ],
+    "hot_margin_min": null,
+    "support_hot_firing": {
+     "support_area_mm2": 1252.9,
+     "share_of_area_in_tension": 0.3681,
+     "largest_tension_MPa": 333.56,
+     "net_normal_force_kN": -74.96,
+     "sign": "net force of the support on the head along the outward normal: negative = compression (the barrel pushes), positive = the support pulls"
+    }
+   }
+  ]
+ },
+ "near_point_holds_MPa_L0_L1_L2": {
+  "cold_assembly": [
+   55.57,
+   84.39,
+   86.27
+  ],
+  "hot_firing:alsi10mg-stress-relieved": [
+   604.28,
+   429.45,
+   865.79
+  ],
+  "hot_firing:alsi10mg-t6": [
+   603.72,
+   428.96,
+   866.6
+  ],
+  "hot_firing:alsi7mg-t6": [
+   603.18,
+   428.5,
+   867.44
+  ],
+  "hot_firing:al-mg-sc-aged": [
+   597.8,
+   430.06,
+   879.93
+  ],
+  "hot_firing:cp1-heat-treated": [
+   607.3,
+   432.86,
+   863.2
+  ],
+  "hot_firing:al5x1-heat-treated": [
+   601.87,
+   427.66,
+   870.17
+  ],
+  "hot_firing:a205-t7": [
+   592.93,
+   470.58,
+   888.23
+  ]
+ },
+ "guide_press_fit": {
+  "what": "a 1 MPa pressure on each guide bore is solved; the record gives the head stress per 0.01 mm of interference with the contact pressure of a bronze tube of the fitted bore and outside diameters in an infinite aluminium body (Lame), bronze modulus 110.3 GPa (C64200 datasheet, converted)",
+  "interference": null,
+  "blocker": "no published guide press fit for this head or for aluminium heads in a source that could be opened (a bulletin with figures returned 404; its numbers seen only in a search excerpt are not used)",
+  "closed_form_check": "a bore in an infinite body under pressure p carries von Mises sqrt(3) p = 1.732 p",
+  "inlet": {
+   "unit_case": [
+    {
+     "level": "L0",
+     "bore_vertices": 232,
+     "von_mises_per_MPa_median": 2.17,
+     "von_mises_per_MPa_p95": 5.083,
+     "von_mises_per_MPa_max": 7.856
+    },
+    {
+     "level": "L1",
+     "bore_vertices": 231,
+     "von_mises_per_MPa_median": 2.164,
+     "von_mises_per_MPa_p95": 5.086,
+     "von_mises_per_MPa_max": 7.805
+    },
+    {
+     "level": "L2",
+     "bore_vertices": 237,
+     "von_mises_per_MPa_median": 2.213,
+     "von_mises_per_MPa_p95": 4.92,
+     "von_mises_per_MPa_max": 8.509
+    }
+   ],
+   "by_candidate": {
+    "alsi10mg-stress-relieved": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 20.1,
+     "head_von_mises_MPa_per_0p01mm_median": 44.5,
+     "head_von_mises_MPa_per_0p01mm_p95": 98.9
+    },
+    "alsi10mg-t6": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 20.1,
+     "head_von_mises_MPa_per_0p01mm_median": 44.5,
+     "head_von_mises_MPa_per_0p01mm_p95": 98.9
+    },
+    "alsi7mg-t6": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 20.09,
+     "head_von_mises_MPa_per_0p01mm_median": 44.5,
+     "head_von_mises_MPa_per_0p01mm_p95": 98.8
+    },
+    "al-mg-sc-aged": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 19.57,
+     "head_von_mises_MPa_per_0p01mm_median": 43.3,
+     "head_von_mises_MPa_per_0p01mm_p95": 96.3
+    },
+    "cp1-heat-treated": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 19.85,
+     "head_von_mises_MPa_per_0p01mm_median": 43.9,
+     "head_von_mises_MPa_per_0p01mm_p95": 97.7
+    },
+    "al5x1-heat-treated": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 19.85,
+     "head_von_mises_MPa_per_0p01mm_median": 43.9,
+     "head_von_mises_MPa_per_0p01mm_p95": 97.7
+    },
+    "a205-t7": {
+     "bore_radius_mm": 4.254,
+     "outside_radius_mm": 6.437,
+     "pressure_MPa_per_0p01mm": 21.01,
+     "head_von_mises_MPa_per_0p01mm_median": 46.5,
+     "head_von_mises_MPa_per_0p01mm_p95": 103.4
+    }
+   }
+  },
+  "exhaust": {
+   "unit_case": [
+    {
+     "level": "L0",
+     "bore_vertices": 246,
+     "von_mises_per_MPa_median": 2.027,
+     "von_mises_per_MPa_p95": 5.835,
+     "von_mises_per_MPa_max": 8.846
+    },
+    {
+     "level": "L1",
+     "bore_vertices": 250,
+     "von_mises_per_MPa_median": 2.04,
+     "von_mises_per_MPa_p95": 6.15,
+     "von_mises_per_MPa_max": 10.161
+    },
+    {
+     "level": "L2",
+     "bore_vertices": 254,
+     "von_mises_per_MPa_median": 2.037,
+     "von_mises_per_MPa_p95": 6.33,
+     "von_mises_per_MPa_max": 8.728
+    }
+   ],
+   "by_candidate": {
+    "alsi10mg-stress-relieved": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 20.04,
+     "head_von_mises_MPa_per_0p01mm_median": 40.8,
+     "head_von_mises_MPa_per_0p01mm_p95": 126.9
+    },
+    "alsi10mg-t6": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 20.04,
+     "head_von_mises_MPa_per_0p01mm_median": 40.8,
+     "head_von_mises_MPa_per_0p01mm_p95": 126.9
+    },
+    "alsi7mg-t6": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 20.03,
+     "head_von_mises_MPa_per_0p01mm_median": 40.8,
+     "head_von_mises_MPa_per_0p01mm_p95": 126.8
+    },
+    "al-mg-sc-aged": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 19.51,
+     "head_von_mises_MPa_per_0p01mm_median": 39.7,
+     "head_von_mises_MPa_per_0p01mm_p95": 123.5
+    },
+    "cp1-heat-treated": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 19.79,
+     "head_von_mises_MPa_per_0p01mm_median": 40.3,
+     "head_von_mises_MPa_per_0p01mm_p95": 125.3
+    },
+    "al5x1-heat-treated": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 19.79,
+     "head_von_mises_MPa_per_0p01mm_median": 40.3,
+     "head_von_mises_MPa_per_0p01mm_p95": 125.3
+    },
+    "a205-t7": {
+     "bore_radius_mm": 4.274,
+     "outside_radius_mm": 6.509,
+     "pressure_MPa_per_0p01mm": 20.96,
+     "head_von_mises_MPa_per_0p01mm_median": 42.7,
+     "head_von_mises_MPa_per_0p01mm_p95": 132.7
+    }
+   }
+  }
+ },
+ "seat_insert_hot_check": {
+  "rule": "computed here, not solved: loss of diametral interference = (alpha_head - alpha_insert) x D x (T_seat - 20 degC); alpha of a sintered-iron seat 12e-6 /K and of an aluminium head 23e-6 /K (us5586530a, a generic patent value)",
+  "published_interference_mm": {
+   "40-50 mm OD, aluminium head": [
+    0.12,
+    0.18
+   ],
+   "50-60 mm OD, aluminium head": [
+    0.14,
+    0.2
+   ]
+  },
+  "insert_OD": "not acquired (H05); the loss is given at 40, 50 and 60 mm, the ends of the published bands",
+  "temperature": "the zone's peak in the heat-path record at the candidate conductivity (an upper value for the ring)",
+  "rows": [
+   {
+    "candidate": "alsi10mg-stress-relieved",
+    "zone": "inlet_seat",
+    "zone_peak_C": 349.03,
+    "loss_mm_at_insert_OD": {
+     "40": 0.145,
+     "50": 0.181,
+     "60": 0.217
+    }
+   },
+   {
+    "candidate": "alsi10mg-stress-relieved",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 367.23,
+    "loss_mm_at_insert_OD": {
+     "40": 0.153,
+     "50": 0.191,
+     "60": 0.229
+    }
+   },
+   {
+    "candidate": "alsi10mg-t6",
+    "zone": "inlet_seat",
+    "zone_peak_C": 351.14,
+    "loss_mm_at_insert_OD": {
+     "40": 0.146,
+     "50": 0.182,
+     "60": 0.219
+    }
+   },
+   {
+    "candidate": "alsi10mg-t6",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 369.54,
+    "loss_mm_at_insert_OD": {
+     "40": 0.154,
+     "50": 0.192,
+     "60": 0.231
+    }
+   },
+   {
+    "candidate": "alsi7mg-t6",
+    "zone": "inlet_seat",
+    "zone_peak_C": 353.35,
+    "loss_mm_at_insert_OD": {
+     "40": 0.147,
+     "50": 0.183,
+     "60": 0.22
+    }
+   },
+   {
+    "candidate": "alsi7mg-t6",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 371.96,
+    "loss_mm_at_insert_OD": {
+     "40": 0.155,
+     "50": 0.194,
+     "60": 0.232
+    }
+   },
+   {
+    "candidate": "al-mg-sc-aged",
+    "zone": "inlet_seat",
+    "zone_peak_C": 387.82,
+    "loss_mm_at_insert_OD": {
+     "40": 0.162,
+     "50": 0.202,
+     "60": 0.243
+    }
+   },
+   {
+    "candidate": "al-mg-sc-aged",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 408.07,
+    "loss_mm_at_insert_OD": {
+     "40": 0.171,
+     "50": 0.213,
+     "60": 0.256
+    }
+   },
+   {
+    "candidate": "cp1-heat-treated",
+    "zone": "inlet_seat",
+    "zone_peak_C": 349.03,
+    "loss_mm_at_insert_OD": {
+     "40": 0.145,
+     "50": 0.181,
+     "60": 0.217
+    }
+   },
+   {
+    "candidate": "cp1-heat-treated",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 367.23,
+    "loss_mm_at_insert_OD": {
+     "40": 0.153,
+     "50": 0.191,
+     "60": 0.229
+    }
+   },
+   {
+    "candidate": "al5x1-heat-treated",
+    "zone": "inlet_seat",
+    "zone_peak_C": 362.31,
+    "loss_mm_at_insert_OD": {
+     "40": 0.151,
+     "50": 0.188,
+     "60": 0.226
+    }
+   },
+   {
+    "candidate": "al5x1-heat-treated",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 381.63,
+    "loss_mm_at_insert_OD": {
+     "40": 0.159,
+     "50": 0.199,
+     "60": 0.239
+    }
+   },
+   {
+    "candidate": "a205-t7",
+    "zone": "inlet_seat",
+    "zone_peak_C": 387.82,
+    "loss_mm_at_insert_OD": {
+     "40": 0.162,
+     "50": 0.202,
+     "60": 0.243
+    }
+   },
+   {
+    "candidate": "a205-t7",
+    "zone": "exhaust_seat",
+    "zone_peak_C": 408.07,
+    "loss_mm_at_insert_OD": {
+     "40": 0.171,
+     "50": 0.213,
+     "60": 0.256
+    }
+   }
+  ]
+ },
+ "ranking": {
+  "rule": "params/alloy-compromise-rule.json",
+  "rows": [
+   {
+    "id": "alsi10mg-stress-relieved",
+    "C1_cold_margin_min": 1.487,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 2,
+    "C2_computable_at": 2,
+    "C2_margin_min": 0.295,
+    "C2_bound": "at most",
+    "C2_quality": "Q1",
+    "C3_fatigue_status": "computed",
+    "C3_goodman_min": 0.298,
+    "C3_bound": "at most",
+    "C4_printability": 2,
+    "C5_peak_temperature_C": 367.23,
+    "C6_density_g_per_cm3": 2.66,
+    "step1": "kept",
+    "tier": "A"
+   },
+   {
+    "id": "alsi10mg-t6",
+    "C1_cold_margin_min": 2.24,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 1,
+    "C2_computable_at": 1,
+    "C2_margin_min": 0.291,
+    "C2_bound": "at most",
+    "C2_quality": "Q2",
+    "C3_fatigue_status": "computed",
+    "C3_goodman_min": 0.295,
+    "C3_bound": "at most",
+    "C4_printability": 2,
+    "C5_peak_temperature_C": 369.54,
+    "C6_density_g_per_cm3": 2.66,
+    "step1": "kept",
+    "tier": "A"
+   },
+   {
+    "id": "alsi7mg-t6",
+    "C1_cold_margin_min": 2.375,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 1,
+    "C2_computable_at": 0,
+    "C2_margin_min": null,
+    "C2_bound": null,
+    "C2_quality": null,
+    "C3_fatigue_status": "not_computable",
+    "C3_goodman_min": null,
+    "C3_bound": null,
+    "C4_printability": 2,
+    "C5_peak_temperature_C": 371.96,
+    "C6_density_g_per_cm3": 2.67,
+    "step1": "kept",
+    "tier": "B"
+   },
+   {
+    "id": "al-mg-sc-aged",
+    "C1_cold_margin_min": 4.167,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 1,
+    "C2_computable_at": 0,
+    "C2_margin_min": null,
+    "C2_bound": null,
+    "C2_quality": null,
+    "C3_fatigue_status": "not_computable",
+    "C3_goodman_min": null,
+    "C3_bound": null,
+    "C4_printability": 1,
+    "C5_peak_temperature_C": 408.07,
+    "C6_density_g_per_cm3": 2.67,
+    "step1": "kept",
+    "tier": "B"
+   },
+   {
+    "id": "cp1-heat-treated",
+    "C1_cold_margin_min": 2.688,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 2,
+    "C2_computable_at": 0,
+    "C2_margin_min": null,
+    "C2_bound": null,
+    "C2_quality": null,
+    "C3_fatigue_status": "not_computable",
+    "C3_goodman_min": null,
+    "C3_bound": null,
+    "C4_printability": 2,
+    "C5_peak_temperature_C": 367.23,
+    "C6_density_g_per_cm3": 2.73,
+    "step1": "kept",
+    "tier": "B"
+   },
+   {
+    "id": "al5x1-heat-treated",
+    "C1_cold_margin_min": 3.405,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 1,
+    "C2_computable_at": 0,
+    "C2_margin_min": null,
+    "C2_bound": null,
+    "C2_quality": null,
+    "C3_fatigue_status": "not_computable",
+    "C3_goodman_min": null,
+    "C3_bound": null,
+    "C4_printability": 0,
+    "C5_peak_temperature_C": 381.63,
+    "C6_density_g_per_cm3": 2.69,
+    "step1": "kept",
+    "tier": "B"
+   },
+   {
+    "id": "a205-t7",
+    "C1_cold_margin_min": 3.584,
+    "C1_bound": "at most",
+    "C1_locations_quoted": 3,
+    "hot_locations_quoted": 1,
+    "C2_computable_at": 0,
+    "C2_margin_min": null,
+    "C2_bound": null,
+    "C2_quality": null,
+    "C3_fatigue_status": "not_computable",
+    "C3_goodman_min": null,
+    "C3_bound": null,
+    "C4_printability": 0,
+    "C5_peak_temperature_C": 408.07,
+    "C6_density_g_per_cm3": 2.85,
+    "step1": "kept",
+    "tier": "B"
+   }
+  ],
+  "order": [
+   "alsi10mg-stress-relieved",
+   "alsi10mg-t6",
+   "cp1-heat-treated",
+   "alsi7mg-t6",
+   "al-mg-sc-aged",
+   "al5x1-heat-treated",
+   "a205-t7"
+  ],
+  "excluded": [],
+  "tier_A": [
+   "alsi10mg-stress-relieved",
+   "alsi10mg-t6"
+  ],
+  "tier_B": [
+   "cp1-heat-treated",
+   "alsi7mg-t6",
+   "al-mg-sc-aged",
+   "al5x1-heat-treated",
+   "a205-t7"
+  ],
+  "ties_within_10_percent_in_tier_A": [
+   [
+    "alsi10mg-stress-relieved",
+    "alsi10mg-t6"
+   ]
+  ],
+  "pick": "alsi10mg-stress-relieved",
+  "verdict": "the pick does not survive the screened temperature: its smallest hot margin is at most 0.29, a deficit of at least 70 % of the stress; it names the least deficit under the rule, not an alloy fit for the head",
+  "what_the_pick_is": "the owner's policy pick for the next study steps: a screen under declared hypotheses, not qualified, not released; it requires professional review (Wolfe Classics) and physical validation before any use"
+ },
+ "modulus_sources": {
+  "alsi10mg-stress-relieved": "lehmhus2022, Table A2, 0 degree, as-built surface, room temperature",
+  "alsi10mg-t6": "lehmhus2022 (stress relieved); the EOS T6 sheet gives none",
+  "alsi7mg-t6": "velo3d_f357, solution and aged, average (seller declaration)",
+  "al-mg-sc-aged": "colibrium-m2s5-almgsc-revB, DA, vertical, room temperature",
+  "cp1-heat-treated": "no modulus published in the CP1 sheets read",
+  "al5x1-heat-treated": "eos-pds-al5x1-m290-40um, vertical",
+  "a205-t7": "eckart-a205-tis-2020, room temperature, T7 column"
+ },
+ "loads": {
+  "preload_kN": 16.5,
+  "peak_pressure_MPa": 12.0,
+  "gas_force_kN": 81.17,
+  "total_preload_kN": 66.0
+ }
+}
