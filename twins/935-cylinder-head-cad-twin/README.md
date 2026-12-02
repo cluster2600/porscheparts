@@ -32,7 +32,10 @@ Every row of the [phase ledger](#phase-ledger) is closed or closed with a
 stated blocker. What the twin still does not have:
 
 - **A B-rep of the whole body.** v2 is a triangle solid; only the deck plate
-  and the two port lofts are B-rep.
+  and the two port lofts are B-rep. An attempt that regroups v2 into 65,985
+  faces without a Boolean closes into one solid of the right volume but
+  [fails BRepCheck](#whole-body-b-rep-the-v2-body-regrouped-into-faces-a-measured-negative-result-acceptance-record),
+  and the tessellation its acceptance scores could not be produced (#695).
 - **A valve train.** The guides, seats, throats, plug bores and stud passages
   are now [fitted where the scanner reached them](#machined-features-fitted-with-the-assigned-tool-checked-with-cloudcompare-windows-fits-check):
   two valve axes, 25.9° and 29.9° from the bore axis, a guide bore of 8.51 mm
@@ -742,13 +745,150 @@ Limits of the v2 body:
   check under the package section: stubs up to 5.5 mm tall beside three
   removed studs, and 5 non-manifold edges for any tool that welds vertices.
 - **It is a triangle solid, not a B-rep.** It regenerates from the code and
-  the parameters in about three minutes. As a B-rep it would need one face
-  per wall triangle, about 3 million for the reference body, so no STEP is
-  written. The B-rep parts of the twin are the v1 deck plate and the two
-  port lofts.
+  the parameters in about three minutes. Written as faces it needs 65,985
+  of them, and that B-rep is invalid (next section), so no STEP is written.
+  The B-rep parts of the twin are the v1 deck plate and the two port lofts.
 - **The analytic chamber sphere and the port lofts are not cut into it.** The
   sphere leaves 0.24 mm RMS on the chamber wall, so the sections describe the
   chamber better; the port lofts stay separate features.
+
+### Whole-body B-rep: the v2 body regrouped into faces, a measured negative result ([acceptance](params/brep-acceptance.json), [record](params/brep-body.json))
+
+T2 tried to fuse band prisms with OCCT and stopped on a 10 mm slab. This
+attempt (#695) asks OCCT to unite nothing.
+[brep_body.py](source/brep_body.py) starts from the v2 body, a closed,
+consistently wound triangle solid that the scorecard has already measured,
+and regroups its triangles into B-rep faces:
+
+- **caps**: connected horizontal triangles at one height and one normal sign
+  become one planar face with all their boundary loops;
+- **strips**: the wall of one band, when it is an annulus between one ring
+  below and one ring above, becomes two degree (1, 1) B-spline faces ruled
+  between the two rings. The rulings follow v2's cross edges; where v2 fans
+  several triangles from one vertex, the fan is replaced by rulings spread
+  across it;
+- **segments**: inside a wall that is not an annulus, runs of triangles
+  between one ring below and one above become ruled faces bounded by the
+  body's own edges;
+- **planar polygons and triangles**: the remaining wall triangles, merged
+  where neighbours are exactly coplanar, stay planar faces.
+
+Edges are the polylines where two faces meet, as degree-1 B-splines with
+pcurves. Topology comes from v2, so the shell closes where v2 closes. The
+ruled faces carry v2's ring vertices as poles (2.64 million of them): this is
+the v2 body written as faces, not a compact feature model.
+
+The acceptance was committed (`fd52ea1b`, 2026-11-22 10:27 UTC) before any
+whole-body B-rep was built, and has not changed since. Attempt b1 made every
+wall triangle outside a strip its own face, about 230,000 faces; the 6 GiB
+cap killed it inside BRepCheck (exit 137, the cap, not a verdict). Attempt b2
+added the segments and the planar polygons: 65,985 faces, built in 501 s on
+2026-11-22. The builder is committed exactly as it built b2 (`3297bd40`); the
+checks below ran on 2026-11-25, each in a process of its own on the written
+shape.
+
+```mermaid
+flowchart LR
+  V2["v2 body<br/>2.26 M triangles"] --> F["65,985 faces<br/>planes and ruled B-splines<br/>no Boolean"]
+  F --> S["one shell, one solid"]
+  S --> C["BRepCheck"]
+  S --> FB["free edges, volume,<br/>area by face kind"]
+  S --> T["acceptance tessellation<br/>at most 0.01 mm, 0.1 rad"]
+  T -. "est. 1.28 billion triangles" .-> SC["scorecard, differing regions,<br/>face classes, STEP"]
+  classDef ok fill:#e3f1e6,stroke:#2e7d32,color:#1a1a1a;
+  classDef stop fill:#fde2e1,stroke:#c0392b,color:#1a1a1a;
+  classDef open fill:#fff4d6,stroke:#b7791f,color:#1a1a1a;
+  class F,S,FB ok;
+  class C,T stop;
+  class SC open;
+```
+
+*Diagram: attempt b2. Red: the item that failed and the tessellation that
+could not be produced. Yellow: the items that depend on that tessellation and
+were not executed.*
+
+| Acceptance item | Rule | b2 | Verdict |
+|---|---|---|---|
+| BRepCheck | `BRepCheck_Analyzer`, geometric checks on, valid | **invalid**: 37 faces (34 unorientable, 2 with intersecting wires, 1 with an invalid imbrication of wires), 30 self-intersecting wires | **fail** |
+| One solid | one `TopoDS_Solid`, nothing outside it | the shape is one solid with one shell | pass |
+| Closed | `ShapeAnalysis_FreeBounds` finds no free edge | 0 free edges; every edge has two faces | pass |
+| Volume | within 0.5% of 1,095,426.1 mm³ | 1,091,893.4 mm³, −0.32% | pass |
+| Not a triangle copy | at most 10% of the area in single-triangle faces | 0.47% (893 of 189,515 mm²) | pass |
+| STEP round trip | read back: one solid, same faces, same BRepCheck | not written: the face names need the classes below | not executed |
+| Scorecard tolerances and oracle | `score_twin.py` on a tessellation of at most 0.01 mm and 0.1 rad | no such tessellation could be produced | not executed |
+| Differing regions, face classes | from the same tessellation | | not executed |
+| Control | the reference re-scored first | 46 shares and percentiles reproduced exactly | committed reference used |
+
+**Verdict: not accepted.** BRepCheck fails on a measured value, and the
+scorecard, the oracle, the differing regions, the evidence classes and the
+STEP round trip could not be executed as the acceptance writes them.
+
+**Where BRepCheck fails.** The 37 faces hold 18.7 mm² of the 192,794 mm² of
+v2, and each lies in a band at most 0.2 mm tall: seven planar slivers at
+x ≈ −61 mm and z = 8.7 mm, eleven at x = −42 to −35 mm and z = 43.3 mm, six
+at y ≈ −78 mm and z = 15.4 mm, smaller groups elsewhere, and at z = 85.5 mm a
+strip half 33 by 37 mm in plan and a cap whose two loops nest wrongly.
+`ShapeAnalysis_Shell` also finds 159 edges that two faces use in the same
+direction; that is not an acceptance item.
+
+**Why the scorecard could not run.** The whole-shape tessellation at the
+builder's default (0.005 mm, 0.1 rad) was killed by its 6 GiB cap about a
+minute in. [brep_tess_probe.py](source/brep_tess_probe.py) then meshed 25
+faces of each kind, one at a time, at the most lenient setting the
+acceptance admits (0.01 mm, 0.1 rad) and extrapolated by area: about
+**1.28 billion triangles**, 567 times v2, of which 960 million on the strips
+and 314 million on the segments. Every admitted setting is finer and gives
+more. A ruled face here is continuous but not tangent-continuous at each of
+its hundreds of knots, and the angular rule keeps refining at every crease:
+the largest sampled strip half gave 395,321 triangles, the largest segment
+1,156,317. Meeting the acceptance would need either a smoother B-rep or a
+different rule, and a different rule needs a new acceptance file and a new
+attempt.
+
+Measured on the way, outside the acceptance:
+
+- **The ruled faces do not keep v2's area.** Integrated adaptively (BRepGProp,
+  1e-6), every cap, planar polygon and triangle has exactly the area of the
+  v2 triangles it came from. The strips total 2,658 mm² less than their v2
+  triangles (−2.7%; 1,071 of 2,323 strips differ by more than 1%, the 1st
+  percentile at −5.6%), the segments 622 mm² less (−1.9%). The builder names
+  the fans of v2 as the only place where a ruled face may leave it; how far
+  it leaves the scan there was not measured, because that is the scorecard.
+  The default Gauss rule gave a wrong answer on the caps (1,232 negative
+  areas) and is not used.
+- **A coarser mesh for the renders** (0.25 mm, 1.0 rad, outside the
+  acceptance) gives 3.39 million triangles, but BRepMesh leaves 781 faces
+  without a triangulation, 756 of them caps (876 mm² of v2 area).
+
+**What the renders show** (private; read by the agent, [record](params/brep-body.json)).
+[render_brep_check.py](source/render_brep_check.py) draws the coarse mesh
+from eight sides with back faces culled, so a missing or reversed face shows
+the background, and draws v2 the same way beside it. The head is whole: fins,
+both ports, the chamber with two throats and two plug bores, the spring
+pockets, the cam-side face. Nothing stands outside the outline, so there is
+no stray shell. Where v2 is closed, the B-rep mesh shows through: a long slit
+beside the left spring pocket on the cam side, a small triangular hole at
+the lug end of the cam side, slits along two fin edges on the x+ side and
+between the cam-side face and the fins below it, and a small gap inside one
+valve throat. A straight light line across the chamber wall is not in v2
+either. A culled view cannot tell a face BRepMesh left empty from a reversed
+one; the 781 empty faces are one source of such gaps.
+The skill's `preview.py --strict` refused the mesh as not watertight and drew
+nothing; the culled views stand in for it.
+
+| Stage | Wall time | Peak memory |
+|---|---|---|
+| build (2026-11-22) | 501 s | not recorded |
+| BRepCheck, volume | 24 min 12 s | 2.25 GiB |
+| free edges, orientation, areas | 2 min | 0.91 GiB |
+| tessellation at 0.005 mm | killed after 59 s | the 6 GiB cap |
+| tessellation probe, 125 faces, three settings | 12 min 21 s | 1.62 GiB |
+| render mesh, 0.25 mm | 1 min 25 s | 4.45 GiB |
+
+The B-rep, its meshes and the renders stay in the private evidence: no B-rep,
+STEP or mesh byte is committed, only hashes, settings and numbers. It is a
+study geometry fitted to a scan whose scale is an owner instruction (#693):
+not measured, not fitted, not functional, not released.
 
 ### Tiers rebuilt from the CAD body ([thermal](params/thermal-screen-cad.json), [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json))
 
@@ -2750,6 +2890,7 @@ contributor. No contributor is named here, and none has been asked.
 | v1 features | frame, scan | deck plate: [features](params/deck-features.json) | zone scorecard | iteration 4: p95 2.72 mm (chamber, four passages, two-level outline); kept as the analytic B-rep part |
 | v1 body stack | occupancy, scan, fin faces, port sections, deck features | private compound of band solids and its outer shell; [run f summary](params/v1-body-stack-f-summary.json) | whole-scan scorecard on the shell, per run | closed at run f: p95 0.85 mm, 69.9% within 0.2 mm; superseded as the body by v2 |
 | v2 body | occupancy, datum faces | private closed solid; [summary](params/v2-loft-s025-summary.json) | manifold status, watertight, volume; whole-scan [scorecard](params/scorecard-v2-loft-s025.json) with oracle; three section steps | done: p95 0.157 mm, 97.4% within 0.2 mm; area 14% above T1s; no B-rep |
+| Whole-body B-rep (#695) | v2 body, [acceptance](params/brep-acceptance.json) fixed before the build | private B-rep, meshes and renders; [record](params/brep-body.json) | BRepCheck, free bounds, volume, area by face kind; acceptance tessellation measured on a sample; culled render beside v2 | measured negative result: one closed solid, volume −0.32%, but BRepCheck invalid (37 faces); the scorecard, the classes and the STEP not executed: the admitted tessellation is estimated at 1.28 billion triangles |
 | Thermal from CAD | v2 body occupancy at 1.0 mm | private deck and fields; [result](params/thermal-screen-cad.json) | energy balance 0.28%; comparison with T3 at the same pitch | done: mean −0.53 °C, heat −0.36% against T3 |
 | USD and 3MF from CAD | v2 body | private `.usdc` and 3MF; [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json) | 30 OpenUSD validators, NVIDIA validator; streaming round trip | done: 0 OpenUSD findings; NVIDIA 0 failures, 2 warnings (35 flat triangles, co-located points); 3MF exact |
 | Port CFD | port fit, hypotheses | [audit](params/port-cfd-audit.json) | three admissibility gates | closed by audit: no admissible domain, no solver run; gate 3 passes since 2026-11-22; reopens with H04 evidence; [prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register) |
