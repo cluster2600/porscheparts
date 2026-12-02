@@ -1,9 +1,9 @@
 {
  "schema": "935-cad-twin-build-sim/1",
- "date": "2026-11-22",
+ "date": "2026-12-02",
  "scope": "layer-by-layer build screen of the print body under declared hypotheses: time-averaged temperature during the build, then stress and distortion from strain-free birth and cooling, on voxel cells with homogenised supports (columns under a 45 degree rule, or the envelope of a layout by rule). No melt pool, scan path, support prepared in a build processor, creep or calibration against a printed coupon",
  "case_file": "params/build-sim-case.json",
- "case_sha256": "4c7d7e57dd6776bf64ccf0d5fe1e98bfe9bfb70cc014b31b946b83fa9ce98681",
+ "case_sha256": "90f62b5e0e8b315c7fd9e593a937243ea5c3081bd59144c97b9b49d7c22cc25b",
  "witness_file": "params/build-sim-witness.json",
  "witnesses_passed": true,
  "tool": "CalculiX 2.21 in the cadsim image, one thread, SPOOLES; element activation with *MODEL CHANGE",
@@ -5253,6 +5253,956 @@
      "returncode": 0,
      "wall_seconds": 23379.5,
      "memory_cap": "10g",
+     "threads": 1,
+     "image": "3dprinting993-cadsim:dev",
+     "ccx_version_line": "CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt",
+     "errors_in_log": 0,
+     "job_finished": true
+    }
+   },
+   "mechanics": {}
+  },
+  "c4s2-l12": {
+   "model": {
+    "level": "c4s2-l12",
+    "cell_mm": 2.0,
+    "cell_rows_per_lump": 6,
+    "lump_height_mm": 12.0,
+    "lumps": 19,
+    "build_height_mm": 224.0,
+    "solid_rule": "a cell is solid when at least half of its 0.25 mm voxels are inside; largest face-connected group kept",
+    "components_before_selection": 1,
+    "hexahedra": {
+     "part": 138688,
+     "support": 28400,
+     "plate": 44352
+    },
+    "nodes": 246687,
+    "part_volume_mm3": 1109504.0,
+    "occupancy_volume_mm3": 1109068.546875,
+    "part_exterior_area_mm2": 163520.0,
+    "support_envelope_mm3": 227200.0,
+    "support_cells_added_for_connection": 0,
+    "cells_needing_support": 375,
+    "supports": "a column under every cell with no solid cell among the nine below it",
+    "support_solid_fraction": 0.2,
+    "plate_mm": [
+     132.0,
+     112.0,
+     24.0
+    ],
+    "occupancy_sha256": "5faadb782b822f1a974ab562b53a2f88bdbfce08fe2324fdc66c6ade55c006a7",
+    "subdivided": {
+     "cut_cell_mm": 4.0,
+     "split": 2,
+     "rule": "the cut on cut_cell_mm cells, each cell split into split^3 cells; cells_needing_support counts cut cells"
+    }
+   },
+   "thermal": {
+    "build_time_s": 156186.1,
+    "build_time_h": 43.39,
+    "exposure_h": 28.14,
+    "recoating_h": 15.24,
+    "absorbed_MJ": 14.183,
+    "largest_rise_over_plate_K": 61.13,
+    "at_lump": 15,
+    "at_build_coordinates_mm": [
+     8.0,
+     90.0,
+     192.0
+    ],
+    "largest_new_lump_mean_rise_K": 59.99,
+    "largest_energy_imbalance": 0.00066,
+    "lumps": [
+     {
+      "lump": 0,
+      "end_time_h": 1.14,
+      "mean_absorbed_power_W": 39.49,
+      "plate_sink_power_at_end_W": 39.49,
+      "new_lump_mean_rise_K": 5.42,
+      "part_max_rise_K": 6.4
+     },
+     {
+      "lump": 1,
+      "end_time_h": 2.47,
+      "mean_absorbed_power_W": 54.04,
+      "plate_sink_power_at_end_W": 54.04,
+      "new_lump_mean_rise_K": 18.46,
+      "part_max_rise_K": 21.06
+     },
+     {
+      "lump": 2,
+      "end_time_h": 4.01,
+      "mean_absorbed_power_W": 65.92,
+      "plate_sink_power_at_end_W": 65.92,
+      "new_lump_mean_rise_K": 22.04,
+      "part_max_rise_K": 25.55
+     },
+     {
+      "lump": 3,
+      "end_time_h": 6.77,
+      "mean_absorbed_power_W": 98.55,
+      "plate_sink_power_at_end_W": 98.55,
+      "new_lump_mean_rise_K": 31.87,
+      "part_max_rise_K": 35.1
+     },
+     {
+      "lump": 4,
+      "end_time_h": 9.98,
+      "mean_absorbed_power_W": 104.38,
+      "plate_sink_power_at_end_W": 104.38,
+      "new_lump_mean_rise_K": 35.24,
+      "part_max_rise_K": 37.39
+     },
+     {
+      "lump": 5,
+      "end_time_h": 12.63,
+      "mean_absorbed_power_W": 96.8,
+      "plate_sink_power_at_end_W": 96.8,
+      "new_lump_mean_rise_K": 34.67,
+      "part_max_rise_K": 36.28
+     },
+     {
+      "lump": 6,
+      "end_time_h": 15.07,
+      "mean_absorbed_power_W": 93.23,
+      "plate_sink_power_at_end_W": 93.23,
+      "new_lump_mean_rise_K": 35.34,
+      "part_max_rise_K": 36.39
+     },
+     {
+      "lump": 7,
+      "end_time_h": 17.69,
+      "mean_absorbed_power_W": 96.43,
+      "plate_sink_power_at_end_W": 96.43,
+      "new_lump_mean_rise_K": 39.03,
+      "part_max_rise_K": 42.25
+     },
+     {
+      "lump": 8,
+      "end_time_h": 20.31,
+      "mean_absorbed_power_W": 96.25,
+      "plate_sink_power_at_end_W": 96.24,
+      "new_lump_mean_rise_K": 40.8,
+      "part_max_rise_K": 42.8
+     },
+     {
+      "lump": 9,
+      "end_time_h": 22.76,
+      "mean_absorbed_power_W": 93.43,
+      "plate_sink_power_at_end_W": 93.43,
+      "new_lump_mean_rise_K": 41.52,
+      "part_max_rise_K": 44.82
+     },
+     {
+      "lump": 10,
+      "end_time_h": 25.28,
+      "mean_absorbed_power_W": 94.55,
+      "plate_sink_power_at_end_W": 94.55,
+      "new_lump_mean_rise_K": 45.0,
+      "part_max_rise_K": 51.01
+     },
+     {
+      "lump": 11,
+      "end_time_h": 27.88,
+      "mean_absorbed_power_W": 96.1,
+      "plate_sink_power_at_end_W": 96.1,
+      "new_lump_mean_rise_K": 47.69,
+      "part_max_rise_K": 50.73
+     },
+     {
+      "lump": 12,
+      "end_time_h": 30.31,
+      "mean_absorbed_power_W": 92.82,
+      "plate_sink_power_at_end_W": 92.82,
+      "new_lump_mean_rise_K": 47.73,
+      "part_max_rise_K": 49.33
+     },
+     {
+      "lump": 13,
+      "end_time_h": 32.68,
+      "mean_absorbed_power_W": 91.8,
+      "plate_sink_power_at_end_W": 91.8,
+      "new_lump_mean_rise_K": 50.18,
+      "part_max_rise_K": 54.41
+     },
+     {
+      "lump": 14,
+      "end_time_h": 35.6,
+      "mean_absorbed_power_W": 100.86,
+      "plate_sink_power_at_end_W": 100.85,
+      "new_lump_mean_rise_K": 57.54,
+      "part_max_rise_K": 59.95
+     },
+     {
+      "lump": 15,
+      "end_time_h": 38.64,
+      "mean_absorbed_power_W": 102.36,
+      "plate_sink_power_at_end_W": 102.34,
+      "new_lump_mean_rise_K": 59.99,
+      "part_max_rise_K": 61.13
+     },
+     {
+      "lump": 16,
+      "end_time_h": 40.77,
+      "mean_absorbed_power_W": 86.43,
+      "plate_sink_power_at_end_W": 86.49,
+      "new_lump_mean_rise_K": 52.54,
+      "part_max_rise_K": 54.39
+     },
+     {
+      "lump": 17,
+      "end_time_h": 42.36,
+      "mean_absorbed_power_W": 67.96,
+      "plate_sink_power_at_end_W": 68.25,
+      "new_lump_mean_rise_K": 45.39,
+      "part_max_rise_K": 46.83
+     },
+     {
+      "lump": 18,
+      "end_time_h": 43.39,
+      "mean_absorbed_power_W": 65.73,
+      "plate_sink_power_at_end_W": 65.78,
+      "new_lump_mean_rise_K": 46.44,
+      "part_max_rise_K": 47.36
+     }
+    ],
+    "solver": {
+     "returncode": 0,
+     "wall_seconds": 8762.5,
+     "memory_cap": "7g",
+     "threads": 1,
+     "image": "3dprinting993-cadsim:dev",
+     "ccx_version_line": "CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt",
+     "errors_in_log": 0,
+     "job_finished": true
+    }
+   },
+   "mechanics": {}
+  },
+  "c4s3-l12": {
+   "model": {
+    "level": "c4s3-l12",
+    "cell_mm": 1.3333333333333333,
+    "cell_rows_per_lump": 9,
+    "lump_height_mm": 12.0,
+    "lumps": 19,
+    "build_height_mm": 224.0,
+    "solid_rule": "a cell is solid when at least half of its 0.25 mm voxels are inside; largest face-connected group kept",
+    "components_before_selection": 1,
+    "hexahedra": {
+     "part": 468072,
+     "support": 95850,
+     "plate": 149688
+    },
+    "nodes": 792701,
+    "part_volume_mm3": 1109503.9999999998,
+    "occupancy_volume_mm3": 1109068.546875,
+    "part_exterior_area_mm2": 163520.0,
+    "support_envelope_mm3": 227199.99999999994,
+    "support_cells_added_for_connection": 0,
+    "cells_needing_support": 375,
+    "supports": "a column under every cell with no solid cell among the nine below it",
+    "support_solid_fraction": 0.2,
+    "plate_mm": [
+     132.0,
+     112.0,
+     24.0
+    ],
+    "occupancy_sha256": "5faadb782b822f1a974ab562b53a2f88bdbfce08fe2324fdc66c6ade55c006a7",
+    "subdivided": {
+     "cut_cell_mm": 4.0,
+     "split": 3,
+     "rule": "the cut on cut_cell_mm cells, each cell split into split^3 cells; cells_needing_support counts cut cells"
+    }
+   },
+   "thermal": {
+    "build_time_s": 156186.1,
+    "build_time_h": 43.39,
+    "exposure_h": 28.14,
+    "recoating_h": 15.24,
+    "absorbed_MJ": 14.183,
+    "largest_rise_over_plate_K": 61.3,
+    "at_lump": 15,
+    "at_build_coordinates_mm": [
+     8.0,
+     89.33,
+     192.0
+    ],
+    "largest_new_lump_mean_rise_K": 60.16,
+    "largest_energy_imbalance": 0.00044,
+    "lumps": [
+     {
+      "lump": 0,
+      "end_time_h": 1.14,
+      "mean_absorbed_power_W": 39.49,
+      "plate_sink_power_at_end_W": 39.49,
+      "new_lump_mean_rise_K": 5.48,
+      "part_max_rise_K": 6.48
+     },
+     {
+      "lump": 1,
+      "end_time_h": 2.47,
+      "mean_absorbed_power_W": 54.04,
+      "plate_sink_power_at_end_W": 54.04,
+      "new_lump_mean_rise_K": 18.57,
+      "part_max_rise_K": 21.18
+     },
+     {
+      "lump": 2,
+      "end_time_h": 4.01,
+      "mean_absorbed_power_W": 65.92,
+      "plate_sink_power_at_end_W": 65.92,
+      "new_lump_mean_rise_K": 22.13,
+      "part_max_rise_K": 25.68
+     },
+     {
+      "lump": 3,
+      "end_time_h": 6.77,
+      "mean_absorbed_power_W": 98.55,
+      "plate_sink_power_at_end_W": 98.55,
+      "new_lump_mean_rise_K": 31.94,
+      "part_max_rise_K": 35.17
+     },
+     {
+      "lump": 4,
+      "end_time_h": 9.98,
+      "mean_absorbed_power_W": 104.38,
+      "plate_sink_power_at_end_W": 104.38,
+      "new_lump_mean_rise_K": 35.33,
+      "part_max_rise_K": 37.48
+     },
+     {
+      "lump": 5,
+      "end_time_h": 12.63,
+      "mean_absorbed_power_W": 96.8,
+      "plate_sink_power_at_end_W": 96.8,
+      "new_lump_mean_rise_K": 34.75,
+      "part_max_rise_K": 36.36
+     },
+     {
+      "lump": 6,
+      "end_time_h": 15.07,
+      "mean_absorbed_power_W": 93.23,
+      "plate_sink_power_at_end_W": 93.23,
+      "new_lump_mean_rise_K": 35.43,
+      "part_max_rise_K": 36.48
+     },
+     {
+      "lump": 7,
+      "end_time_h": 17.69,
+      "mean_absorbed_power_W": 96.43,
+      "plate_sink_power_at_end_W": 96.43,
+      "new_lump_mean_rise_K": 39.14,
+      "part_max_rise_K": 42.37
+     },
+     {
+      "lump": 8,
+      "end_time_h": 20.31,
+      "mean_absorbed_power_W": 96.25,
+      "plate_sink_power_at_end_W": 96.24,
+      "new_lump_mean_rise_K": 40.91,
+      "part_max_rise_K": 42.92
+     },
+     {
+      "lump": 9,
+      "end_time_h": 22.76,
+      "mean_absorbed_power_W": 93.43,
+      "plate_sink_power_at_end_W": 93.43,
+      "new_lump_mean_rise_K": 41.63,
+      "part_max_rise_K": 44.95
+     },
+     {
+      "lump": 10,
+      "end_time_h": 25.28,
+      "mean_absorbed_power_W": 94.55,
+      "plate_sink_power_at_end_W": 94.55,
+      "new_lump_mean_rise_K": 45.12,
+      "part_max_rise_K": 51.16
+     },
+     {
+      "lump": 11,
+      "end_time_h": 27.88,
+      "mean_absorbed_power_W": 96.1,
+      "plate_sink_power_at_end_W": 96.1,
+      "new_lump_mean_rise_K": 47.81,
+      "part_max_rise_K": 50.86
+     },
+     {
+      "lump": 12,
+      "end_time_h": 30.31,
+      "mean_absorbed_power_W": 92.82,
+      "plate_sink_power_at_end_W": 92.82,
+      "new_lump_mean_rise_K": 47.85,
+      "part_max_rise_K": 49.46
+     },
+     {
+      "lump": 13,
+      "end_time_h": 32.68,
+      "mean_absorbed_power_W": 91.8,
+      "plate_sink_power_at_end_W": 91.8,
+      "new_lump_mean_rise_K": 50.32,
+      "part_max_rise_K": 54.58
+     },
+     {
+      "lump": 14,
+      "end_time_h": 35.6,
+      "mean_absorbed_power_W": 100.86,
+      "plate_sink_power_at_end_W": 100.85,
+      "new_lump_mean_rise_K": 57.7,
+      "part_max_rise_K": 60.12
+     },
+     {
+      "lump": 15,
+      "end_time_h": 38.64,
+      "mean_absorbed_power_W": 102.36,
+      "plate_sink_power_at_end_W": 102.34,
+      "new_lump_mean_rise_K": 60.16,
+      "part_max_rise_K": 61.3
+     },
+     {
+      "lump": 16,
+      "end_time_h": 40.77,
+      "mean_absorbed_power_W": 86.43,
+      "plate_sink_power_at_end_W": 86.49,
+      "new_lump_mean_rise_K": 52.69,
+      "part_max_rise_K": 54.56
+     },
+     {
+      "lump": 17,
+      "end_time_h": 42.36,
+      "mean_absorbed_power_W": 67.96,
+      "plate_sink_power_at_end_W": 68.25,
+      "new_lump_mean_rise_K": 45.53,
+      "part_max_rise_K": 46.97
+     },
+     {
+      "lump": 18,
+      "end_time_h": 43.39,
+      "mean_absorbed_power_W": 65.73,
+      "plate_sink_power_at_end_W": 65.77,
+      "new_lump_mean_rise_K": 46.58,
+      "part_max_rise_K": 47.49
+     }
+    ],
+    "solver": {
+     "returncode": 0,
+     "wall_seconds": 59997.2,
+     "memory_cap": "14g",
+     "threads": 1,
+     "image": "3dprinting993-cadsim:dev",
+     "ccx_version_line": "CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt",
+     "errors_in_log": 0,
+     "job_finished": true
+    }
+   },
+   "mechanics": {}
+  },
+  "c4s2-l4": {
+   "model": {
+    "level": "c4s2-l4",
+    "cell_mm": 2.0,
+    "cell_rows_per_lump": 2,
+    "lump_height_mm": 4.0,
+    "lumps": 56,
+    "build_height_mm": 224.0,
+    "solid_rule": "a cell is solid when at least half of its 0.25 mm voxels are inside; largest face-connected group kept",
+    "components_before_selection": 1,
+    "hexahedra": {
+     "part": 138688,
+     "support": 28400,
+     "plate": 44352
+    },
+    "nodes": 246687,
+    "part_volume_mm3": 1109504.0,
+    "occupancy_volume_mm3": 1109068.546875,
+    "part_exterior_area_mm2": 163520.0,
+    "support_envelope_mm3": 227200.0,
+    "support_cells_added_for_connection": 0,
+    "cells_needing_support": 375,
+    "supports": "a column under every cell with no solid cell among the nine below it",
+    "support_solid_fraction": 0.2,
+    "plate_mm": [
+     132.0,
+     112.0,
+     24.0
+    ],
+    "occupancy_sha256": "5faadb782b822f1a974ab562b53a2f88bdbfce08fe2324fdc66c6ade55c006a7",
+    "subdivided": {
+     "cut_cell_mm": 4.0,
+     "split": 2,
+     "rule": "the cut on cut_cell_mm cells, each cell split into split^3 cells; cells_needing_support counts cut cells"
+    }
+   },
+   "thermal": {
+    "build_time_s": 156186.1,
+    "build_time_h": 43.39,
+    "exposure_h": 28.14,
+    "recoating_h": 15.24,
+    "absorbed_MJ": 14.183,
+    "largest_rise_over_plate_K": 64.28,
+    "at_lump": 44,
+    "at_build_coordinates_mm": [
+     8.0,
+     88.0,
+     180.0
+    ],
+    "largest_new_lump_mean_rise_K": 60.31,
+    "largest_energy_imbalance": 0.00201,
+    "lumps": [
+     {
+      "lump": 0,
+      "end_time_h": 0.37,
+      "mean_absorbed_power_W": 36.87,
+      "plate_sink_power_at_end_W": 36.87,
+      "new_lump_mean_rise_K": 2.54,
+      "part_max_rise_K": 2.89
+     },
+     {
+      "lump": 1,
+      "end_time_h": 0.75,
+      "mean_absorbed_power_W": 40.56,
+      "plate_sink_power_at_end_W": 40.56,
+      "new_lump_mean_rise_K": 6.71,
+      "part_max_rise_K": 7.93
+     },
+     {
+      "lump": 2,
+      "end_time_h": 1.14,
+      "mean_absorbed_power_W": 40.96,
+      "plate_sink_power_at_end_W": 40.96,
+      "new_lump_mean_rise_K": 8.44,
+      "part_max_rise_K": 9.35
+     },
+     {
+      "lump": 3,
+      "end_time_h": 1.57,
+      "mean_absorbed_power_W": 51.76,
+      "plate_sink_power_at_end_W": 51.76,
+      "new_lump_mean_rise_K": 15.98,
+      "part_max_rise_K": 18.29
+     },
+     {
+      "lump": 4,
+      "end_time_h": 2.02,
+      "mean_absorbed_power_W": 54.54,
+      "plate_sink_power_at_end_W": 54.54,
+      "new_lump_mean_rise_K": 19.56,
+      "part_max_rise_K": 24.35
+     },
+     {
+      "lump": 5,
+      "end_time_h": 2.47,
+      "mean_absorbed_power_W": 55.72,
+      "plate_sink_power_at_end_W": 55.72,
+      "new_lump_mean_rise_K": 21.58,
+      "part_max_rise_K": 25.57
+     },
+     {
+      "lump": 6,
+      "end_time_h": 2.93,
+      "mean_absorbed_power_W": 56.86,
+      "plate_sink_power_at_end_W": 56.86,
+      "new_lump_mean_rise_K": 23.72,
+      "part_max_rise_K": 27.54
+     },
+     {
+      "lump": 7,
+      "end_time_h": 3.39,
+      "mean_absorbed_power_W": 57.31,
+      "plate_sink_power_at_end_W": 57.31,
+      "new_lump_mean_rise_K": 25.66,
+      "part_max_rise_K": 28.59
+     },
+     {
+      "lump": 8,
+      "end_time_h": 4.01,
+      "mean_absorbed_power_W": 78.93,
+      "plate_sink_power_at_end_W": 78.93,
+      "new_lump_mean_rise_K": 29.91,
+      "part_max_rise_K": 35.51
+     },
+     {
+      "lump": 9,
+      "end_time_h": 4.76,
+      "mean_absorbed_power_W": 89.23,
+      "plate_sink_power_at_end_W": 89.23,
+      "new_lump_mean_rise_K": 35.14,
+      "part_max_rise_K": 42.08
+     },
+     {
+      "lump": 10,
+      "end_time_h": 5.75,
+      "mean_absorbed_power_W": 101.38,
+      "plate_sink_power_at_end_W": 101.38,
+      "new_lump_mean_rise_K": 33.42,
+      "part_max_rise_K": 37.68
+     },
+     {
+      "lump": 11,
+      "end_time_h": 6.77,
+      "mean_absorbed_power_W": 102.66,
+      "plate_sink_power_at_end_W": 102.66,
+      "new_lump_mean_rise_K": 34.15,
+      "part_max_rise_K": 37.37
+     },
+     {
+      "lump": 12,
+      "end_time_h": 7.83,
+      "mean_absorbed_power_W": 104.01,
+      "plate_sink_power_at_end_W": 104.01,
+      "new_lump_mean_rise_K": 34.97,
+      "part_max_rise_K": 38.1
+     },
+     {
+      "lump": 13,
+      "end_time_h": 8.91,
+      "mean_absorbed_power_W": 104.74,
+      "plate_sink_power_at_end_W": 104.74,
+      "new_lump_mean_rise_K": 35.58,
+      "part_max_rise_K": 38.43
+     },
+     {
+      "lump": 14,
+      "end_time_h": 9.98,
+      "mean_absorbed_power_W": 104.38,
+      "plate_sink_power_at_end_W": 104.38,
+      "new_lump_mean_rise_K": 35.91,
+      "part_max_rise_K": 38.18
+     },
+     {
+      "lump": 15,
+      "end_time_h": 10.9,
+      "mean_absorbed_power_W": 98.59,
+      "plate_sink_power_at_end_W": 98.59,
+      "new_lump_mean_rise_K": 35.01,
+      "part_max_rise_K": 37.11
+     },
+     {
+      "lump": 16,
+      "end_time_h": 11.78,
+      "mean_absorbed_power_W": 96.49,
+      "plate_sink_power_at_end_W": 96.49,
+      "new_lump_mean_rise_K": 34.9,
+      "part_max_rise_K": 36.62
+     },
+     {
+      "lump": 17,
+      "end_time_h": 12.63,
+      "mean_absorbed_power_W": 95.19,
+      "plate_sink_power_at_end_W": 95.18,
+      "new_lump_mean_rise_K": 34.97,
+      "part_max_rise_K": 36.31
+     },
+     {
+      "lump": 18,
+      "end_time_h": 13.44,
+      "mean_absorbed_power_W": 93.43,
+      "plate_sink_power_at_end_W": 93.42,
+      "new_lump_mean_rise_K": 34.94,
+      "part_max_rise_K": 36.19
+     },
+     {
+      "lump": 19,
+      "end_time_h": 14.25,
+      "mean_absorbed_power_W": 92.82,
+      "plate_sink_power_at_end_W": 92.81,
+      "new_lump_mean_rise_K": 35.43,
+      "part_max_rise_K": 36.32
+     },
+     {
+      "lump": 20,
+      "end_time_h": 15.07,
+      "mean_absorbed_power_W": 93.44,
+      "plate_sink_power_at_end_W": 93.44,
+      "new_lump_mean_rise_K": 36.42,
+      "part_max_rise_K": 37.76
+     },
+     {
+      "lump": 21,
+      "end_time_h": 15.93,
+      "mean_absorbed_power_W": 95.75,
+      "plate_sink_power_at_end_W": 95.74,
+      "new_lump_mean_rise_K": 38.26,
+      "part_max_rise_K": 43.1
+     },
+     {
+      "lump": 22,
+      "end_time_h": 16.82,
+      "mean_absorbed_power_W": 97.11,
+      "plate_sink_power_at_end_W": 97.09,
+      "new_lump_mean_rise_K": 39.71,
+      "part_max_rise_K": 44.55
+     },
+     {
+      "lump": 23,
+      "end_time_h": 17.69,
+      "mean_absorbed_power_W": 96.42,
+      "plate_sink_power_at_end_W": 96.41,
+      "new_lump_mean_rise_K": 40.08,
+      "part_max_rise_K": 44.51
+     },
+     {
+      "lump": 24,
+      "end_time_h": 18.57,
+      "mean_absorbed_power_W": 96.49,
+      "plate_sink_power_at_end_W": 96.48,
+      "new_lump_mean_rise_K": 40.68,
+      "part_max_rise_K": 43.72
+     },
+     {
+      "lump": 25,
+      "end_time_h": 19.45,
+      "mean_absorbed_power_W": 96.65,
+      "plate_sink_power_at_end_W": 96.63,
+      "new_lump_mean_rise_K": 41.23,
+      "part_max_rise_K": 43.4
+     },
+     {
+      "lump": 26,
+      "end_time_h": 20.31,
+      "mean_absorbed_power_W": 95.58,
+      "plate_sink_power_at_end_W": 95.56,
+      "new_lump_mean_rise_K": 41.35,
+      "part_max_rise_K": 43.13
+     },
+     {
+      "lump": 27,
+      "end_time_h": 21.13,
+      "mean_absorbed_power_W": 93.85,
+      "plate_sink_power_at_end_W": 93.83,
+      "new_lump_mean_rise_K": 41.21,
+      "part_max_rise_K": 42.42
+     },
+     {
+      "lump": 28,
+      "end_time_h": 21.94,
+      "mean_absorbed_power_W": 92.98,
+      "plate_sink_power_at_end_W": 92.95,
+      "new_lump_mean_rise_K": 41.56,
+      "part_max_rise_K": 43.99
+     },
+     {
+      "lump": 29,
+      "end_time_h": 22.76,
+      "mean_absorbed_power_W": 93.44,
+      "plate_sink_power_at_end_W": 93.4,
+      "new_lump_mean_rise_K": 42.91,
+      "part_max_rise_K": 51.65
+     },
+     {
+      "lump": 30,
+      "end_time_h": 23.59,
+      "mean_absorbed_power_W": 94.16,
+      "plate_sink_power_at_end_W": 94.1,
+      "new_lump_mean_rise_K": 44.42,
+      "part_max_rise_K": 55.6
+     },
+     {
+      "lump": 31,
+      "end_time_h": 24.43,
+      "mean_absorbed_power_W": 94.4,
+      "plate_sink_power_at_end_W": 94.34,
+      "new_lump_mean_rise_K": 45.58,
+      "part_max_rise_K": 55.33
+     },
+     {
+      "lump": 32,
+      "end_time_h": 25.28,
+      "mean_absorbed_power_W": 95.07,
+      "plate_sink_power_at_end_W": 95.0,
+      "new_lump_mean_rise_K": 46.57,
+      "part_max_rise_K": 54.39
+     },
+     {
+      "lump": 33,
+      "end_time_h": 26.14,
+      "mean_absorbed_power_W": 95.72,
+      "plate_sink_power_at_end_W": 95.65,
+      "new_lump_mean_rise_K": 47.34,
+      "part_max_rise_K": 52.38
+     },
+     {
+      "lump": 34,
+      "end_time_h": 27.01,
+      "mean_absorbed_power_W": 96.14,
+      "plate_sink_power_at_end_W": 96.06,
+      "new_lump_mean_rise_K": 47.93,
+      "part_max_rise_K": 51.3
+     },
+     {
+      "lump": 35,
+      "end_time_h": 27.88,
+      "mean_absorbed_power_W": 96.45,
+      "plate_sink_power_at_end_W": 96.36,
+      "new_lump_mean_rise_K": 48.62,
+      "part_max_rise_K": 51.2
+     },
+     {
+      "lump": 36,
+      "end_time_h": 28.73,
+      "mean_absorbed_power_W": 95.07,
+      "plate_sink_power_at_end_W": 95.02,
+      "new_lump_mean_rise_K": 48.42,
+      "part_max_rise_K": 49.78
+     },
+     {
+      "lump": 37,
+      "end_time_h": 29.53,
+      "mean_absorbed_power_W": 92.17,
+      "plate_sink_power_at_end_W": 92.17,
+      "new_lump_mean_rise_K": 47.74,
+      "part_max_rise_K": 49.42
+     },
+     {
+      "lump": 38,
+      "end_time_h": 30.31,
+      "mean_absorbed_power_W": 91.04,
+      "plate_sink_power_at_end_W": 90.97,
+      "new_lump_mean_rise_K": 47.96,
+      "part_max_rise_K": 50.79
+     },
+     {
+      "lump": 39,
+      "end_time_h": 31.05,
+      "mean_absorbed_power_W": 88.97,
+      "plate_sink_power_at_end_W": 88.95,
+      "new_lump_mean_rise_K": 47.8,
+      "part_max_rise_K": 51.72
+     },
+     {
+      "lump": 40,
+      "end_time_h": 31.83,
+      "mean_absorbed_power_W": 91.16,
+      "plate_sink_power_at_end_W": 90.92,
+      "new_lump_mean_rise_K": 50.3,
+      "part_max_rise_K": 57.53
+     },
+     {
+      "lump": 41,
+      "end_time_h": 32.68,
+      "mean_absorbed_power_W": 94.91,
+      "plate_sink_power_at_end_W": 94.6,
+      "new_lump_mean_rise_K": 53.2,
+      "part_max_rise_K": 58.74
+     },
+     {
+      "lump": 42,
+      "end_time_h": 33.56,
+      "mean_absorbed_power_W": 96.66,
+      "plate_sink_power_at_end_W": 96.43,
+      "new_lump_mean_rise_K": 54.96,
+      "part_max_rise_K": 59.32
+     },
+     {
+      "lump": 43,
+      "end_time_h": 34.56,
+      "mean_absorbed_power_W": 101.87,
+      "plate_sink_power_at_end_W": 101.55,
+      "new_lump_mean_rise_K": 58.43,
+      "part_max_rise_K": 61.34
+     },
+     {
+      "lump": 44,
+      "end_time_h": 35.6,
+      "mean_absorbed_power_W": 103.44,
+      "plate_sink_power_at_end_W": 103.24,
+      "new_lump_mean_rise_K": 59.96,
+      "part_max_rise_K": 64.28
+     },
+     {
+      "lump": 45,
+      "end_time_h": 36.64,
+      "mean_absorbed_power_W": 103.33,
+      "plate_sink_power_at_end_W": 103.18,
+      "new_lump_mean_rise_K": 60.31,
+      "part_max_rise_K": 63.19
+     },
+     {
+      "lump": 46,
+      "end_time_h": 37.64,
+      "mean_absorbed_power_W": 102.02,
+      "plate_sink_power_at_end_W": 101.91,
+      "new_lump_mean_rise_K": 59.99,
+      "part_max_rise_K": 61.09
+     },
+     {
+      "lump": 47,
+      "end_time_h": 38.64,
+      "mean_absorbed_power_W": 101.67,
+      "plate_sink_power_at_end_W": 101.5,
+      "new_lump_mean_rise_K": 60.22,
+      "part_max_rise_K": 61.07
+     },
+     {
+      "lump": 48,
+      "end_time_h": 39.56,
+      "mean_absorbed_power_W": 98.69,
+      "plate_sink_power_at_end_W": 98.68,
+      "new_lump_mean_rise_K": 59.21,
+      "part_max_rise_K": 60.72
+     },
+     {
+      "lump": 49,
+      "end_time_h": 40.23,
+      "mean_absorbed_power_W": 83.24,
+      "plate_sink_power_at_end_W": 85.24,
+      "new_lump_mean_rise_K": 52.52,
+      "part_max_rise_K": 54.7
+     },
+     {
+      "lump": 50,
+      "end_time_h": 40.77,
+      "mean_absorbed_power_W": 69.48,
+      "plate_sink_power_at_end_W": 72.6,
+      "new_lump_mean_rise_K": 46.12,
+      "part_max_rise_K": 48.29
+     },
+     {
+      "lump": 51,
+      "end_time_h": 41.31,
+      "mean_absorbed_power_W": 69.07,
+      "plate_sink_power_at_end_W": 69.57,
+      "new_lump_mean_rise_K": 45.6,
+      "part_max_rise_K": 47.28
+     },
+     {
+      "lump": 52,
+      "end_time_h": 41.84,
+      "mean_absorbed_power_W": 68.03,
+      "plate_sink_power_at_end_W": 68.17,
+      "new_lump_mean_rise_K": 45.73,
+      "part_max_rise_K": 47.11
+     },
+     {
+      "lump": 53,
+      "end_time_h": 42.36,
+      "mean_absorbed_power_W": 66.73,
+      "plate_sink_power_at_end_W": 66.88,
+      "new_lump_mean_rise_K": 45.84,
+      "part_max_rise_K": 46.87
+     },
+     {
+      "lump": 54,
+      "end_time_h": 42.88,
+      "mean_absorbed_power_W": 66.29,
+      "plate_sink_power_at_end_W": 66.24,
+      "new_lump_mean_rise_K": 46.44,
+      "part_max_rise_K": 47.28
+     },
+     {
+      "lump": 55,
+      "end_time_h": 43.39,
+      "mean_absorbed_power_W": 65.16,
+      "plate_sink_power_at_end_W": 65.25,
+      "new_lump_mean_rise_K": 46.75,
+      "part_max_rise_K": 47.54
+     }
+    ],
+    "solver": {
+     "returncode": 0,
+     "wall_seconds": 32065.9,
+     "memory_cap": "7g",
      "threads": 1,
      "image": "3dprinting993-cadsim:dev",
      "ccx_version_line": "CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt",
