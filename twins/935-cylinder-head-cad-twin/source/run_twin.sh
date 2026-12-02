@@ -116,6 +116,16 @@ hp reference "/p/assembly-hp-again-$STAMP" /params /p/assembly-heat-paths-summar
 "$PY" -I "$HERE/assembly_heat_paths.py" record "$PRIV/assembly-heat-paths-summary.json" "$PRIV/assembly-hp-$STAMP" "$PRIV/assembly-hp-fine.json" \
   "$PRIV/assembly-hp-again.json" "$PRIV/assembly-hp-joint-witness.json" "$PARAMS/assembly-heat-paths.json"
 "$PY" -I "$HERE/alloy_tradeoff.py" "$PARAMS" "$TWIN/media"
+# Correlation with a published operating point (#702), by params/thermal-correlation-contract.json,
+# committed before any solve: on the heat-path base mesh (the contract pins its hash), one solve at
+# a time in a 5 GB container, each under the heavy-job lock and below the host's memory limit.
+CW="$PRIV/thermal-correlation-$STAMP"; mkdir -p "$CW/work"
+ln -s /base/prepared.npz "$CW/work/prepared.npz"; ln -s /base/prepared.json "$CW/work/prepared.json"
+touch /tmp/porscheparts-heavy.lock
+docker run --rm --memory=5g --memory-swap=5g --cpus=2 --user "$(id -u):$(id -g)" -v "$CW:/p" -v "$PRIV/assembly-hp-$STAMP:/base:ro" \
+  -v "$HERE:/src:ro" -v "$PARAMS:/params:ro" -v /tmp/porscheparts-heavy.lock:/heavy.lock --entrypoint /opt/venv/bin/python \
+  3dprinting993-cadsim:dev -I /src/thermal_correlation.py run /p/work /params /p/summary.json /heavy.lock
+"$PY" -I "$HERE/thermal_correlation.py" record "$CW/summary.json" "$PARAMS" "$PARAMS/thermal-correlation.json"
 
 # Mechanical and fatigue screen of the head, and the alloy pick (#703, #704, #705), under the rules
 # committed before any stress: params/mechanical-load-case.json, head-alloy-properties.json,

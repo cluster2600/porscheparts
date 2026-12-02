@@ -32,7 +32,10 @@ Every row of the [phase ledger](#phase-ledger) is closed or closed with a
 stated blocker. What the twin still does not have:
 
 - **A B-rep of the whole body.** v2 is a triangle solid; only the deck plate
-  and the two port lofts are B-rep.
+  and the two port lofts are B-rep. An attempt that regroups v2 into 65,985
+  faces without a Boolean closes into one solid of the right volume but
+  [fails BRepCheck](#whole-body-b-rep-the-v2-body-regrouped-into-faces-a-measured-negative-result-acceptance-record),
+  and the tessellation its acceptance scores could not be produced (#695).
 - **A valve train.** The guides, seats, throats, plug bores and stud passages
   are now [fitted where the scanner reached them](#machined-features-fitted-with-the-assigned-tool-checked-with-cloudcompare-windows-fits-check):
   two valve axes, 25.9° and 29.9° from the bore axis, a guide bore of 8.51 mm
@@ -45,6 +48,8 @@ stated blocker. What the twin still does not have:
 - **Any physical calibration.** Every distance is to the scan, whose scale is
   an owner instruction. The 993 workshop manual does not contradict that
   scale, but it describes another head.
+  The thermal model is only [partly correlated](#correlation-with-a-published-operating-point-contract-record-search) with NACA's
+  predicted plug-gasket temperatures of an aircraft engine, not with this one.
 - **An alloy and a machine for the print study.** Published conductivities
   are [ranked on two thermal screens](#alloy-and-machine-for-a-simulated-lpbf-print-candidates-bare-head-ranking-assembly-case-assembly-ranking-strength-trade-off-literature-machines-993-comparison)
   and set beside published strength. Every candidate runs above the published
@@ -740,13 +745,150 @@ Limits of the v2 body:
   check under the package section: stubs up to 5.5 mm tall beside three
   removed studs, and 5 non-manifold edges for any tool that welds vertices.
 - **It is a triangle solid, not a B-rep.** It regenerates from the code and
-  the parameters in about three minutes. As a B-rep it would need one face
-  per wall triangle, about 3 million for the reference body, so no STEP is
-  written. The B-rep parts of the twin are the v1 deck plate and the two
-  port lofts.
+  the parameters in about three minutes. Written as faces it needs 65,985
+  of them, and that B-rep is invalid (next section), so no STEP is written.
+  The B-rep parts of the twin are the v1 deck plate and the two port lofts.
 - **The analytic chamber sphere and the port lofts are not cut into it.** The
   sphere leaves 0.24 mm RMS on the chamber wall, so the sections describe the
   chamber better; the port lofts stay separate features.
+
+### Whole-body B-rep: the v2 body regrouped into faces, a measured negative result ([acceptance](params/brep-acceptance.json), [record](params/brep-body.json))
+
+T2 tried to fuse band prisms with OCCT and stopped on a 10 mm slab. This
+attempt (#695) asks OCCT to unite nothing.
+[brep_body.py](source/brep_body.py) starts from the v2 body, a closed,
+consistently wound triangle solid that the scorecard has already measured,
+and regroups its triangles into B-rep faces:
+
+- **caps**: connected horizontal triangles at one height and one normal sign
+  become one planar face with all their boundary loops;
+- **strips**: the wall of one band, when it is an annulus between one ring
+  below and one ring above, becomes two degree (1, 1) B-spline faces ruled
+  between the two rings. The rulings follow v2's cross edges; where v2 fans
+  several triangles from one vertex, the fan is replaced by rulings spread
+  across it;
+- **segments**: inside a wall that is not an annulus, runs of triangles
+  between one ring below and one above become ruled faces bounded by the
+  body's own edges;
+- **planar polygons and triangles**: the remaining wall triangles, merged
+  where neighbours are exactly coplanar, stay planar faces.
+
+Edges are the polylines where two faces meet, as degree-1 B-splines with
+pcurves. Topology comes from v2, so the shell closes where v2 closes. The
+ruled faces carry v2's ring vertices as poles (2.64 million of them): this is
+the v2 body written as faces, not a compact feature model.
+
+The acceptance was committed (`fd52ea1b`, 2026-11-22 10:27 UTC) before any
+whole-body B-rep was built, and has not changed since. Attempt b1 made every
+wall triangle outside a strip its own face, about 230,000 faces; the 6 GiB
+cap killed it inside BRepCheck (exit 137, the cap, not a verdict). Attempt b2
+added the segments and the planar polygons: 65,985 faces, built in 501 s on
+2026-11-22. The builder is committed exactly as it built b2 (`3297bd40`); the
+checks below ran on 2026-11-25, each in a process of its own on the written
+shape.
+
+```mermaid
+flowchart LR
+  V2["v2 body<br/>2.26 M triangles"] --> F["65,985 faces<br/>planes and ruled B-splines<br/>no Boolean"]
+  F --> S["one shell, one solid"]
+  S --> C["BRepCheck"]
+  S --> FB["free edges, volume,<br/>area by face kind"]
+  S --> T["acceptance tessellation<br/>at most 0.01 mm, 0.1 rad"]
+  T -. "est. 1.28 billion triangles" .-> SC["scorecard, differing regions,<br/>face classes, STEP"]
+  classDef ok fill:#e3f1e6,stroke:#2e7d32,color:#1a1a1a;
+  classDef stop fill:#fde2e1,stroke:#c0392b,color:#1a1a1a;
+  classDef open fill:#fff4d6,stroke:#b7791f,color:#1a1a1a;
+  class F,S,FB ok;
+  class C,T stop;
+  class SC open;
+```
+
+*Diagram: attempt b2. Red: the item that failed and the tessellation that
+could not be produced. Yellow: the items that depend on that tessellation and
+were not executed.*
+
+| Acceptance item | Rule | b2 | Verdict |
+|---|---|---|---|
+| BRepCheck | `BRepCheck_Analyzer`, geometric checks on, valid | **invalid**: 37 faces (34 unorientable, 2 with intersecting wires, 1 with an invalid imbrication of wires), 30 self-intersecting wires | **fail** |
+| One solid | one `TopoDS_Solid`, nothing outside it | the shape is one solid with one shell | pass |
+| Closed | `ShapeAnalysis_FreeBounds` finds no free edge | 0 free edges; every edge has two faces | pass |
+| Volume | within 0.5% of 1,095,426.1 mm³ | 1,091,893.4 mm³, −0.32% | pass |
+| Not a triangle copy | at most 10% of the area in single-triangle faces | 0.47% (893 of 189,515 mm²) | pass |
+| STEP round trip | read back: one solid, same faces, same BRepCheck | not written: the face names need the classes below | not executed |
+| Scorecard tolerances and oracle | `score_twin.py` on a tessellation of at most 0.01 mm and 0.1 rad | no such tessellation could be produced | not executed |
+| Differing regions, face classes | from the same tessellation | | not executed |
+| Control | the reference re-scored first | 46 shares and percentiles reproduced exactly | committed reference used |
+
+**Verdict: not accepted.** BRepCheck fails on a measured value, and the
+scorecard, the oracle, the differing regions, the evidence classes and the
+STEP round trip could not be executed as the acceptance writes them.
+
+**Where BRepCheck fails.** The 37 faces hold 18.7 mm² of the 192,794 mm² of
+v2, and each lies in a band at most 0.2 mm tall: seven planar slivers at
+x ≈ −61 mm and z = 8.7 mm, eleven at x = −42 to −35 mm and z = 43.3 mm, six
+at y ≈ −78 mm and z = 15.4 mm, smaller groups elsewhere, and at z = 85.5 mm a
+strip half 33 by 37 mm in plan and a cap whose two loops nest wrongly.
+`ShapeAnalysis_Shell` also finds 159 edges that two faces use in the same
+direction; that is not an acceptance item.
+
+**Why the scorecard could not run.** The whole-shape tessellation at the
+builder's default (0.005 mm, 0.1 rad) was killed by its 6 GiB cap about a
+minute in. [brep_tess_probe.py](source/brep_tess_probe.py) then meshed 25
+faces of each kind, one at a time, at the most lenient setting the
+acceptance admits (0.01 mm, 0.1 rad) and extrapolated by area: about
+**1.28 billion triangles**, 567 times v2, of which 960 million on the strips
+and 314 million on the segments. Every admitted setting is finer and gives
+more. A ruled face here is continuous but not tangent-continuous at each of
+its hundreds of knots, and the angular rule keeps refining at every crease:
+the largest sampled strip half gave 395,321 triangles, the largest segment
+1,156,317. Meeting the acceptance would need either a smoother B-rep or a
+different rule, and a different rule needs a new acceptance file and a new
+attempt.
+
+Measured on the way, outside the acceptance:
+
+- **The ruled faces do not keep v2's area.** Integrated adaptively (BRepGProp,
+  1e-6), every cap, planar polygon and triangle has exactly the area of the
+  v2 triangles it came from. The strips total 2,658 mm² less than their v2
+  triangles (−2.7%; 1,071 of 2,323 strips differ by more than 1%, the 1st
+  percentile at −5.6%), the segments 622 mm² less (−1.9%). The builder names
+  the fans of v2 as the only place where a ruled face may leave it; how far
+  it leaves the scan there was not measured, because that is the scorecard.
+  The default Gauss rule gave a wrong answer on the caps (1,232 negative
+  areas) and is not used.
+- **A coarser mesh for the renders** (0.25 mm, 1.0 rad, outside the
+  acceptance) gives 3.39 million triangles, but BRepMesh leaves 781 faces
+  without a triangulation, 756 of them caps (876 mm² of v2 area).
+
+**What the renders show** (private; read by the agent, [record](params/brep-body.json)).
+[render_brep_check.py](source/render_brep_check.py) draws the coarse mesh
+from eight sides with back faces culled, so a missing or reversed face shows
+the background, and draws v2 the same way beside it. The head is whole: fins,
+both ports, the chamber with two throats and two plug bores, the spring
+pockets, the cam-side face. Nothing stands outside the outline, so there is
+no stray shell. Where v2 is closed, the B-rep mesh shows through: a long slit
+beside the left spring pocket on the cam side, a small triangular hole at
+the lug end of the cam side, slits along two fin edges on the x+ side and
+between the cam-side face and the fins below it, and a small gap inside one
+valve throat. A straight light line across the chamber wall is not in v2
+either. A culled view cannot tell a face BRepMesh left empty from a reversed
+one; the 781 empty faces are one source of such gaps.
+The skill's `preview.py --strict` refused the mesh as not watertight and drew
+nothing; the culled views stand in for it.
+
+| Stage | Wall time | Peak memory |
+|---|---|---|
+| build (2026-11-22) | 501 s | not recorded |
+| BRepCheck, volume | 24 min 12 s | 2.25 GiB |
+| free edges, orientation, areas | 2 min | 0.91 GiB |
+| tessellation at 0.005 mm | killed after 59 s | the 6 GiB cap |
+| tessellation probe, 125 faces, three settings | 12 min 21 s | 1.62 GiB |
+| render mesh, 0.25 mm | 1 min 25 s | 4.45 GiB |
+
+The B-rep, its meshes and the renders stay in the private evidence: no B-rep,
+STEP or mesh byte is committed, only hashes, settings and numbers. It is a
+study geometry fitted to a scan whose scale is an owner instruction (#693):
+not measured, not fitted, not functional, not released.
 
 ### Tiers rebuilt from the CAD body ([thermal](params/thermal-screen-cad.json), [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json))
 
@@ -2403,6 +2545,124 @@ the published loading and 150 W/(m·K), with the calibrated gas side held fixed:
 It remains a hypothesis screen: no barrel, joint or oil path of this engine is
 measured, and nothing here predicts an engine temperature.
 
+### Correlation with a published operating point ([contract](params/thermal-correlation-contract.json), [record](params/thermal-correlation.json), [search](../../docs/research/935-thermal-operating-point-20261122.md))
+
+Issue #702 asked for the thermal model to be correlated with one measured
+operating point. No head temperature of a 911, 930, 934 or 935 engine at a
+stated operating point could be opened ([search log](../../docs/research/935-thermal-operating-point-20261122.md)).
+The closest published data with a sensor position are NACA's, for air-cooled
+aircraft cylinders. So the contract takes NACA's predicted rear-spark-plug-gasket
+temperatures of a Pratt & Whitney R-1830-94, a 14-cylinder aircraft radial
+(NACA MR E5G09, Table I), as if they were this head's. That transfer is
+hypothesis H20.
+
+The contract was committed before any solve (commit `1cbf061a`). It fixes
+the rows, the location compared, the one input that may be adjusted, the
+rule that carries it to the held-out rows, the tolerance and the verdict.
+The only change since is the hypothesis number: H16 became H20 when four
+branches of 2026-11-22 had each appended H16 onward. The record keeps both
+hashes of the contract, and the renumbered file with H20 read as H16 gives
+the first one again.
+
+**How the comparison is set up:**
+
+- **The model.** The heat-path screen's published-loading case with oil, at
+  150 W/(m·K), on its 6.04-million-tetrahedron base mesh. Two things change:
+  - the cooling air and the barrel fins take the row's air temperature;
+  - one common factor *f* multiplies the three calibrated gas-side
+    coefficients: chamber, exhaust port and barrel bore.
+- **The location.** NACA's T12 is a gasket thermocouple under the rear plug.
+  The model reads the head alloy on the seat faces of the hotter plug, as an
+  area-weighted mean over about 160 mm².
+- **The fit.** At normal rated power, *f* is fitted until that seat is within
+  1.0 °C of 440 °F (226.7 °C). Normal rated power is 2600 rpm and 1100 bhp at
+  7000 ft, with 60 °F cooling air. *f* must stay between 0.05 and 1.5.
+- **The transfer.** Military power and take-off are both 1350 bhp. Each gets
+  *f* × (1350/1100)^0.64 = 1.140 *f*, from the power exponent of NACA Report
+  612, equation (19). The air takes the row's temperature and nothing else
+  changes.
+- **The tolerance.** ±15 °C on each held-out row. That is half the 50 °F that
+  NACA Report 645 gives between the hottest cylinders of one engine.
+
+**The gate.** Before the correlation, the reference configuration was solved
+again: peak head alloy 371.96 °C and 10,250.72 W into the assembly, against
+371.96 °C and 10,250.71 W in the heat-path record. It passed.
+
+**The fit** took four solves, with each step after the first two placed by a secant:
+
+| Step | *f* | Hotter plug seat |
+|---|---|---|
+| 1 | 1.000 | 301.7 °C |
+| 2 | 0.600 | 248.7 °C |
+| 3 | 0.434 | 217.0 °C |
+| 4 | **0.485** | **227.6 °C**, within 1.0 °C of 226.7 °C |
+
+**The held-out rows:**
+
+| Row | Role | *f* | Cooling air | NACA, predicted maximum T12 | Model, hotter plug seat | Residual | Within ±15 °C |
+|---|---|---|---|---|---|---|---|
+| Normal rated power | calibration | 0.485 | 15.6 °C | 226.7 °C | 227.6 °C | +0.9 °C | fitted |
+| Military power | held out (A) | 0.553 | 15.6 °C | 235.6 °C | 240.4 °C | +4.9 °C | **yes** |
+| Take-off | held out (B) | 0.553 | 37.8 °C | 283.9 °C | 247.4 °C | −36.5 °C | **no** |
+
+**Verdict: partly correlated** to a published operating point under declared
+hypotheses. That is the contract's word for this outcome: the fit lies inside
+its range and military power falls within the tolerance, but take-off does
+not. H12, the gas-side boundaries, is therefore kept and not narrowed. H11
+is kept, and H20 stays open.
+
+- **Why take-off misses.** In the model, take-off differs from military
+  power only in its cooling air, which is 22.2 K warmer. The hotter plug seat
+  rises by 7.0 K. That is because 41 to 45 % of the heat leaves through the
+  oil, the cam housing, the crankcase and the inlet charge, and the contract
+  holds their temperatures (90 and 40 °C) fixed. NACA's prediction rises by
+  48.3 K between the two rows. The contract held those sinks fixed because
+  the aircraft engine's values are not a 911's. The miss is reported as found.
+- **What the fit does to the gas side.** At *f* = 0.485 the chamber wall
+  carries 324 kW/m², down from 465 kW/m² in the published-loading case. The
+  exhaust port carries 86 kW/m² and the barrel bore 132 kW/m², and 8,055 W
+  enters the assembly.
+
+**What it means for the alloy (#705), under this partial correlation.** The
+peak head alloy sits behind the exhaust seat in every case:
+
+| Row | 95 W/(m·K) | 150 W/(m·K) | 191 W/(m·K) |
+|---|---|---|---|
+| Normal rated power, *f* = 0.485 | 313 °C | 279 °C | 264 °C |
+| Take-off, *f* = 0.553, air at 37.8 °C | 335 °C | 301 °C | 285 °C |
+
+- These peaks are 264 to 335 °C, against 355 to 408 °C at the published
+  loading of the heat-path screen.
+- Every one of them stays above the 250 °C that Mackerle gives for hot spots
+  (see the alloy section above).
+- At take-off the model's plug seat runs 36.5 °C below NACA's prediction, so
+  the take-off row carries that miss.
+- Nothing is selected.
+
+TODO-AIR
+
+**How it ran.** The gate ran alone on 2026-11-22. The same start then solved
+four configurations side by side in one 5 GB container, which the
+contract's solver line does not allow. Two of them finished before the host
+stopped, and neither is used. From 2026-11-25 every solve ran one at a time,
+on one CalculiX thread in the cadsim image, under the heavy-job lock, and
+only while the host had room below its memory limit. Each solve took about
+7 minutes and peaked at 2.5 GiB. TODO-REPEAT
+
+It is a hypothesis model loaded to an aircraft engine's operating point. It
+is not a temperature of this head or of any 935 engine, it validates nothing,
+and it qualifies no material. Three gaps separate the two engines:
+
+- the R-1830 makes about a fifth of the 935's power per litre (27 against
+  152 kW/l);
+- the R-1830 was cooled by ram air through cowl flaps, the 935 by a fan in a
+  shroud;
+- NACA's temperatures are themselves predictions, from a cooling correlation
+  of one measured flight.
+
+H20 is retired only by a temperature of this head type, measured at a stated
+operating point; the search log lists where one could come from.
+
 ### Port CFD: upstream audit, no solver run ([audit](params/port-cfd-audit.json))
 
 A port-flow number needs a closed duct from the flange to the chamber, walls
@@ -2815,6 +3075,7 @@ contributor. No contributor is named here, and none has been asked.
 | v1 features | frame, scan | deck plate: [features](params/deck-features.json) | zone scorecard | iteration 4: p95 2.72 mm (chamber, four passages, two-level outline); kept as the analytic B-rep part |
 | v1 body stack | occupancy, scan, fin faces, port sections, deck features | private compound of band solids and its outer shell; [run f summary](params/v1-body-stack-f-summary.json) | whole-scan scorecard on the shell, per run | closed at run f: p95 0.85 mm, 69.9% within 0.2 mm; superseded as the body by v2 |
 | v2 body | occupancy, datum faces | private closed solid; [summary](params/v2-loft-s025-summary.json) | manifold status, watertight, volume; whole-scan [scorecard](params/scorecard-v2-loft-s025.json) with oracle; three section steps | done: p95 0.157 mm, 97.4% within 0.2 mm; area 14% above T1s; no B-rep |
+| Whole-body B-rep (#695) | v2 body, [acceptance](params/brep-acceptance.json) fixed before the build | private B-rep, meshes and renders; [record](params/brep-body.json) | BRepCheck, free bounds, volume, area by face kind; acceptance tessellation measured on a sample; culled render beside v2 | measured negative result: one closed solid, volume −0.32%, but BRepCheck invalid (37 faces); the scorecard, the classes and the STEP not executed: the admitted tessellation is estimated at 1.28 billion triangles |
 | Thermal from CAD | v2 body occupancy at 1.0 mm | private deck and fields; [result](params/thermal-screen-cad.json) | energy balance 0.28%; comparison with T3 at the same pitch | done: mean −0.53 °C, heat −0.36% against T3 |
 | USD and 3MF from CAD | v2 body | private `.usdc` and 3MF; [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json) | 30 OpenUSD validators, NVIDIA validator; streaming round trip | done: 0 OpenUSD findings; NVIDIA 0 failures, 2 warnings (35 flat triangles, co-located points); 3MF exact |
 | Port CFD | port fit, hypotheses | [audit](params/port-cfd-audit.json) | three admissibility gates | closed by audit: no admissible domain, no solver run; gate 3 passes since 2026-11-22; reopens with H04 evidence; [prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register) |
@@ -2832,6 +3093,7 @@ contributor. No contributor is named here, and none has been asked.
 | Alloy ranking, bare head | CAD-body thermal deck, candidate conductivities | [alloy-thermal.json](params/alloy-thermal.json) | same mesh and case; 150 W/(m·K) reproduces the CAD screen; energy balance 0.3% | done: 1,475 W to 1,707 W, a 16% spread |
 | Alloy ranking, assembly | CAD body, fitted axes, [declared case](params/assembly-case.json), H09 to H12 | private occupancy, surface and decks; [assembly-thermal.json](params/assembly-thermal.json) | watertight union; film areas and heat by group; four load cases, two scaled to published wall loadings | done as a hypothesis screen: peak head alloy 386 to 428 °C at the published loading, above the 235 to 250 °C limit for every candidate in every case |
 | Heat paths in the assembly | the assembly case, [heat-path case](params/assembly-heat-paths-case.json), H13 to H15 | private occupancy, surfaces and decks; [assembly-heat-paths.json](params/assembly-heat-paths.json), [chart](media/heat-paths.png) | joint witness against a closed form; perfect-contact witness; balance per part; calibration within 1 %; a finer surface and a second mesh | done as a hypothesis screen: peak head alloy 355 to 408 °C at the published loading; the seat joint and the cam housing decide most of the spread; [section](#heat-paths-in-the-assembly-barrel-oil-and-joints-case-record-chart) |
+| Correlation with a published operating point | heat-path base mesh and case; NACA MR E5G09 Table I through H20; [contract](params/thermal-correlation-contract.json) committed before any solve | [thermal-correlation.json](params/thermal-correlation.json) | reproduction gate; fit within 1.0 °C inside the declared range; two held-out rows at ±15 °C; the verdict worked out again by a test | done: partly correlated under declared hypotheses, military power +4.9 °C, take-off −36.5 °C; H12 kept; [section](#correlation-with-a-published-operating-point-contract-record-search) |
 | Strength beside temperature | [published strengths](params/alloy-strength.json), both assembly rankings | [alloy-tradeoff.json](params/alloy-tradeoff.json), [chart](media/alloy-ranking.png) | solved conductivities only; no extrapolation beyond a published range | done: no computed peak lies inside a published strength range, with or without the heat paths; nothing selected |
 | 993 manual cross-check | fitted features, workshop-manual catalogue | [published-993-comparison.json](params/published-993-comparison.json) | same-dimension flag on each row | done: scale not contradicted; not a calibration |
 | Print body | v2 occupancy, fits, [declared stock](params/print-body-case.json) | private occupancy and 0.5 mm surface; [record](params/print-body.json) | welded watertight, no non-manifold edge, no enclosed void; the renderer's strict gate | done as a study object: passes the gate the twin body failed; stock amounts are hypotheses |
@@ -2850,7 +3112,9 @@ contributor. No contributor is named here, and none has been asked.
   geometry, the specimen's true dimensions, its material or its function.
 - The studs are hardware fitted as cylinders; their threads and tapped holes
   are hypotheses (H03).
-- The thermal case is a declared hypothesis set, uncorrelated with an engine.
+- The thermal case is a declared hypothesis set. Its only correlation is
+  with an aircraft engine's predicted operating point, through H20, and it is
+  partial: military power falls within the tolerance, take-off 36.5 °C below.
 - The v2 body is a triangle solid lofted through sections of the occupancy
   field. Where the scanner saw nothing it reproduces the winding-number
   closure, not the part; 18% of its area is such closure.
