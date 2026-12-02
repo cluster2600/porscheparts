@@ -22,7 +22,7 @@
     "diverging": "d01 > 0 and d12 > 0 and d12 >= 0.7 d01: the peak keeps rising at least as fast as a weak singularity would; it is reported as a singular corner and never as a stress",
     "not_converged": "anything else; the reported value is P2, marked 'at most' for a margin if the peak was still rising (d12 > 0)",
     "slope": "the log-log slope log(P2 / P1) / log 2 is recorded for each location (the WE43 impeller root of 2026-10-28 rose with 0.295)",
-    "geometry_note": "every edge of the mechanical body is rounded by the declared Gaussian of 0.5 mm (H16); no corner radius of the head is acquired. A corner whose rounding the finest level does not resolve (h about 0.26 r for a blend of radius r) can rise on every level: such a peak is a property of the declared rounding, not of the head"
+    "geometry_note": "every edge of the mechanical body is rounded by the declared Gaussian of 0.5 mm (H21); no corner radius of the head is acquired. A corner whose rounding the finest level does not resolve (h about 0.26 r for a blend of radius r) can rise on every level: such a peak is a property of the declared rounding, not of the head"
   },
   "solver_witness": {
     "cases": "thick cylinder under internal pressure (Lame, plane strain), its uniform heating between fixed end planes, a free block with a linear temperature (no stress); P2 tetrahedra, the same code path as the head",
@@ -33,7 +33,7 @@
     "amplitude": "von Mises of half the stress-range tensor",
     "mean": "von Mises of the mean tensor with the sign of its first invariant",
     "criterion": "Goodman: factor n = 1 / (amplitude / S_a(T) + max(mean, 0) / S_u(T)), with S_a the fully reversed fatigue amplitude at the location's temperature and S_u the tensile strength at that temperature, both read by straight lines between published temperatures",
-    "duty": "no life is stated: the factor compares the cycle with the fatigue strength at the source's run-out (2e6 or 1e7 cycles), which is shorter than or near the hypothesis duty of 5.76e6 cycles (H21)",
+    "duty": "no life is stated: the factor compares the cycle with the fatigue strength at the source's run-out (2e6 or 1e7 cycles), which is shorter than or near the hypothesis duty of 5.76e6 cycles (H26)",
     "elastic_validity": "where the hot mean stress exceeds the hot yield, the elastic mean is not a stress the alloy can hold: the factor is reported with that flag",
     "start_stop": "elastic shakedown is possible only if the von Mises range from cold assembly to hot firing does not exceed the room-temperature yield plus the yield at the location's temperature (a Melan-type screen); otherwise every start-stop cycle yields again, which is low-cycle and thermo-mechanical fatigue, and no life is stated without strain-life data at temperature"
   }
