@@ -1391,6 +1391,8 @@ motion and the best uniform shrinkage are taken out.
 | c2-l12, as built, solved in DOLFINx | 563 °C | 322 MPa | 228 / 311 MPa | 18% | 0.32 / 0.84 / 1.85 mm | 0.62% |
 | c2-l4, as built, solved in DOLFINx | 563 °C | 322 MPa | 231 / 314 MPa | 18% | 0.25 / 0.83 / 2.87 mm | 0.53% |
 | c1.5-l12, as built, solved in DOLFINx | 563 °C | 322 MPa | 228 / 312 MPa | 18% | 0.32 / 0.84 / 1.93 mm | 0.62% |
+| c4s2-l12, as built, solved in DOLFINx | 563 °C | 322 MPa | 223 / 311 MPa | 16% | 0.33 / 0.84 / 1.84 mm | 0.56% |
+| c4s2-l4, as built, solved in DOLFINx | 563 °C | 322 MPa | 227 / 313 MPa | 17% | 0.25 / 0.81 / 2.27 mm | 0.48% |
 | c4-l8-2-lasers, as built, 2 lasers | 563 °C | 322 MPa | 208 / 308 MPa | 7% | 0.28 / 0.82 / 1.81 mm | 0.56% |
 | c4-l8-4-lasers, as built, 4 lasers | 563 °C | 322 MPa | 194 / 305 MPa | 4% | 0.27 / 0.76 / 1.68 mm | 0.60% |
 | c4-l8-laid-supports, as built, laid-out supports | 563 °C | 322 MPa | 229 / 314 MPa | 16% | 0.30 / 0.76 / 1.71 mm | 0.50% |
@@ -1493,8 +1495,43 @@ level's build coordinates start at its own footprint corner.
   against the occupancy on 4, 3, 2 and 1.5 mm cells, and the corner where the worst
   point sits is cut differently each time. This sweep therefore mixes a change of
   discretisation with a change of the corner itself, as the carrier's gyroid cell did
-  with its solid fraction. Separating the two needs a series on one fixed solid, for
-  example cells subdivided from one coarse cut; no such run exists.
+  with its solid fraction. Separating the two needs a series on one fixed solid: the
+  next section.
+
+**On one fixed solid the worst corner stays put, and its value still rises** ([rule written before the runs](params/build-sim-fixed-solid-rule.json), verdicts in the [record](params/build-sim-dolfinx.json), #706).
+Each 4 mm cell of the 4 mm cut, part, supports and plate alike, is split into
+2 x 2 x 2 (and 3 x 3 x 3) cells, so the solid is the same at every size: part volume
+1,109,504 mm³ on 4 and 2 mm cells. Only the discretisation changes. The rule, its 5%
+and its 12 mm were committed before these levels were prepared.
+
+| Lumps | Cell sizes | Largest distortion | Change | Worst points of the two finest | Verdict |
+|---|---|---|---|---|---|
+| 12 mm | 4, 2 mm (1.33 mm running) | 1.71, 1.84 mm | +7.2% | 0.0 mm apart | waits for c4s3-l12 |
+| 4 mm | 4, 2 mm | 1.62, 2.27 mm | +40% | 0.0 mm apart | not settled |
+
+- **With 12 mm lumps the fixed solid rises as the cut did:** +7.2% from 4 to 2 mm
+  cells, against +7.9% when each size cut its own solid (1.71 to 1.85 mm). The
+  worst point is the same, 60 mm above the plate at the corner of lowest x and
+  y. A change of the cut does not explain the rise in this row. The 1.33 mm level
+  (c4s3-l12) decides the row.
+- **With 4 mm lumps the worst corner no longer jumps, but its value rises by 40%.**
+  When each size cut its own solid, the worst point moved 114 mm across the part
+  (1.62 to 2.87 mm). On the fixed solid it stays on the 4 mm cut's corner, 44 mm
+  above the plate, and rises from 1.62 to 2.27 mm. The jump came from the new cut;
+  the rise is the discretisation. One change above 5% decides "not settled" under
+  the rule.
+- **The median and 95th percentile move less:** 0.33 to 0.33 mm and 0.87 to 0.84 mm
+  with 12 mm lumps; 0.24 to 0.25 mm and 0.75 to 0.81 mm with 4 mm lumps.
+- **c4s3-l12 failed once, at the last step.** On a rented Xeon E5-2699 v4 (2026-12-02)
+  it ran the build and the cooling to room temperature in 5.0 h, then the release
+  factorisation failed (PETSc reason -11, no MUMPS code in the log). The rule asks
+  for an unchanged rerun; it runs on the same machine beside a second run whose
+  script, declared before it ran (commit 610c4f62), makes a failed compressed
+  factorisation again without compression and records MUMPS's own diagnosis. The
+  second run is reported beside the rule, not in its place.
+- **This is a property of the voxel model of the 4 mm cut,** not of the print body's
+  own corners, the 0.05 mm real layer, the print or the specimen, and it is not a
+  compensation field.
 
 **A second solver for the 2 mm cells** ([build_sim_dolfinx.py](source/build_sim_dolfinx.py), [limits written before the first run](params/build-sim-dolfinx-acceptance.json), [record](params/build-sim-dolfinx.json)).
 CalculiX solves this mechanics on one thread with a direct solver, and the 2 mm

@@ -53,6 +53,7 @@ KEPT = []                      # solids of earlier witnesses, kept until exit so
 BLR_MAX_ITERATIONS = 60        # of the conjugate-gradient loop on a kept factorisation, before it is made again
 BLR_REFACTOR_ABOVE = 25        # iterations of one solve above which the next solve starts from a new factorisation
 CONVERGENCE_RULE = "build-sim-convergence-rule.json"   # written before the 2 and 1.5 mm rows ran (#706)
+FIXED_SOLID_RULE = "build-sim-fixed-solid-rule.json"   # written before the subdivided levels of the 4 mm cut ran (#706)
 WORST_POINTS_APART_MM = 12.0   # the distance that rule writes into its "settled" and "not_settled" texts
 
 
@@ -194,7 +195,9 @@ class Solid:
         self.bcs = []
         self.force_scale = 0.0
         self.refactor = True
-        self.counts = {"newton_iterations": 0, "linear_iterations": 0, "increments": 0, "line_searches": 0, "factorisations": 0}
+        self.counts = {"newton_iterations": 0, "linear_iterations": 0, "increments": 0, "line_searches": 0, "factorisations": 0,
+                       "uncompressed_factorisations": 0}
+        self.factorisation_failures = []                          # MUMPS's own diagnosis of each failed blr factorisation
 
     @staticmethod
     def _orthonormal(vectors):
@@ -282,6 +285,45 @@ class Solid:
         self.fpetsc.set_bc(b, self.bcs)
         return b.norm()
 
+    def _uncompressed_solve(self, label):
+        """The same solve once more after a fresh blr factorisation failed. MUMPS's own diagnosis (INFOG(1),
+        INFOG(2)) is kept; the failed factor is dropped, because PETSc keeps a failed MUMPS factorisation (its
+        numeric phase returns early once INFOG(1) < 0); the factorisation is made again from the analysis,
+        without compression (dropping parameter CNTL(7) = 0) and with 100% more working space (ICNTL(14)); the
+        declared settings return for the factorisations after it. Added on 2026-12-02 after c4s3-l12 failed at
+        release (PETSc reason -11) with no MUMPS code in its log; a run in which no blr factorisation fails takes
+        exactly the same path as before."""
+
+        PETSc, ksp = self.PETSc, self.ksp
+        pc = ksp.getPC()
+        factor = pc.getFactorMatrix()
+        event = {"label": label, "ksp_reason": int(ksp.getConvergedReason()),
+                 "mumps_infog_1": int(factor.getMumpsInfog(1)), "mumps_infog_2": int(factor.getMumpsInfog(2))}
+        cntl7, icntl14 = factor.getMumpsCntl(7), factor.getMumpsIcntl(14)
+        pc.reset()
+        ksp.setOperators(self.A)
+        pc.setType("cholesky")
+        pc.setFactorSolverType("mumps")
+        opts = PETSc.Options()
+        opts["mat_mumps_cntl_7"] = 0.0
+        opts["mat_mumps_icntl_14"] = 100
+        ksp.setFromOptions()
+        self.A.setOption(PETSc.Mat.Option.SPD, True)
+        self.counts["factorisations"] += 1
+        self.counts["uncompressed_factorisations"] += 1
+        ksp.solve(self.b, self.du.x.petsc_vec)
+        self.counts["linear_iterations"] += ksp.getIterationNumber()
+        factor = pc.getFactorMatrix()
+        event.update({"ksp_reason_uncompressed": int(ksp.getConvergedReason()),
+                      "mumps_infog_1_uncompressed": int(factor.getMumpsInfog(1))})
+        opts["mat_mumps_cntl_7"] = cntl7
+        del opts["mat_mumps_icntl_14"]
+        factor.setMumpsCntl(7, cntl7)
+        factor.setMumpsIcntl(14, icntl14)
+        self.factorisation_failures.append(event)
+        if self.comm.rank == 0:
+            print(f"blr factorisation failed, made again uncompressed: {json.dumps(event)}", flush=True)
+
     def equilibrium(self, label=""):
         """Newton iterations on the displacement at the current temperatures and state; then the state is advanced."""
 
@@ -307,6 +349,8 @@ class Solid:
                     self.counts["factorisations"] += 1
                     self.ksp.solve(self.b, self.du.x.petsc_vec)
                     self.counts["linear_iterations"] += self.ksp.getIterationNumber()
+                if self.ksp.getConvergedReason() <= 0:            # a fresh compressed factorisation failed
+                    self._uncompressed_solve(label)
                 self.refactor = self.ksp.getIterationNumber() > BLR_REFACTOR_ABOVE
             else:
                 self.counts["factorisations"] += int(self.solver == "mumps")
@@ -607,6 +651,7 @@ def mechanics(run_dir, out_dir, *options) -> None:
         "schema": "935-cad-twin-build-sim-dolfinx/1", "date": time.strftime("%Y-%m-%d"), "level": level,
         "tool": f"DOLFINx {dolfinx.__version__}", "processes": comm.size, "linear_solver": solver,
         "temperature_increments_per_step": increments, "wall_seconds": round(time.time() - started, 1), "counts": body.counts,
+        "factorisation_failures": body.factorisation_failures,
         "nodes": int(len(xyz)), "cells": int(len(conn)), "unknowns": int(3 * len(xyz)),
         "stress_free_temperature_K": t_relax, "yield_MPa_by_temperature_C": mat["yield_MPa_by_temperature_C"],
         "largest_displacement_during_the_build_by_lump": growth, "states": states,
@@ -750,32 +795,34 @@ def record(private_dir, ccx_record_file, acceptance_file, out, build_dir) -> Non
         levels[m["level"]] = {"cell_mm": model["cell_mm"], "lump_height_mm": model["lump_height_mm"],
                               **{k: v for k, v in m.items() if k not in ("schema", "date", "level")}, **where_it_ran(run.parent)}
     params = Path(ccx_record_file).parent                          # the upstream audits of the geometry sit beside it
-    rule_file = params / CONVERGENCE_RULE
-    rule = json.loads(rule_file.read_text())
-    values = {}
-    for entry in (e for row in rule["rows"].values() for e in row):
-        name, solver = entry.split()[0], entry.split("(")[1].rstrip(")")
-        if name in levels:
-            release = levels[name]["release"][key]
-        elif ccx["levels"].get(name, {}).get("mechanics"):
-            release = ccx["levels"][name]["mechanics"]["mechanics"]["release"][key]
-        else:
-            continue                                               # not run yet: its row gets no verdict
-        assert solver == ("DOLFINx" if name in levels else "CalculiX"), entry
-        model = ccx["levels"][name]["model"]
-        origin = np.load(Path(build_dir) / name / "mesh.npz")["to_twin"]
-        values[name] = {"cell_mm": model["cell_mm"], "solver": solver, **{q: release[q] for q in ("median", "p95", "largest")},
-                        "largest_at_build_coordinates_mm": release["largest_at_build_coordinates_mm"],
-                        "build_origin_at_twin_coordinates_mm": [round(float(v), 3) for v in origin],
-                        "largest_at_twin_coordinates_mm": twin_point(origin, release["largest_at_build_coordinates_mm"]),
-                        "part_volume_mm3": model["part_volume_mm3"], "support_cells": model["hexahedra"]["support"],
-                        "support_envelope_mm3": model["support_envelope_mm3"]}
-    convergence = {
-        "rule_file": f"params/{CONVERGENCE_RULE}", "rule_sha256": hashlib.sha256(rule_file.read_bytes()).hexdigest(),
-        "threshold": rule["rule"]["threshold"], "worst_points_apart_mm": WORST_POINTS_APART_MM,
-        "reading": ("a change is within the threshold when its size is, either sign; the distance between worst points is taken "
-                    "in twin coordinates, because each level's build coordinates start at its own footprint corner"),
-        "rows": judge_rows(rule, values)}
+    def rows_of(rule_name: str) -> dict:
+        rule_file = params / rule_name
+        rule = json.loads(rule_file.read_text())
+        values = {}
+        for entry in (e for row in rule["rows"].values() for e in row):
+            name, solver = entry.split()[0], entry.split("(")[1].rstrip(")")
+            if name in levels:
+                release = levels[name]["release"][key]
+            elif ccx["levels"].get(name, {}).get("mechanics"):
+                release = ccx["levels"][name]["mechanics"]["mechanics"]["release"][key]
+            else:
+                continue                                           # not run yet: its row gets no verdict
+            assert solver == ("DOLFINx" if name in levels else "CalculiX"), entry
+            model = ccx["levels"][name]["model"]
+            origin = np.load(Path(build_dir) / name / "mesh.npz")["to_twin"]
+            values[name] = {"cell_mm": model["cell_mm"], "solver": solver, **{q: release[q] for q in ("median", "p95", "largest")},
+                            "largest_at_build_coordinates_mm": release["largest_at_build_coordinates_mm"],
+                            "build_origin_at_twin_coordinates_mm": [round(float(v), 3) for v in origin],
+                            "largest_at_twin_coordinates_mm": twin_point(origin, release["largest_at_build_coordinates_mm"]),
+                            "part_volume_mm3": model["part_volume_mm3"], "support_cells": model["hexahedra"]["support"],
+                            "support_envelope_mm3": model["support_envelope_mm3"]}
+        return {
+            "rule_file": f"params/{rule_name}", "rule_sha256": hashlib.sha256(rule_file.read_bytes()).hexdigest(),
+            "threshold": rule["rule"]["threshold"], "worst_points_apart_mm": WORST_POINTS_APART_MM,
+            "reading": ("a change is within the threshold when its size is, either sign; the distance between worst points is taken "
+                        "in twin coordinates, because each level's build coordinates start at its own footprint corner"),
+            "rows": judge_rows(rule, values)}
+    convergence, fixed_solid = rows_of(CONVERGENCE_RULE), rows_of(FIXED_SOLID_RULE)
     body = json.loads((params / "print-body.json").read_text())
     score = json.loads((params / INPUT_SCORECARD).read_text())
     observed = score["twin_area_observed_supported_share"]
@@ -829,6 +876,7 @@ def record(private_dir, ccx_record_file, acceptance_file, out, build_dir) -> Non
         "levels": levels,
         "cell_size_at_the_same_lump_height": cell_size,
         "cell_size_rows": convergence,
+        "fixed_solid_rows": fixed_solid,
         "claims": ("a second solver reproduces the screen's numbers on the level both ran, and runs one level the first could not on this host. The "
                    "hypotheses, gates and limits of params/build-sim.json apply unchanged: voxel cells, lumps of many layers, a declared yield curve "
                    "and stress-free temperature, no measured distortion. Agreement of two solvers on one model says the equations are solved, not "
@@ -839,7 +887,8 @@ def record(private_dir, ccx_record_file, acceptance_file, out, build_dir) -> Non
     print(json.dumps({"levels": list(levels), "comparison_passed": report["comparison_with_calculix"]["passed"],
                       "cell_size": [(r["fine"]["level"], r["fine_over_coarse"]) for r in cell_size],
                       "rows": {k: (r["verdict"], [c["fine_over_coarse"] for c in r.get("changes_of_the_largest", [])],
-                                   r.get("worst_points_of_the_two_finest_apart_mm")) for k, r in convergence["rows"].items()}}))
+                                   r.get("worst_points_of_the_two_finest_apart_mm"))
+                               for k, r in {**convergence["rows"], **fixed_solid["rows"]}.items()}}))
 
 
 if __name__ == "__main__":

@@ -230,15 +230,16 @@ MEM=10G cap "$PY" -I "$HERE/support_design.py" orientations "$PRIV/print-occ-$ST
 "$PY" -I "$HERE/reference_sheet.py" "$PARAMS" "$PRIV/reference-sheet-$STAMP" "$PARAMS/reference-sheet.json" "$TWIN/media/reference-sheet.png"
 
 # Build screen in CalculiX (cadsim image, one thread): witnesses, then each level of
-# params/build-sim-case.json. A level's thermal run comes before its mechanical run; the 2 and
-# 1.5 mm levels' mechanics run in DOLFINx below. The level with "supports": "designed" takes the envelope of the layout
+# params/build-sim-case.json. A level's thermal run comes before its mechanical run; the mechanics of the
+# 2 and 1.5 mm levels and of the fixed-solid levels (c4s*) run in DOLFINx below. The level with "supports": "designed" takes the envelope of the layout
 # above ($SD). Solver time on this host: about 7.5 h of thermal runs for the 4 and 3 mm levels, then
-# 3.7, 1.6, 4.4 and 6.5 h for c2-l8, c2-l12, c2-l4 and c1.5-l12, and some 24 h of mechanics by the
+# 3.7, 1.6, 4.4 and 6.5 h for c2-l8, c2-l12, c2-l4 and c1.5-l12, 2.4, 16.7 and 8.9 h for the fixed-solid
+# levels c4s2-l12, c4s3-l12 and c4s2-l4, and some 24 h of mechanics by the
 # solver's own count (7.5 h for the level with 3 mm cells and 3 mm lumps), one thread each; they can
 # run side by side.
 BS="$PRIV/build-sim-$STAMP"; mkdir "$BS"
 "$PY" -I "$HERE/build_sim.py" witness "$BS/witness" "$PARAMS/build-sim-witness.json"
-for level in c4-l8 c4-l4 c4-l12 c3-l9 c3-l12 c3-l3 c2-l8 c2-l12 c2-l4 c1.5-l12 c4-l8-2-lasers c4-l8-4-lasers c4-l8-laid-supports; do
+for level in c4-l8 c4-l4 c4-l12 c3-l9 c3-l12 c3-l3 c2-l8 c2-l12 c2-l4 c1.5-l12 c4s2-l12 c4s3-l12 c4s2-l4 c4-l8-2-lasers c4-l8-4-lasers c4-l8-laid-supports; do
   MEM=8G cap "$PY" -I "$HERE/build_sim.py" prepare "$PRIV/print-occ-$STAMP" "$PARAMS/build-sim-case.json" "$level" "$BS/$level" "$SD"
   "$PY" -I "$HERE/build_sim.py" thermal "$BS/$level"
 done
@@ -277,12 +278,18 @@ dfx 8 12g mechanics /bs/c4-l8 /work/c4-l8-mumps-8p --solver mumps
 dfx 8 12g mechanics /bs/c4-l8 /work/c4-l8-gamg-8p --solver gamg
 dfx 4 12g mechanics /bs/c4-l8 /work/c4-l8-blr-4p --solver blr
 dfx 4 18g mechanics /bs/c2-l8 /work/c2-l8-blr-4p --solver blr
+dfx 4 15g mechanics /bs/c4s2-l12 /work/c4s2-l12-blr-4p --solver blr     # fixed solid, 2.3 h (#706)
 # c2-l12, c2-l4 and c1.5-l12 need 17, 20 and 54 GiB and do not fit this host: they run on a rented machine
 # from the same image, script and run folders, with rented/run_remote.sh (the bar witness first, then
 # "run c2-l12 8", "run c2-l4 12" and "run c1.5-l12 16"). RENTED_DX names the copy of that machine's /root/dx;
 # rented/where_from_receipts.py turns it into run folders with where.json. The replay stops without it.
 "$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX:?copy of /root/dx from the rented machine}" "$DX" "$DFX_IMAGE" \
   c2-l12-blr-8p c2-l4-blr-12p c1.5-l12-blr-16p
+# The fixed-solid levels c4s2-l4 (12 processes) and c4s3-l12 (20) ran side by side on a second rented machine of
+# the same kind (2026-12-02, rented/run_remote.sh, "run c4s3-l12 20" and "run c4s2-l4 12"); RENTED_DX_2 names the
+# copy of its /root/dx. c4s3-l12 failed at release there; its rerun is replayed from a third copy once it lands.
+"$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX_2:?copy of /root/dx from the second rented machine}" "$DX" "$DFX_IMAGE" \
+  --witness=witness-vast-20261202 c4s2-l4-blr-12p
 for run in c4-l8-mumps-8p c4-l8-gamg-8p c4-l8-blr-4p; do
   "$PY" -I "$HERE/build_sim_dolfinx.py" compare "$BS/c4-l8" "$DX/$run" "$PARAMS/build-sim-dolfinx-acceptance.json" "$DX/compare-${run%-*}.json"
 done
