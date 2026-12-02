@@ -116,8 +116,80 @@ hp reference "/p/assembly-hp-again-$STAMP" /params /p/assembly-heat-paths-summar
 "$PY" -I "$HERE/assembly_heat_paths.py" record "$PRIV/assembly-heat-paths-summary.json" "$PRIV/assembly-hp-$STAMP" "$PRIV/assembly-hp-fine.json" \
   "$PRIV/assembly-hp-again.json" "$PRIV/assembly-hp-joint-witness.json" "$PARAMS/assembly-heat-paths.json"
 "$PY" -I "$HERE/alloy_tradeoff.py" "$PARAMS" "$TWIN/media"
+# Correlation with a published operating point (#702), by params/thermal-correlation-contract.json,
+# committed before any solve: on the heat-path base mesh (the contract pins its hash), one solve at
+# a time in a 5 GB container, each under the heavy-job lock and below the host's memory limit.
+CW="$PRIV/thermal-correlation-$STAMP"; mkdir -p "$CW/work"
+ln -s /base/prepared.npz "$CW/work/prepared.npz"; ln -s /base/prepared.json "$CW/work/prepared.json"
+touch /tmp/porscheparts-heavy.lock
+docker run --rm --memory=5g --memory-swap=5g --cpus=2 --user "$(id -u):$(id -g)" -v "$CW:/p" -v "$PRIV/assembly-hp-$STAMP:/base:ro" \
+  -v "$HERE:/src:ro" -v "$PARAMS:/params:ro" -v /tmp/porscheparts-heavy.lock:/heavy.lock --entrypoint /opt/venv/bin/python \
+  3dprinting993-cadsim:dev -I /src/thermal_correlation.py run /p/work /params /p/summary.json /heavy.lock
+"$PY" -I "$HERE/thermal_correlation.py" record "$CW/summary.json" "$PARAMS" "$PARAMS/thermal-correlation.json"
 
-# Port CFD: the audit only. It finds no admissible fluid domain, so no solver runs.
+# Mechanical and fatigue screen of the head, and the alloy pick (#703, #704, #705), under the rules
+# committed before any stress: params/mechanical-load-case.json, head-alloy-properties.json,
+# head-stress-convergence-rule.json and alloy-compromise-rule.json (H21 to H26). The heat-path field
+# again at each candidate conductivity, the smoothed solid (cadsim), the solver witness, then three
+# levels: L0 at 3.5 mm, the studied locations chosen on L0, L1 and L2 refining a sphere about each.
+# Remeshing runs in the recon image (pymeshlab), tetrahedra and preparation in cadsim, the unit cases
+# in the pinned DOLFINx image. The levels use conjugate gradients on algebraic multigrid: the MUMPS
+# Cholesky of L0 already needs 19 to 22 GB in core (the two estimates below stop after the analysis,
+# exit 3), above this host's 12 GB cap, and out of core it was disk-bound (stopped after 2.8 h; its
+# summary, levels/ooc-stopped-L0-np2.json, is kept in the private evidence and not repeated here).
+# GAMG is admitted by its witness on 1 and 4 processes, against MUMPS on the witness mesh, and against
+# MUMPS in core on the head's coarse T6 mesh. One heavy container at a time.
+HS="$PRIV/head-stress-$STAMP"; mkdir -p "$HS/levels" "$HS/witness" "$HS/ooc" "$HS/cache" "$HS/geometry" "$HS/crosscheck"
+DX=dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece
+hs_run() { local img=$1 mem=$2 cpus=$3; shift 3
+  flock /tmp/porscheparts-heavy.lock docker run --rm -w /work --memory="$mem" --memory-swap="$mem" --cpus="$cpus" \
+    --user "$(id -u):$(id -g)" -e HOME=/work/cache -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+    -e MUMPS_OOC_TMPDIR=/work/ooc -v "$PRIV:/p:ro" -v "$HS:/work" -v "$HERE:/src:ro" -v "$PARAMS:/params:ro" "$img" "$@"; }
+hs_run 3dprinting993-cadsim:dev 10g 4 python3 /src/head_stress.py thermal "/p/assembly-hp-$STAMP" /params /work/thermal 95 132 150 155 160
+hs_run 3dprinting993-cadsim:dev 10g 4 python3 /src/head_stress.py solid /p/v2-loft-s025-occ /params /work/geometry
+for n in 1 4; do
+  hs_run "$DX" 12g $n mpirun -n $n python3 /src/head_stress.py witness "/work/witness/witness-h1-n$n.json" 1.0 mumps
+  hs_run "$DX" 8g $n mpirun -n $n python3 /src/head_stress.py witness "/work/witness/witness-gamg-h1-n$n.json" 1.0 gamg
+done
+hs_run "$DX" 6g 1 mpirun -n 1 python3 /src/head_stress.py witness /work/witness/witness-h2-n1.json 2.0 mumps
+for n in 1 2; do hs_run "$DX" 6g $n mpirun -n $n python3 /src/head_stress.py witness "/work/witness/witness-ooc-h2-n$n.json" 2.0 mumps-ooc; done
+hs_mesh() { local dir=$1 name=$2 size=$3 dist=$4 tet=$5 zones=${6:-}
+  hs_run 3dprinting993-recon:dev 10g 4 /opt/venv/bin/python /src/head_stress.py remesh /work/geometry/reference.stl \
+    "/work/$dir/$name.stl" "/work/$dir/remesh-$name.json" "$size" "$dist" ${zones:+/work/levels/$zones}
+  hs_run 3dprinting993-cadsim:dev 10g 4 python3 /src/head_stress.py tetmesh "/work/$dir/$name.stl" "/work/$dir/$name-tets.npz" \
+    "/work/$dir/tets-$name.json" "$tet"
+  hs_run 3dprinting993-cadsim:dev 10g 4 python3 /src/head_stress.py prepare "/work/$dir/$name-tets.npz" \
+    /params "/p/assembly-hp-$STAMP" /work/thermal "/work/$dir/level-$name.npz" "/work/$dir/prepare-$name.json"; }
+hs_solve() { local level=$1 out=$2 report=$3 solver=$4 n=$5
+  hs_run "$DX" 12g "$n" mpirun -n "$n" python3 /src/head_stress.py solve "$level" /params "$out" "$report" "$solver" 11; }
+# the head's own geometry: GAMG against MUMPS in core on the coarse T6 mesh (306,090 dofs)
+hs_mesh crosscheck T6 6.0 0.4 8.0
+for s in mumps gamg; do
+  hs_solve /work/crosscheck/level-T6.npz "/work/crosscheck/unit-T6-$s.npz" "/work/crosscheck/solve-T6-$s.json" "$s" 4
+done
+hs_mesh levels L0 3.5 0.2 5.0
+for n in 1 4; do   # the direct solver's estimate for L0; a budget of 1 MB stops each after the analysis
+  hs_run "$DX" 12g $n mpirun -n $n python3 /src/head_stress.py solve /work/levels/level-L0.npz /params \
+    /work/levels/est-unit-L0.npz "/work/levels/estimate-L0-np$n.json" mumps 0.001 || test $? -eq 3
+done
+hs_solve /work/levels/level-L0.npz /work/levels/unit-L0.npz /work/levels/solve-L0.json gamg 4
+hs_run 3dprinting993-cadsim:dev 8g 4 python3 /src/head_stress.py screen /params /work/levels /work/levels /work/thermal
+for name in L1 L2; do
+  hs_mesh levels "$name" 3.5 0.2 5.0 "zones-$name.json"
+  hs_solve "/work/levels/level-$name.npz" "/work/levels/unit-$name.npz" "/work/levels/solve-$name.json" gamg 4
+done
+hs_run 3dprinting993-cadsim:dev 8g 4 python3 /src/head_stress.py record /params /work/levels /work/witness /work/thermal \
+  /work/head-stress-screen.json /work/crosscheck
+cp "$HS/head-stress-screen.json" "$PARAMS/head-stress-screen.json"
+GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 PYOPENGL_PLATFORM=egl bwrap --dev-bind / / --dev /dev --proc /proc \
+  xvfb-run -a "$PY" -I "$HERE/head_stress.py" render "$PARAMS" "$HS/levels" "$PARAMS/head-stress-screen.json" "$TWIN/media"
+
+# Valves, seats and guides from published values (H16), the port domain under the declared
+# rule H17, the inferred area by region, then the audit. Gate 2 fails on both domains, so no
+# solver runs (params/port-cfd.json).
+MEM=5G cap "$PY" -I "$HERE/valve_seat_guide.py" "$PARAMS" "$PRIV/valve-seat-guide-$STAMP"
+MEM=5G cap "$PY" -I "$HERE/port_domain.py" "$PRIV" "$PARAMS" "$TWIN/hypotheses.json" "$PRIV/port-domain-$STAMP"
+MEM=5G cap "$PY" -I "$HERE/inferred_share.py" "$PRIV" "$PARAMS"
 "$PY" -I "$HERE/audit_port_domain.py" "$PARAMS" "$TWIN/hypotheses.json" "$PARAMS/port-cfd-audit.json"
 
 # AM screen (Adamantine runs in rombur/adamantine:1.1, capped at 4 GiB).

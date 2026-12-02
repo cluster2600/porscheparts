@@ -18,7 +18,7 @@
   {
    "id": "port-flow",
    "ledger_row": "Port CFD",
-   "state": "blocked on geometry",
+   "state": "blocked on geometry: gate 2 (acquired port walls) fails on both ports, also on the declared domain of 2026-11-22",
    "question": "the flow through each port at stated valve lifts and pressure difference",
    "tool": {
     "assigned": "OpenFOAM with foamlib (docs/TOOLCHAIN.md); Gmsh for meshing (docs/AGENT_TOOL_GUIDE.md)",
@@ -35,7 +35,17 @@
     {
      "what": "the admissibility audit and its three gates",
      "where": "twins/935-cylinder-head-cad-twin/params/port-cfd-audit.json",
-     "standing": "both ports fail all three gates"
+     "standing": "both ports fail gates 1 and 2; gate 3 passes since the valve, seat and guide bodies exist (2026-11-22)"
+    },
+    {
+     "what": "valve, seat insert and guide of each valve as separate bodies on the fitted axes",
+     "where": "twins/935-cylinder-head-cad-twin/params/valve-seat-guide.json",
+     "standing": "published values of other heads, the maker's catalogue ranges and explicit assumptions (H16), roles declared (H09); no dimension of the specimen"
+    },
+    {
+     "what": "a port domain closed by a declared rule, audited with the same gates, and the stop record",
+     "where": "twins/935-cylinder-head-cad-twin/params/port-cfd.json",
+     "standing": "gate 2 fails on both ports (64% and 71% of wall points observed against 95%); no solver, no witness rerun, no rental"
     },
     {
      "what": "two valve axes, seats and throats fitted on the scan",
@@ -60,12 +70,12 @@
      "could_arrive_as": "port moulds, a CT volume, or a borescope survey with sections registered to the flange face"
     },
     {
-     "what": "valve, seat and guide geometry of this head",
+     "what": "valve, seat and guide geometry of this head (the bodies held rest on other heads' values, H16)",
      "retires": "H05",
      "could_arrive_as": "the supplier's valve-train specification"
     },
     {
-     "what": "which port is inlet and which is exhaust",
+     "what": "confirmation of which port is inlet and which is exhaust (declared from three published relations, H09)",
      "retires": "H09",
      "could_arrive_as": "the same specification, or a marked photograph of the specimen"
     },
@@ -93,12 +103,12 @@
     "mesh one port with the valve at one lift, checkMesh first, three mesh levels",
     "report the discharge coefficient with its mesh sensitivity, beside the measured number if one exists"
    ],
-   "runnable_today": "nothing beyond the audit: a solver run on the present domain would measure the closure hypotheses and the missing valve"
+   "runnable_today": "nothing beyond the audit: a solver run on either domain would measure the unobserved walls of the bend and the bowl (H04, H17), not the port"
   },
   {
    "id": "fatigue",
    "ledger_row": "Fatigue, valve-train dynamics, drawing",
-   "state": "blocked on a stress history and on material data",
+   "state": "blocked on material data and on the support model: no fatigue points between 250 and 350 °C for a stated condition and process, and every hot stress of the screen sits on the edge of a support that pulls on the head",
    "question": "damage of the head under a stated duty, for a stated alloy and process",
    "tool": {
     "assigned": "pyLife 2.3 (docs/TOOLCHAIN.md): rainflow counting, Wöhler curves, Miner damage",
@@ -136,18 +146,28 @@
      "what": "published fatigue sets of printed AlSi10Mg: 20 points as built and after two low-temperature treatments, one fully reversed strength with its fit, two sets after ageing at 177 °C, and three single strengths at 200 and 350 °C from abstracts",
      "where": "docs/research/935-head-published-data-20261116/findings.json",
      "standing": "published and read, not admitted as material data; the three sets with points or a fit do not state their test temperature, the sets disagree (60 against 110 MPa fully reversed), and none has points at the head's temperature"
+    },
+    {
+     "what": "a mechanical load case of the head: stud preload, peak firing pressure, the barrel support, a unit case for each guide fit, the hot loss of seat-insert interference",
+     "where": "twins/935-cylinder-head-cad-twin/params/mechanical-load-case.json",
+     "standing": "written before any stress: values of other engines and declared hypotheses (H21 to H24); nothing measured on this head"
+    },
+    {
+     "what": "a stress screen at three mesh levels, cold assembly and hot firing, for seven alloy conditions, with Goodman factors where published fatigue points reach the location's temperature",
+     "where": "twins/935-cylinder-head-cad-twin/params/head-stress-screen.json",
+     "standing": "a linear elastic screen: the cold assembly converged; no hot reading converged, every hot location lies on the edge of a support that is in tension over a third of its area when hot (H24 fails there); Goodman at most 0.30 for AlSi10Mg; no life stated"
     }
    ],
    "missing": [
     {
-     "what": "a mechanical load case of the head: stud preload, gas pressure on the chamber, seat and guide press fits",
-     "retires": "H03 for the studs",
+     "what": "the stud specification and tightening procedure and a peak cylinder pressure of this engine (the load case holds values of other engines)",
+     "retires": "H03 for the studs, H22, H23",
      "could_arrive_as": "the stud specification and tightening procedure; peak cylinder pressure of a stated engine"
     },
     {
-     "what": "a converged stress field under that load case, cold and hot",
-     "retires": null,
-     "could_arrive_as": "a CalculiX run on the assembly mesh with the thermal fields above, once the loads are stated"
+     "what": "a converged hot stress field: a unilateral contact with the barrel in place of the bilateral support, on a correlated hot field",
+     "retires": "H24",
+     "could_arrive_as": "a contact solve on the same three levels once the barrel joint is stated; a measured operating point for the field (#702)"
     },
     {
      "what": "an S-N curve for the alloy as printed, in the build direction, at the head's temperature",
@@ -156,8 +176,8 @@
     },
     {
      "what": "the duty: how many cycles at which load",
-     "retires": null,
-     "could_arrive_as": "a declared duty makes a screen"
+     "retires": "H26",
+     "could_arrive_as": "a stated duty of this engine; the screen declares 5.76e6 firing cycles (H26)"
     }
    ],
    "a_contribution_must_hold": [
@@ -167,23 +187,22 @@
     "an explicit licence to use and redistribute the data"
    ],
    "first_steps_once_unblocked": [
-    "write the load case beside the assembly thermal case, every value with its source",
-    "solve cold assembly and hot firing on the same mesh; mesh sensitivity at the three highest locations",
+    "solve again with the barrel as a unilateral contact on the same three levels (source/head_stress.py); the hot locations must leave the support edge or converge there",
     "rerun the pyLife witness, then count damage with the stated curve; report the sensitivity to the curve before any life",
     "keep the result a screen: no life is stated for a part without process-specific data (docs/SAFETY.md)"
    ],
-   "runnable_today": "the tool witness only"
+   "runnable_today": "the tool witness, and the Goodman screen of params/head-stress-screen.json; no damage count"
   },
   {
    "id": "valve-train",
    "ledger_row": "Fatigue, valve-train dynamics, drawing",
-   "state": "blocked on kinematics and on a dynamics tool",
+   "state": "blocked on kinematics: no cam, rocker, spring or mass data for this head",
    "question": "valve motion, spring margin and seating at stated engine speeds",
    "tool": {
-    "assigned": "none. Chrono is a candidate, not installed: no image, lock or witness (docs/AGENT_TOOL_GUIDE.md)",
-    "on_this_host": "a one-mass model with a cam law, spring margin and seat contact exists for the M64 head (twins/m64-cylinder-head/source/valvetrain/valvetrain.py)",
-    "witness": "tests/test_m64_valvetrain_v1.py",
-    "witness_state": "analytic checks of that model (derivatives, spring rate, harmonic limit, energy); a sensitivity study, no cam data and no bench correlation"
+    "assigned": "MuJoCo 3.9.0 (docs/TOOLCHAIN.md, 2026-11-22, #699): the cam enters as its lift law on a translating body; a contact on a turning cam is not admissible",
+    "on_this_host": "MuJoCo 3.9.0 in a private venv built from twins/935-cylinder-head-cad-twin/source/dynamics-requirements.lock.txt; the one-mass model of the M64 head (twins/m64-cylinder-head/source/valvetrain/valvetrain.py) answers spring margin and float speed without it",
+    "witness": "twins/935-cylinder-head-cad-twin/source/dynamics_witness.py",
+    "witness_state": "passed on 2026-11-22 at the second declared attempt (twins/935-cylinder-head-cad-twin/params/dynamics-witness.json): a natural frequency and the two modes of a two-mass chain within 3e-7, the contact force of a preloaded follower on a simple-harmonic lift law within 5e-6 of its peak, the float speed within 5e-5, three planted faults caught. The first attempt, a turning cam, failed: the follower floats wherever the cam surface accelerates away from it (twins/935-cylinder-head-cad-twin/params/dynamics-witness-rotating-cam.json)"
    },
    "held": [
     {
@@ -205,6 +224,11 @@
      "what": "valve sizes, lifts, timing at 0.10 mm clearance and cam lobe dimensions of the production 930 Turbo; valve angles, stems and lengths of the 964 Turbo 3.3",
      "where": "docs/research/935-head-published-data-20261116/findings.json",
      "standing": "two homologation forms, each value read twice; other heads. The angle between the two fitted valve axes is 55.76 degrees against 55.75 published; the fitted guide bore is 0.49 mm under the production stem, so the production valve does not fit this head"
+    },
+    {
+     "what": "the parameter set of this head's valve train, in the units the dynamics tool takes",
+     "where": "twins/935-cylinder-head-cad-twin/params/valve-train-parameters.json",
+     "standing": "every entry null, each with its blocker (#698, decision 0019) and the load-case input it fills"
     }
    ],
    "missing": [
@@ -222,11 +246,6 @@
      "what": "valve head diameters, stem diameter, seat angle and width of this head",
      "retires": "H05",
      "could_arrive_as": "the same specification"
-    },
-    {
-     "what": "a dynamics tool with a witness, if more than one mass is needed",
-     "retires": null,
-     "could_arrive_as": "a repository decision; the one-mass model above answers spring margin and float speed without it"
     }
    ],
    "a_contribution_must_hold": [
@@ -236,12 +255,12 @@
     "an explicit licence to use and redistribute the data"
    ],
    "first_steps_once_unblocked": [
-    "write a parameter set for this head in the model's own format, every entry with its status and source",
+    "fill params/valve-train-parameters.json, every entry with its status and source",
     "rerun the model's analytic checks, then spring margin and float speed over the stated speed range",
     "check the valve-to-valve and valve-to-plug clearances on the fitted axes at full lift",
     "state the result as a sensitivity study until a bench trace exists"
    ],
-   "runnable_today": "the model's own tests; no run for this head, whose cam, spring and masses are unknown. The form's lift and timing would allow a reference case of the production 930 Turbo with a declared cam law and declared springs: a study of another engine"
+   "runnable_today": "the dynamics witness and the M64 model's own tests; no run for this head, whose cam, spring and masses are unknown. The form's lift and timing would allow a reference case of the production 930 Turbo with a declared cam law and declared springs: a study of another engine"
   },
   {
    "id": "drawing",

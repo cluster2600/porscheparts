@@ -32,18 +32,24 @@ Every row of the [phase ledger](#phase-ledger) is closed or closed with a
 stated blocker. What the twin still does not have:
 
 - **A B-rep of the whole body.** v2 is a triangle solid; only the deck plate
-  and the two port lofts are B-rep.
+  and the two port lofts are B-rep. An attempt that regroups v2 into 65,985
+  faces without a Boolean closes into one solid of the right volume but
+  [fails BRepCheck](#whole-body-b-rep-the-v2-body-regrouped-into-faces-a-measured-negative-result-acceptance-record),
+  and the tessellation its acceptance scores could not be produced (#695).
 - **A valve train.** The guides, seats, throats, plug bores and stud passages
   are now [fitted where the scanner reached them](#machined-features-fitted-with-the-assigned-tool-checked-with-cloudcompare-windows-fits-check):
   two valve axes, 25.9° and 29.9° from the bore axis, a guide bore of 8.51 mm
   and seats near 45° and 49°. CloudCompare confirms 11 of the 32 fits within
   0.2 mm, 7 of them after a [declared re-fit](#the-declared-re-fit-of-the-28-declaration-re-fits-check-standing),
-  so they are nominal sizes and axes, not inspected surfaces. No
-  valve, seat insert or guide is modelled in a body (H05), no port-flow domain
-  is admissible and no port CFD was run.
+  so they are nominal sizes and axes, not inspected surfaces. Valve, seat
+  insert and guide are separate bodies built only from published values of
+  other heads and explicit assumptions ([H05, H16](#valves-seats-guides-and-a-declared-port-domain-2026-11-22-case-bodies-port-domain-stop-record-inferred-share)),
+  no port-flow domain is admissible and no port CFD was run.
 - **Any physical calibration.** Every distance is to the scan, whose scale is
   an owner instruction. The 993 workshop manual does not contradict that
   scale, but it describes another head.
+  The thermal model is only [partly correlated](#correlation-with-a-published-operating-point-contract-record-search) with NACA's
+  predicted plug-gasket temperatures of an aircraft engine, not with this one.
 - **An alloy and a machine for the print study.** Published conductivities
   are [ranked on two thermal screens](#alloy-and-machine-for-a-simulated-lpbf-print-candidates-bare-head-ranking-assembly-case-assembly-ranking-strength-trade-off-literature-machines-993-comparison)
   and set beside published strength. Every candidate runs above the published
@@ -188,6 +194,9 @@ process values, with every qualification gate closed.*
 | LPBF orientation screen | NumPy voxel columns on the occupancy grid | [am_supports.py](source/am_supports.py) |
 | Cooldown screen | Adamantine 1.1.9 (`rombur/adamantine:1.1`) with an independent VTU reader | [am_cooldown.py](source/am_cooldown.py) |
 | Port-flow admissibility | reads the port fit and the hypotheses register | [audit_port_domain.py](source/audit_port_domain.py) |
+| Valve, seat insert and guide bodies | build123d revolved profiles on the fitted axes, OCCT booleans for the overlap checks | [valve_seat_guide.py](source/valve_seat_guide.py) |
+| Port domain under a declared rule | `manifold3d` hull and union, the audit's own gates | [port_domain.py](source/port_domain.py) |
+| Inferred area by region | Open3D 0.20 raycasting distance, fit_ports.py's void labels | [inferred_share.py](source/inferred_share.py) |
 | Revolved machined features | [`primitive_fit.py`](../../benchmarks/scan-primitive-fitting/primitive_fit.py), the assigned cylinder and cone fit, in its own locked environment | [fit_features.py](source/fit_features.py) |
 | Independent deviation of each feature and of the v2 body | CloudCompare 2.13.2 in the `free-tools-cloudcompare` image, no network | [check_features.py](source/check_features.py) |
 | Declared re-fit of the unconfirmed features (#696) | SciPy `least_squares` with a soft-L1 loss, on the fitted half only, under a rule committed before the check | [refit_features.py](source/refit_features.py), [feature_confirmation.py](source/feature_confirmation.py) |
@@ -201,9 +210,12 @@ process values, with every qualification gate closed.*
 | Build screen mechanics, second solver | DOLFINx 0.11.0 with PETSc and MUMPS, in the `dolfinx/dolfinx` image pinned by digest, 4 to 16 MPI processes, on this host or a rented machine | [build_sim_dolfinx.py](source/build_sim_dolfinx.py) |
 | Support layout by declared rules | NumPy and SciPy on the 0.25 mm occupancy: overhang normals, air columns, labelled bodies, lines of sight | [support_design.py](source/support_design.py), [render_support_design.py](source/render_support_design.py) |
 | Drawings, assigned in [TOOLCHAIN.md](../../docs/TOOLCHAIN.md) (#708) | build123d projection and DXF export, ezdxf dimensions and title block, read back with ezdxf; witnessed on a known solid with five planted faults | [drawing_witness.py](source/drawing_witness.py) |
+| Valve-train dynamics, assigned in [TOOLCHAIN.md](../../docs/TOOLCHAIN.md) (#699) | MuJoCo 3.9.0 from a hash lock, private venv; the cam as its lift law on a translating body; witnessed against closed forms with three planted faults | [dynamics_witness.py](source/dynamics_witness.py) |
 | Melt-pool check of the declared heat input | the reviewed GO-MELT kernel (JAX, CUDA), one explicit level, against Rosenthal's point source | [melt_pool_track.py](source/melt_pool_track.py), [melt_pool_summary.py](source/melt_pool_summary.py) |
 | Six-view render of the body, read by the agent | `preview.py` of the `cad-skill` skill (trimesh, pyrender, EGL under `xvfb-run`) | none: the script is the skill's |
-| RTX review stills and turntable, **not yet captured** | OpenUSD 26.11 review scene (cameras, two lights, render products) built locally around the private CAD-body stage; NVIDIA OVRTX 0.3.0 in the pinned SimReady image, which needs an RTX GPU. The scene was built on 2026-11-15 and rebuilt on 2026-11-17 with identical hashes. The capture script has never completed: no picture and no capture receipt exist yet | [build_review_usd.py](source/build_review_usd.py), [capture_rtx.py](source/capture_rtx.py) |
+| RTX review stills and turntable | OpenUSD 26.11 review scene (cameras, two lights, render products) built locally around the private CAD-body stage; NVIDIA OVRTX 0.3.0 in the admitted SimReady image on a rented RTX 3090. The scene was built on 2026-11-15 and rebuilt on 2026-11-17 with identical hashes; captured on 2026-11-22 ([#707](#profiles-rtx-and-the-two-warnings-on-a-rented-gpu-707)) | [build_review_usd.py](source/build_review_usd.py), [capture_rtx.py](source/capture_rtx.py), [publish_rtx_still.py](source/publish_rtx_still.py) |
+| What the two NVIDIA warnings are, and three repairs tried | NumPy on the stage and its double-precision body; manifold3d 3.5 for the library repair | [stage_warnings.py](source/stage_warnings.py) |
+| SimReady profile validation, two releases | `simready-validate` 2026.6.5 with Foundation 2026.06.0 (in the image); 2026.10.0 with `simready-foundation-tier-core` 2026.10.0 (PyPI) | [simready_gpu_record.py](source/simready_gpu_record.py) |
 
 The private inputs and outputs live under `work/935-cad-twin/` (ignored by
 Git). Code, fitted scalar parameters and statistics are committed, as the
@@ -228,6 +240,30 @@ to `media/`, with the scan's licence state in
 
 Two short rod-like features (Ø4.6 × 7 mm and Ø6.4 × 8.7 mm proud) fail the
 stud test and stay in the body, flagged as H08.
+
+### Assumed identity and a check of the scale ([identity](params/specimen-identity.json), [scale check](params/scale-check.json), #692, #693)
+
+**Assumed, not confirmed.** On 2026-11-22 the owner decided that the twin
+works on declared assumptions, to be reviewed by Wolfe Classics. Nobody was
+contacted. From the seller's listing, the seller's private statement and the
+maker's pages, the twin assumes a new Xtreme Cylinder Heads casting, cast then
+machined, for a Porsche 935: two valves, two plugs, four head studs, 8 mm
+stems and M12 × 1.25 plugs (H18), of the maker's 2.0–2.9 litre program for
+the 2.85 L engine, bore at most 92.8 mm (H19). No published figure describes
+this specimen; each figure compared so far is marked "same family" or "other
+head" in the identity record, which also keeps the 3.0–3.5 litre program
+open and lists eleven questions for the reviewer.
+
+| Check of 1 unit = 1 mm | Published | Fitted | Scale s |
+|---|---|---|---|
+| plug thread bore, confirmed (primary) | M12 × 1.25: crest 10.647 mm, root 12.0 mm | 11.40 mm | 0.934 to 1.053 |
+| chamber shoulder (needs H19; not counted) | 2.85 L 935 bore 92.0 to 92.8 mm | 92.80 mm | 0.991 to 1.000 |
+| guide bore, not confirmed (discordant) | maker's 8 mm stem; 993 guide 8.00 to 8.015 mm | 8.51 mm | 0.935 to 0.942 |
+
+The unit holds within the primary check's ±6%; the guide bore reads half a
+millimetre large and stays unexplained. This is a check against published
+values, not a measurement: the twin is not rescaled and #693 stays open.
+The search log is in [the research note](../../docs/research/935-identity-scale-20261122.md).
 
 ### The stud repair of 2026-11-11 ([occupancy](params/occupancy-summary.json))
 
@@ -709,13 +745,150 @@ Limits of the v2 body:
   check under the package section: stubs up to 5.5 mm tall beside three
   removed studs, and 5 non-manifold edges for any tool that welds vertices.
 - **It is a triangle solid, not a B-rep.** It regenerates from the code and
-  the parameters in about three minutes. As a B-rep it would need one face
-  per wall triangle, about 3 million for the reference body, so no STEP is
-  written. The B-rep parts of the twin are the v1 deck plate and the two
-  port lofts.
+  the parameters in about three minutes. Written as faces it needs 65,985
+  of them, and that B-rep is invalid (next section), so no STEP is written.
+  The B-rep parts of the twin are the v1 deck plate and the two port lofts.
 - **The analytic chamber sphere and the port lofts are not cut into it.** The
   sphere leaves 0.24 mm RMS on the chamber wall, so the sections describe the
   chamber better; the port lofts stay separate features.
+
+### Whole-body B-rep: the v2 body regrouped into faces, a measured negative result ([acceptance](params/brep-acceptance.json), [record](params/brep-body.json))
+
+T2 tried to fuse band prisms with OCCT and stopped on a 10 mm slab. This
+attempt (#695) asks OCCT to unite nothing.
+[brep_body.py](source/brep_body.py) starts from the v2 body, a closed,
+consistently wound triangle solid that the scorecard has already measured,
+and regroups its triangles into B-rep faces:
+
+- **caps**: connected horizontal triangles at one height and one normal sign
+  become one planar face with all their boundary loops;
+- **strips**: the wall of one band, when it is an annulus between one ring
+  below and one ring above, becomes two degree (1, 1) B-spline faces ruled
+  between the two rings. The rulings follow v2's cross edges; where v2 fans
+  several triangles from one vertex, the fan is replaced by rulings spread
+  across it;
+- **segments**: inside a wall that is not an annulus, runs of triangles
+  between one ring below and one above become ruled faces bounded by the
+  body's own edges;
+- **planar polygons and triangles**: the remaining wall triangles, merged
+  where neighbours are exactly coplanar, stay planar faces.
+
+Edges are the polylines where two faces meet, as degree-1 B-splines with
+pcurves. Topology comes from v2, so the shell closes where v2 closes. The
+ruled faces carry v2's ring vertices as poles (2.64 million of them): this is
+the v2 body written as faces, not a compact feature model.
+
+The acceptance was committed (`fd52ea1b`, 2026-11-22 10:27 UTC) before any
+whole-body B-rep was built, and has not changed since. Attempt b1 made every
+wall triangle outside a strip its own face, about 230,000 faces; the 6 GiB
+cap killed it inside BRepCheck (exit 137, the cap, not a verdict). Attempt b2
+added the segments and the planar polygons: 65,985 faces, built in 501 s on
+2026-11-22. The builder is committed exactly as it built b2 (`3297bd40`); the
+checks below ran on 2026-11-25, each in a process of its own on the written
+shape.
+
+```mermaid
+flowchart LR
+  V2["v2 body<br/>2.26 M triangles"] --> F["65,985 faces<br/>planes and ruled B-splines<br/>no Boolean"]
+  F --> S["one shell, one solid"]
+  S --> C["BRepCheck"]
+  S --> FB["free edges, volume,<br/>area by face kind"]
+  S --> T["acceptance tessellation<br/>at most 0.01 mm, 0.1 rad"]
+  T -. "est. 1.28 billion triangles" .-> SC["scorecard, differing regions,<br/>face classes, STEP"]
+  classDef ok fill:#e3f1e6,stroke:#2e7d32,color:#1a1a1a;
+  classDef stop fill:#fde2e1,stroke:#c0392b,color:#1a1a1a;
+  classDef open fill:#fff4d6,stroke:#b7791f,color:#1a1a1a;
+  class F,S,FB ok;
+  class C,T stop;
+  class SC open;
+```
+
+*Diagram: attempt b2. Red: the item that failed and the tessellation that
+could not be produced. Yellow: the items that depend on that tessellation and
+were not executed.*
+
+| Acceptance item | Rule | b2 | Verdict |
+|---|---|---|---|
+| BRepCheck | `BRepCheck_Analyzer`, geometric checks on, valid | **invalid**: 37 faces (34 unorientable, 2 with intersecting wires, 1 with an invalid imbrication of wires), 30 self-intersecting wires | **fail** |
+| One solid | one `TopoDS_Solid`, nothing outside it | the shape is one solid with one shell | pass |
+| Closed | `ShapeAnalysis_FreeBounds` finds no free edge | 0 free edges; every edge has two faces | pass |
+| Volume | within 0.5% of 1,095,426.1 mm³ | 1,091,893.4 mm³, −0.32% | pass |
+| Not a triangle copy | at most 10% of the area in single-triangle faces | 0.47% (893 of 189,515 mm²) | pass |
+| STEP round trip | read back: one solid, same faces, same BRepCheck | not written: the face names need the classes below | not executed |
+| Scorecard tolerances and oracle | `score_twin.py` on a tessellation of at most 0.01 mm and 0.1 rad | no such tessellation could be produced | not executed |
+| Differing regions, face classes | from the same tessellation | | not executed |
+| Control | the reference re-scored first | 46 shares and percentiles reproduced exactly | committed reference used |
+
+**Verdict: not accepted.** BRepCheck fails on a measured value, and the
+scorecard, the oracle, the differing regions, the evidence classes and the
+STEP round trip could not be executed as the acceptance writes them.
+
+**Where BRepCheck fails.** The 37 faces hold 18.7 mm² of the 192,794 mm² of
+v2, and each lies in a band at most 0.2 mm tall: seven planar slivers at
+x ≈ −61 mm and z = 8.7 mm, eleven at x = −42 to −35 mm and z = 43.3 mm, six
+at y ≈ −78 mm and z = 15.4 mm, smaller groups elsewhere, and at z = 85.5 mm a
+strip half 33 by 37 mm in plan and a cap whose two loops nest wrongly.
+`ShapeAnalysis_Shell` also finds 159 edges that two faces use in the same
+direction; that is not an acceptance item.
+
+**Why the scorecard could not run.** The whole-shape tessellation at the
+builder's default (0.005 mm, 0.1 rad) was killed by its 6 GiB cap about a
+minute in. [brep_tess_probe.py](source/brep_tess_probe.py) then meshed 25
+faces of each kind, one at a time, at the most lenient setting the
+acceptance admits (0.01 mm, 0.1 rad) and extrapolated by area: about
+**1.28 billion triangles**, 567 times v2, of which 960 million on the strips
+and 314 million on the segments. Every admitted setting is finer and gives
+more. A ruled face here is continuous but not tangent-continuous at each of
+its hundreds of knots, and the angular rule keeps refining at every crease:
+the largest sampled strip half gave 395,321 triangles, the largest segment
+1,156,317. Meeting the acceptance would need either a smoother B-rep or a
+different rule, and a different rule needs a new acceptance file and a new
+attempt.
+
+Measured on the way, outside the acceptance:
+
+- **The ruled faces do not keep v2's area.** Integrated adaptively (BRepGProp,
+  1e-6), every cap, planar polygon and triangle has exactly the area of the
+  v2 triangles it came from. The strips total 2,658 mm² less than their v2
+  triangles (−2.7%; 1,071 of 2,323 strips differ by more than 1%, the 1st
+  percentile at −5.6%), the segments 622 mm² less (−1.9%). The builder names
+  the fans of v2 as the only place where a ruled face may leave it; how far
+  it leaves the scan there was not measured, because that is the scorecard.
+  The default Gauss rule gave a wrong answer on the caps (1,232 negative
+  areas) and is not used.
+- **A coarser mesh for the renders** (0.25 mm, 1.0 rad, outside the
+  acceptance) gives 3.39 million triangles, but BRepMesh leaves 781 faces
+  without a triangulation, 756 of them caps (876 mm² of v2 area).
+
+**What the renders show** (private; read by the agent, [record](params/brep-body.json)).
+[render_brep_check.py](source/render_brep_check.py) draws the coarse mesh
+from eight sides with back faces culled, so a missing or reversed face shows
+the background, and draws v2 the same way beside it. The head is whole: fins,
+both ports, the chamber with two throats and two plug bores, the spring
+pockets, the cam-side face. Nothing stands outside the outline, so there is
+no stray shell. Where v2 is closed, the B-rep mesh shows through: a long slit
+beside the left spring pocket on the cam side, a small triangular hole at
+the lug end of the cam side, slits along two fin edges on the x+ side and
+between the cam-side face and the fins below it, and a small gap inside one
+valve throat. A straight light line across the chamber wall is not in v2
+either. A culled view cannot tell a face BRepMesh left empty from a reversed
+one; the 781 empty faces are one source of such gaps.
+The skill's `preview.py --strict` refused the mesh as not watertight and drew
+nothing; the culled views stand in for it.
+
+| Stage | Wall time | Peak memory |
+|---|---|---|
+| build (2026-11-22) | 501 s | not recorded |
+| BRepCheck, volume | 24 min 12 s | 2.25 GiB |
+| free edges, orientation, areas | 2 min | 0.91 GiB |
+| tessellation at 0.005 mm | killed after 59 s | the 6 GiB cap |
+| tessellation probe, 125 faces, three settings | 12 min 21 s | 1.62 GiB |
+| render mesh, 0.25 mm | 1 min 25 s | 4.45 GiB |
+
+The B-rep, its meshes and the renders stay in the private evidence: no B-rep,
+STEP or mesh byte is committed, only hashes, settings and numbers. It is a
+study geometry fitted to a scan whose scale is an owner instruction (#693):
+not measured, not fitted, not functional, not released.
 
 ### Tiers rebuilt from the CAD body ([thermal](params/thermal-screen-cad.json), [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json))
 
@@ -752,10 +925,12 @@ refused the surface. The level is now 31.5/64 for such a grid.
 | Stage mesh | 600,000 triangles, 12.7% of area inferred | 2,262,390 triangles, 18.0% inferred |
 | 3MF study | 7,050,948 triangles, watertight, exact round trip | 2,262,390 triangles, watertight, exact round trip (1,095,426.1 mm³) |
 
-The two warnings on the CAD stage are the 35 triangles without area and
-points that coincide in single precision
+The two warnings on the CAD stage are faces without area and points that
+coincide, both in single precision
 ([report](params/simready-validate-cad-stage.json)). They are left as
-measured: removing the triangles would open the surface. The 3MF is written
+measured: removing the faces would open the surface, and the repairs that
+keep it closed do not clear them
+([#707](#profiles-rtx-and-the-two-warnings-on-a-rented-gpu-707)). The 3MF is written
 from the double-precision body; written from its single-precision STL, the
 read-back was not watertight.
 
@@ -791,7 +966,7 @@ warnings the geometry layer already carried; the package adds none.*
 | Material | `Looks/EvidenceDisplay`, a `UsdPreviewSurface` that reads the evidence colour; bound to the body and the 10 studs |
 | Collider | `Collision/BareHead`, guide purpose, 396,244 triangles (the 1.0 mm surface of the thermal screen), `UsdPhysics` collision with convex decomposition; volume 1.00017 of the render body |
 | OpenUSD validators (30) | no finding on `part.usda` or on `part.usdz` |
-| NVIDIA validator (42 rules) | 0 failures, 0 errors, 2 warnings on each: 35 triangles without area and co-located points, both on `BareHead` and both inherited |
+| NVIDIA validator (42 rules) | 0 failures, 0 errors, 2 warnings on each: faces without area and co-located points in single precision, both on `BareHead`, both inherited and [explained](#profiles-rtx-and-the-two-warnings-on-a-rented-gpu-707) |
 | Read back from the `.usdz` | identical to the layers |
 
 Not authored, on purpose: **no mass, density or rigid body**, because the
@@ -819,6 +994,98 @@ figures below are from the body rebuilt after it.
   and 23 before the repair. The solid touches itself at those points. A
   slicer or mesher that welds will see the same thing; the 3MF and the
   thermal surface were built without welding.
+
+### Profiles, RTX and the two warnings on a rented GPU (#707)
+
+[Record](params/simready-conformance-gpu.json). On 2026-11-22 the admitted
+SimReady image (`3dprinting993-simready-local-ai@sha256:5a69a680…`, the
+digest `deploy/openbao/openbao-ghcr` admits) ran on a rented RTX 3090,
+driver 595.91.07, instance 61955410. The invoice is $0.131 (GPU $0.102 for
+0.35 h, storage $0.028, download $0.001), and the instance was destroyed, then
+confirmed gone. All 113 receipts came back and rehashed; they stay private.
+The controller in
+`deploy/vast/simready` was not used: it needs the OpenBao wrapper, which is
+on the Mac only, and an RTX PRO 6000 floor sized for the image's local AI. Its
+gates were kept: image by digest, GPU probe, inputs frozen by hash, cost cap,
+guard on the instance and checked teardown. The package checked is the one
+of the previous section, byte for byte.
+
+| Check | Tool | Result |
+|---|---|---|
+| The two inherited warnings | [stage_warnings.py](source/stage_warnings.py) on this host | explained; no repair that keeps the surface closed clears them, so the stage is unchanged |
+| NVIDIA stage validator, newest release | `usd-validation-nvidia` 1.23.0 alone in its venv | the same two warnings on `part.usda` and `part.usdz`; the report is byte for byte the 1.21 one |
+| SimReady profiles, the image's release | `simready-validate` 2026.6.5, Foundation 2026.06.0 | Package 1.0.0 and Package-NoBOM 1.0.0 pass; Package-Candidate fails on the missing thumbnail only; the four prop profiles fail |
+| SimReady profiles, newest release | `simready-validate` 2026.10.0 with `simready-foundation-tier-core` 2026.10.0, from PyPI | Robotics-Prop 5.0.0 and Package-Candidate 1.3.0 fail; Package and Package-NoBOM cannot run on a USD stage in this release |
+| RTX capture of the frozen review scene | OVRTX 0.3.0, [capture_rtx.py](source/capture_rtx.py) unchanged | three stills and a 120-frame turntable in 304 s; read by the agent |
+
+**The warnings.** The stage holds exactly the float32 cast of the
+double-precision loft body; a rebuild with `export_usd.py` on this host
+reproduced it byte for byte. ZeroAreaFaceChecker sees 996 faces whose float32
+cross product is zero. [usd-cad-summary.json](params/usd-cad-summary.json)
+counts 35 because it measures in double. All 996 are caps: three distinct
+corners nearly on one line. WeldChecker sees 1,058 groups of identical float32
+points. 1,056 of them are distinct in double, at most 7.3e-6 mm apart where
+the float32 spacing is 7.6e-6 mm; 2 coincide in double, where the solid
+touches itself. Three repairs keep the surface closed and consistently wound
+under a tolerance of 1e-4 mm fixed beforehand:
+
+| Repair | Faces flat in float32 | Co-located groups |
+|---|---|---|
+| none (the stage) | 996 | 1,058 |
+| collapse edges under 1e-4 mm, flip caps lower than 1e-4 mm | 834 | 2 |
+| collapse float32-equal or short edges, flip only float32-flat faces | 103 | 751 |
+| manifold3d `simplify(1e-4)`, 26% fewer triangles | 125 | 62 |
+
+None clears both. The flat faces come in chains across shared edges, where a
+flip would fold the neighbour. Points two or more edges apart cannot be welded
+without pinching the surface, and nudging them apart would only hide the
+warning. The warnings stand on this mesh-derived stage. A stage tessellated
+from the whole-body B-rep (#695) will be checked afresh.
+
+**The profiles.** Each validator release reads a `.usd` or `.usda` root, so
+the package was checked as its root layer with its two binary layers beside it,
+extracted from `part.usdz` with the recorded hashes. Every failing requirement
+has a cause:
+
+| Requirement | Why it fails here | Waits for |
+|---|---|---|
+| RB.001, RB.MB.001 | no rigid body: a body without mass lets the engine invent a density | the alloy (#705) |
+| SR.004 | SimReady metadata missing; mass is one of its fields | the alloy (#705) for mass; authoring for the rest |
+| UN.007 | the stage is in millimetres, the twin's convention; the profile wants metres | an authoring decision |
+| NP.005 | in 2026.06.0, the folder names (gone in a copy named by the convention); in 2026.10.0, also one USD file per folder | authoring |
+| NP.006, SR.002, AF.001, SL.001 | no SimReady metadata, thumbnail, asset frame or semantic labels | authoring |
+| GSP.001 | no grasp vector: a robotics handling point no source gives | not applicable |
+
+The materials feature passes in the image's release. A profile pass would say
+the package is well formed for a use; no pass or fail here says anything about
+the part.
+
+![RTX still of the review scene: the head from the cam side with fins, exhaust port and blue fitted studs; grey observed surface, orange inferred](media/rtx-camside.png)
+
+**The RTX capture.** The three stills and orbit frames 0, 30, 60 and 90 were
+read. The whole body stays in frame through the orbit. No hole, stray shell or
+dark inverted patch is visible. Fins, both ports, the spring pockets, the
+chamber with two throats and two plug bores, the stud holes and the sealing
+groove are where the six-view render has them. Seen in the pictures:
+
+- the scene's lights saturate the display colours: the observed grey comes out
+  almost white and the inferred orange yellow-orange;
+- a dark seam crosses the exhaust-port boss in three views, where loft bands
+  meet; a render cannot tell a step from a crease;
+- fine lines follow the loft sections on flat faces, and the stud stub beside a
+  long stud is visible;
+- the chamber camera looks into the 12° key light, drawn as a white disc behind
+  the body, which is a property of the scene;
+- orbit frames from 30 on carry faint ghosts of the studs from the previous
+  camera position: 16 accumulation steps do not clear a camera move. The
+  stills, 64 steps from a fixed camera, have none.
+
+**Not done.** The Material and Physics agents were not run: they propose a
+material, density and mass, and nothing unsourced may be bound before the
+alloy is selected (#705). Mass, inertia, density and a physics material stay
+null (#705), the STEP conversion waits for the whole-body B-rep (#695), and no
+thermal or stress field is bound (#702, #703). The twin stays not measured, not
+functional, not released.
 
 ### Print body: a study object derived from the twin ([case](params/print-body-case.json), [record](params/print-body.json), [orientations](params/print-body-supports.json))
 
@@ -1423,6 +1690,89 @@ the [orientation screen](params/print-body-supports.json) to 0.0003%: 476,689 mm
   no powder escape from the support cells.
 - Every gate of the record is false.
 
+### Supports from an open build-preparation library: PySLM against the rule layout ([plan](params/support-build-processor-plan.json), [witness](params/support-build-processor-witness.json), [record](params/support-build-processor.json))
+
+![The print body on its plate, seen through, from two sides, twice. Top row, the rule layout: a blue bed of supports from the plate up to the body and orange blocks in its openings. Bottom row, PySLM's layout: a few thin blue and orange columns, and red over most of the down-facing surface, including the whole face 33 mm above the plate](media/support-build-processor.png)
+
+*Both layouts on 1 mm blocks of the 0.25 mm grid. Red marks overhang within
+45 degrees of straight down that the layout leaves without a support.
+Geometry only, not a build file.*
+
+**PySLM, with its own defaults, supports 2.7% of the overhang the rule
+layout starts from; the rule layout supports 98.7%.** The print body went to PySLM 0.6.1
+(LGPL-2.1), the open library the carrier already pins, at the same
+revision, flange y+ on the plate, at a critical angle of 45 degrees. It
+prepared 19 block supports holding 343 mm² of the
+12,538 mm² of down-facing surface; the rule layout holds
+12,376 mm². What would be compared was committed before the run
+([plan](params/support-build-processor-plan.json)); both layouts are measured
+on the same grid by the same code
+([support_build_processor.py](source/support_build_processor.py)), which first
+gives back the rule layout's committed area, envelope and landing exactly.
+
+| Quantity, projected areas | Rule layout | PySLM, 0.5 mm surface | PySLM, 1.0 mm surface (not in the plan) |
+|---|---|---|---|
+| Overhang supported, of 12,538 mm² | 12,376 mm² (98.7%) | 343 mm² (2.7%) | 3,606 mm² (28.8%) |
+| Support envelope | 470,685 mm³ | 11,580 mm³ | 118,311 mm³ |
+| … standing on the plate / on the part | 246,716 / 223,970 mm³ | 6,059 / 5,496 mm³ | 87,268 / 30,297 mm³ |
+| Contact with the part, under the surface + at the foot | 12,376 + 5,911 mm² | 441 + 256 mm² | 3,716 + 1,039 mm² |
+| Overhang left bare | 162 mm² in 226 patches | 12,196 mm² in 394 patches | 8,932 mm² in 415 patches |
+| Widest bare patch | 1.0 mm (11 mm²) | 19.7 mm (2,705 mm², 33 mm above the plate) | 14.6 mm (432 mm², 154 mm above the plate) |
+| Tallest support column | 175 mm | 72 mm | 114 mm |
+
+- **The two layouts barely overlap.** Of the overhang, 343 mm² is supported
+  by both, 12,033 mm² by the rule only and none by PySLM only; 162 mm² is
+  bare in both, the narrow ledges the rule leaves. PySLM's blocks also touch
+  99 mm² of the part outside the 45-degree surface.
+- **The face 33 mm above the plate is left bare.** It lies where the flange
+  face does, the face the rule layout stands on its blue bed; in PySLM's
+  layout the body hangs on a few thin columns (picture, bottom row).
+- **Where the overhang is lost, read from the library's own steps**
+  ([diagnosis](params/support-build-processor.json)): PySLM takes the
+  overhang from raw face normals, and on the 0.5 mm surface it falls apart
+  into 5,144 regions, 4,369 of them under 0.5 mm². 5,063 regions
+  (4,404 mm²) are under its 5 mm² minimum once inset by 0.5 mm. 26 regions
+  (4,344 mm², among them the largest, 2,600 mm²) are split by that inset
+  and every piece is then refused: the library loads each piece as a path
+  that trimesh 5.1.1, the version the repository pins, does not report as
+  closed. The 49 regions left (2,828 mm²) end as 19 blocks holding
+  343 mm² of the surface; that last loss, through the height maps and their
+  contours, was not traced step by step.
+- **The result depends on the surface it reads.** On the 1.0 mm surface of
+  the same body the regions are fewer (1,120), most of the flange face gets
+  a bed (seen in a private render of that run), and 28.8% of the overhang is
+  supported. An answer that moves tenfold with the tessellation does not
+  prepare this part.
+- **The grid truss runs on the blocks it has:** 17 of 19 blocks, 5,607 mm²
+  of truss surface; the two thinnest, about half a millimetre tall, stop with
+  the library's own "please share a bug report".
+
+**What it took to run.** Each departure is recorded in the record.
+
+- Upstream PySLM stopped on its extrusion error, the one the carrier met:
+  the declared fallback applied the carrier's historical patch to that
+  extrusion only.
+- On the 0.5 mm surface its spline simplification raised "MultiPolygon
+  error": the declared fallback switched it off, as the carrier does.
+- Under Xvfb and llvmpipe the 52nd height-map window of a process fails
+  its framebuffer check; a wrapper lets Qt delete each window after PySLM
+  has read it. The library's code and its height maps are unchanged.
+- The witness found one more limit: trimesh 5 fills boundary loops of three
+  or four edges when it splits the overhang, so the cap of the square T of
+  the rule layout's witness is never supported.
+
+**Does this count as "prepared by a build processor" for #706? No.**
+PySLM is an open research library, not the machine maker's build processor,
+and on this body it supports a small and unstable share of the overhang.
+What stays open is the tool the issue asks for: the machine maker's build
+processor for the selected machine, or a commercial preparation suite with
+a build processor for it (Materialise Magics, for example). None is
+installed or licensed here. It would add support templates and exposure
+parameters qualified for the alloy and the machine, a machine build file
+with scan order, support types beyond blocks, and checks this library does
+not make: recoater collision, powder removal, heat through the supports.
+The build screen keeps its levels; none was changed or added.
+
 ### Melt-pool check of the declared heat input ([record](params/melt-pool-check.json))
 
 ![One laser track on a block of solid alloy, seen from above and from the side: a bright spot travels to the right with a white outline, the melting isotherm, trailing behind it like a comet](media/melt-pool.gif)
@@ -1544,9 +1894,10 @@ found and the validator did not:
   [port-loft-check.json](params/port-loft-check.json) carry that error.
 
 A validator pass shows a well-formed stage. It is not a SimReady profile
-conformance, and the Material and Physics agents and RTX renders were not
-attempted. The v2 body has no STEP, so it enters this tier only as the USD
-stage above.
+conformance. Profile validation and an RTX capture of the CAD-body package ran
+on 2026-11-22 ([#707](#profiles-rtx-and-the-two-warnings-on-a-rented-gpu-707));
+the Material and Physics agents were not attempted. The v2 body has no STEP,
+so it enters this tier only as the USD stage above.
 
 ### AM screen: orientations and cooldown ([supports](params/am-supports.json), [cooldown](params/am-cooldown.json))
 
@@ -2194,6 +2545,124 @@ the published loading and 150 W/(m·K), with the calibrated gas side held fixed:
 It remains a hypothesis screen: no barrel, joint or oil path of this engine is
 measured, and nothing here predicts an engine temperature.
 
+### Correlation with a published operating point ([contract](params/thermal-correlation-contract.json), [record](params/thermal-correlation.json), [search](../../docs/research/935-thermal-operating-point-20261122.md))
+
+Issue #702 asked for the thermal model to be correlated with one measured
+operating point. No head temperature of a 911, 930, 934 or 935 engine at a
+stated operating point could be opened ([search log](../../docs/research/935-thermal-operating-point-20261122.md)).
+The closest published data with a sensor position are NACA's, for air-cooled
+aircraft cylinders. So the contract takes NACA's predicted rear-spark-plug-gasket
+temperatures of a Pratt & Whitney R-1830-94, a 14-cylinder aircraft radial
+(NACA MR E5G09, Table I), as if they were this head's. That transfer is
+hypothesis H20.
+
+The contract was committed before any solve (commit `1cbf061a`). It fixes
+the rows, the location compared, the one input that may be adjusted, the
+rule that carries it to the held-out rows, the tolerance and the verdict.
+The only change since is the hypothesis number: H16 became H20 when four
+branches of 2026-11-22 had each appended H16 onward. The record keeps both
+hashes of the contract, and the renumbered file with H20 read as H16 gives
+the first one again.
+
+**How the comparison is set up:**
+
+- **The model.** The heat-path screen's published-loading case with oil, at
+  150 W/(m·K), on its 6.04-million-tetrahedron base mesh. Two things change:
+  - the cooling air and the barrel fins take the row's air temperature;
+  - one common factor *f* multiplies the three calibrated gas-side
+    coefficients: chamber, exhaust port and barrel bore.
+- **The location.** NACA's T12 is a gasket thermocouple under the rear plug.
+  The model reads the head alloy on the seat faces of the hotter plug, as an
+  area-weighted mean over about 160 mm².
+- **The fit.** At normal rated power, *f* is fitted until that seat is within
+  1.0 °C of 440 °F (226.7 °C). Normal rated power is 2600 rpm and 1100 bhp at
+  7000 ft, with 60 °F cooling air. *f* must stay between 0.05 and 1.5.
+- **The transfer.** Military power and take-off are both 1350 bhp. Each gets
+  *f* × (1350/1100)^0.64 = 1.140 *f*, from the power exponent of NACA Report
+  612, equation (19). The air takes the row's temperature and nothing else
+  changes.
+- **The tolerance.** ±15 °C on each held-out row. That is half the 50 °F that
+  NACA Report 645 gives between the hottest cylinders of one engine.
+
+**The gate.** Before the correlation, the reference configuration was solved
+again: peak head alloy 371.96 °C and 10,250.72 W into the assembly, against
+371.96 °C and 10,250.71 W in the heat-path record. It passed.
+
+**The fit** took four solves, with each step after the first two placed by a secant:
+
+| Step | *f* | Hotter plug seat |
+|---|---|---|
+| 1 | 1.000 | 301.7 °C |
+| 2 | 0.600 | 248.7 °C |
+| 3 | 0.434 | 217.0 °C |
+| 4 | **0.485** | **227.6 °C**, within 1.0 °C of 226.7 °C |
+
+**The held-out rows:**
+
+| Row | Role | *f* | Cooling air | NACA, predicted maximum T12 | Model, hotter plug seat | Residual | Within ±15 °C |
+|---|---|---|---|---|---|---|---|
+| Normal rated power | calibration | 0.485 | 15.6 °C | 226.7 °C | 227.6 °C | +0.9 °C | fitted |
+| Military power | held out (A) | 0.553 | 15.6 °C | 235.6 °C | 240.4 °C | +4.9 °C | **yes** |
+| Take-off | held out (B) | 0.553 | 37.8 °C | 283.9 °C | 247.4 °C | −36.5 °C | **no** |
+
+**Verdict: partly correlated** to a published operating point under declared
+hypotheses. That is the contract's word for this outcome: the fit lies inside
+its range and military power falls within the tolerance, but take-off does
+not. H12, the gas-side boundaries, is therefore kept and not narrowed. H11
+is kept, and H20 stays open.
+
+- **Why take-off misses.** In the model, take-off differs from military
+  power only in its cooling air, which is 22.2 K warmer. The hotter plug seat
+  rises by 7.0 K. That is because 41 to 45 % of the heat leaves through the
+  oil, the cam housing, the crankcase and the inlet charge, and the contract
+  holds their temperatures (90 and 40 °C) fixed. NACA's prediction rises by
+  48.3 K between the two rows. The contract held those sinks fixed because
+  the aircraft engine's values are not a 911's. The miss is reported as found.
+- **What the fit does to the gas side.** At *f* = 0.485 the chamber wall
+  carries 324 kW/m², down from 465 kW/m² in the published-loading case. The
+  exhaust port carries 86 kW/m² and the barrel bore 132 kW/m², and 8,055 W
+  enters the assembly.
+
+**What it means for the alloy (#705), under this partial correlation.** The
+peak head alloy sits behind the exhaust seat in every case:
+
+| Row | 95 W/(m·K) | 150 W/(m·K) | 191 W/(m·K) |
+|---|---|---|---|
+| Normal rated power, *f* = 0.485 | 313 °C | 279 °C | 264 °C |
+| Take-off, *f* = 0.553, air at 37.8 °C | 335 °C | 301 °C | 285 °C |
+
+- These peaks are 264 to 335 °C, against 355 to 408 °C at the published
+  loading of the heat-path screen.
+- Every one of them stays above the 250 °C that Mackerle gives for hot spots
+  (see the alloy section above).
+- At take-off the model's plug seat runs 36.5 °C below NACA's prediction, so
+  the take-off row carries that miss.
+- Nothing is selected.
+
+TODO-AIR
+
+**How it ran.** The gate ran alone on 2026-11-22. The same start then solved
+four configurations side by side in one 5 GB container, which the
+contract's solver line does not allow. Two of them finished before the host
+stopped, and neither is used. From 2026-11-25 every solve ran one at a time,
+on one CalculiX thread in the cadsim image, under the heavy-job lock, and
+only while the host had room below its memory limit. Each solve took about
+7 minutes and peaked at 2.5 GiB. TODO-REPEAT
+
+It is a hypothesis model loaded to an aircraft engine's operating point. It
+is not a temperature of this head or of any 935 engine, it validates nothing,
+and it qualifies no material. Three gaps separate the two engines:
+
+- the R-1830 makes about a fifth of the 935's power per litre (27 against
+  152 kW/l);
+- the R-1830 was cooled by ram air through cowl flaps, the 935 by a fan in a
+  shroud;
+- NACA's temperatures are themselves predictions, from a cooling correlation
+  of one measured flight.
+
+H20 is retired only by a temperature of this head type, measured at a stated
+operating point; the search log lists where one could come from.
+
 ### Port CFD: upstream audit, no solver run ([audit](params/port-cfd-audit.json))
 
 A port-flow number needs a closed duct from the flange to the chamber, walls
@@ -2203,16 +2672,330 @@ on what the twin holds:
 
 | Port | Centreline | Closed sections | Lofted | Wall observed on the loft | Valve, seat, guide |
 |---|---|---|---|---|---|
-| `port_y_minus` | 90 mm | 21 of 31 | 51 mm (57%) | 77% | not modelled (H05) |
-| `port_y_plus` | 54 mm | 10 of 19 | 24 mm (44%) | 92% | not modelled (H05) |
+| `port_y_minus` | 90 mm | 21 of 31 | 51 mm (57%) | 77% | modelled from published values (H05, H16) |
+| `port_y_plus` | 54 mm | 10 of 19 | 24 mm (44%) | 92% | modelled from published values (H05, H16) |
 
-**Verdict: no admissible fluid domain.** Each port fails all three gates.
-Beyond the lofted part the sections open into the valve pocket, 8% to 23% of
-the lofted wall is winding-number closure, and without a valve the throat is
-an open hole. A flow number on this domain would record the closure
-hypotheses and the missing valve, not the port, so no solver was run. The
-row reopens with registered sections of the bend and pocket (H04) and the
-valve, seat and guide geometry (H05).
+**Verdict: no admissible fluid domain.** Each port fails gates 1 and 2.
+Beyond the lofted part the sections open into the valve pocket, and 8% to
+23% of the lofted wall is winding-number closure. Gate 3 has passed since
+2026-11-22, when the valve, seat and guide bodies were built (next section).
+A flow number on this domain would record the open sections and the
+unobserved walls, not the port, so no solver was run. The row reopens with
+registered sections of the bend and pocket (H04).
+
+### Valves, seats, guides and a declared port domain, 2026-11-22 ([case](params/valve-seat-guide-case.json), [bodies](params/valve-seat-guide.json), [port domain](params/port-domain.json), [stop record](params/port-cfd.json), [inferred share](params/inferred-share.json))
+
+On 2026-11-22 the owner asked for #698, #697 and #700 to be worked from
+published data under declared assumptions. The [search log](../../docs/research/935-valves-ports-20261122.md)
+found the maker's catalogue ranges, production 930 Turbo and 911 parts and a
+workshop's seat and guide practice, each value read twice in a saved copy;
+nothing published describes this head's hidden geometry or its flow.
+
+**Bodies.** [valve_seat_guide.py](source/valve_seat_guide.py) builds the
+valve, the seat insert and the guide of each valve as separate solids of
+revolution on the fitted axes (private STEP files, hashes in the record).
+Every value names its source or its hypothesis:
+
+| | `valve_y_minus`, inlet (H09) | `valve_y_plus`, exhaust (H09) | From |
+|---|---|---|---|
+| valve head | 49 mm | 41.5 mm | the only sizes common to the maker's two candidate families, 45–53 and 38–42.5 mm; the production 930 Turbo (H16) |
+| stem, overall length | 8 mm, 109 mm | 8 mm, 108 mm | the maker's 8 mm stems; published 8 mm-stem 911 valves (H16) |
+| seat | 45° through the fitted mid-band circle (48.97 mm), 30° and 75° cuts, contact 1.2 mm | same on 43.10 mm, contact 1.4 mm | 911 seat practice (H16) |
+| insert bore, outside, height | 45.81 (fitted throat), 53.5 (derived), 7 mm (assumed) | 38.47 (fitted throat), 46.0 (930 Turbo ring), 7 mm (assumed) | H16 |
+| guide | 8.05 × 12.87 mm, fitted stations −19.2 to 29.6 | 8.05 × 13.02 mm, 22.1 to 72.3 | fitted outside and stations; assumed 0.05 mm stem clearance (H16) |
+
+The bodies do not overlap, closed or at the published largest lifts (9.7 and
+8.9 mm, the production 930 Turbo), and the two heads stay 0.59 mm apart with
+both at full lift. Beside the scan: the inlet contact band lies inside the
+fitted seat window; the exhaust band reaches 0.09 mm (radius) inside the
+window's inner edge, so a 41.5 mm exhaust valve sits at the edge of what the
+scanner saw, where a 42.5 mm one, also in the catalogue, would not. A
+section render through both axes was read: bodies in place, no stray piece.
+Nothing here is a dimension of the specimen.
+
+**Roles (H09).** `valve_y_minus` is the inlet: its larger seat and throat,
+its angle (25.89° against the published inlet 25.5° and exhaust 30.25°; the
+other way round misses by 4.4°) and its larger flange opening (41.8 against
+40.5 mm, beside a 935 head set listed with 41 and 40 mm ports) all point the
+same way. None of these describes this head, so H09 is declared, not retired.
+
+**Hypotheses.** H05 is now *modelled from published values and declared
+assumptions*, kept until the head's specification arrives; H09 is declared
+and kept; H10 is kept, because both thermal screens ran on its solids and
+were not rerun. New: H16 (the published values and explicit assumptions of
+the bodies) and H17 (the port continuation below). H01, H04, H07 and H08 were
+searched for and nothing describes this head (a 1988 Porsche patent routes
+oil through an air-cooled head to the exhaust seat; that is not evidence of a
+gallery here): their closures stay and their requests stay open.
+
+**Inferred area, restated.** [inferred_share.py](source/inferred_share.py)
+repeats the scorecard's split with Open3D and finds the same inferred area
+(34,849 mm², 18.1% of the v2 body). By region: the port voids (H04) 2.2%,
+other enclosed voids 2.1%, stud passages 0.2%, and the rest, fin roots,
+fin-gap floors and the outer closure (H01), 13.6%. No evidence was admitted,
+so the 18.1% stands.
+
+**Port domain under a declared rule, gates unchanged.**
+[port_domain.py](source/port_domain.py) replaces, in a fluid domain only, the
+closure beyond the last scan section by rule H17: the convex hull of that
+section (guide boss taken out) and the fitted throat circle, then the fitted
+throat and seat, minus the fitted guide. The rule adds no port
+dimension of its own; its one setting is a 1 mm margin that finds the rays
+ending on the guide boss.
+
+| Port | Stations: scan / bowl (H17) / throat | Observed on each | All | Gate 1 | Gate 2, 95% | Gate 3 |
+|---|---|---|---|---|---|---|
+| `port_y_minus` | 18 / 7 / 6 | 77% / 14% / 83% | 64% | passes by construction | fails | passes |
+| `port_y_plus` | 9 / 4 / 5 | 92% / 20% / 72% | 71% | passes by construction | fails | passes |
+
+**The port CFD stops at gate 2.** The stations beyond the scan sections would
+need 119.6% (`port_y_minus`) and 97.9% (`port_y_plus`) of their points on
+acquired facets. No declared rule can supply that: what fails is the
+scanner's coverage of the bend and the bowl. No Poiseuille rerun, mesh or
+solver followed, and nothing was rented. The row reopens with registered
+sections of the bend and bowl (H04, H17), or with an owner decision to change
+gate 2, which this work does not take.
+
+### Interface contract: written, nothing measured ([contract](params/interface-contract.json), [check](params/interface-contract-check.json), #694)
+
+AGENTS.md asks for an interface contract before any functional part. The
+[contract](params/interface-contract.json) lists 11 interfaces and 170 quantities:
+the deck face and register, the four stud passages, the ten studs and their
+tapped holes, both port flanges, both plug bores, the cam-housing face, a
+valve-cover face, and the guides and seats of both valves. Each quantity names
+its datum in the [twin frame](params/frame.json).
+
+**Nothing is measured.** Every value, uncertainty and source is null. Each
+quantity names what would fill it: a contribution under
+[decision 0019](../../docs/decisions/0019-accept-contributed-measurements.md)
+or a drawing, once the specimen is identified (#692). A length can be compared
+with the twin only after the scale is measured (#693). Where a hypothesis
+applies, it is named: H02 for the passages, H03 for the tapped holes, H05 and
+H09 for the valves, H06 for the plug threads. The twin's own number sits beside
+89 quantities, under `twin_nominal_not_evidence`. It is never the value.
+
+[check_interface_contract.py](source/check_interface_contract.py) reads the
+contract and the params files. It imports the standard library only and shares
+no code with the scripts that built the twin. It reports pass, fail or not
+checkable for each quantity. Today all 170 are not checkable. A pass will also
+need a threshold committed before the values arrive, as for the
+[carrier scan](../../docs/decisions/0024-engine-carrier-interfaces-from-a-scan.md).
+The clocking datum about the bore axis has no physical feature yet.
+
+### Dynamics tool: MuJoCo against closed forms ([acceptance](params/dynamics-witness-acceptance.json), [first attempt](params/dynamics-witness-rotating-cam.json), [second](params/dynamics-witness-attempt-2.json), [record](params/dynamics-witness.json), [parameters](params/valve-train-parameters.json))
+
+The valve train needs a dynamics tool before it needs data (#699). Chrono, the
+candidate, could not be pinned on this host on 2026-11-22: its conda-forge
+core package alone is 0.54 GB compressed, the shared disk then had under
+0.8 GB free, and the PyPI name `pychrono` served an unrelated library before
+a release candidate uploaded twelve days earlier. MuJoCo 3.9.0 (Apache-2.0,
+Google DeepMind) installs from PyPI wheels under a
+[hash lock](source/dynamics-requirements.lock.txt) in 0.1 GB.
+[dynamics_witness.py](source/dynamics_witness.py) holds it to closed forms
+on round witness inputs, with the tolerances, settings and inputs committed
+before the first run. **None of them is a value of this head.**
+
+| Case | Closed form | MuJoCo | Accepted within |
+|---|---|---|---|
+| spring-mass, 0.25 kg on 40 N/mm | 63.662 Hz | 63.662 Hz (7e-9) | 1e-3 |
+| two-mass chain, modes 1 and 2 | 53.581 and 378.195 Hz | errors 5e-9 and 2e-7, shapes held | 1e-3 |
+| follower on a simple-harmonic lift law, 200 N preload, 0.9 of the float speed | 114 to 686 N | 114.00 to 686.00 N, largest error 0.003 N | 2% of the peak |
+| float speed, contact force first zero | 692.82 rad/s | 692.79 rad/s (5e-5) | 1% |
+
+The first attempt turned an eccentric cam under the follower and failed:
+MuJoCo's contact does not see the acceleration of a contact point on a turning
+body, so the follower lost contact every cycle wherever the cam surface
+accelerates away, at every speed. A second attempt, declared before it ran,
+entered the cam as its lift law on a translating body and passed with
+everything else unchanged. A mass 10% off, a missing preload and MuJoCo's
+default contact each fail the same comparison. A valve train therefore enters
+this tool as lift laws at the valve; a turning cam or a rocking lever in
+contact is not admissible. The [parameter set](params/valve-train-parameters.json)
+of this head has every entry null, each with its blocker: #698 and a
+contributed measurement under decision 0019.
+
+### Stress, fatigue and the alloy pick under declared loads, 2026-12-02 ([load case](params/mechanical-load-case.json), [properties](params/head-alloy-properties.json), [convergence rule](params/head-stress-convergence-rule.json), [compromise rule](params/alloy-compromise-rule.json), [record](params/head-stress-screen.json), [picture](media/head-stress.png))
+
+Issues #703, #704 and #705 asked for the head's stress under its loads, cold
+and hot, a fatigue screen, and a choice of alloy. Four rules were committed
+before any stress was computed (commit 8597675c, 2026-11-22): the load case,
+the alloy properties, a convergence rule and a compromise rule. Their
+hypotheses are H21 to H26, renumbered on 2026-12-02 without other change, and
+a test pins the SHA-256 of each rule file. Nothing below moved a rule to fit a
+result.
+
+**This is a linear elastic screen under declared hypotheses, not a
+qualification.** A cylinder head is a highly loaded engine part. No alloy,
+process or part is qualified or released here: the head needs documented
+professional review (Wolfe Classics, by the owner's decision of 2026-11-22,
+not contacted by this work) and physical validation before any use.
+
+**What is loaded, and how.** The body is the v2 CAD body without the guide
+and plug cylinders, its every edge rounded by a declared Gaussian of 0.5 mm
+(H21). Each value below is a fit, a published value of another engine, or a
+declared hypothesis:
+
+| Load | Value | Standing |
+|---|---|---|
+| stud preload | 16.5 kN on each of the 4 fitted studs (11 to 22 kN), on a 20 mm nut bearing on the fitted counterbore floor | 33 Nm on M10 nuts from the 911 manual of 1972 to 1981, nut factor 0.2 (0.15 to 0.3, generic) (H22) |
+| hot stud force | equal to the preload (swept to +50 % and +100 %) | no expansion, modulus or length of this engine's studs found (H22) |
+| peak firing pressure | 12 MPa (10 to 16.7 MPa) on the chamber, the valve seats and the plug threads | the limit of modern turbocharged research engines; no 930, 934 or 935 value found (H23) |
+| gas share on the studs | 0 (swept to 0.3) | the barrel takes the gas force (H22) |
+| hot field | the heat-path field at the published loading with oil, at each candidate's lowest published conductivity | a hypothesis screen, uncorrelated with an engine (H12 to H15) |
+| support | frictionless, normal to the fitted register floor between the bore and collar radii; two vertices hold in-plane rigid motion | no barrel body, no separation; the support is checked for tension after the solve (H24) |
+| guide press fit | a 1 MPa unit case on each guide bore | no published interference for this head: not applied |
+| seat inserts | not modelled; the hot loss of interference is computed | no insert diameter acquired (H05) |
+
+Each candidate's cases are linear combinations of nine unit cases solved on
+one stiffness per mesh: preload, gas, the two guide bores, and the hot field
+at each of the five conductivities. The thermal stress scales with each
+candidate's modulus times expansion; the room-temperature modulus is used, the
+conservative choice for a thermal stress (H25).
+
+**The solver, and why not the direct one.** DOLFINx 0.11 in the pinned
+image, quadratic displacement (P2) on straight tetrahedra, as the convergence
+rule prescribes. The direct solver passed its witness but could not solve the
+head on this host: its Cholesky factor of L0 alone holds 1.42 billion entries,
+18.8 GB in core on one process and 22.1 GB on four, above the 12 GB
+cap; out of core on two processes it had written 54 % of its 11.6 GB of
+factors after 2.8 h, and was stopped. The levels were therefore solved
+with conjugate gradients on algebraic multigrid (PETSc GAMG with the six
+rigid-body modes), stopped at a relative residual of 1e-10. Three checks admit
+it:
+
+- the rule's witness, on 1 and 4 processes: hoop stress at the bore 0.12 % from
+  Lamé (limit 2 %), radial displacement 0.04 % (1 %), axial stress of the
+  heated ring 4e-9 (1 %), largest stress of the free block 4e-10 of E α ΔT
+  (0.1 %), the same on 1 and 4 processes within 1.4e-9 (1e-6);
+- the same witness against the direct solver on the same mesh: 4e-9;
+- the head itself, against the direct solver in core on a coarse mesh of the
+  same surface (T6, 306,090 dofs): over the nine unit cases the von Mises
+  fields differ by at most 3.4e-8 of their peak.
+
+**Three levels, the same for every case.** L0 is the reference surface at
+3.5 mm. The studied locations were chosen on L0 by the rule; L1 remeshes a
+sphere of 12 mm about each at 1.75 mm, and L2 adds a sphere of 6 mm at
+0.875 mm. Every case of every candidate is read on these three meshes, and the
+record checks that the spheres chosen again from L0 are the spheres the
+surfaces were remeshed with. One solve at a time, four processes, under the
+host's 12 GB cap:
+
+| Level | Refined spheres | Surface faces | Tetrahedra | P2 dofs | Wall time | Peak memory |
+|---|---|---|---|---|---|---|
+| L0 | none | 51,248 | 249,371 | 1,143,711 | 471 s | 5.4 GB |
+| L1 | 7 at 1.75 mm | 54,752 | 271,645 | 1,243,137 | 914 s | 6.0 GB |
+| L2 | 7 more at 0.875 mm | 57,498 | 292,118 | 1,332,975 | 2,152 s | 6.6 GB |
+
+Every unit case closed below a relative residual of 1e-10. Near the
+locations the median surface edge is 1.7 to 3.2 mm on L0, 1.6 to 1.8 mm on L1
+and 0.90 to 0.95 mm on L2.
+
+![Von Mises stress of the finest level in the cold assembly, from above and below, and in hot firing of stress-relieved AlSi10Mg, with the seven studied locations numbered and coloured by convergence class, and the peak at each location against the mesh size](media/head-stress.png)
+
+**The seven studied locations.** Locations closer than 15 mm share a zone,
+which gives five zones. The cold locations are the same for every candidate;
+each candidate's hot firing chose three of the four hot ones:
+
+| No. | Where | Case | Peak on L0 / L1 / L2 | Class |
+|---|---|---|---|---|
+| 1 | support face, at the edge of the stud passage x+ y− | cold | 122 / 109 / 112 MPa | converged |
+| 2 | 1.5 mm under the nut seat of stud x− y+, inside the nut bearing | cold | 109 / 105 / 111 MPa | not converged, still rising |
+| 3 | under the same nut seat, 2.7 mm deep | cold | 98 / 112 / 111 MPa | converged |
+| 4 | support face, at the edge of the stud passage x+ y−, 4 mm from 1 | hot, all seven | 447 / 202 / 380 MPa (AlSi10Mg) | not converged in every candidate |
+| 5 | support face, at its inner edge where the chamber begins | hot, all seven | 213 / 219 / 318 MPa | diverging in every candidate, slope 0.53 to 0.56 |
+| 6 | support face, at the edge of the stud passage x+ y+ | hot, AlSi10Mg stress-relieved and CP1 | 208 / 346 / 292 MPa | not converged |
+| 7 | support face, at its inner edge, 10 mm from 6 | hot, the other five | 213 / 278 / 388 MPa (AlSi10Mg T6) | diverging in every candidate, slope 0.42 to 0.48 |
+
+Of the 24 readings (3 cold, 3 hot for each of 7 candidates), 2 are converged,
+10 not converged and 12 diverging. **No hot reading converged.**
+
+- **The cold assembly converged.** Its peaks, 111 to 112 MPa on L2, sit at the
+  stud passage on the support and under the nut seat of the stud x− y+. The
+  room-temperature margin is 1.49 for stress-relieved AlSi10Mg and 2.2 to 4.2
+  for the others, marked "at most" because location 2 was still rising. At the
+  upper end of the preload range (22 kN) it falls to 1.1.
+- **Every hot location lies on the edge of the declared support (H24).** The
+  rigid, frictionless support ends at the chamber and at the stud passages,
+  and the thermal bowing of the deck is held flat against it. Locations 5 and
+  7 rise on every level with a log-log slope near 0.5, the signature of a
+  stiff punch edge: they are singular corners of the support hypothesis, and
+  no stress is quoted there. Location 4 rose by 88 % from L1 to L2 (slope 0.9);
+  the rule classes it "not converged" rather than diverging only because its
+  L0 peak sits on a tetrahedron of quality 0.04, which made L0 read higher than
+  L1. Location 6 rose and then fell.
+- **The support pulls on the head when hot.** The normal stress on the
+  support is tensile over 1.6 % of its area in the cold assembly, but over 31
+  to 34 % in hot assembly and 37 to 39 % in hot firing, up to 373 MPa. A
+  barrel collar cannot pull: the no-separation premise of H24 fails in every
+  hot case, so the hot stresses at the support are a property of that
+  hypothesis, not of the head. A unilateral contact with the barrel would be
+  needed to read them. The integral of the smoothed vertex stresses over the
+  support recovers 56 % of the applied cold load, so the record reads the
+  support for the sign of its stress and quotes no reaction.
+- **Where a margin can be computed, the elastic stress is above the hot
+  yield.** At location 4 (292 °C) stress-relieved AlSi10Mg carries at most
+  380 MPa against a yield of 112 MPa, a margin of at most 0.29; at location 6
+  (309 °C) 292 MPa against 104 MPa, 0.36. AlSi10Mg T6 gives at most 0.29 at
+  location 4. AlSi7Mg (yield published to 200 °C), Al-Mg-Sc (to 300 °C, its
+  location sits at 301 °C), A20X (to 250 °C), CP1 and Al5X1 (room temperature
+  only) have no published yield at their locations, and nothing is
+  extrapolated. No declared sweep moves the smallest hot margin of either
+  AlSi10Mg condition above 0.33: preload 11 to 22 kN, peak pressure 10 to
+  16.7 MPa, hot stud force +50 and +100 %, gas share 0.3.
+- **Fatigue (#704) is computable for the two AlSi10Mg conditions only.** Their
+  fatigue points (92, 74 and 30 MPa fully reversed at 20, 200 and 350 °C) come
+  from coupons of other heat treatments, the last from an abstract (H26). At location 4 the firing cycle
+  has an amplitude of 39 MPa about a mean of 343 MPa; against 47 MPa and a
+  tensile strength of 136 MPa at 292 °C, Goodman gives at most 0.30 (0.37 at
+  location 6). Both means exceed the hot yield, so the elastic mean is not a
+  stress the alloy can hold, and the start-stop range (446 MPa against a
+  shakedown limit of 278 MPa) means every start yields again: low-cycle,
+  thermo-mechanical fatigue, for which no strain-life data at temperature is
+  held. No life is stated. The other five candidates have no fatigue data at
+  temperature.
+- **Guide and seat fits.** No guide interference is published for this head,
+  so the guide fit is reported per 0.01 mm of diametral interference: a
+  bronze guide in AlSi10Mg presses its bore at 20 MPa, and the head around
+  it carries 41 to 45 MPa von Mises at the median, 99 to 127 MPa at the 95th
+  percentile. At the heat-path field's seat temperatures, 349 to 408 °C, the
+  seat inserts lose 0.145 to 0.256 mm of diametral interference (40 to 60 mm
+  insert diameter), as much as or more than the 0.12 to 0.20 mm published for
+  aluminium heads: hot, the inserts would be loose.
+
+**The alloy pick (#705), as the compromise rule writes it.** No candidate is
+excluded on the cold margin. Tier A, a hot margin at every quoted location,
+holds the two AlSi10Mg conditions: 0.295 (stress-relieved) and 0.291 (T6),
+both "at most", tied within 10 %. The tie goes to the better data: the
+stress-relieved yield curve is published for that condition (Q1), while T6
+borrows it above room temperature (Q2). Tier B holds the five with no hot
+margin, ordered by printability on the EP-M300 and then by temperature: CP1,
+AlSi7Mg, Al-Mg-Sc, Al5X1, A20X.
+
+**The pick is `alsi10mg-stress-relieved`, and it does not survive the
+screened temperature:** its smallest hot margin is at most 0.29, a deficit of
+at least 70 % of the stress. The rule says what that means: the pick names
+the least deficit under the rule, not an alloy fit for the head. Two further
+readings limit it:
+
+- The deciding numbers sit on the edge of a support whose premise fails
+  hot. **On strength at temperature the data cannot decide** between the
+  candidates; it does say that every field is above the published head
+  limits (235 to 250 °C) and that, held as declared, every candidate yields
+  at the support edge.
+- Where a diverging location dropped out, the rule's "next highest
+  location" is read among the three studied for that case: a location
+  farther down would need its own refinement, which the convergence rule does
+  not provide. Stress-relieved AlSi10Mg therefore rests on two locations and
+  T6 on one.
+
+Not done: the process card. The rule picks an alloy condition only. The
+machine stays the one the owner accepted on 2026-11-11, the Eplus3D EP-M300,
+which lists AlSi10Mg; no process card of that machine (parameters, heat
+treatment, coupon data) has been opened, so #705 stays open on the card and
+on the owner's decision. Nothing here is a design allowable. The head needs a unilateral contact with the barrel,
+a measured or correlated hot field (#702), fatigue data at 250 to 350 °C for
+the chosen condition and process, professional review (Wolfe Classics) and
+physical validation before any of these numbers can support a design.
 
 ### Prepared work: what the four parts that never ran need ([register](params/prepared-work.json))
 
@@ -2226,37 +3009,39 @@ A search of published documents on 2026-11-16 ([note](../../docs/research/935-he
 [record](../../docs/research/935-head-published-data-20261116/findings.json)) added what the *Held* lines below call published:
 values of other heads and of test coupons, each with its source and how it
 was read. It moved no part out of its blocked state.
+The stress screen of 2026-12-02 ([section above](#stress-fatigue-and-the-alloy-pick-under-declared-loads-2026-12-02-load-case-properties-convergence-rule-compromise-rule-record-picture)) added a load case and a
+Goodman screen to the fatigue part; it stays blocked.
 
 | Part | State | Tool | Witness of the tool |
 |---|---|---|---|
-| Port flow | blocked on geometry | OpenFOAM with foamlib ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)); Gmsh for meshing ([AGENT_TOOL_GUIDE.md](../../docs/AGENT_TOOL_GUIDE.md)) | [openfoam-poiseuille-f25](../../outils/benchmarks/openfoam-poiseuille-f25): exists with its test ([test_openfoam_poiseuille_f25.py](../../tests/test_openfoam_poiseuille_f25.py)); to be rerun on the image used before any port case |
-| Fatigue | blocked on a stress history and on material data | pyLife 2.3 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)): rainflow counting, Wöhler curves, Miner damage | [witness_rainflow_miner.py](../../benchmarks/fatigue-postprocessor/witness_rainflow_miner.py): passed on 2026-11-10 ([results-20261110.json](../../benchmarks/fatigue-postprocessor/results-20261110.json)): rainflow against the ASTM E1049 table, Basquin and Miner against a closed form |
-| Valve-train dynamics | blocked on kinematics and on a dynamics tool | none. Chrono is a candidate, not installed: no image, lock or witness ([AGENT_TOOL_GUIDE.md](../../docs/AGENT_TOOL_GUIDE.md)) | [test_m64_valvetrain_v1.py](../../tests/test_m64_valvetrain_v1.py): analytic checks of that model (derivatives, spring rate, harmonic limit, energy); a sensitivity study, no cam data and no bench correlation |
+| Port flow | blocked on geometry: gate 2 (acquired port walls) fails on both ports, also on the declared domain of 2026-11-22 | OpenFOAM with foamlib ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)); Gmsh for meshing ([AGENT_TOOL_GUIDE.md](../../docs/AGENT_TOOL_GUIDE.md)) | [openfoam-poiseuille-f25](../../outils/benchmarks/openfoam-poiseuille-f25): exists with its test ([test_openfoam_poiseuille_f25.py](../../tests/test_openfoam_poiseuille_f25.py)); to be rerun on the image used before any port case |
+| Fatigue | blocked on material data and on the support model: no fatigue points between 250 and 350 °C for a stated condition and process, and every hot stress of the screen sits on the edge of a support that pulls on the head | pyLife 2.3 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md)): rainflow counting, Wöhler curves, Miner damage | [witness_rainflow_miner.py](../../benchmarks/fatigue-postprocessor/witness_rainflow_miner.py): passed on 2026-11-10 ([results-20261110.json](../../benchmarks/fatigue-postprocessor/results-20261110.json)): rainflow against the ASTM E1049 table, Basquin and Miner against a closed form |
+| Valve-train dynamics | blocked on kinematics: no cam, rocker, spring or mass data for this head | MuJoCo 3.9.0 ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md), 2026-11-22, #699): the cam enters as its lift law on a translating body; a contact on a turning cam is not admissible | [dynamics_witness.py](source/dynamics_witness.py): passed on 2026-11-22 at the second declared attempt ([dynamics-witness.json](params/dynamics-witness.json)): a natural frequency and two modes within 3e-7, the contact force of a preloaded follower within 5e-6 of its peak, the float speed within 5e-5, three planted faults caught; the first attempt, a turning cam, failed ([record](params/dynamics-witness-rotating-cam.json)) |
 | Drawing | reference sheet of the 11 confirmed features drawn (#708); a dimensioned drawing waits for a scale, more features and sourced tolerances | build123d projection to DXF, with ezdxf dimensions and a title block ([TOOLCHAIN.md](../../docs/TOOLCHAIN.md), 2026-11-19, #708) | [drawing_witness.py](source/drawing_witness.py): passed on 2026-11-19 ([drawing-witness.json](params/drawing-witness.json)): three views of a known solid read back from DXF; one third-angle sheet whose seven dimensions show their own measurement at 3.5 mm from definition points on drawn edges, and whose title block reads back field by field; five planted faults caught; sections not checked |
 
 **Port flow:** the flow through each port at stated valve lifts and pressure difference.
 
-- Held: port centrelines and section lofts ([port-fit.json](params/port-fit.json): lofted over 57% and 44% of the centreline; 8% to 23% of the lofted wall is closure, not scan); the admissibility audit and its three gates ([port-cfd-audit.json](params/port-cfd-audit.json): both ports fail all three gates); two valve axes, seats and throats fitted on the scan ([feature-fits.json](params/feature-fits.json): nominal; one throat and one seat confirmed on held-out vertices ([feature-check.json](params/feature-check.json))); the load-case contract ([load-cases-f1.json](../../twins/engine-simulation-contracts/load-cases-f1.json): LC-935-PORT-COLD-FLOW, 9 of 9 inputs empty); published port openings of the production 964 Turbo 3.3 head, the definition of the flow coefficient, and two validated port computations on other heads ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): another head and other ports; the two computations sit 6% and 8% from their bench, which is the size of agreement a comparison could expect).
-- Missing: registered sections of the port bend and of the valve pocket (retires H04); valve, seat and guide geometry of this head (retires H05); which port is inlet and which is exhaust (retires H09); valve lifts, pressure difference, air state and wall roughness for the cases; a measured flow number to compare with.
+- Held: port centrelines and section lofts ([port-fit.json](params/port-fit.json): lofted over 57% and 44% of the centreline; 8% to 23% of the lofted wall is closure, not scan); the admissibility audit and its three gates ([port-cfd-audit.json](params/port-cfd-audit.json): both ports fail gates 1 and 2; gate 3 passes since the valve, seat and guide bodies exist (2026-11-22)); valve, seat insert and guide of each valve as separate bodies on the fitted axes ([valve-seat-guide.json](params/valve-seat-guide.json): published values of other heads, the maker's catalogue ranges and explicit assumptions (H16), roles declared (H09); no dimension of the specimen); a port domain closed by a declared rule, audited with the same gates, and the stop record ([port-cfd.json](params/port-cfd.json): gate 2 fails on both ports (64% and 71% of wall points observed against 95%); no solver, no witness rerun, no rental); two valve axes, seats and throats fitted on the scan ([feature-fits.json](params/feature-fits.json): nominal; one throat and one seat confirmed on held-out vertices ([feature-check.json](params/feature-check.json))); the load-case contract ([load-cases-f1.json](../../twins/engine-simulation-contracts/load-cases-f1.json): LC-935-PORT-COLD-FLOW, 9 of 9 inputs empty); published port openings of the production 964 Turbo 3.3 head, the definition of the flow coefficient, and two validated port computations on other heads ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): another head and other ports; the two computations sit 6% and 8% from their bench, which is the size of agreement a comparison could expect).
+- Missing: registered sections of the port bend and of the valve pocket (retires H04); valve, seat and guide geometry of this head (the bodies held rest on other heads' values, H16) (retires H05); confirmation of which port is inlet and which is exhaust (declared from three published relations, H09) (retires H09); valve lifts, pressure difference, air state and wall roughness for the cases; a measured flow number to compare with.
 - A contribution must hold: the specimen: head type, part number or casting marks; the instrument, its resolution and a stated uncertainty; reference marks that tie the sections to the flange face and the valve axis; at least three dimensions that the twin already holds, for a scale check (the flange, the seat, the guide bore); an explicit licence to use and redistribute the files.
 - First steps once the inputs exist: rebuild the port lofts through the new sections and rerun source/audit_port_domain.py: the three gates must pass; rerun the Poiseuille witness on the image used; mesh one port with the valve at one lift, checkMesh first, three mesh levels; report the discharge coefficient with its mesh sensitivity, beside the measured number if one exists.
-- Runnable today: nothing beyond the audit: a solver run on the present domain would measure the closure hypotheses and the missing valve.
+- Runnable today: nothing beyond the audit: a solver run on either domain would measure the unobserved walls of the bend and the bowl (H04, H17), not the port.
 
 **Fatigue:** damage of the head under a stated duty, for a stated alloy and process.
 
-- Held: temperature fields of the head in an assembly, four load cases ([assembly-thermal.json](params/assembly-thermal.json): a hypothesis screen: declared films and conductivities, no engine correlation); temperature fields of the head with a barrel, oil on the cam side and a conductance at each joint, four load cases and a sweep of every new value ([assembly-heat-paths.json](params/assembly-heat-paths.json): a hypothesis screen: declared joints, barrel and oil (H13 to H15), no engine correlation); residual stress after the build, on voxel cells ([build-sim.json](params/build-sim.json): a screen: the stress sits on the declared yield curve and is not a prediction); published static strengths of the candidate alloys ([alloy-strength.json](params/alloy-strength.json): published values, most not re-read, none a design allowable); one fatigue number for AlSi10Mg ([eos-m290-alsi10mg-30um.json](../../catalog/manufacturing/processes/eos-m290-alsi10mg-30um.json): one point, fully reversed, test temperature not stated, turned coupons, another machine: not a curve and not a part allowable); published fatigue sets of printed AlSi10Mg: 20 points as built and after two low-temperature treatments, one fully reversed strength with its fit, two sets after ageing at 177 °C, and three single strengths at 200 and 350 °C from abstracts ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): published and read, not admitted as material data; the three sets with points or a fit do not state their test temperature, the sets disagree (60 against 110 MPa fully reversed), and none has points at the head's temperature).
-- Missing: a mechanical load case of the head: stud preload, gas pressure on the chamber, seat and guide press fits (retires H03 for the studs); a converged stress field under that load case, cold and hot; an S-N curve for the alloy as printed, in the build direction, at the head's temperature; the duty: how many cycles at which load.
+- Held: temperature fields of the head in an assembly, four load cases ([assembly-thermal.json](params/assembly-thermal.json): a hypothesis screen: declared films and conductivities, no engine correlation); temperature fields of the head with a barrel, oil on the cam side and a conductance at each joint, four load cases and a sweep of every new value ([assembly-heat-paths.json](params/assembly-heat-paths.json): a hypothesis screen: declared joints, barrel and oil (H13 to H15), no engine correlation); residual stress after the build, on voxel cells ([build-sim.json](params/build-sim.json): a screen: the stress sits on the declared yield curve and is not a prediction); published static strengths of the candidate alloys ([alloy-strength.json](params/alloy-strength.json): published values, most not re-read, none a design allowable); one fatigue number for AlSi10Mg ([eos-m290-alsi10mg-30um.json](../../catalog/manufacturing/processes/eos-m290-alsi10mg-30um.json): one point, fully reversed, test temperature not stated, turned coupons, another machine: not a curve and not a part allowable); published fatigue sets of printed AlSi10Mg: 20 points as built and after two low-temperature treatments, one fully reversed strength with its fit, two sets after ageing at 177 °C, and three single strengths at 200 and 350 °C from abstracts ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): published and read, not admitted as material data; the three sets with points or a fit do not state their test temperature, the sets disagree (60 against 110 MPa fully reversed), and none has points at the head's temperature); a mechanical load case of the head: stud preload, peak firing pressure, the barrel support, a unit case for each guide fit, the hot loss of seat-insert interference ([mechanical-load-case.json](params/mechanical-load-case.json): written before any stress: values of other engines and declared hypotheses (H21 to H24); nothing measured on this head); a stress screen at three mesh levels, cold assembly and hot firing, for seven alloy conditions, with Goodman factors where published fatigue points reach the location's temperature ([head-stress-screen.json](params/head-stress-screen.json): a linear elastic screen: the cold assembly converged; no hot reading converged, every hot location lies on the edge of a support that is in tension over a third of its area when hot (H24 fails there); Goodman at most 0.30 for AlSi10Mg; no life stated).
+- Missing: the stud specification and tightening procedure and a peak cylinder pressure of this engine (the load case holds values of other engines) (retires H03 for the studs, H22, H23); a converged hot stress field: a unilateral contact with the barrel in place of the bilateral support, on a correlated hot field (retires H24); an S-N curve for the alloy as printed, in the build direction, at the head's temperature; the duty: how many cycles at which load (retires H26).
 - A contribution must hold: alloy, powder lot, machine, layer thickness, build orientation and heat treatment of the coupons; surface state (as built or machined), stress ratio, test temperature and run-out definition; the raw points, not only a fitted curve; an explicit licence to use and redistribute the data.
-- First steps once the inputs exist: write the load case beside the assembly thermal case, every value with its source; solve cold assembly and hot firing on the same mesh; mesh sensitivity at the three highest locations; rerun the pyLife witness, then count damage with the stated curve; report the sensitivity to the curve before any life; keep the result a screen: no life is stated for a part without process-specific data (docs/SAFETY.md).
-- Runnable today: the tool witness only.
+- First steps once the inputs exist: solve again with the barrel as a unilateral contact on the same three levels (source/head_stress.py); the hot locations must leave the support edge or converge there; rerun the pyLife witness, then count damage with the stated curve; report the sensitivity to the curve before any life; keep the result a screen: no life is stated for a part without process-specific data (docs/SAFETY.md).
+- Runnable today: the tool witness, and the Goodman screen of params/head-stress-screen.json; no damage count.
 
 **Valve-train dynamics:** valve motion, spring margin and seating at stated engine speeds.
 
-- Held: two valve axes, 55.8 degrees apart, a guide bore, seats and spring seats fitted on the scan ([feature-fits.json](params/feature-fits.json): nominal; 11 of 32 features confirmed, the valve of each flange side not identified as inlet or exhaust); the load-case contract for a valve cycle ([load-cases-f1.json](../../twins/engine-simulation-contracts/load-cases-f1.json): LC-993-VALVE-DYNAMIC-CYCLE, written for the 993: 8 of 8 inputs empty); catalogue ranges for 935 valves and aftermarket cam timing cards ([README.md](../../docs/research/935-faithful-replica-20261028/README.md): not measurements of this specimen; aftermarket declarations); valve sizes, lifts, timing at 0.10 mm clearance and cam lobe dimensions of the production 930 Turbo; valve angles, stems and lengths of the 964 Turbo 3.3 ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): two homologation forms, each value read twice; other heads. The angle between the two fitted valve axes is 55.76 degrees against 55.75 published; the fitted guide bore is 0.49 mm under the production stem, so the production valve does not fit this head).
-- Missing: cam lift curve, rocker geometry and ratio (retires H05 in part); spring rate, installed height, coil-bind height; masses of valve, retainer, rocker (retires H05 in part); valve head diameters, stem diameter, seat angle and width of this head (retires H05); a dynamics tool with a witness, if more than one mass is needed.
+- Held: two valve axes, 55.8 degrees apart, a guide bore, seats and spring seats fitted on the scan ([feature-fits.json](params/feature-fits.json): nominal; 11 of 32 features confirmed, the valve of each flange side not identified as inlet or exhaust); the load-case contract for a valve cycle ([load-cases-f1.json](../../twins/engine-simulation-contracts/load-cases-f1.json): LC-993-VALVE-DYNAMIC-CYCLE, written for the 993: 8 of 8 inputs empty); catalogue ranges for 935 valves and aftermarket cam timing cards ([README.md](../../docs/research/935-faithful-replica-20261028/README.md): not measurements of this specimen; aftermarket declarations); valve sizes, lifts, timing at 0.10 mm clearance and cam lobe dimensions of the production 930 Turbo; valve angles, stems and lengths of the 964 Turbo 3.3 ([findings.json](../../docs/research/935-head-published-data-20261116/findings.json): two homologation forms, each value read twice; other heads. The angle between the two fitted valve axes is 55.76 degrees against 55.75 published; the fitted guide bore is 0.49 mm under the production stem, so the production valve does not fit this head); the parameter set of this head's valve train, in the units the dynamics tool takes ([valve-train-parameters.json](params/valve-train-parameters.json): every entry null, each with its blocker (#698, decision 0019) and the load-case input it fills).
+- Missing: cam lift curve, rocker geometry and ratio (retires H05 in part); spring rate, installed height, coil-bind height; masses of valve, retainer, rocker (retires H05 in part); valve head diameters, stem diameter, seat angle and width of this head (retires H05).
 - A contribution must hold: the specimen and the parts measured, with part numbers; instrument and uncertainty for each length, mass and spring force; the cam card with its reference lift and lash; an explicit licence to use and redistribute the data.
-- First steps once the inputs exist: write a parameter set for this head in the model's own format, every entry with its status and source; rerun the model's analytic checks, then spring margin and float speed over the stated speed range; check the valve-to-valve and valve-to-plug clearances on the fitted axes at full lift; state the result as a sensitivity study until a bench trace exists.
-- Runnable today: the model's own tests; no run for this head, whose cam, spring and masses are unknown. The form's lift and timing would allow a reference case of the production 930 Turbo with a declared cam law and declared springs: a study of another engine.
+- First steps once the inputs exist: fill params/valve-train-parameters.json, every entry with its status and source; rerun the model's analytic checks, then spring margin and float speed over the stated speed range; check the valve-to-valve and valve-to-plug clearances on the fitted axes at full lift; state the result as a sensitivity study until a bench trace exists.
+- Runnable today: the dynamics witness and the M64 model's own tests; no run for this head, whose cam, spring and masses are unknown. The form's lift and timing would allow a reference case of the production 930 Turbo with a declared cam law and declared springs: a study of another engine.
 
 **Drawing:** a dimensioned drawing of the head's machined features.
 
@@ -2290,21 +3075,25 @@ contributor. No contributor is named here, and none has been asked.
 | v1 features | frame, scan | deck plate: [features](params/deck-features.json) | zone scorecard | iteration 4: p95 2.72 mm (chamber, four passages, two-level outline); kept as the analytic B-rep part |
 | v1 body stack | occupancy, scan, fin faces, port sections, deck features | private compound of band solids and its outer shell; [run f summary](params/v1-body-stack-f-summary.json) | whole-scan scorecard on the shell, per run | closed at run f: p95 0.85 mm, 69.9% within 0.2 mm; superseded as the body by v2 |
 | v2 body | occupancy, datum faces | private closed solid; [summary](params/v2-loft-s025-summary.json) | manifold status, watertight, volume; whole-scan [scorecard](params/scorecard-v2-loft-s025.json) with oracle; three section steps | done: p95 0.157 mm, 97.4% within 0.2 mm; area 14% above T1s; no B-rep |
+| Whole-body B-rep (#695) | v2 body, [acceptance](params/brep-acceptance.json) fixed before the build | private B-rep, meshes and renders; [record](params/brep-body.json) | BRepCheck, free bounds, volume, area by face kind; acceptance tessellation measured on a sample; culled render beside v2 | measured negative result: one closed solid, volume −0.32%, but BRepCheck invalid (37 faces); the scorecard, the classes and the STEP not executed: the admitted tessellation is estimated at 1.28 billion triangles |
 | Thermal from CAD | v2 body occupancy at 1.0 mm | private deck and fields; [result](params/thermal-screen-cad.json) | energy balance 0.28%; comparison with T3 at the same pitch | done: mean −0.53 °C, heat −0.36% against T3 |
 | USD and 3MF from CAD | v2 body | private `.usdc` and 3MF; [USD](params/usd-cad-summary.json), [3MF](params/print-cad-summary.json) | 30 OpenUSD validators, NVIDIA validator; streaming round trip | done: 0 OpenUSD findings; NVIDIA 0 failures, 2 warnings (35 flat triangles, co-located points); 3MF exact |
-| Port CFD | port fit, hypotheses | [audit](params/port-cfd-audit.json) | three admissibility gates | closed by audit: no admissible domain, no solver run; reopens with H04 and H05 evidence; [prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register) |
-| SimReady tools | v1 deck plate STEP, two port loft STEPs, both stages | private stages; [deck](params/simready-deck-plate.json), [ports](params/simready-ports.json) | NVIDIA validator; independent bounding box and volume against the STEP | done for the three B-rep inputs (pass) and both stages; profile conformance, agents and RTX not attempted; no STEP of the v2 body |
+| Port CFD | port fit, hypotheses | [audit](params/port-cfd-audit.json) | three admissibility gates | closed by audit: no admissible domain, no solver run; gate 3 passes since 2026-11-22; reopens with H04 evidence; [prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register) |
+| Valves, seats, guides; declared port domain | fits, [published values and assumptions](params/valve-seat-guide-case.json), H16, H17 | [bodies](params/valve-seat-guide.json), [port domain](params/port-domain.json), [stop record](params/port-cfd.json), [inferred share](params/inferred-share.json); private STEP and meshes | overlaps closed and at lift; contact band against the fitted seat window; the unchanged three gates; scorecard's inferred area reproduced with Open3D | done 2026-11-22: bodies consistent, exhaust band 0.09 mm past the window; gate 2 fails on both ports (64% and 71% observed), CFD stopped there, nothing rented |
+| SimReady tools | v1 deck plate STEP, two port loft STEPs, both stages | private stages; [deck](params/simready-deck-plate.json), [ports](params/simready-ports.json) | NVIDIA validator; independent bounding box and volume against the STEP | done for the three B-rep inputs (pass) and both stages; profile validation and RTX done on the CAD-body package (#707), agents not attempted; no STEP of the v2 body |
 | AM screen | occupancy | [supports](params/am-supports.json), [cooldown](params/am-cooldown.json) | analytic witnesses within 2.5%; independent VTU reader, energy imbalance 1.5e-4 | done as a screen: six orientations, two cooldown levels; no orientation chosen, no support designed |
 | Feature fit | bare scan, frame, [32 windows](params/feature-rois.json) | [feature-fits.json](params/feature-fits.json); private vertex split | the tool's own `determined` flag and standard deviations; two-centre construction against a guide bore axis (0.42°) | done: 25 determined, 7 detected only; two valve axes, guide bore, seats, plug bores, stud passages |
 | Feature check | fits, held-out half of each window | [feature-check.json](params/feature-check.json); private clouds and receipts | CloudCompare distances; acceptance fixed beforehand (90% within 0.2 mm) | done: **4 of 32 confirmed** at the first check; the fits are nominal, not inspected |
 | Feature re-fit (#696) | the 28 unconfirmed fits, fitted half only, a rule declared before the check | [declaration](params/feature-refit-declaration.json), [re-fits](params/feature-refits.json), [check](params/feature-check-refit.json), [standing](params/feature-confirmation.json) | same CloudCompare check and 90% on the held-out half; standing reproduced by a test | done: **11 of 32 confirmed**; 21 not confirmable from this scan, each with its declared reason |
 | Body check by a second tool | v2 body, 200,000 scan facets | [cloudcompare-v2-body.json](params/cloudcompare-v2-body.json) | CloudCompare against the Warp scorecard | done: 97.36% against 97.37% within 0.2 mm, p95 0.1571 against 0.1572 mm |
-| Asset package | CAD-body stage, 1.0 mm surface | private `part.usda`, `part.usdz` and two binary layers; [summary](params/simready-asset.json) | 30 OpenUSD validators and the NVIDIA validator on both forms; read-back of the package | done: 0 OpenUSD findings; NVIDIA 0 failures, the 2 inherited warnings; no mass, no physics run |
+| Asset package | CAD-body stage, 1.0 mm surface | private `part.usda`, `part.usdz` and two binary layers; [summary](params/simready-asset.json) | 30 OpenUSD validators and the NVIDIA validator on both forms; read-back of the package | done: 0 OpenUSD findings; NVIDIA 0 failures, the 2 inherited warnings, explained and not cleared (#707); no mass, no physics run |
+| SimReady profiles and RTX (#707) | the asset package | private receipts; [record](params/simready-conformance-gpu.json), [still](media/rtx-camside.png) | two validator releases on a rented RTX 3090; receipts rehashed; pictures read by the agent | done: Package and Package-NoBOM pass, every prop profile fails on the rigid body (#705) and on units; RTX stills and turntable captured |
 | Visual check of the v2 body | double-precision 3MF | private six-view render; [record](params/v2-body-visual-check.json) | read by the agent; the renderer's strict watertight gate | done twice: the first reading found stud slivers up to 26 mm tall and led to the stud repair; after it, stubs of 5.5 mm and 5 non-manifold edges once vertices are welded |
 | Alloy candidates and machine survey | public datasheets and pages read on 2026-11-11 | [candidates](params/alloy-candidates.json), [machines](params/lpbf-machine-survey.json), [literature](params/thermal-literature-bounds.json) | each value marked re-read or reported only; source URL and file hash | done as a survey: no alloy or machine selected; no maker publishes a complete data set |
 | Alloy ranking, bare head | CAD-body thermal deck, candidate conductivities | [alloy-thermal.json](params/alloy-thermal.json) | same mesh and case; 150 W/(m·K) reproduces the CAD screen; energy balance 0.3% | done: 1,475 W to 1,707 W, a 16% spread |
 | Alloy ranking, assembly | CAD body, fitted axes, [declared case](params/assembly-case.json), H09 to H12 | private occupancy, surface and decks; [assembly-thermal.json](params/assembly-thermal.json) | watertight union; film areas and heat by group; four load cases, two scaled to published wall loadings | done as a hypothesis screen: peak head alloy 386 to 428 °C at the published loading, above the 235 to 250 °C limit for every candidate in every case |
 | Heat paths in the assembly | the assembly case, [heat-path case](params/assembly-heat-paths-case.json), H13 to H15 | private occupancy, surfaces and decks; [assembly-heat-paths.json](params/assembly-heat-paths.json), [chart](media/heat-paths.png) | joint witness against a closed form; perfect-contact witness; balance per part; calibration within 1 %; a finer surface and a second mesh | done as a hypothesis screen: peak head alloy 355 to 408 °C at the published loading; the seat joint and the cam housing decide most of the spread; [section](#heat-paths-in-the-assembly-barrel-oil-and-joints-case-record-chart) |
+| Correlation with a published operating point | heat-path base mesh and case; NACA MR E5G09 Table I through H20; [contract](params/thermal-correlation-contract.json) committed before any solve | [thermal-correlation.json](params/thermal-correlation.json) | reproduction gate; fit within 1.0 °C inside the declared range; two held-out rows at ±15 °C; the verdict worked out again by a test | done: partly correlated under declared hypotheses, military power +4.9 °C, take-off −36.5 °C; H12 kept; [section](#correlation-with-a-published-operating-point-contract-record-search) |
 | Strength beside temperature | [published strengths](params/alloy-strength.json), both assembly rankings | [alloy-tradeoff.json](params/alloy-tradeoff.json), [chart](media/alloy-ranking.png) | solved conductivities only; no extrapolation beyond a published range | done: no computed peak lies inside a published strength range, with or without the heat paths; nothing selected |
 | 993 manual cross-check | fitted features, workshop-manual catalogue | [published-993-comparison.json](params/published-993-comparison.json) | same-dimension flag on each row | done: scale not contradicted; not a calibration |
 | Print body | v2 occupancy, fits, [declared stock](params/print-body-case.json) | private occupancy and 0.5 mm surface; [record](params/print-body.json) | welded watertight, no non-manifold edge, no enclosed void; the renderer's strict gate | done as a study object: passes the gate the twin body failed; stock amounts are hypotheses |
@@ -2314,7 +3103,8 @@ contributor. No contributor is named here, and none has been asked.
 | Build screen | print-body occupancy, [declared case](params/build-sim-case.json) | [build-sim.json](params/build-sim.json), [build-sim-dolfinx.json](params/build-sim-dolfinx.json); private decks, fields and two [pictures](media/build-sim-result.png) | three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) written before those runs | done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of the rule; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false |
 | Support layout | print-body occupancy, [declared rules](params/support-design-case.json) | [support-design.json](params/support-design.json); private envelope and a [picture](media/support-layout.png) | four shapes with hand-computed answers ([witnesses](params/support-design-witness.json)); the totals before exemption equal the orientation screen's | done as a layout by rule: 470,700 mm³ of envelope, 15% of the part melted in walls, 48% standing on the part, 26% of the supported surface without straight lateral access; no build processor, removal not judged |
 | Melt-pool check | the build screen's declared laser and material values | [melt-pool-check.json](params/melt-pool-check.json); private fields; [chart](media/melt-pool-width.png) and [animation](media/melt-pool.gif) | Rosenthal's point source within 0.2%; three meshes; energy balance | done as a check: 290 µm at the declared absorptivity (240 µm with latent heat) against 215 to 230 µm published nearest to this setting; conduction only, nothing calibrated |
-| Fatigue, valve-train dynamics, drawing | none | [prepared-work.json](params/prepared-work.json); [drawing-tool witness](params/drawing-witness.json) | every path of the register exists; the drawing tool reads back three views of a known solid | not run: no stress history or S-N data, no cam, spring or masses, 11 of 32 features confirmed. [Prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register): tool, witness, held and missing inputs for each |
+| Stress, fatigue screen, alloy pick (#703 to #705) | [load case](params/mechanical-load-case.json), [properties](params/head-alloy-properties.json), the heat-path field, H21 to H26 | [head-stress-screen.json](params/head-stress-screen.json), [picture](media/head-stress.png); private meshes and unit cases | [rules](params/head-stress-convergence-rule.json) committed before any stress, pinned by hash; the solver witness on 1 and 4 processes; GAMG against MUMPS on the witness and on the head's T6 mesh (3.4e-8); three levels on the same zones | done as a screen: the cold assembly converged (111 to 112 MPa); no hot reading converged, every hot location lies on the edge of a support that pulls on the head when hot; the [compromise rule](params/alloy-compromise-rule.json) picks stress-relieved AlSi10Mg, which does not survive (hot margin at most 0.29); no life, no process card; [section](#stress-fatigue-and-the-alloy-pick-under-declared-loads-2026-12-02-load-case-properties-convergence-rule-compromise-rule-record-picture) |
+| Fatigue, valve-train dynamics, drawing | none | [prepared-work.json](params/prepared-work.json); [drawing-tool witness](params/drawing-witness.json); [dynamics-tool witness](params/dynamics-witness.json); [valve-train parameters](params/valve-train-parameters.json) | every path of the register exists; the drawing tool reads back three views of a known solid; the dynamics tool meets its closed forms at the second declared attempt | not run: no S-N data at the head's temperature for a stated process and no converged hot stress (row above), no cam, spring or masses, 11 of 32 features confirmed. [Prepared](#prepared-work-what-the-four-parts-that-never-ran-need-register): tool, witness, held and missing inputs for each |
 
 ## Limits
 
@@ -2322,13 +3112,16 @@ contributor. No contributor is named here, and none has been asked.
   geometry, the specimen's true dimensions, its material or its function.
 - The studs are hardware fitted as cylinders; their threads and tapped holes
   are hypotheses (H03).
-- The thermal case is a declared hypothesis set, uncorrelated with an engine.
+- The thermal case is a declared hypothesis set. Its only correlation is
+  with an aircraft engine's predicted operating point, through H20, and it is
+  partial: military power falls within the tolerance, take-off 36.5 °C below.
 - The v2 body is a triangle solid lofted through sections of the occupancy
   field. Where the scanner saw nothing it reproduces the winding-number
   closure, not the part; 18% of its area is such closure.
-- The valve guides, seats and valves are not modelled. The bosses the scan
-  shows in the spring pockets are in the v2 body as scanned, without bores
-  beyond what was acquired.
+- The valves, seat inserts and guides are separate bodies from published
+  values of other heads and explicit assumptions (H16), not from the
+  specimen. The v2 body keeps the scanned guides and seats as one solid with
+  the head, without bores beyond what was acquired.
 - The fitted features are numbers on scan vertices. CloudCompare confirms 11
   of 32 within 0.2 mm; none is a dimension of the specimen, a tolerance, a
   fit or a thread, and the valve named by a flange side is not identified as
@@ -2348,9 +3141,20 @@ contributor. No contributor is named here, and none has been asked.
 - The melt-pool check is heat conduction on one track. It shows which
   absorptivity the published widths correspond to on that model; it calibrates
   nothing, and the build screen's declared value is unchanged.
+- The stress screen is linear elastic, on loads of other engines and
+  declared hypotheses, a bilateral rigid support and the uncorrelated hot
+  field. Its cold peaks converge. Its hot peaks lie on the edge of that
+  support, which the solution itself shows pulling on the head, so they
+  describe the support hypothesis (H24) more than the head. Its Goodman
+  factors rest on fatigue points of other heat treatments, and no life is
+  stated. The alloy pick is the compromise rule's output, not an alloy fit
+  for the head; nothing is qualified without professional review (Wolfe
+  Classics) and physical validation.
 - The prepared work is a register of what is missing. It holds no result, and
   it names no contributor.
-- No port-flow result exists. The audit found no admissible fluid domain.
+- No port-flow result exists. The audit found no admissible fluid domain,
+  also with the port closed by the declared rule H17: too little of the bend
+  and bowl was acquired.
 - The alloy rankings are screens on room-temperature conductivities and
   declared boundaries. The assembly screen's valves, guides and plugs are
   hypothesis solids in perfect contact, with an oil film on the spring
