@@ -44,6 +44,8 @@ stated blocker. What the twin still does not have:
 - **Any physical calibration.** Every distance is to the scan, whose scale is
   an owner instruction. The 993 workshop manual does not contradict that
   scale, but it describes another head.
+  The thermal model is only [partly correlated](#correlation-with-a-published-operating-point-contract-record-search) with NACA's
+  predicted plug-gasket temperatures of an aircraft engine, not with this one.
 - **An alloy and a machine for the print study.** Published conductivities
   are [ranked on two thermal screens](#alloy-and-machine-for-a-simulated-lpbf-print-candidates-bare-head-ranking-assembly-case-assembly-ranking-strength-trade-off-literature-machines-993-comparison)
   and set beside published strength. Every candidate runs above the published
@@ -2194,6 +2196,124 @@ the published loading and 150 W/(m·K), with the calibrated gas side held fixed:
 It remains a hypothesis screen: no barrel, joint or oil path of this engine is
 measured, and nothing here predicts an engine temperature.
 
+### Correlation with a published operating point ([contract](params/thermal-correlation-contract.json), [record](params/thermal-correlation.json), [search](../../docs/research/935-thermal-operating-point-20261122.md))
+
+Issue #702 asked for the thermal model to be correlated with one measured
+operating point. No head temperature of a 911, 930, 934 or 935 engine at a
+stated operating point could be opened ([search log](../../docs/research/935-thermal-operating-point-20261122.md)).
+The closest published data with a sensor position are NACA's, for air-cooled
+aircraft cylinders. So the contract takes NACA's predicted rear-spark-plug-gasket
+temperatures of a Pratt & Whitney R-1830-94, a 14-cylinder aircraft radial
+(NACA MR E5G09, Table I), as if they were this head's. That transfer is
+hypothesis H20.
+
+The contract was committed before any solve (commit `1cbf061a`). It fixes
+the rows, the location compared, the one input that may be adjusted, the
+rule that carries it to the held-out rows, the tolerance and the verdict.
+The only change since is the hypothesis number: H16 became H20 when four
+branches of 2026-11-22 had each appended H16 onward. The record keeps both
+hashes of the contract, and the renumbered file with H20 read as H16 gives
+the first one again.
+
+**How the comparison is set up:**
+
+- **The model.** The heat-path screen's published-loading case with oil, at
+  150 W/(m·K), on its 6.04-million-tetrahedron base mesh. Two things change:
+  - the cooling air and the barrel fins take the row's air temperature;
+  - one common factor *f* multiplies the three calibrated gas-side
+    coefficients: chamber, exhaust port and barrel bore.
+- **The location.** NACA's T12 is a gasket thermocouple under the rear plug.
+  The model reads the head alloy on the seat faces of the hotter plug, as an
+  area-weighted mean over about 160 mm².
+- **The fit.** At normal rated power, *f* is fitted until that seat is within
+  1.0 °C of 440 °F (226.7 °C). Normal rated power is 2600 rpm and 1100 bhp at
+  7000 ft, with 60 °F cooling air. *f* must stay between 0.05 and 1.5.
+- **The transfer.** Military power and take-off are both 1350 bhp. Each gets
+  *f* × (1350/1100)^0.64 = 1.140 *f*, from the power exponent of NACA Report
+  612, equation (19). The air takes the row's temperature and nothing else
+  changes.
+- **The tolerance.** ±15 °C on each held-out row. That is half the 50 °F that
+  NACA Report 645 gives between the hottest cylinders of one engine.
+
+**The gate.** Before the correlation, the reference configuration was solved
+again: peak head alloy 371.96 °C and 10,250.72 W into the assembly, against
+371.96 °C and 10,250.71 W in the heat-path record. It passed.
+
+**The fit** took four solves, with each step after the first two placed by a secant:
+
+| Step | *f* | Hotter plug seat |
+|---|---|---|
+| 1 | 1.000 | 301.7 °C |
+| 2 | 0.600 | 248.7 °C |
+| 3 | 0.434 | 217.0 °C |
+| 4 | **0.485** | **227.6 °C**, within 1.0 °C of 226.7 °C |
+
+**The held-out rows:**
+
+| Row | Role | *f* | Cooling air | NACA, predicted maximum T12 | Model, hotter plug seat | Residual | Within ±15 °C |
+|---|---|---|---|---|---|---|---|
+| Normal rated power | calibration | 0.485 | 15.6 °C | 226.7 °C | 227.6 °C | +0.9 °C | fitted |
+| Military power | held out (A) | 0.553 | 15.6 °C | 235.6 °C | 240.4 °C | +4.9 °C | **yes** |
+| Take-off | held out (B) | 0.553 | 37.8 °C | 283.9 °C | 247.4 °C | −36.5 °C | **no** |
+
+**Verdict: partly correlated** to a published operating point under declared
+hypotheses. That is the contract's word for this outcome: the fit lies inside
+its range and military power falls within the tolerance, but take-off does
+not. H12, the gas-side boundaries, is therefore kept and not narrowed. H11
+is kept, and H20 stays open.
+
+- **Why take-off misses.** In the model, take-off differs from military
+  power only in its cooling air, which is 22.2 K warmer. The hotter plug seat
+  rises by 7.0 K. That is because 41 to 45 % of the heat leaves through the
+  oil, the cam housing, the crankcase and the inlet charge, and the contract
+  holds their temperatures (90 and 40 °C) fixed. NACA's prediction rises by
+  48.3 K between the two rows. The contract held those sinks fixed because
+  the aircraft engine's values are not a 911's. The miss is reported as found.
+- **What the fit does to the gas side.** At *f* = 0.485 the chamber wall
+  carries 324 kW/m², down from 465 kW/m² in the published-loading case. The
+  exhaust port carries 86 kW/m² and the barrel bore 132 kW/m², and 8,055 W
+  enters the assembly.
+
+**What it means for the alloy (#705), under this partial correlation.** The
+peak head alloy sits behind the exhaust seat in every case:
+
+| Row | 95 W/(m·K) | 150 W/(m·K) | 191 W/(m·K) |
+|---|---|---|---|
+| Normal rated power, *f* = 0.485 | 313 °C | 279 °C | 264 °C |
+| Take-off, *f* = 0.553, air at 37.8 °C | 335 °C | 301 °C | 285 °C |
+
+- These peaks are 264 to 335 °C, against 355 to 408 °C at the published
+  loading of the heat-path screen.
+- Every one of them stays above the 250 °C that Mackerle gives for hot spots
+  (see the alloy section above).
+- At take-off the model's plug seat runs 36.5 °C below NACA's prediction, so
+  the take-off row carries that miss.
+- Nothing is selected.
+
+TODO-AIR
+
+**How it ran.** The gate ran alone on 2026-11-22. The same start then solved
+four configurations side by side in one 5 GB container, which the
+contract's solver line does not allow. Two of them finished before the host
+stopped, and neither is used. From 2026-11-25 every solve ran one at a time,
+on one CalculiX thread in the cadsim image, under the heavy-job lock, and
+only while the host had room below its memory limit. Each solve took about
+7 minutes and peaked at 2.5 GiB. TODO-REPEAT
+
+It is a hypothesis model loaded to an aircraft engine's operating point. It
+is not a temperature of this head or of any 935 engine, it validates nothing,
+and it qualifies no material. Three gaps separate the two engines:
+
+- the R-1830 makes about a fifth of the 935's power per litre (27 against
+  152 kW/l);
+- the R-1830 was cooled by ram air through cowl flaps, the 935 by a fan in a
+  shroud;
+- NACA's temperatures are themselves predictions, from a cooling correlation
+  of one measured flight.
+
+H20 is retired only by a temperature of this head type, measured at a stated
+operating point; the search log lists where one could come from.
+
 ### Port CFD: upstream audit, no solver run ([audit](params/port-cfd-audit.json))
 
 A port-flow number needs a closed duct from the flange to the chamber, walls
@@ -2305,6 +2425,7 @@ contributor. No contributor is named here, and none has been asked.
 | Alloy ranking, bare head | CAD-body thermal deck, candidate conductivities | [alloy-thermal.json](params/alloy-thermal.json) | same mesh and case; 150 W/(m·K) reproduces the CAD screen; energy balance 0.3% | done: 1,475 W to 1,707 W, a 16% spread |
 | Alloy ranking, assembly | CAD body, fitted axes, [declared case](params/assembly-case.json), H09 to H12 | private occupancy, surface and decks; [assembly-thermal.json](params/assembly-thermal.json) | watertight union; film areas and heat by group; four load cases, two scaled to published wall loadings | done as a hypothesis screen: peak head alloy 386 to 428 °C at the published loading, above the 235 to 250 °C limit for every candidate in every case |
 | Heat paths in the assembly | the assembly case, [heat-path case](params/assembly-heat-paths-case.json), H13 to H15 | private occupancy, surfaces and decks; [assembly-heat-paths.json](params/assembly-heat-paths.json), [chart](media/heat-paths.png) | joint witness against a closed form; perfect-contact witness; balance per part; calibration within 1 %; a finer surface and a second mesh | done as a hypothesis screen: peak head alloy 355 to 408 °C at the published loading; the seat joint and the cam housing decide most of the spread; [section](#heat-paths-in-the-assembly-barrel-oil-and-joints-case-record-chart) |
+| Correlation with a published operating point | heat-path base mesh and case; NACA MR E5G09 Table I through H20; [contract](params/thermal-correlation-contract.json) committed before any solve | [thermal-correlation.json](params/thermal-correlation.json) | reproduction gate; fit within 1.0 °C inside the declared range; two held-out rows at ±15 °C; the verdict worked out again by a test | done: partly correlated under declared hypotheses, military power +4.9 °C, take-off −36.5 °C; H12 kept; [section](#correlation-with-a-published-operating-point-contract-record-search) |
 | Strength beside temperature | [published strengths](params/alloy-strength.json), both assembly rankings | [alloy-tradeoff.json](params/alloy-tradeoff.json), [chart](media/alloy-ranking.png) | solved conductivities only; no extrapolation beyond a published range | done: no computed peak lies inside a published strength range, with or without the heat paths; nothing selected |
 | 993 manual cross-check | fitted features, workshop-manual catalogue | [published-993-comparison.json](params/published-993-comparison.json) | same-dimension flag on each row | done: scale not contradicted; not a calibration |
 | Print body | v2 occupancy, fits, [declared stock](params/print-body-case.json) | private occupancy and 0.5 mm surface; [record](params/print-body.json) | welded watertight, no non-manifold edge, no enclosed void; the renderer's strict gate | done as a study object: passes the gate the twin body failed; stock amounts are hypotheses |
@@ -2322,7 +2443,9 @@ contributor. No contributor is named here, and none has been asked.
   geometry, the specimen's true dimensions, its material or its function.
 - The studs are hardware fitted as cylinders; their threads and tapped holes
   are hypotheses (H03).
-- The thermal case is a declared hypothesis set, uncorrelated with an engine.
+- The thermal case is a declared hypothesis set. Its only correlation is
+  with an aircraft engine's predicted operating point, through H20, and it is
+  partial: military power falls within the tolerance, take-off 36.5 °C below.
 - The v2 body is a triangle solid lofted through sections of the occupancy
   field. Where the scanner saw nothing it reproduces the winding-number
   closure, not the part; 18% of its area is such closure.

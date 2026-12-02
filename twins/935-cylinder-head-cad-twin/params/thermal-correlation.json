@@ -1,0 +1,669 @@
+{
+  "schema": "935-cad-twin-thermal-correlation/1",
+  "date": "2026-11-25",
+  "issue": 702,
+  "contract": {
+    "file": "params/thermal-correlation-contract.json",
+    "sha256": "74e11009280b1098dbe3682df696de1bc5f2e8a8d41310f87ca33152ae3f3c0c",
+    "sha256_as_committed_before_any_solve": "988cbb0cd7aa458f4b5909e4fc92d8746d98a66488e21635ff389fef2587f4f0",
+    "committed_before_any_solve_in": "1cbf061a",
+    "renumbering": "the only change since: hypothesis H16-operating-point-transfer renumbered H20-operating-point-transfer (the four branches of 2026-11-22 had each appended H16 onward); the file with H20 read as H16 has the first hash"
+  },
+  "label": "partly correlated to a published operating point under declared hypotheses",
+  "verdict": "partly_correlated",
+  "verdict_rule": {
+    "correlated": "the fit lies inside the declared range and both held-out rows are within the tolerance",
+    "partly_correlated": "the fit lies inside the declared range and holdout A is within the tolerance, holdout B is not",
+    "failed": "any other outcome; a failed correlation is kept as failed",
+    "hypotheses_after": {
+      "H12": "narrowed to the fitted gas-side factor, under H20, only if correlated; kept otherwise. It is never retired: the operating point is not of this engine",
+      "H11": "kept: no material or contact is adjusted",
+      "H20": "added by this contract; retired only by a head temperature of this head type measured at a stated operating point"
+    }
+  },
+  "hypotheses_after": {
+    "H12": "kept",
+    "H11": "kept",
+    "H20": "added by the contract; open"
+  },
+  "mesh": {
+    "prepared_npz_sha256": "2881b5ee6585dabaa5df52907bff79ea75ea6193cfa6b4a906c7e826eed7a7ae",
+    "tets": 6039059
+  },
+  "reproduction_gate": {
+    "peak_alloy_C": 371.96,
+    "heat_into_the_assembly_W": 10250.72,
+    "passed": true,
+    "must_reproduce": {
+      "peak_alloy_C": 371.96,
+      "heat_into_the_assembly_W": 10250.71
+    },
+    "tolerance": {
+      "peak_alloy_C": 0.5,
+      "heat_relative": 0.005
+    }
+  },
+  "fit": {
+    "row": "normal_rated",
+    "target_C": 226.67,
+    "converged": true,
+    "gas_side_factor": 0.4849,
+    "declared_range": [
+      0.05,
+      1.5
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "label": "fit-0",
+        "gas_side_factor": 1.0,
+        "compared_C": 301.68
+      },
+      {
+        "step": 1,
+        "label": "fit-1",
+        "gas_side_factor": 0.6,
+        "compared_C": 248.65
+      },
+      {
+        "step": 2,
+        "label": "fit-2",
+        "gas_side_factor": 0.43421,
+        "compared_C": 216.99
+      },
+      {
+        "step": 3,
+        "label": "fit-3",
+        "gas_side_factor": 0.4849,
+        "compared_C": 227.57
+      }
+    ],
+    "stopped": null
+  },
+  "transfer_to_holdouts": {
+    "rule": "f at a held-out row = f* x (P_row / P_calibration)^0.64, with the nominal brake powers of the table standing for indicated powers: (1350 / 1100)^0.64 = 1.1400",
+    "factor_ratio": 1.14005
+  },
+  "tolerance_C": 15.0,
+  "comparisons": [
+    {
+      "row": "normal_rated",
+      "role": "calibration",
+      "label": "fit-3",
+      "published_C": 226.67,
+      "published_what": "predicted maximum rear-spark-plug-gasket temperature T12",
+      "model_C": 227.57,
+      "model_location": "head alloy on the seat of plug_x_plus",
+      "residual_C": 0.9,
+      "judged": false,
+      "within_tolerance": null,
+      "gas_side_factor": 0.4849,
+      "coefficients_W_per_m2K": {
+        "chamber_gas": 1077.749,
+        "hot_port": 191.447,
+        "barrel_gas": 1451.115
+      },
+      "air": {
+        "sink_temperature_C": 15.56,
+        "coefficient_W_per_m2K": 150.0
+      },
+      "wall_loading_kW_per_m2": {
+        "chamber_gas": 323.8,
+        "hot_port": 85.5,
+        "barrel_gas": 131.9
+      },
+      "plug_seat": {
+        "plug_x_plus": {
+          "seat_area_mm2": 160.5,
+          "alloy_C": 227.57,
+          "plug_C": 221.94
+        },
+        "plug_x_minus": {
+          "seat_area_mm2": 155.4,
+          "alloy_C": 210.8,
+          "plug_C": 205.39
+        }
+      },
+      "compared_C": 227.57,
+      "compared_plug": "plug_x_plus",
+      "peak_C": {
+        "alloy": 279.02,
+        "inlet_seat": 265.14,
+        "exhaust_seat": 279.02,
+        "valve_bridge": 255.51,
+        "plug_bosses": 271.36
+      },
+      "peak_alloy_at_mm": [
+        15.4,
+        26.2,
+        18.7
+      ],
+      "mean_alloy_C": 178.23,
+      "part_peak_C": {
+        "inlet_valve": 455.94,
+        "inlet_guide": 162.09,
+        "exhaust_valve": 505.86,
+        "exhaust_guide": 252.38,
+        "plug_x_plus": 307.92,
+        "plug_x_minus": 299.12,
+        "barrel": 246.97,
+        "barrel_top_ring": 246.97
+      },
+      "heat_into_the_assembly_W": 8055.02,
+      "heat_out_W_by_group": {
+        "chamber_gas": -2773.93,
+        "hot_port": -815.22,
+        "cool_port": 482.03,
+        "cylinder_contact": 0.66,
+        "air": 2331.46,
+        "oil": 187.75,
+        "cam_housing": 730.14,
+        "barrel_gas": -4465.87,
+        "barrel_fins": 2440.11,
+        "crankcase": 1882.87
+      },
+      "energy_imbalance_relative": 0.0
+    },
+    {
+      "row": "military",
+      "role": "holdout A",
+      "label": "holdout-military",
+      "published_C": 235.56,
+      "published_what": "predicted maximum rear-spark-plug-gasket temperature T12",
+      "model_C": 240.44,
+      "model_location": "head alloy on the seat of plug_x_plus",
+      "residual_C": 4.88,
+      "judged": true,
+      "within_tolerance": true,
+      "gas_side_factor": 0.55281,
+      "coefficients_W_per_m2K": {
+        "chamber_gas": 1228.683,
+        "hot_port": 218.259,
+        "barrel_gas": 1654.338
+      },
+      "air": {
+        "sink_temperature_C": 15.56,
+        "coefficient_W_per_m2K": 150.0
+      },
+      "wall_loading_kW_per_m2": {
+        "chamber_gas": 349.1,
+        "hot_port": 94.6,
+        "barrel_gas": 136.8
+      },
+      "plug_seat": {
+        "plug_x_plus": {
+          "seat_area_mm2": 160.5,
+          "alloy_C": 240.44,
+          "plug_C": 234.55
+        },
+        "plug_x_minus": {
+          "seat_area_mm2": 155.4,
+          "alloy_C": 222.59,
+          "plug_C": 216.86
+        }
+      },
+      "compared_C": 240.44,
+      "compared_plug": "plug_x_plus",
+      "peak_C": {
+        "alloy": 294.62,
+        "inlet_seat": 279.88,
+        "exhaust_seat": 294.62,
+        "valve_bridge": 270.35,
+        "plug_bosses": 287.57
+      },
+      "peak_alloy_at_mm": [
+        15.4,
+        26.2,
+        18.7
+      ],
+      "mean_alloy_C": 187.3,
+      "part_peak_C": {
+        "inlet_valve": 473.79,
+        "inlet_guide": 169.14,
+        "exhaust_valve": 523.78,
+        "exhaust_guide": 266.78,
+        "plug_x_plus": 327.03,
+        "plug_x_minus": 317.85,
+        "barrel": 258.86,
+        "barrel_top_ring": 258.86
+      },
+      "heat_into_the_assembly_W": 8526.23,
+      "heat_out_W_by_group": {
+        "chamber_gas": -2990.7,
+        "hot_port": -901.81,
+        "cool_port": 510.76,
+        "cylinder_contact": 0.7,
+        "air": 2460.27,
+        "oil": 209.42,
+        "cam_housing": 814.66,
+        "barrel_gas": -4633.72,
+        "barrel_fins": 2538.19,
+        "crankcase": 1992.24
+      },
+      "energy_imbalance_relative": 1e-06
+    },
+    {
+      "row": "take_off",
+      "role": "holdout B",
+      "label": "holdout-take_off",
+      "published_C": 283.89,
+      "published_what": "predicted maximum rear-spark-plug-gasket temperature T12",
+      "model_C": 247.42,
+      "model_location": "head alloy on the seat of plug_x_plus",
+      "residual_C": -36.47,
+      "judged": true,
+      "within_tolerance": false,
+      "gas_side_factor": 0.55281,
+      "coefficients_W_per_m2K": {
+        "chamber_gas": 1228.683,
+        "hot_port": 218.259,
+        "barrel_gas": 1654.338
+      },
+      "air": {
+        "sink_temperature_C": 37.78,
+        "coefficient_W_per_m2K": 150.0
+      },
+      "wall_loading_kW_per_m2": {
+        "chamber_gas": 343.0,
+        "hot_port": 93.2,
+        "barrel_gas": 130.9
+      },
+      "plug_seat": {
+        "plug_x_plus": {
+          "seat_area_mm2": 160.5,
+          "alloy_C": 247.42,
+          "plug_C": 242.11
+        },
+        "plug_x_minus": {
+          "seat_area_mm2": 155.4,
+          "alloy_C": 229.78,
+          "plug_C": 224.47
+        }
+      },
+      "compared_C": 247.42,
+      "compared_plug": "plug_x_plus",
+      "peak_C": {
+        "alloy": 300.73,
+        "inlet_seat": 285.36,
+        "exhaust_seat": 300.73,
+        "valve_bridge": 276.16,
+        "plug_bosses": 293.58
+      },
+      "peak_alloy_at_mm": [
+        15.4,
+        26.2,
+        18.7
+      ],
+      "mean_alloy_C": 194.55,
+      "part_peak_C": {
+        "inlet_valve": 475.15,
+        "inlet_guide": 174.27,
+        "exhaust_valve": 525.71,
+        "exhaust_guide": 272.36,
+        "plug_x_plus": 332.45,
+        "plug_x_minus": 323.32,
+        "barrel": 264.8,
+        "barrel_top_ring": 264.8
+      },
+      "heat_into_the_assembly_W": 8259.79,
+      "heat_out_W_by_group": {
+        "chamber_gas": -2938.94,
+        "hot_port": -888.61,
+        "cool_port": 531.8,
+        "cylinder_contact": 0.65,
+        "air": 2244.08,
+        "oil": 230.26,
+        "cam_housing": 900.53,
+        "barrel_gas": -4432.24,
+        "barrel_fins": 2337.2,
+        "crankcase": 2015.27
+      },
+      "energy_imbalance_relative": 0.0
+    }
+  ],
+  "alloy_consequence": {
+    "for": "#705, the alloy selection; no alloy is chosen here",
+    "verdict": "partly_correlated",
+    "rows": [
+      {
+        "row": "normal_rated",
+        "label": "span-normal_rated-k95",
+        "alloy_conductivity_W_per_mK": 95.0,
+        "peak_C": {
+          "alloy": 312.74,
+          "inlet_seat": 297.19,
+          "exhaust_seat": 312.74,
+          "valve_bridge": 284.22,
+          "plug_bosses": 302.08
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 240.99,
+        "exhaust_valve_peak_C": 514.33
+      },
+      {
+        "row": "normal_rated",
+        "label": "fit-3",
+        "alloy_conductivity_W_per_mK": 150.0,
+        "peak_C": {
+          "alloy": 279.02,
+          "inlet_seat": 265.14,
+          "exhaust_seat": 279.02,
+          "valve_bridge": 255.51,
+          "plug_bosses": 271.36
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 227.57,
+        "exhaust_valve_peak_C": 505.86
+      },
+      {
+        "row": "normal_rated",
+        "label": "span-normal_rated-k191",
+        "alloy_conductivity_W_per_mK": 191.0,
+        "peak_C": {
+          "alloy": 263.75,
+          "inlet_seat": 250.93,
+          "exhaust_seat": 263.75,
+          "valve_bridge": 242.99,
+          "plug_bosses": 257.31
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 221.06,
+        "exhaust_valve_peak_C": 502.12
+      },
+      {
+        "row": "take_off",
+        "label": "span-take_off-k95",
+        "alloy_conductivity_W_per_mK": 95.0,
+        "peak_C": {
+          "alloy": 335.11,
+          "inlet_seat": 317.92,
+          "exhaust_seat": 335.11,
+          "valve_bridge": 305.59,
+          "plug_bosses": 325.2
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 261.33,
+        "exhaust_valve_peak_C": 533.45
+      },
+      {
+        "row": "take_off",
+        "label": "holdout-take_off",
+        "alloy_conductivity_W_per_mK": 150.0,
+        "peak_C": {
+          "alloy": 300.73,
+          "inlet_seat": 285.36,
+          "exhaust_seat": 300.73,
+          "valve_bridge": 276.16,
+          "plug_bosses": 293.58
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 247.42,
+        "exhaust_valve_peak_C": 525.71
+      },
+      {
+        "row": "take_off",
+        "label": "span-take_off-k191",
+        "alloy_conductivity_W_per_mK": 191.0,
+        "peak_C": {
+          "alloy": 285.03,
+          "inlet_seat": 270.82,
+          "exhaust_seat": 285.03,
+          "valve_bridge": 263.22,
+          "plug_bosses": 278.98
+        },
+        "peak_alloy_at_mm": [
+          15.4,
+          26.2,
+          18.7
+        ],
+        "compared_C": 240.63,
+        "exhaust_valve_peak_C": 522.27
+      }
+    ],
+    "note": "peaks of a hypothesis model at an aircraft engine's operating point carried by H20; no alloy is chosen here"
+  },
+  "air_bound_fits": {
+    "116": {
+      "air_coefficient_W_per_m2K": 116.0,
+      "converged": true,
+      "gas_side_factor": 0.41702,
+      "steps": [
+        {
+          "label": "fit-air116-0",
+          "gas_side_factor": 1.0,
+          "compared_C": 315.71
+        },
+        {
+          "label": "fit-air116-1",
+          "gas_side_factor": 0.6,
+          "compared_C": 262.77
+        },
+        {
+          "label": "fit-air116-2",
+          "gas_side_factor": 0.32724,
+          "compared_C": 204.53
+        },
+        {
+          "label": "fit-air116-3",
+          "gas_side_factor": 0.43093,
+          "compared_C": 230.1
+        },
+        {
+          "label": "fit-air116-4",
+          "gas_side_factor": 0.41702,
+          "compared_C": 226.97
+        }
+      ],
+      "stopped": null,
+      "peak_C": {
+        "alloy": 274.14,
+        "inlet_seat": 259.18,
+        "exhaust_seat": 274.02,
+        "valve_bridge": 250.38,
+        "plug_bosses": 265.56
+      },
+      "heat_into_the_assembly_W": 7042.77
+    },
+    "233": {
+      "air_coefficient_W_per_m2K": 233.0,
+      "converged": true,
+      "gas_side_factor": 0.63214,
+      "steps": [
+        {
+          "label": "fit-air233-0",
+          "gas_side_factor": 1.0,
+          "compared_C": 273.95
+        },
+        {
+          "label": "fit-air233-1",
+          "gas_side_factor": 0.6,
+          "compared_C": 221.54
+        },
+        {
+          "label": "fit-air233-2",
+          "gas_side_factor": 0.63915,
+          "compared_C": 227.79
+        },
+        {
+          "label": "fit-air233-3",
+          "gas_side_factor": 0.63214,
+          "compared_C": 226.7
+        }
+      ],
+      "stopped": null,
+      "peak_C": {
+        "alloy": 286.9,
+        "inlet_seat": 275.08,
+        "exhaust_seat": 286.9,
+        "valve_bridge": 264.16,
+        "plug_bosses": 281.39
+      },
+      "heat_into_the_assembly_W": 10280.39
+    }
+  },
+  "heat_beside_the_935": {
+    "what": "the heat into the assembly at the fitted factor, beside 0.6 to 0.8 times the brake power per cylinder of the 1976 Porsche 935 (434 kW, six cylinders; Mackerle's rule for the heat removed by cooling, which includes the barrel and the oil)",
+    "rule_source": "Mackerle 1961, eq. 36, as registered in params/thermal-literature-bounds.json (not re-read there)",
+    "power_source": "porsche-newsroom-turbo-motorsport",
+    "brake_power_per_cylinder_kW": 72.33,
+    "rule_W": [
+      43400,
+      57867
+    ],
+    "model_heat_into_the_assembly_W": 8055.02,
+    "ratio_to_rule": [
+      0.139,
+      0.186
+    ]
+  },
+  "published_values": {
+    "rule": "owner's decision of 2026-11-22: a published value enters as a declared hypothesis with its URL, access date and the exact quote re-read in the saved copy",
+    "sources": {
+      "naca-mr-e5g09": {
+        "title": "Flight and test-stand investigation of high-performance fuels in modified double-row radial air-cooled engines. I - Determination of the cooling characteristics of the flight engine",
+        "authors": "Werner, Blackman, White",
+        "report": "NACA MR E5G09 (Wartime Report E-261), July 1945",
+        "url": "https://ntrs.nasa.gov/api/citations/19930093593/downloads/19930093593.pdf",
+        "sha256": "4f042e7a82360b1b10d5fff50dea2507886fa8934ea6a6b46ebc4d413a0c6aee",
+        "terms": "NTRS: GOV_PUBLIC_USE_PERMITTED"
+      },
+      "naca-tr-612": {
+        "title": "Heat-transfer processes in air-cooled engine cylinders",
+        "authors": "Pinkel",
+        "report": "NACA Report 612, 1938",
+        "url": "https://ntrs.nasa.gov/api/citations/19930091688/downloads/19930091688.pdf",
+        "sha256": "dc9cf2c862f1f0800a4a846036be32873035fc942df8cfd7a470310161a59f6f",
+        "terms": "NTRS: GOV_PUBLIC_USE_PERMITTED"
+      },
+      "naca-tr-645": {
+        "title": "Correction of temperatures of air-cooled engine cylinders for variation in engine and cooling conditions",
+        "authors": "Schey, Pinkel, Ellerbrock",
+        "report": "NACA Report 645, 1938",
+        "url": "https://ntrs.nasa.gov/api/citations/19930091720/downloads/19930091720.pdf",
+        "sha256": "b5f7c5a7881429fc9a996fa9804d58adfce05e22ec5ea86b13f62be06007301d",
+        "terms": "NTRS: GOV_PUBLIC_USE_PERMITTED"
+      },
+      "porsche-newsroom-turbo-motorsport": {
+        "title": "Porsche and turbo technology in motorsport: from pioneer to world champion",
+        "url": "https://newsroom.porsche.com/en/press-kits/50-years-porsche-turbo/Porsche-and-turbo-technology-in-motorsport--from-pioneer-to-world-champion.html",
+        "accessed": "2026-11-22",
+        "re_read": "2026-11-25, in a copy saved that day (sha256 2d7dfa24892262f36748e31fcee9ad1d14c58241344006e3c20dd4f7b1dd50a4, private)",
+        "terms": "quoted in a few words only"
+      }
+    },
+    "accessed": "2026-11-22",
+    "re_read": "2026-11-25: the NACA quotes in page images rendered from the saved files, whose SHA-256 are those of the contract",
+    "quotes": [
+      {
+        "source": "naca-mr-e5g09",
+        "where": "Table I, p. 21 of the report (PDF p. 22)",
+        "quote": "Normal rated power | 2600 | 42.7 | 1100 | Automatic rich | 1/4 to 1/3 open | 450 | 335 | 287 | 440 | 334 | 286",
+        "columns": "operating condition, engine speed (rpm), manifold pressure (in. Hg abs.), brake horsepower (nominal), mixture setting, cowl-flap position, manufacturer's limits head/flange/barrel (°F), predicted maximum head/flange/barrel (°F)",
+        "used_for": "the calibration row"
+      },
+      {
+        "source": "naca-mr-e5g09",
+        "where": "Table I, p. 21",
+        "quote": "Military power | 2800 | 50.8 | 1350 | Automatic rich | 1/3 open | 500 | 335 | 287 | 456 | 337 | 289",
+        "used_for": "holdout A"
+      },
+      {
+        "source": "naca-mr-e5g09",
+        "where": "Table I, p. 21",
+        "quote": "Take-off | 2800 | 52.0 | 1350 | Automatic rich | 1/4 to 1/3 open | 500 | 335 | 303 | 543 | 405 | 362",
+        "used_for": "holdout B"
+      },
+      {
+        "source": "naca-mr-e5g09",
+        "where": "Table I, footnote a",
+        "quote": "Rear-spark-plug-gasket temperatures T12.",
+        "used_for": "what the head columns are"
+      },
+      {
+        "source": "naca-mr-e5g09",
+        "where": "Table I, footnote e",
+        "quote": "Calculations for take-off power and normal landing appraoch [sic] based on sea-level pressure altitude and cooling-air and carburetor-air temperatures of 100° F. Other operating conditions based on pressure altitude of 7000 feet and cooling-air and carburetor-air temperatures of 60° F.",
+        "used_for": "the cooling-air temperature of each row"
+      },
+      {
+        "source": "naca-tr-612",
+        "where": "p. 14, equation (19), Pratt & Whitney 1340-H cylinder, head",
+        "quote": "Th − Ta = (Tg − Ta) / (15.0 (ΔPp/p0)^0.34 / I^0.64 + 1)",
+        "used_for": "the exponent 0.64 that carries the gas side to the held-out rows"
+      },
+      {
+        "source": "naca-tr-645",
+        "where": "p. 19",
+        "quote": "In a multicylinder engine, variations of as much as 50° F. occur between the maximum temperatures of the various cylinders.",
+        "used_for": "the tolerance, half of 50 °F"
+      },
+      {
+        "source": "naca-tr-645",
+        "where": "p. 19",
+        "quote": "It is the practice at present to use the temperature of the rear spark-plug gasket as the index of the cooling of a cylinder.",
+        "used_for": "the location compared"
+      },
+      {
+        "source": "porsche-newsroom-turbo-motorsport",
+        "where": "press kit '50 years Porsche Turbo', motorsport chapter",
+        "quote": "While the 935 was launched in 1976 with a 2.85-litre single-turbo engine and 434 kW (590 PS)",
+        "used_for": "the 935 brake power beside the model's heat (reported, not judged)"
+      }
+    ]
+  },
+  "solves": 20,
+  "solver_wall_s": 12228.9,
+  "execution": {
+    "one_job_at_a_time": true,
+    "threads_per_solve": 1,
+    "memory_cap": "5 GB for the container",
+    "host_guard": "each solve waits for 2.5 GiB below 20.0 GiB in use on the host and for the heavy-job lock; it is stopped and solved again if the host passes the limit",
+    "contract_solver_line": "CalculiX 2.21 in the cadsim image, one thread, one job at a time under a 5 GB memory cap",
+    "history": "The gate ran alone on 2026-11-22 under the contract as committed (first hash). That start then solved four configurations side by side in one 5 GB container, against the solver line; two of them finished before the host stopped and none of them is used. Every solve of this record after the gate ran one at a time, from 2026-11-25. The two side-by-side results were solved again one at a time and are compared below.",
+    "side_by_side_repeat": [
+      {
+        "label": "fit-air116-0",
+        "factor": 1.0,
+        "air_coefficient": 116.0,
+        "compared_C_side_by_side": 315.71,
+        "compared_C_one_at_a_time": 315.71,
+        "peak_alloy_C_side_by_side": 378.44,
+        "peak_alloy_C_one_at_a_time": 378.44,
+        "heat_W_side_by_side": 9792.4,
+        "heat_W_one_at_a_time": 9792.4
+      },
+      {
+        "label": "fit-air233-1",
+        "factor": 0.6,
+        "air_coefficient": 233.0,
+        "compared_C_side_by_side": 221.54,
+        "compared_C_one_at_a_time": 221.54,
+        "peak_alloy_C_side_by_side": 280.54,
+        "peak_alloy_C_one_at_a_time": 280.54,
+        "heat_W_side_by_side": 10047.75,
+        "heat_W_one_at_a_time": 10047.75
+      }
+    ]
+  },
+  "claims": "a hypothesis model loaded to an aircraft engine's published operating point through H20: not a temperature of this head, of a 935 engine or of any engine, not a validation and not a material qualification"
+}
