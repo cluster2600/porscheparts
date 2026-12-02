@@ -211,6 +211,14 @@
       "how": "the head is taken to belong to the maker's 2.0 - 2.9 liter program and to the 2.85 L 935 engine, whose bore is at most 92.8 mm with the 70.4 mm stroke under the 4.0 L class and the 1.4 turbo factor (published bores disagree: 92.0, 92.4 and 92.8 mm); the fitted chamber shoulder, 92.80 mm, is taken to be the bore. The choice rests partly on that fit under the 1 mm unit, so the shoulder is not counted as a check of the unit (params/scale-check.json). The maker's 3.0 - 3.5 liter program, for bores of 95 mm and more, stays a live alternative",
       "colour": "analytic_hypothesis",
       "retire_with": "the maker's or the seller's statement of the program and bore, the chamber volume as cc'd on the specimen, or a contributed measurement of the chamber edge and of the cylinder used with it"
+    },
+    {
+      "id": "H20-operating-point-transfer",
+      "region": "the operating point of the thermal correlation: gas-side heat input, cooling-air temperature and the temperature at the spark-plug seat",
+      "status": "declared_values_published_for_another_engine",
+      "how": "no head temperature of a 911, 930, 934 or 935 engine at a stated operating point could be opened (docs/research/935-thermal-operating-point-20261122.md). The correlation takes NACA's predicted rear-spark-plug-gasket temperatures of a Pratt & Whitney R-1830-94 aircraft engine (MR E5G09, Table I) as those of this head at a comparable rated condition: the gasket thermocouple is read as the head alloy on the hotter plug seat, the cooling air takes the row's temperature, the gas side moves as power to the 0.64 between rows (NACA Report 612, 1340-H head) and the air side keeps its declared coefficient (params/thermal-correlation-contract.json)",
+      "colour": "analytic_hypothesis",
+      "retire_with": "a temperature of this head type measured at a stated operating point (speed, load, boost, cooling-air state) with its sensor position, from a registered source or a contributor"
     }
   ]
 }
