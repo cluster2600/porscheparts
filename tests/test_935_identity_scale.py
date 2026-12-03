@@ -273,9 +273,9 @@ class ScaleCheckTests(unittest.TestCase):
     def test_only_independent_checks_vote_and_the_primary_one_holds(self):
         primary = [c for c in self.rec["checks"] if c["role"] == "primary"]
         self.assertEqual([c["id"] for c in primary], ["plug-thread-x-plus"])
-        self.assertTrue(primary[0]["independent_of_H17"])
+        self.assertTrue(primary[0]["independent_of_H19"])
         self.assertTrue(primary[0]["unit_holds_within_uncertainty"])
-        self.assertFalse(self.checks["chamber-shoulder-bore"]["independent_of_H17"])
+        self.assertFalse(self.checks["chamber-shoulder-bore"]["independent_of_H19"])
         self.assertIn("not counted", self.checks["chamber-shoulder-bore"]["role"])
         self.assertFalse(self.checks["guide-bore-8mm-stem"]["unit_holds_within_uncertainty"])
         self.assertIn("open", self.rec["verdict"]["status"])

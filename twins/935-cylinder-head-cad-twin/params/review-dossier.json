@@ -19,7 +19,7 @@
  },
  "readme": {
   "file": "twins/935-cylinder-head-cad-twin/README.md",
-  "sha256": "05f265ff40be6b007aafe0424447d0450b6651c331cce2ff09e7309ed964e72e",
+  "sha256": "cae87735db9701f4e9d7f27b2ca006dc77a7d135ced126575d27bc5c66fba55d",
   "status_line": "**Study twin. Not measured, not functional, not released.** It reconstructs the Wolfe Classics 935 Xtreme head scan (SHA-256 `4623d5d3…c766486`, 1 OBJ unit = 1 mm by owner instruction, no physical calibration). Unobserved geometry is closed by declared hypotheses listed in [hypotheses.json](hypotheses.json); none is a measurement.",
   "prohibition": {
    "section": "Limits",
@@ -28,7 +28,7 @@
  },
  "register": {
   "file": "twins/935-cylinder-head-cad-twin/hypotheses.json",
-  "sha256": "a1d1d49cbeacd174724fa3396fcecd19decc2e12dd4873dfab0ce324a741e9c1",
+  "sha256": "5c9d8185a2bb61c9834e49205d685957cb8f77258b97137c897061d05786ed8b",
   "ids": [
    "H01-fin-root-closure",
    "H02-stud-passages",
@@ -501,7 +501,7 @@
    "records": [
     {
      "file": "twins/935-cylinder-head-cad-twin/params/scale-check.json",
-     "sha256": "32ca5bab174125ef63b67d194b273f613dfd3292bd524a2587f1cf61eaa16964"
+     "sha256": "0f57258bd3d021a50cf228a69a4103df14c39b20d6b4f27c1d4f617c2361a91c"
     },
     {
      "file": "twins/935-cylinder-head-cad-twin/params/published-993-comparison.json",
@@ -596,30 +596,6 @@
      ]
     },
     {
-     "id": "H17-port-continuation-declared",
-     "register_status": "modelled_as_declared_rule_in_the_port_domain",
-     "retire_with": "registered sections of the port bend and bowl from CT, moulds or a borescope survey (the evidence that retires H04)",
-     "citations": 4,
-     "cited_in": [
-      {
-       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[0].independent_of_H17 (key)",
-       "as": "H17"
-      },
-      {
-       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[1].independent_of_H17 (key)",
-       "as": "H17"
-      },
-      {
-       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[2].independent_of_H17 (key)",
-       "as": "H17"
-      },
-      {
-       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[3].independent_of_H17 (key)",
-       "as": "H17"
-      }
-     ]
-    },
-    {
      "id": "H18-specimen-identity",
      "register_status": "assumed by owner decision 2026-11-22, not confirmed",
      "retire_with": "the maker's or the seller's statement naming the product, program and casting, or a part number, casting mark or engraved logo legible on the specimen",
@@ -651,7 +627,7 @@
      "id": "H19-bore-family",
      "register_status": "assumed by owner decision 2026-11-22, not confirmed",
      "retire_with": "the maker's or the seller's statement of the program and bore, the chamber volume as cc'd on the specimen, or a contributed measurement of the chamber edge and of the cylinder used with it",
-     "citations": 10,
+     "citations": 14,
      "cited_in": [
       {
        "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#depends_on",
@@ -662,19 +638,19 @@
        "as": "H19"
       },
       {
+       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[0].independent_of_H19 (key)",
+       "as": "H19"
+      },
+      {
+       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[1].independent_of_H19 (key)",
+       "as": "H19"
+      },
+      {
        "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[2].premises[0]",
        "as": "H19"
       },
       {
        "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[2].premises[1]",
-       "as": "H19"
-      },
-      {
-       "source": "twins/935-cylinder-head-cad-twin/params/scale-check.json#checks[2].result",
-       "as": "H19"
-      },
-      {
-       "source": "docs/research/935-identity-scale-20261122.md#L8",
        "as": "H19"
       }
      ]
@@ -1666,7 +1642,7 @@
    "rules": [
     {
      "file": "twins/935-cylinder-head-cad-twin/hypotheses.json",
-     "sha256": "a1d1d49cbeacd174724fa3396fcecd19decc2e12dd4873dfab0ce324a741e9c1",
+     "sha256": "5c9d8185a2bb61c9834e49205d685957cb8f77258b97137c897061d05786ed8b",
      "states": [
       {
        "source": "twins/935-cylinder-head-cad-twin/hypotheses.json#rule",
@@ -3588,7 +3564,7 @@
      "id": "H24-mechanical-holds",
      "register_status": "declared_values_no_source",
      "retire_with": "the barrel, its joint to the head (gasket or not) and the cam housing of this engine",
-     "citations": 3,
+     "citations": 4,
      "cited_in": [
       {
        "source": "twins/935-cylinder-head-cad-twin/params/head-stress-screen.json#rules_written_before_results",
@@ -3601,6 +3577,10 @@
       {
        "source": "twins/935-cylinder-head-cad-twin/params/mechanical-load-case.json#holds.hypothesis",
        "as": "H24-mechanical-holds"
+      },
+      {
+       "source": "twins/935-cylinder-head-cad-twin/hypotheses.json#items[id=H24-mechanical-holds].screened_on_2026_12_02.record",
+       "as": "names twins/935-cylinder-head-cad-twin/params/head-stress-screen.json"
       }
      ]
     },
@@ -4178,7 +4158,7 @@
      "id": "H24-mechanical-holds",
      "register_status": "declared_values_no_source",
      "retire_with": "the barrel, its joint to the head (gasket or not) and the cam housing of this engine",
-     "citations": 6,
+     "citations": 7,
      "cited_in": [
       {
        "source": "twins/935-cylinder-head-cad-twin/params/head-stress-screen.json#rules_written_before_results",
@@ -4584,7 +4564,7 @@
      "id": "H24-mechanical-holds",
      "register_status": "declared_values_no_source",
      "retire_with": "the barrel, its joint to the head (gasket or not) and the cam housing of this engine",
-     "citations": 2,
+     "citations": 3,
      "cited_in": [
       {
        "source": "twins/935-cylinder-head-cad-twin/params/head-stress-screen.json#rules_written_before_results",
@@ -4593,6 +4573,10 @@
       {
        "source": "twins/935-cylinder-head-cad-twin/params/head-stress-screen.json#claims",
        "as": "H21 to H26"
+      },
+      {
+       "source": "twins/935-cylinder-head-cad-twin/hypotheses.json#items[id=H24-mechanical-holds].screened_on_2026_12_02.record",
+       "as": "names twins/935-cylinder-head-cad-twin/params/head-stress-screen.json"
       }
      ]
     },
