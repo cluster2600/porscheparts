@@ -40,6 +40,7 @@ flowchart LR
 | [research/935-scan-engineering-20261029.md](research/935-scan-engineering-20261029.md) | source-supported partial CAD, open section curves and guarded engineering inputs |
 | [research/935-hypothesis-study-20261029.md](research/935-hypothesis-study-20261029.md) | conditional 3MF preparation, actual mechanics/thermal/air/cooldown cases, hypotheses and independent numerical limits |
 | [research/935-paper-feature-study-20261029.md](research/935-paper-feature-study-20261029.md) | paper-guided surface-label experiments, cavity controls and independent source checks |
+| [k33-digital-twin/README.md](k33-digital-twin/README.md) | a voxel reconstruction of the K33 turbocharger scan (issues #744 to #750), its review findings, and how its figures compare with the study model |
 | [research/935-horizontal-cooling/README.md](research/935-horizontal-cooling/README.en.md) | research and reconstruction for a lighter, improved horizontal 935 cooling system |
 | [PORSCHEFANATICS_993_TURBO_AUDIT.md](PORSCHEFANATICS_993_TURBO_AUDIT.md) | local audit of a 993 Turbo source |
 | [research/public-3d-asset-licence-audit-2026-10-15.md](research/public-3d-asset-licence-audit-2026-10-15.md) | which public 3D models and scans of the 993 exist, their licence as read on the original page, and their scale anomalies |

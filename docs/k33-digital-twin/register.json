@@ -1,0 +1,120 @@
+{
+  "schema": "k33-record-register/2",
+  "chain": "K33 voxel reconstruction, issues #744 to #750, run 2026-11-24",
+  "readme": "docs/k33-digital-twin/README.md",
+  "scan_sha256": "6b6a16846bf1028269c4e808159896fa66994eb1c1de0fcd78fb7bd73907a1c1",
+  "records": [
+    {
+      "path": "docs/k33-digital-twin/provenance/scan-provenance.json",
+      "sha256": "8afca51e88e8071743d5e521028ab145732ef7d4cdc9b6721212352d13553c5c",
+      "step": "0",
+      "issue": 744,
+      "kind": "provenance",
+      "says": "scan identity (SHA-256, size), instrument and licence; 0.25 mm is point spacing",
+      "does_not_say": "accuracy, scale or calibration of the scan"
+    },
+    {
+      "path": "docs/k33-digital-twin/provenance/intake-record.json",
+      "sha256": "aae3c89cf43f50a661796bae8a269fc08c1458407e5a381f1e71ff2524ff4bed",
+      "step": "0",
+      "issue": 744,
+      "kind": "provenance",
+      "says": "rigid PCA pose normalization round-trips within 7.2e-14 source units; no face removed",
+      "does_not_say": "registration to any datum; units (scale_verified is false)"
+    },
+    {
+      "path": "docs/k33-digital-twin/frames/frame.json",
+      "sha256": "f67ffe8cd782819cbe0694d640e888d12c8d0e78c05214c81e23246a95fd8f6b",
+      "step": "1",
+      "issue": 745,
+      "kind": "frame",
+      "says": "plane, ring and rod fits with residuals, on the pose-normalized scan",
+      "does_not_say": "turbocharger datums (names come from a cylinder-head template); the frame of the later records, which applied it to the raw scan (README, review finding 1)"
+    },
+    {
+      "path": "docs/k33-digital-twin/occupancy/occupancy-grid.json",
+      "sha256": "e145e46cfcfc4b00a80a3810337abf300ae5f783ff3e62ba63e700ffb23e8653",
+      "step": "1b",
+      "issue": 746,
+      "kind": "occupancy",
+      "says": "grid origin, pitch and shape; Open3D signed distance on the open scan",
+      "does_not_say": "a winding-number field as #746 prescribed"
+    },
+    {
+      "path": "docs/k33-digital-twin/occupancy/occupancy-summary.json",
+      "sha256": "6e3f15fd5d97be713b0004280b39eb1414c8d1451bfc2da3ffa9005acfe39af0",
+      "step": "1b",
+      "issue": 746,
+      "kind": "occupancy",
+      "says": "voxel counts: 3.23 L negative-signed, 0.25 L within 0.5 mm of the scan",
+      "does_not_say": "an occluded volume: the 'ambiguous' count is a shell around the scan (finding 5)"
+    },
+    {
+      "path": "docs/k33-digital-twin/reference-surface/t1-surface-summary.json",
+      "sha256": "e3051fee629848ca7e8a12dfe815428ce3050e3a55e4d8a53fbe0a736b355820",
+      "step": "2",
+      "issue": 747,
+      "kind": "surface",
+      "says": "T1 triangles, volume, genus, watertightness; written by the agent after the run was killed",
+      "does_not_say": "a surface on the scan: T1 lies 0.14 to 0.51 mm inside it (finding 2)"
+    },
+    {
+      "path": "docs/k33-digital-twin/cad-body/cad-body-summary.json",
+      "sha256": "bf7156ae9b4cba8bec358fec52615dee02638fdf952df6621f1019dec77e3515",
+      "step": "3",
+      "issue": 748,
+      "kind": "surface",
+      "says": "T1 re-exported; 31.0 % of its area within 0.5 mm of the scan (unsigned)",
+      "does_not_say": "a CAD body (no fit, section, union or STEP); 'inferred' is not 'occluded' (finding 4)"
+    },
+    {
+      "path": "docs/k33-digital-twin/cad-body/hypotheses.json",
+      "sha256": "cad40ff22d5dfafdbe14db543eb75dd5d63095cacce0ca02e9a10ed83dc92b8a",
+      "step": "3",
+      "issue": 748,
+      "kind": "hypothesis",
+      "says": "H01 and H03 as the run wrote them",
+      "does_not_say": "real gaps: H01 is the shell above, H03 an artefact of the frame (findings 1 and 5)"
+    },
+    {
+      "path": "docs/k33-digital-twin/scorecard/scorecard-k33.json",
+      "sha256": "92d60c763858a1a59764f512d094cef54d950b9087b9f76c593d0b1cda92a4b5",
+      "step": "4",
+      "issue": 749,
+      "kind": "scorecard",
+      "says": "89.6 % of scan area within 0.5 mm and 98.9 % within 1 mm of T1, a surface built from the same scan",
+      "does_not_say": "part accuracy; its twin-to-scan shares are sign counts, not distances (finding 3)"
+    },
+    {
+      "path": "docs/k33-digital-twin/review/review-distances-20261203.json",
+      "sha256": "eab8420352b71dfc0c542887735f50bd5b11df96445882c80344179906700bdd",
+      "step": "review",
+      "issue": null,
+      "kind": "review",
+      "says": "unsigned re-measurement of T1 against the scan, both directions; the frame poses",
+      "does_not_say": "accuracy of T1 or of the scan: it compares T1 with its own source"
+    }
+  ],
+  "private_outputs_not_committed": [
+    {
+      "path": "original_scans/point25mmK33borgwarner.obj",
+      "sha256": "6b6a16846bf1028269c4e808159896fa66994eb1c1de0fcd78fb7bd73907a1c1",
+      "recorded_in": "provenance/intake-record.json"
+    },
+    {
+      "path": "work/k33-twin/private/pose-normalized-open-scan.obj",
+      "sha256": "6c841d2ea9f5d70bf5f3ada4171838d58e74dfcf641b7b2b282e4986a6bdbd44",
+      "recorded_in": "provenance/intake-record.json"
+    },
+    {
+      "path": "work/k33-twin/private/t1-reference-surface.ply",
+      "sha256": "da08c2b344f3f54510ab1faf3c4f037573a4e05d3ec69b5ba8fe45bd4558ed13",
+      "recorded_in": "scorecard/scorecard-k33.json"
+    },
+    {
+      "path": "work/k33-twin/private/cad-body.stl",
+      "sha256": "2f3cd0ea3b69b5d3f0590acc3550e3930e0ee840db197e5bcc83e30ee5908288",
+      "recorded_in": "scorecard/scorecard-k33.json"
+    }
+  ]
+}
