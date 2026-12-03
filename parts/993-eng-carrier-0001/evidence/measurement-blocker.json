@@ -1,0 +1,149 @@
+{
+  "schema": "993-eng-carrier-measurement-blocker/1",
+  "generated_by": "parts/993-eng-carrier-0001/source/workstream-20261125/step753_measurement_blocker.py",
+  "issue": "https://github.com/cluster2600/porscheparts/issues/753",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_name": "Turbo engine carrier (Motortraeger)",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "blocker": "No specimen of 993 115 021 53 has been measured or scanned. The maintainer and the owner measure and scan nothing themselves, and nobody is paid or commissioned to (decision 0019; decision 0024, 'Unchanged'). The interfaces wait for a contribution",
+  "routes_on_main": {
+    "contact": {
+      "plan": "parts/993-eng-carrier-0001/evidence/measurement-plan.md",
+      "request": "parts/993-eng-carrier-0001/evidence/measurement-request.md",
+      "asks_for": "D01, D03 and D07 with a photograph"
+    },
+    "scan": {
+      "decision": "docs/decisions/0024-engine-carrier-interfaces-from-a-scan.md (accepted 2026-11-20)",
+      "thresholds": "parts/993-eng-carrier-0001/scan-checks/thresholds.json",
+      "thresholds_committed": "2026-11-21, before any scan or reply existed",
+      "needs": "a contributed scan of an identified specimen, admitted under decision 0019, with a certified scale bar (or a contact D01) and three caliper checks D03, D05 and D07; any failed or unobservable check sends D01-D07 back to the contact rule"
+    },
+    "received": "No contributed reading or scan of this part is recorded in the repository (no carrier record under catalog/measurements/); issue #482 stays open"
+  },
+  "dimensions": [
+    {
+      "id": "D01",
+      "description": "Centre distance of the body-side attachments, left to right",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true,
+      "scan_check": "C4 when a scale bar sets the scale; otherwise the contact scale"
+    },
+    {
+      "id": "D02",
+      "description": "Centre distance of the body-side attachments, front to rear",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true
+    },
+    {
+      "id": "D03",
+      "description": "Diameter of the body-side attachment holes",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true,
+      "scan_check": "C1"
+    },
+    {
+      "id": "D04",
+      "description": "Centre distance of the engine-mount attachments",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true
+    },
+    {
+      "id": "D05",
+      "description": "Diameter of the engine-mount attachment holes",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true,
+      "scan_check": "C2"
+    },
+    {
+      "id": "D06",
+      "description": "Height from the seating plane to the engine-mount plane",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true
+    },
+    {
+      "id": "D07",
+      "description": "Material thickness at the attachments",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "may be established by an admitted scan (decision 0024 step 1)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true,
+      "scan_check": "C3"
+    },
+    {
+      "id": "D08",
+      "description": "Flatness of the seating plane",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "not named in decision 0024 step 1, which names the mating faces but no flatness; stays on the contact rule (gauge)",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true
+    },
+    {
+      "id": "D09",
+      "description": "Cross-section of the blade",
+      "status": "not_measured",
+      "contact_route": "measurement plan, three repeats",
+      "scan_route": "the blade profile and thickness, as decision 0024 step 1 names them, from an admitted scan",
+      "blocks_interface_check": true,
+      "blocks_analysis_on_real_interfaces": true
+    }
+  ],
+  "dimension_wording": "Translated from the measurement plan, which predates the PET reading. PET group 109-00 shows no direct carrier-to-body joint: the carrier reaches the body through its two end interfaces and the two rubber mountings. How the plan's 'body-side attachments' map onto those interfaces is for the first measurement record to state",
+  "public_data": [
+    {
+      "source": "Porsche PET, group 109-00, positions 17-22 (official; source/pet-redo/requirements.json)",
+      "gives": "Load path and attachment counts: four M10 × 20 bolts join the carrier to the engine bracket 993 115 103 52; the two end bosses receive the engine-mount studs; four M8 × 40 bolts hold the two mountings 993 375 049 05 on the body",
+      "does_not_give": "Any hole centre, bore diameter, datum, section thickness or tolerance",
+      "supports_dimensions": []
+    },
+    {
+      "source": "Workshop manual group 10 tightening-torque table (official; catalogue record, decision 0021)",
+      "gives": "Carrier to engine mount: M12, 85 Nm",
+      "does_not_give": "The clearance-hole size (a thread does not fix it) or any position",
+      "supports_dimensions": []
+    },
+    {
+      "source": "FVD product listing and its four gallery photographs (vendor; catalogue record)",
+      "gives": "Claimed 600 × 50 × 50 mm and 1.96 kg; photographs show a bowed blade, two round central openings, four central mounting holes, raised edges and end bosses with seams resembling weld beads",
+      "does_not_give": "A calibrated dimension: the photographs have no scale and were not used to scale anything",
+      "supports_dimensions": []
+    },
+    {
+      "source": "DDK forum record on early 911 engine carrier plate studs, M10 × 40 (extracted dataset record; original post not re-read)",
+      "url": "https://www.ddk-online.com/phpBB2/viewtopic.php?p=660604#p660604",
+      "gives": "A stud size on an early 911 engine carrier plate, as the extracted record describes it",
+      "does_not_give": "Anything about 993 115 021 53: by that description, a different part on a different car",
+      "supports_dimensions": []
+    }
+  ],
+  "public_data_verdict": "Public data fixes the attachment counts, threads and the 85 Nm end-joint torque. It fixes no coordinate, diameter, datum, thickness or tolerance; nothing here may fill D01-D09",
+  "impact": {
+    "interface_check": "blocked: no measured datums, hole patterns or bores",
+    "analysis_on_real_interfaces": "blocked: supports and load introduction need the measured interfaces. Studies on hypothetical geometry with assumed interfaces exist on main and stay screenings",
+    "load_cases_and_criteria": "can be declared without dimensions, as screening values",
+    "catalogue_status": "concept; dimensionally_reviewed needs admitted measurements and a CAD review"
+  },
+  "not_used": "Automated findings collected outside this repository on 2026-11-25 and tagged with this part number (suspension, brake, radiator, exhaust and manifold dimensions) describe other parts. None is a carrier dimension and none is recorded here",
+  "limits": "This file measures nothing. Public data gives context only; no value in it is a measurement of the carrier"
+}

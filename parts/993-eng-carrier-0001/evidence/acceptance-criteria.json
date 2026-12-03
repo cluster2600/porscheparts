@@ -1,0 +1,121 @@
+{
+  "schema": "993-eng-carrier-acceptance-criteria/1",
+  "generated_by": "parts/993-eng-carrier-0001/source/workstream-20261125/step752_acceptance_criteria.py",
+  "issue": "https://github.com/cluster2600/porscheparts/issues/752",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_name": "Turbo engine carrier (Motortraeger)",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "what_this_is": "Screening criteria declared before any new analysis. Declared assumptions, not cited standards and not design allowables; a reviewer may replace them",
+  "criteria": {
+    "allowable_static_stress_mpa": {
+      "value": 140.0,
+      "equation": "yield / SF_static = 350 / 2.5",
+      "yield_mpa": {
+        "value": 350.0,
+        "tag": "ASSUMPTION (placeholder yield, S355-class; the grade is not selected and evidence/material-options.md recommends 42CrMo4 quenched and tempered or 17-4PH)"
+      },
+      "safety_factor": {
+        "value": 2.5,
+        "tag": "ASSUMPTION (static safety factor on yield; declared screening value; no source registered)"
+      },
+      "tag": "DERIVED"
+    },
+    "fatigue_screen_stress_mpa": {
+      "value": 87.5,
+      "equation": "(yield × 0.5) / SF_fatigue = (350 × 0.5) / 2",
+      "endurance_ratio": {
+        "value": 0.5,
+        "tag": "ASSUMPTION (the usual rough rule puts the endurance limit of unnotched, polished steel specimens near half the tensile strength; it is applied here to the lower yield placeholder, and without surface, size or notch factors, so the result is a screening figure, not a fatigue allowable)"
+      },
+      "safety_factor": {
+        "value": 2.0,
+        "tag": "ASSUMPTION (fatigue safety factor; declared screening value; no source registered)"
+      },
+      "tag": "DERIVED",
+      "limit": "No S-N curve is admitted for any candidate (docs/AGENT_TOOL_GUIDE.md, section 6)"
+    },
+    "max_displacement_mm": {
+      "value": 1.5,
+      "tag": "ASSUMPTION (displacement at the interfaces under the screening loads; declared screening value; no source registered)"
+    },
+    "min_natural_frequency_hz": {
+      "value": 60.0,
+      "tag": "ASSUMPTION (first natural frequency of the carrier; declared screening value; no source registered)"
+    },
+    "fatigue_cycles": {
+      "value": 1000000,
+      "tag": "ASSUMPTION (declared design-life cycle count; not an infinite-life claim, and no load spectrum supports it)"
+    }
+  },
+  "material_placeholder": {
+    "yield_mpa": {
+      "value": 350.0,
+      "tag": "ASSUMPTION (placeholder yield, S355-class; the grade is not selected and evidence/material-options.md recommends 42CrMo4 quenched and tempered or 17-4PH)"
+    },
+    "e_gpa": {
+      "value": 210.0,
+      "tag": "Handbook value for steels (evidence/material-options.md)"
+    }
+  },
+  "checks": [
+    {
+      "check": "static_safety_factor",
+      "value": 2.5,
+      "declared_range": [
+        2.0,
+        3.0
+      ],
+      "range_tag": "ASSUMPTION (range declared with the factor; declared screening value; no source registered)",
+      "within_declared_range": true
+    },
+    {
+      "check": "fatigue_safety_factor",
+      "value": 2.0,
+      "declared_range": [
+        1.5,
+        3.0
+      ],
+      "range_tag": "ASSUMPTION (range declared with the factor; declared screening value; no source registered)",
+      "within_declared_range": true
+    },
+    {
+      "check": "displacement_below_clearance",
+      "value_mm": 1.5,
+      "clearance_mm": {
+        "value": 2.0,
+        "tag": "ASSUMPTION (interface clearance used for the range check; declared screening value; no source registered)"
+      },
+      "below_clearance": true
+    },
+    {
+      "check": "fatigue_cycles",
+      "value": 1000000,
+      "declared_range": [
+        100000.0,
+        10000000.0
+      ],
+      "range_tag": "ASSUMPTION (range declared with the count; declared screening value; no source registered)",
+      "within_declared_range": true
+    },
+    {
+      "check": "natural_frequency_against_firing",
+      "min_frequency_hz": 60.0,
+      "firing_band_hz": [
+        40.0,
+        340.0
+      ],
+      "rpm_tag": "ASSUMPTION (idle and maximum engine speeds for the firing-frequency check; declared screening value; no source registered)",
+      "equation": "f_firing = rpm × 3 / 60 (flat-six, four-stroke)",
+      "outcome": "open",
+      "note": "60 Hz lies inside the assumed 40-340 Hz firing band. A first mode at 60 Hz is excited somewhere in the speed range, so this criterion alone does not keep the carrier clear of resonance. The criterion needs a basis (mount modes, damping, or a measured excitation spectrum) before it can be used"
+    }
+  ],
+  "open_checks": [
+    "natural_frequency_against_firing"
+  ],
+  "checks_note": "The range checks compare each declared value with a range declared at the same time. They show internal consistency, not agreement with a standard",
+  "rationale": "Conservative factors because the Turbo engine mass is contradictory (195 kg weighed against 268 kg circulating), the share carried by this carrier is unknown (bounded 30-70 %), and the failure mode observed on the 964 family is fatigue cracking (catalogue known_limits)",
+  "limits": "No physical part measured, no grade selected, and no analysis run to produce this file. Meeting these criteria in a calculation would not establish fit, strength, fatigue life or safety"
+}
