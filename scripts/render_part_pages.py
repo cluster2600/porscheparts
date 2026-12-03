@@ -298,6 +298,36 @@ def jumeaux_lies(part_id: str) -> list[Path]:
     return [p for p in sorted(TWINS.glob("*.json")) if part_id in p.read_text(encoding="utf-8")]
 
 
+POLITIQUE_AM = ROOT / "catalog" / "manufacturing" / "am-validation-policy.json"
+ETAPE_SOURCE = "01_source_and_geometry_authority"
+ADR_CONTRIBUTIONS = ROOT / "docs" / "decisions" / "0019-accept-contributed-measurements.md"
+
+
+def blocage_source(part_id: str) -> str | None:
+    """The stage-01 blocker of the AM policy, when the part's source stage is blocked_missing_input.
+
+    The text is copied verbatim from the policy: the page never summarises it.
+    """
+    politique = json.loads(POLITIQUE_AM.read_text(encoding="utf-8"))
+    etape = politique.get("part_overrides", {}).get(part_id, {}).get("stages", {}).get(ETAPE_SOURCE, {})
+    if etape.get("status") != "blocked_missing_input":
+        return None
+    return str(etape.get("blocker", "")).strip() or None
+
+
+def section_bloquee(part_id: str, page: Path) -> list[str]:
+    """'Blocked on': the acquisition input the part waits for, from the AM policy."""
+    texte = blocage_source(part_id)
+    if texte is None:
+        return []
+    return ["## Blocked on", "",
+            texte, "",
+            "This part stays a concept at least until this input exists. Source: stage "
+            f"`{ETAPE_SOURCE}` (`blocked_missing_input`) of the "
+            f"[AM validation policy]({lien(POLITIQUE_AM, page)}); contributed measurements are "
+            f"admitted only under the conditions of [decision 0019]({lien(ADR_CONTRIBUTIONS, page)}).", ""]
+
+
 IMPELLER_ID = "993-ENG-COOLING-IMPELLER-ALSI10MG-F0-0001"
 
 
@@ -605,6 +635,8 @@ def presentation(fiche: dict, chemin_fiche: Path) -> str:
 
     type_alerte, texte_alerte = ALERTES.get(classe, ("NOTE", f"Safety class `{classe}`."))
     out += [f"> [!{type_alerte}]", f"> {texte_alerte}", ""]
+
+    out += section_bloquee(part_id, page)
 
     out += ["## What it is", "", fiche.get("description", "").strip() or "*No description recorded.*", ""]
     if classification.get("intended_use"):

@@ -34,6 +34,12 @@ The original part is documented — pictures, catalogue entries or published dat
 > [!CAUTION]
 > **Prohibited pending engineering** — risk, or insufficient data. Never published as a released part.
 
+## Blocked on
+
+Factory plate 103-05 identifies the chain cases, lids, chain adjusters, a bearing, a heat protection plate and three bridges, two of them also described as oil galleries (the record carries eight of these part numbers: the two cases, three lids and three bridges), but gives no dimension, material or interface. The repository's register of the 993 workshop manual (SRC-PORSCHE-WORKSHOP-MANUAL-993, catalog/manual/993-workshop-manual-measurements.json) holds only tightening torques for the chain housing, its cover and the bearing saddle. Missing: a legally usable dimensioned drawing, or a measurement or scan of an exact-variant case on an identified specimen, contributed by an outside contributor and admitted under ADR 0019 through the capture protocol (docs/CAPTURE_PROTOCOL.md). It must resolve the oil bridges, the lids, the tensioner bore, the mounting pattern and the sealing faces. Until then nothing of the original can be drawn.
+
+This part stays a concept at least until this input exists. Source: stage `01_source_and_geometry_authority` (`blocked_missing_input`) of the [AM validation policy](../../catalog/manufacturing/am-validation-policy.json); contributed measurements are admitted only under the conditions of [decision 0019](../../docs/decisions/0019-accept-contributed-measurements.md).
+
 ## What it is
 
 Investigation target: the chain case from factory plate 103-05, its three lids, its oil bridges and its tensioner. The record establishes identity and material reasoning; it is neither a replacement geometry nor a manufacturing authorisation. Selected because the factory catalogue triage makes it a serious consolidation case — and because the titanium grid rejects it three times.
