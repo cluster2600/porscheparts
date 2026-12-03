@@ -171,6 +171,9 @@ class PartPageTests(unittest.TestCase):
             if etape.get("status") == "blocked_missing_input":
                 bloquees[part_id] = etape["blocker"].strip()
         self.assertTrue({"993-ENG-CHAIN-CASE-0001", "993-ENG-CYLINDER-HEAD-4V-F0-0001"} <= set(bloquees))
+        # The renderer's own selection must agree with this independent reading of the policy.
+        for part_id in politique["part_overrides"]:
+            self.assertEqual(pages.blocage_source(part_id), bloquees.get(part_id), part_id)
         vus = set()
         for chemin in FICHES:
             fiche = json.loads(chemin.read_text(encoding="utf-8"))
