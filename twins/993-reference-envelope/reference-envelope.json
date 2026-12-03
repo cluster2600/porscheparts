@@ -73,12 +73,76 @@
       "parameters": "see parameters"
     },
     "ROW": {
-      "status": "blocked_no_machine_record",
-      "searched_pages": [
-        19
-      ],
-      "page_reference": "Workshop manual PDF p.19 (Overall Vehicle - General) is the page the USA values come from; its machine extraction in catalog/manual/993-workshop-manual-measurements.json contains no ROW length, width, height or clearance column.",
-      "unblock_requires": "A page-checked ROW row from a manual or Porsche technical-data sheet, recorded in catalog/measurements with its page; no value is inferred from the USA profile."
+      "status": "built",
+      "page_reference": "Workshop manual PDF p.19, printed page 0-6 (1996), Row column",
+      "page_checked_record": "catalog/manual/page-checked/993-workshop-manual-group0-dimensions.json",
+      "master_file": "twins/993-reference-envelope/source/reference_envelope_row.scad",
+      "scope": "The Row column as printed; the sheet does not say which markets or model years it covers.",
+      "parameters": {
+        "length_mm": {
+          "value_mm": 4245.0,
+          "value_text": "4245 (167.1)",
+          "page_checked_id": "row_length",
+          "column": "Row"
+        },
+        "width_mm": {
+          "value_mm": 1735.0,
+          "value_text": "1735 (68.3)",
+          "page_checked_id": "row_width",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0023"
+        },
+        "height_mm": {
+          "value_mm": 1300.0,
+          "value_text": "1300 (51.2)",
+          "page_checked_id": "row_height",
+          "column": "Row"
+        },
+        "wheelbase_mm": {
+          "value_mm": 2272.0,
+          "value_text": "2272 (89.4)",
+          "page_checked_id": "row_wheelbase",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0026"
+        },
+        "front_track_mm": {
+          "value_mm": 1405.0,
+          "value_text": "1405 (55.3)",
+          "page_checked_id": "row_front_track",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0027"
+        },
+        "rear_track_mm": {
+          "value_mm": 1444.0,
+          "value_text": "1444 (56.9)",
+          "page_checked_id": "row_rear_track",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0028"
+        },
+        "ground_clearance_mm": {
+          "value_mm": 110.0,
+          "value_text": "110 (4.3)",
+          "page_checked_id": "row_ground_clearance",
+          "column": "Row"
+        }
+      },
+      "sport_chassis_informational": {
+        "use": "Printed in the Row column under 'Sport chassis'; not an envelope parameter.",
+        "height_mm": {
+          "value_mm": 1285.0,
+          "value_text": "1285 (50.6)",
+          "page_checked_id": "row_height_sport_chassis",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0025"
+        },
+        "ground_clearance_mm": {
+          "value_mm": 90.0,
+          "value_text": "90 (3.5)",
+          "page_checked_id": "row_ground_clearance_sport_chassis",
+          "column": "Row",
+          "source_measurement_id": "MNL-TECH-0030"
+        }
+      }
     }
   },
   "geometry": {

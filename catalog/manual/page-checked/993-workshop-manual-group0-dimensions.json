@@ -1,0 +1,63 @@
+{
+  "$comment": "Dimension rows of the 993 workshop manual's technical-data sheet, read on the rendered page image in two copies on 2026-12-03 (issue #465). Facts only: no page image or text of the manual is stored here. The sheet prints two columns, 'Row' and 'USA'; the companion register kept one value per row and drops the column, so this record carries the column of every printed cell.",
+  "schema_version": "1.0.0",
+  "source_id": "SRC-PORSCHE-WORKSHOP-MANUAL-993",
+  "source_record": "catalog/sources/src-porsche-workshop-manual-993.json",
+  "companion_registry": "catalog/manual/993-workshop-manual-measurements.json",
+  "measurement_record": "catalog/measurements/MEAS-MANUAL-993-ALL.json",
+  "generated_on": "2026-12-03",
+  "copies_read": [
+    {
+      "id": "local_1481_pages",
+      "description": "Scanned copy of undocumented provenance already used for the register (see the source record); not stored in the repository",
+      "sha256": "dd3f55c5eab801992d1c5fd90ee59a4734e2f098468c100203fea63390a1ad92",
+      "pdf_pages": 1481,
+      "pdf_page": 19
+    },
+    {
+      "id": "archive_volume_1",
+      "description": "Volume I (General, Engine) in the public community archive that also holds SRC-PORSCHE-993-SPEC-BOOKLET-PUBSTACK; image-only PDF, read on the rendered page; not stored in the repository",
+      "url": "https://raw.githubusercontent.com/pubstack/pubstack.github.io/master/static/993/Porsche_993_Workshop_Repair_Manual_I.pdf",
+      "sha256": "3f691ded1ab781c5d9912a7920e62f5c9000e57f4a23e2a737f508a85037f4ca",
+      "pdf_pages": 351,
+      "pdf_page": 19
+    }
+  ],
+  "authorised_copy": "The USA envelope values already come from this page of the same source record, read in the same local copy, so the Row column needs no new admissibility decision for the local copy. The project owner accepted archive_volume_1 on 2026-11-21 as the authorised copy that issue #434 asks for; citing that acceptance for issue #465 is an extension of it, which the owner may object to. Neither copy is purchased or licensed",
+  "manual_page_label": "0 Overall Vehicle - General, Technical data, printed page 0-6",
+  "edition": "Printed in Germany - 16, 1996",
+  "heading": "Dimensions (at DIN curb weight)",
+  "columns": ["Row", "USA"],
+  "records": [
+    {"id": "row_length", "column": "Row", "chassis": "standard", "label": "Length", "value_text": "4245 (167.1)", "value": 4245, "unit": "mm (in.)", "status": "page_checked"},
+    {"id": "usa_length", "column": "USA", "chassis": "standard", "label": "Length", "value_text": "4260 (167,7)", "value": 4260, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0022", "status": "page_checked"},
+    {"id": "row_width", "column": "Row", "chassis": "standard", "label": "Width", "value_text": "1735 (68.3)", "value": 1735, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0023", "status": "page_checked"},
+    {"id": "row_height", "column": "Row", "chassis": "standard", "label": "Height", "value_text": "1300 (51.2)", "value": 1300, "unit": "mm (in.)", "status": "page_checked"},
+    {"id": "usa_height", "column": "USA", "chassis": "standard", "label": "Height", "value_text": "1315 (51,8)", "value": 1315, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0024", "status": "page_checked"},
+    {"id": "row_height_sport_chassis", "column": "Row", "chassis": "sport", "label": "Height, Sport chassis", "value_text": "1285 (50.6)", "value": 1285, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0025", "status": "page_checked"},
+    {"id": "row_wheelbase", "column": "Row", "chassis": "standard", "label": "Wheelbase (design)", "value_text": "2272 (89.4)", "value": 2272, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0026", "status": "page_checked"},
+    {"id": "row_front_track", "column": "Row", "chassis": "standard", "label": "Front track", "value_text": "1405 (55.3)", "value": 1405, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0027", "status": "page_checked"},
+    {"id": "row_rear_track", "column": "Row", "chassis": "standard", "label": "Rear track", "value_text": "1444 (56.9)", "value": 1444, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0028", "status": "page_checked"},
+    {"id": "row_ground_clearance", "column": "Row", "chassis": "standard", "label": "Ground clearance (at gross vehicle weight)", "value_text": "110 (4.3)", "value": 110, "unit": "mm (in.)", "status": "page_checked"},
+    {"id": "usa_ground_clearance", "column": "USA", "chassis": "standard", "label": "Ground clearance (at gross vehicle weight)", "value_text": "120 (4,7)", "value": 120, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0029", "status": "page_checked"},
+    {"id": "row_ground_clearance_sport_chassis", "column": "Row", "chassis": "sport", "label": "Ground clearance (at gross vehicle weight), Sport chassis", "value_text": "90 (3.5)", "value": 90, "unit": "mm (in.)", "measurement_value_id": "MNL-TECH-0030", "status": "page_checked"}
+  ],
+  "angles_not_converted": {
+    "use": "Listed as printed so that the sheet is complete. No overhang length, axle position or ramp geometry is derived from these angles.",
+    "records": [
+      {"id": "row_ramp_angle", "column": "Row", "chassis": "standard", "label": "Ramp angle (at gross vehicle weight)", "value_text": "13.0", "value": 13.0, "unit": "degrees", "measurement_value_id": "MNL-TECH-0031", "status": "page_checked"},
+      {"id": "row_ramp_angle_sport_chassis", "column": "Row", "chassis": "sport", "label": "Ramp angle, Sport chassis", "value_text": "12.0", "value": 12.0, "unit": "degrees", "measurement_value_id": "MNL-TECH-0032", "status": "page_checked"},
+      {"id": "row_front_overhang_angle", "column": "Row", "chassis": "standard", "label": "Front overhang angle (at gross vehicle weight)", "value_text": "11.0", "value": 11.0, "unit": "degrees", "measurement_value_id": "MNL-TECH-0033", "status": "page_checked"},
+      {"id": "row_front_overhang_angle_sport_chassis", "column": "Row", "chassis": "sport", "label": "Front overhang angle, Sport chassis", "value_text": "10.5", "value": 10.5, "unit": "degrees", "measurement_value_id": "MNL-TECH-0034", "status": "page_checked"},
+      {"id": "row_rear_overhang_angle", "column": "Row", "chassis": "standard", "label": "Rear overhang angle (at gross vehicle weight)", "value_text": "12.5", "value": 12.5, "unit": "degrees", "status": "page_checked"},
+      {"id": "usa_rear_overhang_angle", "column": "USA", "chassis": "standard", "label": "Rear overhang angle (at gross vehicle weight)", "value_text": "13,1", "value": 13.1, "unit": "degrees", "measurement_value_id": "MNL-TECH-0035", "status": "page_checked"},
+      {"id": "row_rear_overhang_angle_sport_chassis", "column": "Row", "chassis": "sport", "label": "Rear overhang angle, Sport chassis", "value_text": "11.5", "value": 11.5, "unit": "degrees", "measurement_value_id": "MNL-TECH-0036", "status": "page_checked"}
+    ]
+  },
+  "column_note": "The companion register keeps one value per printed row, the right-most one, and records no column. Where a row prints a USA cell, the register holds that cell (MNL-TECH-0022, -0024, -0029 and -0035); where the USA cell is blank, it holds the Row cell (MNL-TECH-0023, -0025 to -0028, -0030 to -0034 and -0036). The existing USA envelope profile reads the blank USA cells for width, wheelbase and tracks as values shared with the Row column. That reading is an interpretation of the sheet and applies to the USA profile only; every Row value in this record is printed in the Row column itself.",
+  "not_found_on_the_sheet": [
+    "the markets or model years that the 'Row' column covers",
+    "any overhang length or axle position along the length",
+    "USA values for width, wheelbase, tracks, the sport chassis and every angle except the rear overhang angle"
+  ]
+}

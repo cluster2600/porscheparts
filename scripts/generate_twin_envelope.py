@@ -4,6 +4,13 @@
 The output is intentionally a wireframe datum, not a guessed body surface. All
 vehicle dimensions are read from the documented-specification record so that a
 change in the source data is visible and reproducible.
+
+The root profile is the USA column of the manual's dimension sheet (PDF p.19),
+read from the measurement register. The ROW profile is the Row column of the
+same sheet, read from its page-checked record: the register keeps one value per
+printed row and drops the column, so it cannot supply the Row length, height or
+clearance. No ROW value is taken from the USA profile, and the sport-chassis
+rows are carried as information only.
 """
 
 from __future__ import annotations
@@ -17,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MEASUREMENTS = ROOT / "catalog" / "measurements" / "MEAS-MANUAL-993-ALL.json"
 DEFAULT_SCAD = ROOT / "twins" / "993-reference-envelope" / "source" / "reference_envelope.scad"
 DEFAULT_MANIFEST = ROOT / "twins" / "993-reference-envelope" / "reference-envelope.json"
+DEFAULT_ROW_SCAD = ROOT / "twins" / "993-reference-envelope" / "source" / "reference_envelope_row.scad"
+PAGE_CHECKED = ROOT / "catalog" / "manual" / "page-checked" / "993-workshop-manual-group0-dimensions.json"
+ROW_PAGE_REFERENCE = "Workshop manual PDF p.19, printed page 0-6 (1996), Row column"
 
 PARAMETERS = {
     "length_mm": ("overall length", "MNL-TECH-0022"),
@@ -26,6 +36,22 @@ PARAMETERS = {
     "front_track_mm": ("front track", "MNL-TECH-0027"),
     "rear_track_mm": ("rear track", "MNL-TECH-0028"),
     "ground_clearance_mm": ("ground clearance", "MNL-TECH-0029"),
+}
+
+# Envelope parameter -> page-checked record id in the Row column, standard chassis.
+ROW_PARAMETERS = {
+    "length_mm": "row_length",
+    "width_mm": "row_width",
+    "height_mm": "row_height",
+    "wheelbase_mm": "row_wheelbase",
+    "front_track_mm": "row_front_track",
+    "rear_track_mm": "row_rear_track",
+    "ground_clearance_mm": "row_ground_clearance",
+}
+# Sport-chassis rows of the Row column: information only, never envelope parameters.
+ROW_SPORT_CHASSIS = {
+    "height_mm": "row_height_sport_chassis",
+    "ground_clearance_mm": "row_ground_clearance_sport_chassis",
 }
 
 
@@ -60,14 +86,76 @@ def collect(values: dict[str, dict[str, Any]]) -> tuple[dict[str, float], dict[s
             "value_text": row["value_text"],
             "extraction_status": row["extraction_status"],
         }
+    check_proportions(dimensions)
+    return dimensions, evidence
+
+
+def check_proportions(dimensions: dict[str, float]) -> None:
     if dimensions["wheelbase_mm"] >= dimensions["length_mm"]:
         raise ValueError("wheelbase must be shorter than overall length")
     if dimensions["ground_clearance_mm"] >= dimensions["height_mm"]:
         raise ValueError("ground clearance must be shorter than overall height")
-    return dimensions, evidence
 
 
-def scad(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]]) -> str:
+def load_page_checked(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def page_checked_row(record: dict[str, Any], record_id: str, chassis: str) -> dict[str, Any]:
+    rows = [row for row in record.get("records", []) if row.get("id") == record_id]
+    if len(rows) != 1:
+        raise ValueError(f"page-checked record {record_id} missing or duplicated")
+    row = rows[0]
+    if row.get("status") != "page_checked":
+        raise ValueError(f"{record_id} is not page_checked")
+    if row.get("column") != "Row":
+        raise ValueError(f"{record_id} is not a Row-column cell")
+    if row.get("chassis") != chassis:
+        raise ValueError(f"{record_id} is not a {chassis}-chassis cell")
+    if not str(row.get("unit", "")).startswith("mm"):
+        raise ValueError(f"{record_id} is not declared in millimetres")
+    value = row.get("value")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+        raise ValueError(f"{record_id} has no positive numeric value")
+    return row
+
+
+def row_entry(row: dict[str, Any]) -> dict[str, Any]:
+    entry: dict[str, Any] = {
+        "value_mm": float(row["value"]),
+        "value_text": row["value_text"],
+        "page_checked_id": row["id"],
+        "column": row["column"],
+    }
+    if row.get("measurement_value_id"):
+        entry["source_measurement_id"] = row["measurement_value_id"]
+    return entry
+
+
+def collect_row(record: dict[str, Any]) -> tuple[dict[str, float], dict[str, Any]]:
+    """Build the ROW profile from the Row column of the page-checked record only."""
+    if record.get("source_id") != "SRC-PORSCHE-WORKSHOP-MANUAL-993":
+        raise ValueError("page-checked record has an unexpected source")
+    copies = record.get("copies_read", [])
+    pages = {copy.get("pdf_page") for copy in copies if isinstance(copy, dict)}
+    if pages != {19}:
+        raise ValueError("page-checked record must cite PDF p.19 in every copy read")
+    dimensions: dict[str, float] = {}
+    parameters: dict[str, Any] = {}
+    for name, record_id in ROW_PARAMETERS.items():
+        row = page_checked_row(record, record_id, "standard")
+        dimensions[name] = float(row["value"])
+        parameters[name] = row_entry(row)
+    check_proportions(dimensions)
+    sport = {name: row_entry(page_checked_row(record, record_id, "sport")) for name, record_id in ROW_SPORT_CHASSIS.items()}
+    return dimensions, {"parameters": parameters, "sport_chassis": sport}
+
+
+def scad(
+    dimensions: dict[str, float],
+    comments: dict[str, str],
+    header: list[str] | None = None,
+) -> str:
     def value(name: str) -> str:
         return f"{dimensions[name]:.3f}".rstrip("0").rstrip(".")
 
@@ -76,10 +164,11 @@ def scad(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]]) -> s
         "// This is a reference envelope and datum cage, not a reconstructed Porsche body.",
         "// Coordinate system: X front-to-rear, Y left/right about centreline, Z upward from ground.",
         "// Axle positions are centred in the length only for visualisation; their overhangs are not sourced.",
+        *(header or []),
         "",
     ]
     for name in PARAMETERS:
-        lines.append(f"{name} = {value(name)}; // {evidence[name]['value_id']}, PDF p.{evidence[name]['pdf_page']}")
+        lines.append(f"{name} = {value(name)}; // {comments[name]}")
     lines.extend(
         [
             "display_beam_mm = 2; // visualisation thickness, not a vehicle dimension",
@@ -125,7 +214,36 @@ def scad(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]]) -> s
     return "\n".join(lines)
 
 
-def manifest(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]], scad_path: Path) -> dict[str, Any]:
+def usa_comments(evidence: dict[str, dict[str, Any]]) -> dict[str, str]:
+    return {name: f"{evidence[name]['value_id']}, PDF p.{evidence[name]['pdf_page']}" for name in PARAMETERS}
+
+
+def row_comments(row_profile: dict[str, Any]) -> dict[str, str]:
+    comments = {}
+    for name in PARAMETERS:
+        entry = row_profile["parameters"][name]
+        cited = f"{entry['page_checked_id']}"
+        if "source_measurement_id" in entry:
+            cited += f" ({entry['source_measurement_id']})"
+        comments[name] = f"{cited}, Row column, PDF p.19"
+    return comments
+
+
+ROW_SCAD_HEADER = [
+    f"// ROW profile: {ROW_PAGE_REFERENCE}, from {PAGE_CHECKED.relative_to(ROOT)}.",
+    "// The sheet does not define which markets or model years the Row column covers.",
+    "// Sport-chassis height and clearance are not used here.",
+]
+
+
+def manifest(
+    dimensions: dict[str, float],
+    evidence: dict[str, dict[str, Any]],
+    scad_path: Path,
+    row_profile: dict[str, Any],
+    row_scad_path: Path,
+    page_checked_path: Path = PAGE_CHECKED,
+) -> dict[str, Any]:
     return {
         "$comment": "Jumeau 3D initial : enveloppe et reperes, pas carrosserie reconstruite.",
         "schema_version": "1.0.0",
@@ -157,10 +275,16 @@ def manifest(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]], 
         "variant_profiles": {
             "USA": {"status": "built", "parameters": "see parameters"},
             "ROW": {
-                "status": "blocked_no_machine_record",
-                "searched_pages": [19],
-                "page_reference": "Workshop manual PDF p.19 (Overall Vehicle - General) is the page the USA values come from; its machine extraction in catalog/manual/993-workshop-manual-measurements.json contains no ROW length, width, height or clearance column.",
-                "unblock_requires": "A page-checked ROW row from a manual or Porsche technical-data sheet, recorded in catalog/measurements with its page; no value is inferred from the USA profile.",
+                "status": "built",
+                "page_reference": ROW_PAGE_REFERENCE,
+                "page_checked_record": str(page_checked_path.relative_to(ROOT)),
+                "master_file": str(row_scad_path.relative_to(ROOT)),
+                "scope": "The Row column as printed; the sheet does not say which markets or model years it covers.",
+                "parameters": row_profile["parameters"],
+                "sport_chassis_informational": {
+                    "use": "Printed in the Row column under 'Sport chassis'; not an envelope parameter.",
+                    **row_profile["sport_chassis"],
+                },
             },
         },
         "geometry": {
@@ -183,23 +307,38 @@ def manifest(dimensions: dict[str, float], evidence: dict[str, dict[str, Any]], 
     }
 
 
+def build(
+    measurements: Path = MEASUREMENTS,
+    page_checked: Path = PAGE_CHECKED,
+    scad_path: Path = DEFAULT_SCAD,
+    row_scad_path: Path = DEFAULT_ROW_SCAD,
+    manifest_path: Path = DEFAULT_MANIFEST,
+) -> dict[Path, str]:
+    """Return the three generated files keyed by path, without writing them."""
+    dimensions, evidence = collect(load_values(measurements))
+    row_dimensions, row_profile = collect_row(load_page_checked(page_checked))
+    payload = manifest(dimensions, evidence, scad_path, row_profile, row_scad_path, page_checked)
+    return {
+        scad_path: scad(dimensions, usa_comments(evidence)),
+        row_scad_path: scad(row_dimensions, row_comments(row_profile), ROW_SCAD_HEADER),
+        manifest_path: json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+    }
+
+
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measurements", type=Path, default=MEASUREMENTS)
     parser.add_argument("--scad", type=Path, default=DEFAULT_SCAD)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--page-checked", type=Path, default=PAGE_CHECKED)
+    parser.add_argument("--row-scad", type=Path, default=DEFAULT_ROW_SCAD)
     args = parser.parse_args(arguments)
 
-    dimensions, evidence = collect(load_values(args.measurements))
-    args.scad.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest.parent.mkdir(parents=True, exist_ok=True)
-    args.scad.write_text(scad(dimensions, evidence), encoding="utf-8")
-    args.manifest.write_text(
-        json.dumps(manifest(dimensions, evidence, args.scad), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"wrote {args.scad}")
-    print(f"wrote {args.manifest}")
+    outputs = build(args.measurements, args.page_checked, args.scad, args.row_scad, args.manifest)
+    for path, content in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        print(f"wrote {path}")
     return 0
 
 
