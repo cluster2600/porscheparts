@@ -287,9 +287,18 @@ dfx 4 15g mechanics /bs/c4s2-l12 /work/c4s2-l12-blr-4p --solver blr     # fixed 
   c2-l12-blr-8p c2-l4-blr-12p c1.5-l12-blr-16p
 # The fixed-solid levels c4s2-l4 (12 processes) and c4s3-l12 (20) ran side by side on a second rented machine of
 # the same kind (2026-12-02, rented/run_remote.sh, "run c4s3-l12 20" and "run c4s2-l4 12"); RENTED_DX_2 names the
-# copy of its /root/dx. c4s3-l12 failed at release there; its rerun is replayed from a third copy once it lands.
+# copy of its /root/dx. c4s3-l12 failed at release there. The rule asks for an unchanged rerun: it ran on the same
+# machine (chain2, 2026-12-02/03) and failed at release again; RENTED_DX_3 names the copy of that /root/dx. Beside it
+# ran the script that makes a failed compressed factorisation again without compression (commit 610c4f62);
+# RENTED_FX_3 names the copy of its /root/fx. --failed reports a failure (log, receipts, no run folder); the other
+# run goes to beside-the-rule/, which record reports next to its row and never reads as a level.
 "$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX_2:?copy of /root/dx from the second rented machine}" "$DX" "$DFX_IMAGE" \
   --witness=witness-vast-20261202 c4s2-l4-blr-12p
+"$PY" -I "$HERE/rented/where_from_receipts.py" "$RENTED_DX_2" "$DX" "$DFX_IMAGE" --witness=witness-vast-20261202 --failed c4s3-l12-blr-20p
+"$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_DX_3:?copy of /root/dx of the rerun chain}" "$DX" "$DFX_IMAGE" \
+  --witness=witness-vast-20261202b --failed c4s3-l12-blr-20p
+"$PY" -I "$HERE/rented/where_from_receipts.py" "${RENTED_FX_3:?copy of /root/fx of the rerun chain}" "$DX/beside-the-rule" "$DFX_IMAGE" \
+  --witness=witness-vast-20261202-fallback c4s3-l12-blr-20p
 for run in c4-l8-mumps-8p c4-l8-gamg-8p c4-l8-blr-4p; do
   "$PY" -I "$HERE/build_sim_dolfinx.py" compare "$BS/c4-l8" "$DX/$run" "$PARAMS/build-sim-dolfinx-acceptance.json" "$DX/compare-${run%-*}.json"
 done

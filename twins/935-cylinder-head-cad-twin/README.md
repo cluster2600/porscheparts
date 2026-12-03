@@ -1501,19 +1501,21 @@ level's build coordinates start at its own footprint corner.
 **On one fixed solid the worst corner stays put, and its value still rises** ([rule written before the runs](params/build-sim-fixed-solid-rule.json), verdicts in the [record](params/build-sim-dolfinx.json), #706).
 Each 4 mm cell of the 4 mm cut, part, supports and plate alike, is split into
 2 x 2 x 2 (and 3 x 3 x 3) cells, so the solid is the same at every size: part volume
-1,109,504 mm³ on 4 and 2 mm cells. Only the discretisation changes. The rule, its 5%
-and its 12 mm were committed before these levels were prepared.
+1,109,504 mm³ on 4, 2 and 1.33 mm cells. Only the discretisation changes. The rule,
+its 5% and its 12 mm were committed before these levels were prepared.
 
 | Lumps | Cell sizes | Largest distortion | Change | Worst points of the two finest | Verdict |
 |---|---|---|---|---|---|
-| 12 mm | 4, 2 mm (1.33 mm running) | 1.71, 1.84 mm | +7.2% | 0.0 mm apart | waits for c4s3-l12 |
+| 12 mm | 4, 2 mm (1.33 mm failed twice) | 1.71, 1.84 mm | +7.2% | 0.0 mm apart | not settled |
 | 4 mm | 4, 2 mm | 1.62, 2.27 mm | +40% | 0.0 mm apart | not settled |
 
 - **With 12 mm lumps the fixed solid rises as the cut did:** +7.2% from 4 to 2 mm
   cells, against +7.9% when each size cut its own solid (1.71 to 1.85 mm). The
   worst point is the same, 60 mm above the plate at the corner of lowest x and
-  y. A change of the cut does not explain the rise in this row. The 1.33 mm level
-  (c4s3-l12) decides the row.
+  y. A change of the cut does not explain the rise in this row. That change alone
+  decides it: "settled" needs both of the last two changes within 5%, so no value at
+  1.33 mm could have settled the row. This section said before that the 1.33 mm
+  level would decide it; under the rule's own words it could not.
 - **With 4 mm lumps the worst corner no longer jumps, but its value rises by 40%.**
   When each size cut its own solid, the worst point moved 114 mm across the part
   (1.62 to 2.87 mm). On the fixed solid it stays on the 4 mm cut's corner, 44 mm
@@ -1522,13 +1524,30 @@ and its 12 mm were committed before these levels were prepared.
   the rule.
 - **The median and 95th percentile move less:** 0.33 to 0.33 mm and 0.87 to 0.84 mm
   with 12 mm lumps; 0.24 to 0.25 mm and 0.75 to 0.81 mm with 4 mm lumps.
-- **c4s3-l12 failed once, at the last step.** On a rented Xeon E5-2699 v4 (2026-12-02)
-  it ran the build and the cooling to room temperature in 5.0 h, then the release
-  factorisation failed (PETSc reason -11, no MUMPS code in the log). The rule asks
-  for an unchanged rerun; it runs on the same machine beside a second run whose
-  script, declared before it ran (commit 610c4f62), makes a failed compressed
-  factorisation again without compression and records MUMPS's own diagnosis. The
-  second run is reported beside the rule, not in its place.
+- **c4s3-l12 failed twice, unchanged, at the last step.** On a rented Xeon E5-2699 v4
+  (2026-12-02) the launch script built the part and cooled it to room temperature in
+  5.0 h, then the release factorisation failed (PETSc reason -11, no MUMPS code in
+  the log). The rule asks for an unchanged rerun: on the same machine, with the same
+  script and image, it failed the same way at the same step after 5.3 h. The record
+  lists both runs, where they ran and how they stopped (`failed_runs`); neither
+  gives a value.
+- **Beside the rule, a run that survives that failure gives 1.87 mm at the same
+  corner.** A third run, beside the rerun, used the script of commit 610c4f62,
+  declared before it ran: a compressed factorisation that fails is made again
+  without compression, and MUMPS's own code is kept. At release MUMPS answered -40,
+  "a negative or null pivot was encountered during the processing of the root by
+  ScaLAPACK" in a matrix declared positive definite (MUMPS 5.9.2 users' guide,
+  section 8; the image ships 5.8.2). The same factorisation without compression
+  passed (code 0), and the run finished in 5.7 h: largest 1.87 mm, +1.5% over the
+  2 mm level, 0.0 mm from its worst point; median 0.33 mm, p95 0.82 mm. The record
+  keeps it apart (`beside_the_rule`) and the verdict does not read it. It is one
+  pair, from other settings: it shows the change shrinking from 2 to 1.33 mm, and
+  it cannot settle a row that the 4 to 2 mm change already decided.
+- **c4s2-l4 was stopped once too, which this section did not say before.** On this
+  host on 2026-11-25 a SIGTERM ended it after cooling step 9, at 2,378 s (the cause
+  was not recorded). It ran again on the rented machine with the same image and the
+  same solve (its script then differed only in the record step), on 12 processes
+  instead of 4: that run is the one in the table.
 - **This is a property of the voxel model of the 4 mm cut,** not of the print body's
   own corners, the 0.05 mm real layer, the print or the specimen, and it is not a
   compensation field.
@@ -3156,7 +3175,7 @@ plan say otherwise.
 | Print-body orientations | print-body occupancy | [print-body-supports.json](params/print-body-supports.json) | the AM screen's analytic witnesses | done as a screen: flange y− down and side x+ down kept for the build study; no support designed |
 | Print-body layer screen | 0.5 mm and 1.0 mm surfaces of the print body, EP-M300 card | [print-body-layer-screen.json](params/print-body-layer-screen.json); private per-layer tables and charts | hashes of master and surface; the tool's gates; the bounded-memory driver gives the same four files as the plain run on the 1.0 mm surface | done on both surfaces: build along Y, 4,482 layers, fits the envelope, no trapped powder at 1.0 mm; 563 islands on the fine surface, 216 on the smoother one; thin walls measured on the grid ([wall check](params/print-body-wall-check.json)) |
 | Build simulation witness | a block, two lumped layers from a deposition file | [am-build-witness.json](params/am-build-witness.json) | active volume and mean temperature against a closed form, on the solver's mesh and on an imported one | passed on both; the head's build runs in CalculiX instead (next row) |
-| Build screen | print-body occupancy, [declared case](params/build-sim-case.json) | [build-sim.json](params/build-sim.json), [build-sim-dolfinx.json](params/build-sim-dolfinx.json); private decks, fields and two [pictures](media/build-sim-result.png) | three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) written before those runs | done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of the rule; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false |
+| Build screen | print-body occupancy, [declared case](params/build-sim-case.json) | [build-sim.json](params/build-sim.json), [build-sim-dolfinx.json](params/build-sim-dolfinx.json); private decks, fields and two [pictures](media/build-sim-result.png) | three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells and two on the 4 mm cut split into 2 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) and a [fixed-solid rule](params/build-sim-fixed-solid-rule.json) written before those runs | done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of either rule, and on one fixed solid it stays put while its value rises; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false |
 | Support layout | print-body occupancy, [declared rules](params/support-design-case.json) | [support-design.json](params/support-design.json); private envelope and a [picture](media/support-layout.png) | four shapes with hand-computed answers ([witnesses](params/support-design-witness.json)); the totals before exemption equal the orientation screen's | done as a layout by rule: 470,700 mm³ of envelope, 15% of the part melted in walls, 48% standing on the part, 26% of the supported surface without straight lateral access; no build processor, removal not judged |
 | Melt-pool check | the build screen's declared laser and material values | [melt-pool-check.json](params/melt-pool-check.json); private fields; [chart](media/melt-pool-width.png) and [animation](media/melt-pool.gif) | Rosenthal's point source within 0.2%; three meshes; energy balance | done as a check: 290 µm at the declared absorptivity (240 µm with latent heat) against 215 to 230 µm published nearest to this setting; conduction only, nothing calibrated |
 | Stress, fatigue screen, alloy pick (#703 to #705) | [load case](params/mechanical-load-case.json), [properties](params/head-alloy-properties.json), the heat-path field, H21 to H26 | [head-stress-screen.json](params/head-stress-screen.json), [picture](media/head-stress.png); private meshes and unit cases | [rules](params/head-stress-convergence-rule.json) committed before any stress, pinned by hash; the solver witness on 1 and 4 processes; GAMG against MUMPS on the witness and on the head's T6 mesh (3.4e-8); three levels on the same zones | done as a screen: the cold assembly converged (111 to 112 MPa); no hot reading converged, every hot location lies on the edge of a support that pulls on the head when hot; the [compromise rule](params/alloy-compromise-rule.json) picks stress-relieved AlSi10Mg, which does not survive (hot margin at most 0.29); no life, no process card; [section](#stress-fatigue-and-the-alloy-pick-under-declared-loads-2026-12-02-load-case-properties-convergence-rule-compromise-rule-record-picture) |

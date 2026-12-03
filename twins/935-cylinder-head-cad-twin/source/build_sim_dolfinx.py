@@ -725,16 +725,27 @@ def judge_rows(rule, values) -> dict:
     """Apply the cell-size rule written before the runs to each of its rows.
 
     values maps a level to its largest distortion after release and the twin point where it sits. "Within the
-    threshold" is read as the size of the change, either sign. A row with a level missing gets no verdict."""
+    threshold" is read as the size of the change, either sign. A row with a level missing is settled by nothing,
+    since "settled" needs every change; it is not settled when one of its last two changes that joins two levels
+    present already exceeds the threshold, which the missing level cannot undo; otherwise it gets no verdict."""
     threshold = float(rule["rule"]["threshold"])
     assert f"within {WORST_POINTS_APART_MM:g} mm" in rule["rule"]["settled"]
     assert f"more than {WORST_POINTS_APART_MM:g} mm apart" in rule["rule"]["not_settled"]
+    assert "any of the last two changes exceeds the threshold" in rule["rule"]["not_settled"]
     rows = {}
     for row, entries in rule["rows"].items():
         names = [e.split()[0] for e in entries]
         missing = [n for n in names if n not in values]
         if missing:
-            rows[row] = {"levels": names, "missing": missing, "verdict": None}
+            known = [(a, b, values[b]["largest"] / values[a]["largest"] - 1.0)
+                     for a, b in list(zip(names, names[1:]))[-2:] if a in values and b in values]
+            over = [a for a, b, c in known if abs(c) > threshold]
+            rows[row] = {"levels": [{"level": n, **values[n]} if n in values else {"level": n, "missing": True} for n in names],
+                         "missing": missing,
+                         "changes_of_the_largest": [{"from": a, "to": b, "fine_over_coarse": round(c, 4)} for a, b, c in known],
+                         "verdict": "not_settled" if over else None,
+                         "decided_by": ("one of the last two changes, between two levels present, exceeds the threshold; "
+                                        "no value of the missing level can make both within it") if over else None}
             continue
         largest = [values[n]["largest"] for n in names]
         changes = [f / c - 1.0 for c, f in zip(largest, largest[1:])]
@@ -794,7 +805,31 @@ def record(private_dir, ccx_record_file, acceptance_file, out, build_dir) -> Non
         assert model["nodes"] == m["nodes"] and sum(model["hexahedra"].values()) == m["cells"]
         levels[m["level"]] = {"cell_mm": model["cell_mm"], "lump_height_mm": model["lump_height_mm"],
                               **{k: v for k, v in m.items() if k not in ("schema", "date", "level")}, **where_it_ran(run.parent)}
+    # Runs that failed (where_from_receipts.py --failed): no result, only where they ran and how they stopped.
+    failures = []
+    for f in sorted(d.glob("failed/*/*.failure.json")):
+        w = json.loads(f.read_text())
+        there = json.loads((d / w["witness"]).read_text())
+        assert w["image"] == IMAGE and there["passed"] and w["exit_code"] != 0, f
+        failures.append({**w, "witness_on_that_machine_passed": there["passed"]})
+    failures.sort(key=lambda w: w["started_utc"])
+    # Runs made with other settings than the rule's: reported beside their row, never read by its verdict.
+    beside = {}
+    for run in sorted(d.glob("beside-the-rule/*/mechanics.json")):
+        m = json.loads(run.read_text())
+        assert m["linear_solver"] == "blr", run
+        beside.setdefault(m["level"], []).append({"run": run.parent.name, **{k: v for k, v in m.items() if k not in ("schema", "date", "level")},
+                                                  **where_it_ran(run.parent)})
     params = Path(ccx_record_file).parent                          # the upstream audits of the geometry sit beside it
+    def value_of(name, solver, release):
+        model = ccx["levels"][name]["model"]
+        origin = np.load(Path(build_dir) / name / "mesh.npz")["to_twin"]
+        return {"cell_mm": model["cell_mm"], "solver": solver, **{q: release[q] for q in ("median", "p95", "largest")},
+                "largest_at_build_coordinates_mm": release["largest_at_build_coordinates_mm"],
+                "build_origin_at_twin_coordinates_mm": [round(float(v), 3) for v in origin],
+                "largest_at_twin_coordinates_mm": twin_point(origin, release["largest_at_build_coordinates_mm"]),
+                "part_volume_mm3": model["part_volume_mm3"], "support_cells": model["hexahedra"]["support"],
+                "support_envelope_mm3": model["support_envelope_mm3"]}
     def rows_of(rule_name: str) -> dict:
         rule_file = params / rule_name
         rule = json.loads(rule_file.read_text())
@@ -806,22 +841,35 @@ def record(private_dir, ccx_record_file, acceptance_file, out, build_dir) -> Non
             elif ccx["levels"].get(name, {}).get("mechanics"):
                 release = ccx["levels"][name]["mechanics"]["mechanics"]["release"][key]
             else:
-                continue                                           # not run yet: its row gets no verdict
+                continue                                           # not run, or failed: see judge_rows
             assert solver == ("DOLFINx" if name in levels else "CalculiX"), entry
-            model = ccx["levels"][name]["model"]
-            origin = np.load(Path(build_dir) / name / "mesh.npz")["to_twin"]
-            values[name] = {"cell_mm": model["cell_mm"], "solver": solver, **{q: release[q] for q in ("median", "p95", "largest")},
-                            "largest_at_build_coordinates_mm": release["largest_at_build_coordinates_mm"],
-                            "build_origin_at_twin_coordinates_mm": [round(float(v), 3) for v in origin],
-                            "largest_at_twin_coordinates_mm": twin_point(origin, release["largest_at_build_coordinates_mm"]),
-                            "part_volume_mm3": model["part_volume_mm3"], "support_cells": model["hexahedra"]["support"],
-                            "support_envelope_mm3": model["support_envelope_mm3"]}
+            values[name] = value_of(name, solver, release)
+        rows = judge_rows(rule, values)
+        for row, entries in rule["rows"].items():
+            names = [e.split()[0] for e in entries]
+            failed = [w for w in failures if w["level"] in names]
+            if failed:
+                rows[row]["failed_runs"] = failed
+            others = []
+            for i, name in enumerate(names):
+                for run in beside.get(name, []):
+                    v = value_of(name, "DOLFINx", run["release"][key])
+                    before = values.get(names[i - 1]) if i else None
+                    others.append({"level": name, "run": run["run"], "used_by_the_verdict": False, **v,
+                                   **({"over_the_level_before": {"from": names[i - 1], "fine_over_coarse": round(v["largest"] / before["largest"] - 1.0, 4),
+                                                                 "worst_points_apart_mm": round(float(np.linalg.norm(np.subtract(
+                                                                     v["largest_at_twin_coordinates_mm"], before["largest_at_twin_coordinates_mm"]))), 1)}}
+                                      if before else {}),
+                                   **{k: run[k] for k in ("processes", "temperature_increments_per_step", "wall_seconds", "counts",
+                                                          "factorisation_failures", "script_sha256_at_launch", "ran_on") if k in run}})
+            if others:
+                rows[row]["beside_the_rule"] = others
         return {
             "rule_file": f"params/{rule_name}", "rule_sha256": hashlib.sha256(rule_file.read_bytes()).hexdigest(),
             "threshold": rule["rule"]["threshold"], "worst_points_apart_mm": WORST_POINTS_APART_MM,
             "reading": ("a change is within the threshold when its size is, either sign; the distance between worst points is taken "
                         "in twin coordinates, because each level's build coordinates start at its own footprint corner"),
-            "rows": judge_rows(rule, values)}
+            "rows": rows}
     convergence, fixed_solid = rows_of(CONVERGENCE_RULE), rows_of(FIXED_SOLID_RULE)
     body = json.loads((params / "print-body.json").read_text())
     score = json.loads((params / INPUT_SCORECARD).read_text())

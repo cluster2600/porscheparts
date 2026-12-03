@@ -1,6 +1,6 @@
 {
  "schema": "935-cad-twin-build-sim-dolfinx-record/1",
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "scope": "The mechanics of the build screen solved a second time, by a second program: the cells, the lumps, the temperatures at the end of each lump and the declared material are those of build_sim.py (params/build-sim-case.json, params/build-sim.json). Nothing here is a new hypothesis; only the solver changes, and with it the size of model this host can run.",
  "input_audit": {
   "geometry": "the print-body occupancy (params/print-body.json) cut into cells by build_sim.py prepare, flange y+ on the plate",
@@ -2707,14 +2707,187 @@
   "rows": {
    "lumps_12_mm_on_the_4_mm_cut": {
     "levels": [
-     "c4-l12",
-     "c4s2-l12",
-     "c4s3-l12"
+     {
+      "level": "c4-l12",
+      "cell_mm": 4.0,
+      "solver": "CalculiX",
+      "median": 0.3312,
+      "p95": 0.8659,
+      "largest": 1.7143,
+      "largest_at_build_coordinates_mm": [
+       8.0,
+       8.0,
+       60.0
+      ],
+      "build_origin_at_twin_coordinates_mm": [
+       -71.125,
+       119.125,
+       -9.125
+      ],
+      "largest_at_twin_coordinates_mm": [
+       -63.125,
+       59.125,
+       -1.125
+      ],
+      "part_volume_mm3": 1109504.0,
+      "support_cells": 3550,
+      "support_envelope_mm3": 227200.0
+     },
+     {
+      "level": "c4s2-l12",
+      "cell_mm": 2.0,
+      "solver": "DOLFINx",
+      "median": 0.3287,
+      "p95": 0.8394,
+      "largest": 1.8381,
+      "largest_at_build_coordinates_mm": [
+       8.0,
+       8.0,
+       60.0
+      ],
+      "build_origin_at_twin_coordinates_mm": [
+       -71.125,
+       119.125,
+       -9.125
+      ],
+      "largest_at_twin_coordinates_mm": [
+       -63.125,
+       59.125,
+       -1.125
+      ],
+      "part_volume_mm3": 1109504.0,
+      "support_cells": 28400,
+      "support_envelope_mm3": 227200.0
+     },
+     {
+      "level": "c4s3-l12",
+      "missing": true
+     }
     ],
     "missing": [
      "c4s3-l12"
     ],
-    "verdict": null
+    "changes_of_the_largest": [
+     {
+      "from": "c4-l12",
+      "to": "c4s2-l12",
+      "fine_over_coarse": 0.0722
+     }
+    ],
+    "verdict": "not_settled",
+    "decided_by": "one of the last two changes, between two levels present, exceeds the threshold; no value of the missing level can make both within it",
+    "failed_runs": [
+     {
+      "run": "c4s3-l12-blr-20p",
+      "level": "c4s3-l12",
+      "linear_solver": "blr",
+      "exit_code": 1,
+      "script_sha256_at_launch": "d8a5aab996b72cdeaa82d25291a3abc074d11c0a79a5cffd62fd530cf4e18d23",
+      "machine": "a rented container instance (Vast.ai), the image pulled by digest",
+      "cpu": "Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz",
+      "cpus_allowed": 42.24,
+      "memory_allowed_GiB": 341.9,
+      "image": "dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece",
+      "tool_reported": "0.11.0.post0",
+      "processes": 20,
+      "started_utc": "2026-12-02T16:45:23Z",
+      "largest_resident_GiB_sampled_each_minute": 75.6,
+      "witness": "witness-vast-20261202/witness.json",
+      "last_progress_line": "[ 17994.9 s] room temperature 2/2: residual 1.465e+05 -> 8.393e-09 in 5 iterations",
+      "error": "AssertionError: linear solver: reason -11 (release)",
+      "witness_on_that_machine_passed": true
+     },
+     {
+      "run": "c4s3-l12-blr-20p",
+      "level": "c4s3-l12",
+      "linear_solver": "blr",
+      "exit_code": 1,
+      "script_sha256_at_launch": "d8a5aab996b72cdeaa82d25291a3abc074d11c0a79a5cffd62fd530cf4e18d23",
+      "machine": "a rented container instance (Vast.ai), the image pulled by digest",
+      "cpu": "Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz",
+      "cpus_allowed": 42.24,
+      "memory_allowed_GiB": 341.9,
+      "image": "dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece",
+      "tool_reported": "0.11.0.post0",
+      "processes": 20,
+      "started_utc": "2026-12-02T22:42:43Z",
+      "largest_resident_GiB_sampled_each_minute": 72.7,
+      "witness": "witness-vast-20261202b/witness.json",
+      "last_progress_line": "[ 19118.3 s] room temperature 2/2: residual 1.465e+05 -> 8.401e-09 in 5 iterations",
+      "error": "AssertionError: linear solver: reason -11 (release)",
+      "witness_on_that_machine_passed": true
+     }
+    ],
+    "beside_the_rule": [
+     {
+      "level": "c4s3-l12",
+      "run": "c4s3-l12-blr-20p",
+      "used_by_the_verdict": false,
+      "cell_mm": 1.3333333333333333,
+      "solver": "DOLFINx",
+      "median": 0.3258,
+      "p95": 0.8232,
+      "largest": 1.866,
+      "largest_at_build_coordinates_mm": [
+       8.0,
+       8.0,
+       60.0
+      ],
+      "build_origin_at_twin_coordinates_mm": [
+       -71.125,
+       119.125,
+       -9.125
+      ],
+      "largest_at_twin_coordinates_mm": [
+       -63.125,
+       59.125,
+       -1.125
+      ],
+      "part_volume_mm3": 1109503.9999999998,
+      "support_cells": 95850,
+      "support_envelope_mm3": 227199.99999999994,
+      "over_the_level_before": {
+       "from": "c4s2-l12",
+       "fine_over_coarse": 0.0152,
+       "worst_points_apart_mm": 0.0
+      },
+      "processes": 20,
+      "temperature_increments_per_step": 2,
+      "wall_seconds": 20675.7,
+      "counts": {
+       "newton_iterations": 319,
+       "linear_iterations": 8084,
+       "increments": 41,
+       "line_searches": 57,
+       "factorisations": 145,
+       "uncompressed_factorisations": 1
+      },
+      "factorisation_failures": [
+       {
+        "label": "release",
+        "ksp_reason": -11,
+        "mumps_infog_1": -40,
+        "mumps_infog_2": 11762,
+        "ksp_reason_uncompressed": 2,
+        "mumps_infog_1_uncompressed": 0
+       }
+      ],
+      "script_sha256_at_launch": "5ff0587a6ebb5b9e801cade87dd9ddc908d787dbcbe39088a3e783854f270f45",
+      "ran_on": {
+       "machine": "a rented container instance (Vast.ai), the image pulled by digest",
+       "cpu": "Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz",
+       "cpus_allowed": 42.24,
+       "memory_allowed_GiB": 341.9,
+       "image": "dolfinx/dolfinx@sha256:58b27e84a2f26b98ce2d9ccc537b0ee6a59e2fcfdf386626d5ed9ddf43425ece",
+       "tool_reported": "0.11.0.post0",
+       "processes": 20,
+       "started_utc": "2026-12-02T22:42:43Z",
+       "largest_resident_GiB_sampled_each_minute": 94.4,
+       "witness": "witness-vast-20261202-fallback/witness.json",
+       "witness_on_that_machine_passed": true
+      }
+     }
+    ]
    },
    "lumps_4_mm_on_the_4_mm_cut": {
     "levels": [

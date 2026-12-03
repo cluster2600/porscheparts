@@ -1584,6 +1584,16 @@ class BuildSimDolfinxTests(unittest.TestCase):
         shifted = judge({"a": value(2.0), "b": value(2.0), "c": value(2.0, (12.0, 0.0, 50.0), (-1.0, 100.0, 0.0))})
         self.assertEqual(shifted["three"]["worst_points_of_the_two_finest_apart_mm"], 11.0)
         self.assertEqual(shifted["three"]["verdict"], "settled")
+        # a level missing settles nothing; a change already over the threshold among the last two decides the row
+        gap = judge({"a": value(2.0), "b": value(2.15)})                       # +7.5 %, then c never ran
+        self.assertEqual(gap["three"]["verdict"], "not_settled")
+        self.assertEqual(gap["three"]["missing"], ["c"])
+        self.assertEqual([c["fine_over_coarse"] for c in gap["three"]["changes_of_the_largest"]], [0.075])
+        self.assertIsNone(judge({"a": value(2.0), "b": value(2.02)})["three"]["verdict"])
+        self.assertIsNone(judge({"a": value(2.0), "c": value(2.5)})["three"]["verdict"])   # no change joins two levels present
+        # a change before the last two does not decide a row whose finest level is missing
+        four = {"rule": rule["rule"], "rows": {"four": ["a (X)", "b (X)", "c (X)", "d (X)"]}}
+        self.assertIsNone(self.dx.judge_rows(four, {"a": value(2.0), "b": value(2.5), "c": value(2.5)})["four"]["verdict"])
 
     def test_the_committed_rows_follow_from_their_numbers_and_the_rule_written_before_them(self):
         import hashlib
@@ -1628,6 +1638,55 @@ class BuildSimDolfinxTests(unittest.TestCase):
                 self.assertEqual(lv["ran_on"]["image"], self.dx.IMAGE, name)
                 self.assertTrue(lv["ran_on"]["witness_on_that_machine_passed"], name)
                 self.assertEqual(lv["ran_on"]["processes"], lv["processes"], name)
+
+    def test_the_fixed_solid_rows_follow_from_the_rule_and_keep_the_runs_outside_it_apart(self):
+        import hashlib
+
+        rule_file = self.params / "build-sim-fixed-solid-rule.json"
+        rule = json.loads(rule_file.read_text())
+        rec = json.loads((self.params / "build-sim-dolfinx.json").read_text())
+        rows = rec["fixed_solid_rows"]
+        self.assertEqual(rows["rule_sha256"], hashlib.sha256(rule_file.read_bytes()).hexdigest())
+        self.assertEqual(set(rows["rows"]), set(rule["rows"]))
+        threshold = rule["rule"]["threshold"]
+        readme = " ".join((TWIN / "README.md").read_text().split())
+        for name, row in rows["rows"].items():
+            names = [e.split()[0] for e in rule["rows"][name]]
+            self.assertEqual([lv["level"] for lv in row["levels"]], names, name)        # no level dropped or added
+            present = {lv["level"]: lv for lv in row["levels"] if not lv.get("missing")}
+            changes = [present[b]["largest"] / present[a]["largest"] - 1.0
+                       for a, b in list(zip(names, names[1:]))[-2:] if a in present and b in present]
+            if len(present) < len(names):
+                # a level is missing: only a change already over the threshold decides, and only as "not settled"
+                expected = "not_settled" if any(abs(c) > threshold for c in changes) else None
+                for level in row["missing"]:
+                    failed = [w for w in row.get("failed_runs", []) if w["level"] == level]
+                    self.assertGreaterEqual(len(failed), 2, level)                    # it failed, and its unchanged rerun too
+                    self.assertEqual(len({w["script_sha256_at_launch"] for w in failed}), 1, level)
+            else:
+                p, q = (self.np.array(present[n]["largest_at_twin_coordinates_mm"]) for n in names[-2:])
+                moving = any(abs(c) > threshold for c in changes) or float(self.np.linalg.norm(p - q)) > 12.0
+                expected = "not_settled" if moving else ("settled" if len(names) >= 3 else "undecided")
+            self.assertEqual(row["verdict"], expected, name)
+            for run in row.get("failed_runs", []):
+                self.assertNotEqual(run["exit_code"], 0)
+                self.assertEqual(run["image"], self.dx.IMAGE)
+                self.assertTrue(run["witness_on_that_machine_passed"])
+                self.assertNotIn(run["level"], rec["levels"])
+            for other in row.get("beside_the_rule", []):
+                # another script's run is reported next to the row; the verdict never reads it
+                self.assertFalse(other["used_by_the_verdict"])
+                self.assertNotIn(other["level"], rec["levels"])
+                scripts = {w["script_sha256_at_launch"] for w in row.get("failed_runs", []) if w["level"] == other["level"]}
+                self.assertNotIn(other["script_sha256_at_launch"], scripts)
+                self.assertIn(f"{other['largest']:.2f} mm", readme)
+        # the README prints each row's verdict as the record holds it
+        label = {"lumps_12_mm_on_the_4_mm_cut": "| 12 mm |", "lumps_4_mm_on_the_4_mm_cut": "| 4 mm |"}
+        text = (TWIN / "README.md").read_text()
+        section = text[text.index("**On one fixed solid"):]
+        for name, row in rows["rows"].items():
+            line = next(l for l in section.splitlines() if l.startswith(label[name]))
+            self.assertTrue(line.rstrip(" |").endswith((row["verdict"] or "no verdict").replace("_", " ")), line)
 
     def test_the_script_needs_no_dolfinx_to_compare_or_to_write_the_record(self):
         source = (SOURCE / "build_sim_dolfinx.py").read_text()

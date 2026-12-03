@@ -19,7 +19,7 @@
  },
  "readme": {
   "file": "twins/935-cylinder-head-cad-twin/README.md",
-  "sha256": "dcbba503b9a6d7d08b83a5d0d909a932f351fa124be87b99e04539f8401c6cad",
+  "sha256": "05f265ff40be6b007aafe0424447d0450b6651c331cce2ff09e7309ed964e72e",
   "status_line": "**Study twin. Not measured, not functional, not released.** It reconstructs the Wolfe Classics 935 Xtreme head scan (SHA-256 `4623d5d3…c766486`, 1 OBJ unit = 1 mm by owner instruction, no physical calibration). Unobserved geometry is closed by declared hypotheses listed in [hypotheses.json](hypotheses.json); none is a measurement.",
   "prohibition": {
    "section": "Limits",
@@ -4694,8 +4694,8 @@
      },
      {
       "phase": "Build screen",
-      "check": "three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) written before those runs",
-      "state": "done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of the rule; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false"
+      "check": "three closed-form [witnesses](params/build-sim-witness.json); energy balance within 0.4%; 10 levels for temperature and 2 laser cases, 11 mechanical runs in CalculiX; a second solver, DOLFINx, within [limits set before its first run](params/build-sim-dolfinx-acceptance.json) on the 4 mm cells, then four levels on 2 and 1.5 mm cells and two on the 4 mm cut split into 2 mm cells; a [cell-size rule](params/build-sim-convergence-rule.json) and a [fixed-solid rule](params/build-sim-fixed-solid-rule.json) written before those runs",
+      "state": "done as a screen: 43.4 h, largest rise 60 to 64 K above the plate (98 and 138 K with two and four lasers); distortion after release 0.23 to 0.33 mm median, 1.62 to 2.87 mm largest on 1.5 to 4 mm cells: the median agrees between the cell sizes, the worst corner does not settle in any row of either rule, and on one fixed solid it stays put while its value rises; on the laid-out supports 40 K and 1.71 mm; stress at the declared yield curve; every gate false"
      },
      {
       "phase": "Support layout",
@@ -4752,7 +4752,7 @@
     },
     {
      "file": "twins/935-cylinder-head-cad-twin/params/build-sim-dolfinx.json",
-     "sha256": "412f027cb832b4f44d6d66158059b60c34dbd054ca4efb518cc4908a846b578a"
+     "sha256": "00103e4ccba94bc97e12f94bfa7509044bd8c4eba03523ce84b58b6f432f0889"
     },
     {
      "file": "twins/935-cylinder-head-cad-twin/params/build-sim-witness.json",
@@ -4900,7 +4900,7 @@
     },
     {
      "source": "twins/935-cylinder-head-cad-twin/params/build-sim-dolfinx.json#fixed_solid_rows.rows.lumps_12_mm_on_the_4_mm_cut.verdict",
-     "value": null
+     "value": "not_settled"
     },
     {
      "source": "twins/935-cylinder-head-cad-twin/params/build-sim-dolfinx.json#fixed_solid_rows.rows.lumps_4_mm_on_the_4_mm_cut.verdict",
@@ -4965,16 +4965,6 @@
    "hypotheses": [],
    "hypothesis_names_not_in_register": [],
    "open_blockers": [
-    {
-     "source": "twins/935-cylinder-head-cad-twin/params/build-sim-dolfinx.json#fixed_solid_rows.rows.lumps_12_mm_on_the_4_mm_cut",
-     "named": "c4s3-l12 rerun pending",
-     "record_value": {
-      "verdict": null,
-      "missing": [
-       "c4s3-l12"
-      ]
-     }
-    },
     {
      "source": "twins/935-cylinder-head-cad-twin/params/build-sim.json#gates.process_parameters_published_by_the_machine_maker",
      "named": "process_parameters_published_by_the_machine_maker",
