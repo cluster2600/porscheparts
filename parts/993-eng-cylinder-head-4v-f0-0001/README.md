@@ -37,6 +37,12 @@ The original part is documented — pictures, catalogue entries or published dat
 > [!CAUTION]
 > **Prohibited pending engineering** — risk, or insufficient data. Never published as a released part.
 
+## Blocked on
+
+Access to an exact 993 Turbo M64/60 head for measurement is unconfirmed. The 993 workshop manual covers the Carrera M64/05-08 and the RS M64/20 and gives no M64/60 cylinder-head data (catalog/manual/page-checked/993-workshop-manual-group15-cylinder-head.json). The 935 billet-head scan is a proxy, not metrology of the target part, and the 956/962 Group C sources are architecture references only: none of their values is an M64/60 dimension. Missing: M64/60 interfaces measured on an identified specimen by an outside contributor and admitted under ADR 0019 through the capture protocol (docs/CAPTURE_PROTOCOL.md): cylinder register diameter and depth, stud axes, sealing faces, cam-carrier axes, seat, guide and spark-plug bores, intake and exhaust flanges, oil feed and return passages, and thermal interfaces. Until then the existing proxy geometry stays research only.
+
+This part stays a concept at least until this input exists. Source: stage `01_source_and_geometry_authority` (`blocked_missing_input`) of the [AM validation policy](../../catalog/manufacturing/am-validation-policy.json); contributed measurements are admitted only under the conditions of [decision 0019](../../docs/decisions/0019-accept-contributed-measurements.md).
+
 ## What it is
 
 Direction decided on October 12, 2026: a new four-valve water-cooled cylinder head, inspired by the 956/962 C Group C engines. The bionic fins remain an earlier, retained study. The private geometry derived from the 935 proxy is intact; the first proposed passages do not constitute a qualified sealed water jacket.

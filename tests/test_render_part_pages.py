@@ -160,6 +160,34 @@ class PartPageTests(unittest.TestCase):
             self.assertNotIn("not recorded", ligne, fiche["part_id"])
             self.assertIn(limites[0].replace("|", "\\|")[:60], ligne)
 
+    def test_blocked_on_section_is_shown_exactly_for_parts_blocked_at_source(self):
+        # Issue #484: a part whose source stage waits on missing input says so in
+        # its README, with the policy's blocker copied verbatim, and no other does.
+        politique = json.loads((ROOT / "catalog/manufacturing/am-validation-policy.json")
+                               .read_text(encoding="utf-8"))
+        bloquees = {}
+        for part_id, override in politique["part_overrides"].items():
+            etape = override.get("stages", {}).get("01_source_and_geometry_authority", {})
+            if etape.get("status") == "blocked_missing_input":
+                bloquees[part_id] = etape["blocker"].strip()
+        self.assertTrue({"993-ENG-CHAIN-CASE-0001", "993-ENG-CYLINDER-HEAD-4V-F0-0001"} <= set(bloquees))
+        vus = set()
+        for chemin in FICHES:
+            fiche = json.loads(chemin.read_text(encoding="utf-8"))
+            dossier = ROOT / "parts" / fiche["part_id"].lower()
+            if not dossier.is_dir():
+                continue
+            texte = (dossier / "README.md").read_text(encoding="utf-8")
+            if fiche["part_id"] in bloquees:
+                vus.add(fiche["part_id"])
+                self.assertEqual(texte.count("## Blocked on"), 1, fiche["part_id"])
+                section = texte.split("## Blocked on", 1)[1]
+                self.assertLess(section.index(bloquees[fiche["part_id"]]), section.index("## What it is"))
+                self.assertIn("0019-accept-contributed-measurements.md", section.split("## What it is")[0])
+            else:
+                self.assertNotIn("## Blocked on", texte, fiche["part_id"])
+        self.assertEqual(vus, set(bloquees), "every part blocked at source needs a README that says so")
+
     def test_readme_links_to_pages_not_to_json(self):
         bloc = table.bloc()
         self.assertNotIn("](catalog/parts/", bloc)
