@@ -82,6 +82,26 @@ $VENV/bin/python $PART/source/flat_fan_993_f0.py study $PART/evidence/flat-fan-9
 $VENV/bin/python $PART/source/build_flat_fan_993.py work/flat-fan/private/cad993
 ```
 
+## Rejected trial: simplified hub and FE screen (2026-11-24)
+
+A trial replaced the fitted hub with a plain revolved drum, described as
+built from public data, and ran a centrifugal and modal FE screen on it. The
+audit of 2026-12-03 rejected both
+([`public-hub-fe-trial-20261124.json`](../../parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/public-hub-fe-trial-20261124.json)):
+
+- the trial build made 11 blades, because it counted the 11 radial design
+  sections as blades; the design has 9;
+- the drive dogs and front heads ended inside the hollow core or the solid
+  hub, so the solid had no drive interface but its bore, and the blade roots
+  hung about 8 mm below the shorter drum;
+- its dimensions were rounded values of the 935 scan fit, not public data;
+- the FE model held the hub and one blade, the described clamp matched no
+  node, and the peak it reported (59.2 MPa at 5,773 rpm, labelled drum rim)
+  sits at the unfilleted blade-root junction, where no value is a stress.
+
+None of its numbers is quoted for this rotor. The catalogue CAD is unchanged,
+and no structural, modal or fatigue screen of it exists yet.
+
 ## Open before this can go further
 
 1. A 993 installation: right-angle drive and ratio, plenum to both banks,

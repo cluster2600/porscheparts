@@ -116,6 +116,7 @@
    "docs/993/993_FLAT_FAN_ROTOR_F0.md",
    "parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/flat-fan-993-f0.json",
    "parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/cad-summary.json",
+   "parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/public-hub-fe-trial-20261124.json",
    "parts/993-eng-flat-fan-rotor-we43-f0-0001/source/flat_fan_993_f0.py",
    "twins/935-horizontal-fan-cad-twin/params/blade.json",
    "twins/935-horizontal-fan-cad-twin/params/scorecard-nominal.json",
@@ -130,7 +131,7 @@
    "The duty is the one the F1 study inferred from the 993 Turbo rotor rebuild (2.34 m3/s at 2,155 Pa); a flat-fan plenum may have a different resistance, and no 993 fan map is measured.",
    "Both rotors are judged by a one-dimensional blade-element model, not CFD or a rig. The 935 rotor enters through its fitted chord, stagger and camber-line angles; its blunt rounded ends are not modelled beyond a 1.5x loss-factor sensitivity (about 5 % more power).",
    "The comparison assumes a 2 mm tip gap and a bellmouth for both rotors, and a generic zero-exit-swirl stator; the stator is not designed yet.",
-   "Running at 5,770 rpm instead of about 9,100 rpm lowers centrifugal stress to about 40 %, but no structural, modal or fatigue screen has been run on this geometry, and the blade-root fillet is not modelled.",
+   "Running at 5,770 rpm instead of about 9,100 rpm lowers centrifugal stress to about 40 %, but no structural, modal or fatigue screen has been run on this geometry, and the blade-root fillet is not modelled. A 2026-11-24 trial of a simplified hub with an FE screen was rejected: it built 11 blades and no drive dogs, its FE model held one blade, and its peak sat at the unfilleted root (evidence/public-hub-fe-trial-20261124.json).",
    "The hub geometry is fitted from a private scan on an owner-declared scale; its shell interior is a design choice, and the 935 rotor's real wall thickness is not observed.",
    "The 935 rotor's rotation sense and flow direction are deduced from its blade shape (hypothesis H-FLOW-DIRECTION), not observed."
   ]

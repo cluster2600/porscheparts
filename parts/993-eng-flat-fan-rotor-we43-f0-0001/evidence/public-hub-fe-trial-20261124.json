@@ -1,0 +1,92 @@
+{
+ "schema": "993-eng-flat-fan-rotor-we43-f0-0001/rejected-trial/1",
+ "part_id": "993-ENG-FLAT-FAN-ROTOR-WE43-F0-0001",
+ "trial": "Replace the fitted 935 hub with a simplified revolved drum ('public-data hub'), then run a centrifugal and modal FE screen",
+ "trial_on": "2026-11-24",
+ "recorded_on": "2026-12-03",
+ "verdict": "rejected",
+ "verdict_basis": "The upstream audit, run on 2026-12-03 after the trial, finds that the trial geometry is not the designed rotor (11 blades instead of 9, no drive dogs, blade roots overhanging the drum), and that the FE model is a different geometry again (the hub with one blade). Its peak value sits at the unfilleted blade-root junction. No number from this trial describes the catalogue rotor, and none is a stress.",
+ "catalogue_geometry_unchanged": {
+  "master_file": "parts/993-eng-flat-fan-rotor-we43-f0-0001/source/build_flat_fan_993.py",
+  "private_stl_sha256": "e70cd97fb8a01c28a89f75af3a0d5ad73bb4536af190a1d53634da62a03dea7c",
+  "note": "The catalogue keeps the hub fitted to the 935 twin, with nine blades. The trial's build script, hub module and hypotheses were not committed."
+ },
+ "trial_files_not_in_git": [
+  {"path": "parts/993-eng-flat-fan-rotor-we43-f0-0001/source/build_flat_fan_993.py (uncommitted trial variant)", "sha256": "a00060982f507eab51a2039df11fe5b29f7c91b819ff87675d497515e7741eb1", "role": "trial build script"},
+  {"path": "parts/993-eng-flat-fan-rotor-we43-f0-0001/source/public_hub.py (uncommitted)", "sha256": "6f7a006b9025bb896544fa00325c4253686daa7756e30f809ba2ed06546d8dbb", "role": "simplified hub and drive features"},
+  {"path": "parts/993-eng-flat-fan-rotor-we43-f0-0001/source/hypotheses_public.json (uncommitted)", "sha256": "cfec673cd59e74c7668398a21b2b1454d1c64709000ac3c54b39466844648c76", "role": "H-PUB-* assumptions of the trial"},
+  {"path": "parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/fe-screen.json (uncommitted draft)", "sha256": "8654c33f0edb4b2d4b84262e72d86c86f6e319e65d9f7e9b04427a32e28f797d", "role": "hand-edited summary of the FE run, withdrawn"},
+  {"path": "work/flat-fan/public-cad993/flat-fan-993-f0.stl", "sha256": "14073998290a269fa70fce37d5f4c8ba30897d334b74abacb86df2c5d8fea38f", "role": "trial rotor; rebuilt bit-identically from the trial script on 2026-12-03"},
+  {"path": "work/flat-fan/fe-screen/fe_screen_f0.py", "sha256": "9c9067da1a9daed195b20bd7dfe76580343b3368a1eb598ab1a780a04657d890", "role": "FE driver (gmsh, CalculiX 2.21, one thread)"},
+  {"path": "work/flat-fan/fe-screen/hub.step", "sha256": "b3a79c5cabb9c53376a53237208b03c1497a02f6abc9944d92c46208c768fb5a", "role": "FE input: hub, 747,264.9 mm3"},
+  {"path": "work/flat-fan/fe-screen/blade.step", "sha256": "fa77aeadfd856ddaf0360d4587c952562a27180c724367483580a375b88ef499", "role": "FE input: one blade, 9,512.5 mm3"},
+  {"path": "work/flat-fan/fe-screen/work/rotor/mesh.inp", "sha256": "70b93287bf9d4304a9d41d6b15497c814b9c74d03ba8a880ccb80d299a3604c3", "role": "FE mesh: 43,140 nodes, 176,401 C3D4 elements"},
+  {"path": "work/flat-fan/fe-screen/work/rotor/result.json", "sha256": "cfdad8b474a2fa4b0eafc9bdfec93c6250be788a83da7ef9d6812cf68191e884", "role": "FE run result"},
+  {"path": "work/flat-fan/fe-screen/work/rotor/fe-screen.json", "sha256": "8c2108b713dbdcde1070436a63d2da6272bc2682bae747dfc59b43f2d734e74a", "role": "FE run report"},
+  {"path": "work/flat-fan/fe-screen/bench/benchmark.json", "sha256": "dfa9e47bf43c7c1af4dca894baabfd9638ff1ad57b9d06c386d9cdb36f0a03d5", "role": "spinning-disc benchmark"}
+ ],
+ "upstream_audit": [
+  {
+   "id": "GEOM-BLADE-COUNT",
+   "finding": "The trial build sets blade_count = len(sections), which counts the 11 radial design sections, so it makes 11 blades. The design and all of evidence/flat-fan-993-f0.json are for 9 blades (chosen_design.blade_count = 9).",
+   "measured": "Trial rotor volume 848,852.3 mm3 = hub 747,264.9 + 11 blades of 9,512.5 minus about 277 mm3 of each root buried in the drum."
+  },
+  {
+   "id": "GEOM-DRIVE-INTERFACE",
+   "finding": "The two drive-dog pads (centre r 75.7 mm, z -1 to 15 mm) lie inside the hollow core, which is cut after the union, and the eight front heads (r 51.6 mm, z -0.3 to 6.7 mm) lie inside the solid hub. The finished solid has no drive dogs and no heads; only the four step bosses (2.2 mm proud of z 33 mm) remain. The rotor has no drive interface but its bore.",
+   "measured": "Trial STL: 0 vertices inside r 62.5-86 mm, z -17 to 30 mm, and 0 around the head positions; 504 vertices above z 33 mm, all at r 17-29 mm."
+  },
+  {
+   "id": "GEOM-ROOT-SUPPORT",
+   "finding": "The trial drum spans z -20 to 33 mm while the blade roots span z -27.9 to 23.0 mm, so the leading-edge end of every root hangs about 8 mm below the drum. The catalogue hub reaches z -45.2 mm and carries the whole root.",
+   "measured": "Vertices at r 89.6-91 mm: z -27.85 to 23.02 mm in both the trial and the catalogue STL."
+  },
+  {
+   "id": "GEOM-HUB-MASS",
+   "finding": "The trial hub is solid between the bore (r 12 mm) and r 62 mm over its 53 mm height.",
+   "measured": "WE43 mass 1.562 kg for the trial rotor against 1.028 kg for the catalogue CAD (both from the tessellated volume at 1,840 kg/m3)."
+  },
+  {
+   "id": "GEOM-PROVENANCE-CLAIM",
+   "finding": "The trial states that no private scan data is used. Its own hypotheses take the tip radius 135.25 mm, the drum diameter (fit 178.58 mm, rounded to 178), the dog angle 176 degrees, the head radius 51.6 mm and the blade stacking line from the 935 scan fit. The statement was not true; the dimensions are rounded fitted values or design choices, not public data."
+  }
+ ],
+ "fe_screen_audit": [
+  {
+   "id": "FE-ONE-BLADE",
+   "finding": "The FE model is the hub with one blade. It represents neither the 9-blade design nor the 11-blade trial rotor: the drum carries one blade's pull instead of nine, the model is unbalanced, and the nine-bin nodal-diameter classification of its modes has no meaning.",
+   "measured": "blade.step holds one solid of 9,512.5 mm3; the meshed volume 756,517 mm3 equals hub plus one blade; all 17,669 mesh nodes beyond r 100 mm lie in one 40-degree sector."
+  },
+  {
+   "id": "FE-CLAMP",
+   "finding": "The draft describes the clamp as the web face z = 0 bonded from the bore to r 32 mm. The trial hub has no face at z = 0, so that selection matched no node. The model was held only by the bore nodes between z 0 and 6 mm.",
+   "measured": "0 nodes on the z = 0 selection; 33 fixed nodes in all."
+  },
+  {
+   "id": "FE-PEAK-AT-ROOT",
+   "finding": "The peak the run labels drum_rim lies on the blade, 0.44 mm outside the drum surface, at the unfilleted root junction: a re-entrant corner where the exact solution is singular. Its value is a property of the mesh, not a stress; the same corner on the F1 impeller diverged as h^-0.295 under refinement. The draft statement that the highest stress is in the drum rim and not at the blade root is wrong.",
+   "measured": "Peak node at (89.32, -4.58, 22.87) mm, r 89.44 mm; the region test classes everything within 0.5 mm of r 89 mm as drum_rim."
+  },
+  {
+   "id": "FE-ELEMENTS",
+   "finding": "Linear tetrahedra (C3D4) on one mesh, with no refinement. The run report labels them C3D10, and the draft's mesh counts (43,100 nodes, 176,194 elements) are not the run's (43,140, 176,401). The spinning-disc benchmark (analytic bore hoop 18.89 MPa, FE 18.88 MPa) used C3D10, so it does not check the element the rotor run used."
+  }
+ ],
+ "withdrawn_claims": [
+  "Peak von Mises 59.2 MPa at 5,773 rpm in the drum rim, 3.7x margin on the 219 MPa WE43 yield; blade peak 45.7 MPa.",
+  "Peak 133.8 MPa at 8,660 rpm (1.6x margin) and 239.5 MPa at 11,547 rpm.",
+  "First natural frequency 1,365 Hz at rest and 1,368 Hz at 5,773 rpm, 14x the rotation frequency, no resonance concern.",
+  "A 12E excitation near the fourth mode at 8,660 rpm.",
+  "Maximum displacement 0.17 mm and tip radial growth 0.07 mm at 5,773 rpm.",
+  "The hub as built from public data with no private scan data used."
+ ],
+ "an_admissible_screen_needs": [
+  "the catalogue geometry with nine blades, or an owner-approved hub whose drive interface exists in the solid",
+  "a clamp on a real face of the drive interface, described as selected",
+  "a blended blade root with a root-refinement study before any peak is quoted (2 mm was the computable blend on the F1 impeller)",
+  "second-order elements checked on a benchmark with the same element type",
+  "inputs, script, image and outputs recorded by SHA-256 in the screen record"
+ ],
+ "manufacturing_authorized": false,
+ "engine_operation_authorized": false
+}
