@@ -1,0 +1,94 @@
+{
+  "$comment": "Exhaust-valve closing angle of the 993 Carrera, read on the rendered page image on 2026-12-03 for contradiction CTR-0010 (issue #474): the two workshop-manual pages in two files, and the two timing pages of the specification booklet. Facts only: no page image or text is stored here. This record sits beside the page-checked group 15 record instead of extending it, because the SHA-256 of that file is pinned in the sources of twins/m64-cylinder-head/evidence/g1-four-valve-20260914/manifest.json and twins/m64-cylinder-head/evidence/g2-head-features-20260916/manifest.json. No value here is chosen as the true closing angle.",
+  "schema_version": "1.0.0",
+  "subject": "Exhaust valve closing angle, 911 Carrera (993), 1 mm valve lift and zero clearance",
+  "contradiction_id": "CTR-0010",
+  "related_record": "catalog/manual/page-checked/993-workshop-manual-group15-cylinder-head.json",
+  "generated_on": "2026-12-03",
+  "copies_read": [
+    {
+      "id": "local_1481_pages",
+      "source_id": "SRC-PORSCHE-WORKSHOP-MANUAL-993",
+      "description": "Scanned workshop manual of undocumented provenance already used for the register (see catalog/sources/src-porsche-workshop-manual-993.json); not stored in the repository",
+      "sha256": "dd3f55c5eab801992d1c5fd90ee59a4734e2f098468c100203fea63390a1ad92",
+      "pdf_pages": 1481,
+      "pdf_page": [16, 175]
+    },
+    {
+      "id": "archive_volume_1",
+      "source_id": "SRC-PORSCHE-WORKSHOP-MANUAL-993",
+      "description": "Workshop manual volume I (General, Engine) in the public community archive, accepted by the project owner on 2026-11-21 as the authorised copy #434 asks for (see catalog/manual/page-checked/993-workshop-manual-group0-engine-weight.json); image-only PDF; not stored in the repository. Its PDF p. 16 and p. 175 show the same manual pages as the local PDF p. 16 and p. 175; the two files are not treated as independent printings.",
+      "url": "https://raw.githubusercontent.com/pubstack/pubstack.github.io/master/static/993/Porsche_993_Workshop_Repair_Manual_I.pdf",
+      "sha256": "3f691ded1ab781c5d9912a7920e62f5c9000e57f4a23e2a737f508a85037f4ca",
+      "pdf_pages": 351,
+      "pdf_page": [16, 175]
+    },
+    {
+      "id": "spec_booklet",
+      "source_id": "SRC-PORSCHE-993-SPEC-BOOKLET-PUBSTACK",
+      "description": "Technical specification booklet, same archive; its standing as a source is contradiction CTR-0003, pending with the owner; not stored in the repository",
+      "url": "https://raw.githubusercontent.com/pubstack/pubstack.github.io/master/static/993/Technical%20-%20993%20Technical%20Specification%20Booklet.pdf",
+      "sha256": "573f48c564014f501691c17e7444800eaa146eec731f600b339b274fc86e20f2",
+      "pdf_pages": 68,
+      "pdf_page": [12, 35]
+    }
+  ],
+  "readings": [
+    {
+      "id": "manual_p16_engine_design",
+      "copies": ["local_1481_pages", "archive_volume_1"],
+      "pdf_page": 16,
+      "page_heading": "911 Carrera (993), Overall Vehicle - General, 0; Engine design",
+      "applies_to_as_printed": "911 Carrera (993); no engine type named",
+      "rows_as_printed": {"Inlet opens": "1 degree BTDC", "Inlet closes": "60 degrees ABDC", "Exhaust opens": "45 degrees BBDC", "Exhaust closes": "6 degrees ATDC"},
+      "exhaust_closes_as_printed": "6 degrees ATDC",
+      "group15_record_id": "timing_general_ec"
+    },
+    {
+      "id": "manual_p175_table_15_05",
+      "copies": ["local_1481_pages", "archive_volume_1"],
+      "pdf_page": 175,
+      "page_heading": "911 Carrera (993), Engine, Cylinder Head, Valve Drive, 15; 15 05 Camshafts, timing",
+      "applies_to_as_printed": ["Engine type M 64/05/06", "Engine type M 64/ 20"],
+      "rows_as_printed": {
+        "M 64/05/06": {"Inlet opens": "1° crankshaft BTDC", "Inlet closes": "240° crankshaft ABDC", "Exhaust opens": "225° crankshaft BBDC", "Exhaust closes": "2° crankshaft ATDC"},
+        "M 64/ 20": {"Inlet opens": "5° crankshaft BTDC", "Inlet closes": "238° crankshaft ABDC", "Exhaust opens": "230° crankshaft BBDC", "Exhaust closes": "2° crankshaft ATDC"}
+      },
+      "exhaust_closes_as_printed": "2° crankshaft ATDC",
+      "group15_record_id": ["timing_g15_m64_05_06", "timing_g15_m64_20"]
+    },
+    {
+      "id": "booklet_pdf12_technical_data",
+      "copies": ["spec_booklet"],
+      "pdf_page": 12,
+      "printed_page": 19,
+      "page_heading": "Technical Data, 911 Carrera and 911 Carrera 4 (spread of printed pages 18 and 19); Engine; Timing at 1 mm Valve Stroke",
+      "applies_to_as_printed": "911 Carrera (engine type M64/05/07 manual transmission, M64/06/08 Tiptronic on printed p. 18) and 911 Carrera 4 ('=')",
+      "rows_as_printed": {"Intake opens": "1° before TDC", "Intake closes": "60° after BDC", "Exhaust opens": "45° before TDC", "Exhaust closes": "5° after BDC"},
+      "exhaust_closes_as_printed": "5° after BDC",
+      "observation": "The exhaust-opens row reads 45° before TDC where the manual p. 16 reads 45 degrees BBDC, so the TDC/BDC labels of the two exhaust rows look swapped on this page. That is an observation, not a correction: 5° is recorded as printed."
+    },
+    {
+      "id": "booklet_pdf35_camshaft_timing",
+      "copies": ["spec_booklet"],
+      "pdf_page": 35,
+      "printed_page": 64,
+      "page_heading": "Camshaft Timing; Timing at 1 mm valve stroke and zero play",
+      "applies_to_as_printed": ["Engine Type M64/05/06/07/08", "Engine Type M64/20"],
+      "rows_as_printed": {
+        "M64/05/06/07/08": {"Intake opens": "1° KW before TDC", "Exhaust closes (second row)": "240° KW after BDC", "Exhaust opens": "225° KW before BDC", "Exhaust closes": "2° KW after TDC"},
+        "M64/20": {"Intake opens": "5° KW before TDC", "Exhaust closes (second row)": "238° KW after TDC", "Exhaust opens": "230° KW before TDC", "Exhaust closes": "2° KW after TDC"}
+      },
+      "exhaust_closes_as_printed": "2° KW after TDC",
+      "observation": "Same numbers as the manual table 15 05 (p. 175), with different row labels: the second row is labelled 'Exhaust closes' where the manual prints 'Inlet closes', and the M64/20 column prints 238° after TDC and 230° before TDC where the manual prints ABDC and BBDC."
+    }
+  ],
+  "status": "open",
+  "finding": "Three exhaust-closing figures are printed: 6 degrees ATDC on the manual's general Engine design sheet (p. 16), 2° ATDC in the manual's table 15 05 for M 64/05/06 and M 64/20 (p. 175, repeated on booklet printed p. 64), and 5° after BDC in the booklet's technical data (printed p. 19). Reading the archive volume I confirms that the manual pages print 6 and 2; the booklet adds a third value and breaks no tie.",
+  "not_claimed": [
+    "that 6, 5 or 2 degrees is the true exhaust-closing angle of any engine",
+    "an interpretation of the 240/225 and 238/230 figures or of their ABDC/BBDC/TDC labels",
+    "that the local file and archive volume I are independent copies",
+    "a standing for the booklet beyond what CTR-0003 records"
+  ]
+}

@@ -2,7 +2,7 @@
   "$comment": "Consolidated register of documentary contradictions. Each entry names the values in conflict, the registered source of each value and where it sits, and what would resolve it. A contradiction stays here, with status open, until it is resolved; a resolved entry keeps its values and states the resolution. Validated by scripts/validate_registers.py.",
   "schema_version": "1.0.0",
   "register_id": "REG-CONTRADICTIONS",
-  "updated_on": "2026-11-06",
+  "updated_on": "2026-12-03",
   "entries": [
     {
       "contradiction_id": "CTR-0001",
@@ -259,12 +259,23 @@
           "value": "2 deg after TDC",
           "source_id": "SRC-PORSCHE-WORKSHOP-MANUAL-993",
           "location": "PDF page 175, table 15 05, record timing_g15_m64_05_06"
+        },
+        {
+          "value": "5 deg after BDC (exhaust closes), next to 45 deg before TDC (exhaust opens)",
+          "source_id": "SRC-PORSCHE-993-SPEC-BOOKLET-PUBSTACK",
+          "location": "booklet PDF page 12, printed page 19, Technical Data 911 Carrera and 911 Carrera 4, Timing at 1 mm Valve Stroke; read on the page image on 2026-12-03, record booklet_pdf12_technical_data in catalog/manual/page-checked/993-workshop-manual-exhaust-closing-readings.json"
+        },
+        {
+          "value": "2 deg KW after TDC (exhaust closes), Engine Type M64/05/06/07/08",
+          "source_id": "SRC-PORSCHE-993-SPEC-BOOKLET-PUBSTACK",
+          "location": "booklet PDF page 35, printed page 64, Camshaft Timing; read on the page image on 2026-12-03, record booklet_pdf35_camshaft_timing in catalog/manual/page-checked/993-workshop-manual-exhaust-closing-readings.json"
         }
       ],
       "status": "open",
-      "next_step": "Kept as conflict timing_ec_6_vs_2 in the page-checked group 15 file, with no value chosen as true; the related notation question on page 175 (240/225 deg printed ABDC/BBDC) is conflict timing_notation_p175 in the same file.",
+      "next_step": "Kept as conflict timing_ec_6_vs_2 in the page-checked group 15 file, with no value chosen as true; the related notation question on page 175 (240/225 deg printed ABDC/BBDC) is conflict timing_notation_p175 in the same file. On 2026-12-03 both manual pages were re-read on the page image in the public archive's workshop manual volume I, the copy the owner accepted for #434 on 2026-11-21: PDF p. 16 (general 'Engine design' sheet, no engine type named) prints exhaust closes 6 degrees ATDC, and PDF p. 175 (table 15 05, engine types M 64/05/06 and M 64/ 20) prints 2 deg crankshaft ATDC for both. Both values are genuinely printed, so a page check cannot close this. The specification booklet adds a third value and breaks no tie: its technical data (printed p. 19) print 5 deg after BDC beside 45 deg before TDC for exhaust opens, so its TDC/BDC labels look swapped, and its camshaft-timing table (printed p. 64) repeats the manual's p. 175 numbers, 2 deg after TDC, under different row labels. The booklet's own standing is CTR-0003, pending with the owner. Closing this needs a Porsche document that settles which figure applies to M64/05/06. Readings, file hashes and page numbers: catalog/manual/page-checked/993-workshop-manual-exhaust-closing-readings.json.",
       "flagged_in": [
-        "catalog/manual/page-checked/993-workshop-manual-group15-cylinder-head.json"
+        "catalog/manual/page-checked/993-workshop-manual-group15-cylinder-head.json",
+        "catalog/manual/page-checked/993-workshop-manual-exhaust-closing-readings.json"
       ]
     },
     {
@@ -283,10 +294,11 @@
           "location": "PDF page 728 (Carrera 4S), values MNL-OCR-1585 and MNL-OCR-1586, ocr_unreviewed"
         }
       ],
-      "status": "open",
-      "next_step": "First flagged on 2026-10-15 while mapping family 7xx. A wear limit below the new diameter of a drum is implausible, so 161 is probably an OCR misreading, but nothing is corrected until both pages are checked in an authorized copy. Braking part: no design use in any case.",
+      "status": "resolved",
+      "resolution": "OCR misreading. First flagged on 2026-10-15 while mapping family 7xx. On 2026-12-03 both pages were read on the rendered page image in two files: the local copy (PDF p. 726, printed 46 - 102, Carrera 4; PDF p. 728, printed 46 - 104, Carrera 4S Turbo-Look) and the public archive's workshop manual volume III (PDF p. 9 and p. 11, the same pages). Both pages print 'Parking brake drum diameter 180 mm' with '181 mm' in the 'Wear limit' column. The 161 of MNL-OCR-1552 is an OCR artefact; the OCR rows are left as generated and the page check, with the correction, is catalog/manual/page-checked/993-workshop-manual-group46-parking-brake.json. The two files appear to be two copies of one scan, not independent printings. The owner's 2026-11-21 acceptance of the archive as the authorised copy named volume I for #434; its extension to volume III is proposed in that record for the owner's confirmation and has not been given. The misreading does not depend on that decision, since the local copy, whose PDF page numbers the OCR rows carry, prints 181 itself. Braking part: no design use, and nothing here makes 181 mm a validated or usable figure.",
       "flagged_in": [
-        "catalog/measurements/MEAS-MANUAL-993-ALL.json"
+        "catalog/measurements/MEAS-MANUAL-993-ALL.json",
+        "catalog/manual/page-checked/993-workshop-manual-group46-parking-brake.json"
       ]
     },
     {

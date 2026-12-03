@@ -1,0 +1,66 @@
+{
+  "$comment": "Parking-brake drum rows of the 993 workshop manual's group 46 technical-data sheets (Carrera 4 and Carrera 4S Turbo-Look), read on the rendered page image in two files on 2026-12-03 (issue #474, contradiction CTR-0011). Facts only: no page image or text of the manual is stored here. The OCR rows in the measurement record are left as generated; this record carries the page check and the correction of MNL-OCR-1552.",
+  "schema_version": "1.0.0",
+  "source_id": "SRC-PORSCHE-WORKSHOP-MANUAL-993",
+  "source_record": "catalog/sources/src-porsche-workshop-manual-993.json",
+  "companion_registry": "catalog/manual/993-workshop-manual-measurements.json",
+  "measurement_record": "catalog/measurements/MEAS-MANUAL-993-ALL.json",
+  "generated_on": "2026-12-03",
+  "copies_read": [
+    {
+      "id": "local_1481_pages",
+      "description": "Scanned copy of undocumented provenance already used for the register (see the source record); not stored in the repository",
+      "sha256": "dd3f55c5eab801992d1c5fd90ee59a4734e2f098468c100203fea63390a1ad92",
+      "pdf_pages": 1481,
+      "pdf_page": [726, 728]
+    },
+    {
+      "id": "archive_volume_3",
+      "description": "Volume III in the public community archive that also holds volume I and SRC-PORSCHE-993-SPEC-BOOKLET-PUBSTACK; image-only PDF, read on the rendered page; not stored in the repository",
+      "url": "https://raw.githubusercontent.com/pubstack/pubstack.github.io/master/static/993/Porsche_993_Workshop_Repair_Manual_III.pdf",
+      "sha256": "2a4f6e527649e7dd0106bacb7d6344fb166b02bc3cc8ee2a337d54e908840779",
+      "pdf_pages": 306,
+      "pdf_page": [9, 11]
+    }
+  ],
+  "copies_independence": "Not independent. Archive volume III PDF p. 9 and p. 11 show the same pages as local PDF p. 726 and p. 728 with the same layout and the same dark mark in the right margin, and p. 728 / p. 11 carry the same show-through from the facing page, so the two files appear to be two copies of one scan. Reading both rules out a rendering or OCR fault in one file; it does not give a second printing of the manual.",
+  "authorised_copy": "The project owner accepted archive volume I on 2026-11-21 as the authorised copy #434 asks for (catalog/manual/page-checked/993-workshop-manual-group0-engine-weight.json). Applying that acceptance to archive volume III, from the same archive, is proposed here for the owner's confirmation; the owner has not accepted volume III. Neither copy is purchased or licensed.",
+  "applicability": {
+    "manual_scope": "911 Carrera 4 (993) and 911 Carrera 4S (Turbo-Look), group 46 Brake, Mechanical, technical data",
+    "part_class": "braking",
+    "design_use": "none: braking part; no value here may be used for design, manufacture or release",
+    "manufacturing_authorized": false
+  },
+  "pages": [
+    {
+      "id": "c4",
+      "manual_page_label": "46 - 102",
+      "page_header": "46 Brake, Mechanical, 911 Carrera 4 (993)",
+      "page_footer": "Technical data, Germany - 7, 1994",
+      "column_headings": ["Observations, dimensions 911 Carrera 4", "Wear limit 911 Carrera 4"],
+      "local_pdf_page": 726,
+      "archive_volume_3_pdf_page": 9
+    },
+    {
+      "id": "c4s_turbo_look",
+      "manual_page_label": "46 - 104",
+      "page_header": "46 Brake, Mechanical, 911 Carrera 4 (993)",
+      "page_footer": "46 Technical data Carrera 4S (Turbo-Look), Printed in Germany - 12, 1995",
+      "column_headings": ["Observations, dimensions", "Wear limit"],
+      "local_pdf_page": 728,
+      "archive_volume_3_pdf_page": 11
+    }
+  ],
+  "heading": "Parking brakes (handbrake): drum brake, acting mechanically on both rear wheels",
+  "records": [
+    {"id": "c4_drum_diameter_new", "page": "c4", "label": "Parking brake drum diameter", "column": "Observations, dimensions", "value_text": "180 mm", "value": 180, "unit": "mm", "measurement_value_id": "MNL-OCR-1551", "ocr_value_text": "180", "status": "page_checked"},
+    {"id": "c4_drum_diameter_wear_limit", "page": "c4", "label": "Parking brake drum diameter", "column": "Wear limit", "value_text": "181 mm", "value": 181, "unit": "mm", "measurement_value_id": "MNL-OCR-1552", "ocr_value_text": "161", "status": "page_checked", "correction": "The OCR row reads 161; both files print 181. The OCR value is a misreading and is not used."},
+    {"id": "c4s_drum_diameter_new", "page": "c4s_turbo_look", "label": "Parking brake drum diameter", "column": "Observations, dimensions", "value_text": "180 mm", "value": 180, "unit": "mm", "measurement_value_id": "MNL-OCR-1585", "ocr_value_text": "180", "status": "page_checked"},
+    {"id": "c4s_drum_diameter_wear_limit", "page": "c4s_turbo_look", "label": "Parking brake drum diameter", "column": "Wear limit", "value_text": "181 mm", "value": 181, "unit": "mm", "measurement_value_id": "MNL-OCR-1586", "ocr_value_text": "181", "status": "page_checked"}
+  ],
+  "not_established": [
+    "whether the wear limit is a maximum inside diameter of the drum; the sheet gives the figure in a 'Wear limit' column without saying so",
+    "any drum, shoe or lining geometry beyond these rows",
+    "any Carrera (rear-drive) or Turbo figure: only the two group 46 sheets above were read"
+  ]
+}
