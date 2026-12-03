@@ -1,0 +1,130 @@
+{
+  "schema": "k33-cad-twin-scorecard/1",
+  "label": "t1-reference-surface",
+  "twin_surface_sha256": "da08c2b344f3f54510ab1faf3c4f037573a4e05d3ec69b5ba8fe45bd4558ed13",
+  "twin_triangles": 8428616,
+  "cad_body_sha256": "2f3cd0ea3b69b5d3f0590acc3550e3930e0ee840db197e5bcc83e30ee5908288",
+  "cad_triangles": 8428616,
+  "scan_sha256": "6b6a16846bf1028269c4e808159896fa66994eb1c1de0fcd78fb7bd73907a1c1",
+  "checker": "step4_scorecard.py (independent of producers); Open3D RaycastingScene.compute_signed_distance on CPU; trimesh closest_point oracle cross-check",
+  "hardware_scan_area_excluded_mm2": 0.0,
+  "conservation": {
+    "total_scan_area_mm2": 247806.1,
+    "hardware_excluded_mm2": 0.0,
+    "non_hardware_scan_area_mm2": 247806.1,
+    "observed_area_mm2": 38426.4,
+    "inferred_area_mm2": 209379.7,
+    "conservation_check": 0.0,
+    "conservation_passed": true
+  },
+  "scan_to_twin": {
+    "area_mm2": 247806.1,
+    "p50": 0.3235,
+    "p90": 0.5003,
+    "p95": 0.5098,
+    "p99": 1.0352,
+    "max_mm": 5.4851,
+    "area_share_within_mm": {
+      "0.05": 0.00047,
+      "0.1": 0.01424,
+      "0.2": 0.15507,
+      "0.5": 0.89645,
+      "1.0": 0.98936,
+      "2.0": 0.99677
+    }
+  },
+  "scan_to_twin_by_zone": {
+    "deck_zone": {
+      "area_mm2": 29986.5,
+      "p50": 0.3057,
+      "p90": 0.4983,
+      "p95": 0.5063,
+      "p99": 0.7407,
+      "max_mm": 3.409,
+      "area_share_within_mm": {
+        "0.05": 0.00077,
+        "0.1": 0.02621,
+        "0.2": 0.21965,
+        "0.5": 0.91462,
+        "1.0": 0.99479,
+        "2.0": 0.99937
+      }
+    },
+    "mid_zone": {
+      "area_mm2": 93295.9,
+      "p50": 0.3331,
+      "p90": 0.5022,
+      "p95": 0.5137,
+      "p99": 1.1535,
+      "max_mm": 5.4851,
+      "area_share_within_mm": {
+        "0.05": 0.00062,
+        "0.1": 0.01312,
+        "0.2": 0.13994,
+        "0.5": 0.87218,
+        "1.0": 0.98773,
+        "2.0": 0.99524
+      }
+    },
+    "cam_zone": {
+      "area_mm2": 31950.0,
+      "p50": 0.4,
+      "p90": 0.5024,
+      "p95": 0.5101,
+      "p99": 1.0707,
+      "max_mm": 2.52,
+      "area_share_within_mm": {
+        "0.05": 0.00023,
+        "0.1": 0.0081,
+        "0.2": 0.07145,
+        "0.5": 0.8683,
+        "1.0": 0.9872,
+        "2.0": 0.99876
+      }
+    }
+  },
+  "twin_to_scan": {
+    "area_mm2": 739488.2,
+    "p50": 3.3591,
+    "p90": 24.1554,
+    "p95": 35.2755,
+    "p99": 64.1248,
+    "max_mm": 99.6273,
+    "area_share_within_mm": {
+      "0.05": 0.36258,
+      "0.1": 0.3626,
+      "0.2": 0.3628,
+      "0.5": 0.36868,
+      "1.0": 0.39081,
+      "2.0": 0.43987
+    }
+  },
+  "twin_area_observed_supported_share": 0.3628,
+  "twin_area_inferred_mm2": 471200.5,
+  "cad_body_to_scan": {
+    "area_mm2": 739488.2,
+    "p50": 3.3591,
+    "p90": 24.1554,
+    "p95": 35.2755,
+    "p99": 64.1248,
+    "max_mm": 99.6273,
+    "area_share_within_mm": {
+      "0.05": 0.36258,
+      "0.1": 0.3626,
+      "0.2": 0.3628,
+      "0.5": 0.36868,
+      "1.0": 0.39081,
+      "2.0": 0.43987
+    }
+  },
+  "cad_body_observed_share": 0.3628,
+  "support_threshold_mm": 0.2,
+  "oracle_check": {
+    "samples": 5000,
+    "max_abs_difference_mm": 0.0143522,
+    "passed": true,
+    "tolerance_mm": 0.05
+  },
+  "seconds": 190.2,
+  "limits": "distances to the acquired surface only; says nothing about unobserved geometry, physical calibration or function. Scanner point spacing (0.25 mm) is the floor on claimable accuracy."
+}

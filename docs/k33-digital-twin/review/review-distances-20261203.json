@@ -1,0 +1,108 @@
+{
+  "schema": "k33-review-distances/1",
+  "date": "2026-12-03",
+  "script": "scripts/k33-twin/review_distances.py",
+  "what": "unsigned and signed distances between the recorded T1 surface and the scan it was extracted from, every facet centroid, area-weighted; a self-consistency check of the reconstruction, not a measure of the part",
+  "inputs_sha256": {
+    "scan": "6b6a16846bf1028269c4e808159896fa66994eb1c1de0fcd78fb7bd73907a1c1",
+    "t1_surface_ply": "da08c2b344f3f54510ab1faf3c4f037573a4e05d3ec69b5ba8fe45bd4558ed13",
+    "cad_body_stl": "2f3cd0ea3b69b5d3f0590acc3550e3930e0ee840db197e5bcc83e30ee5908288",
+    "frame_json": "f67ffe8cd782819cbe0694d640e888d12c8d0e78c05214c81e23246a95fd8f6b",
+    "scorecard_json": "92d60c763858a1a59764f512d094cef54d950b9087b9f76c593d0b1cda92a4b5"
+  },
+  "frame_pose": {
+    "frame_json_bounds_twin": {
+      "min": [
+        -173.769,
+        -119.606,
+        -106.417
+      ],
+      "max": [
+        109.411,
+        116.932,
+        132.26
+      ]
+    },
+    "raw_scan_in_frame_bounds": {
+      "min": [
+        -162.408,
+        -119.162,
+        -121.796
+      ],
+      "max": [
+        60.976,
+        119.531,
+        123.248
+      ]
+    },
+    "t1_bounds": {
+      "min": [
+        -164.497,
+        -121.247,
+        -123.997
+      ],
+      "max": [
+        60.472,
+        118.965,
+        122.733
+      ]
+    },
+    "reading": "frame.json was fitted on the pose-normalized scan (its bounds_twin); steps 1b, 3 and 4 applied it to the raw scan, whose bounds in that frame differ"
+  },
+  "scan_boundary_edges": {
+    "edges_used_once": 28529,
+    "reading": "the scan is open, so any inside/outside test on it is a guess near its holes"
+  },
+  "areas_mm2": {
+    "scan": 247806.1,
+    "t1": 739488.2,
+    "t1_over_scan": 2.984
+  },
+  "cad_body_vs_t1": {
+    "same_triangle_count": true,
+    "max_vertex_difference_mm": 0.0
+  },
+  "scan_to_t1_unsigned": {
+    "area_mm2": 247806.1,
+    "p05_mm": 0.1436,
+    "p50_mm": 0.3235,
+    "p95_mm": 0.5098,
+    "max_mm": 5.4851,
+    "area_share_within_mm": {
+      "0.05": 0.0004,
+      "0.1": 0.0142,
+      "0.2": 0.1551,
+      "0.5": 0.8965,
+      "1.0": 0.9894,
+      "2.0": 0.9968
+    }
+  },
+  "scan_to_t1_signed": {
+    "scan_area_share_inside_t1": 0.00012,
+    "p05_mm": 0.1436,
+    "p50_mm": 0.3235,
+    "p95_mm": 0.5098,
+    "reading": "positive = scan outside T1; T1 is watertight, so the sign is meaningful"
+  },
+  "t1_to_scan_unsigned": {
+    "area_mm2": 739488.2,
+    "p05_mm": 0.1949,
+    "p50_mm": 3.9754,
+    "p95_mm": 36.9018,
+    "max_mm": 99.6273,
+    "area_share_within_mm": {
+      "0.05": 0.0004,
+      "0.1": 0.0053,
+      "0.2": 0.053,
+      "0.5": 0.31,
+      "1.0": 0.3619,
+      "2.0": 0.4128
+    }
+  },
+  "t1_to_scan_signed_as_scorecard": {
+    "share_signed_at_or_below_0.2_mm": 0.3628,
+    "share_negative": 0.3625,
+    "reading": "the scan is open, so Open3D's sign is a ray-parity guess; the scorecard's 'within 0.2 mm' share counts every negative value however far"
+  },
+  "seconds": 181.9
+}
