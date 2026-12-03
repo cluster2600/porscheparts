@@ -1,0 +1,214 @@
+{
+  "schema": "993-eng-carrier-fea-framework/1",
+  "generated_by": "parts/993-eng-carrier-0001/source/workstream-20261125/step755_fea_framework.py",
+  "issue": "https://github.com/cluster2600/porscheparts/issues/755",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "proposed_not_run",
+  "what_this_is": "A plan for a study on measured interfaces. No analysis was run to produce this file, and no result in it describes the carrier",
+  "inputs": {
+    "load_cases": "parts/993-eng-carrier-0001/evidence/load-case-derivation.json",
+    "acceptance_criteria": "parts/993-eng-carrier-0001/evidence/acceptance-criteria.json",
+    "material": {
+      "name": "steel placeholder, grade not selected",
+      "e_mpa": 210000.0,
+      "poisson_ratio": 0.3,
+      "density_kg_m3": 7850,
+      "tag": "ASSUMPTION (handbook values for steel; evidence/material-options.md)"
+    },
+    "geometry": "none admitted: needs measured interfaces (measurement-blocker.json)"
+  },
+  "relation_to_main": {
+    "summary": "Main holds many CalculiX studies of the carrier, all on hypothetical geometry with assumed interfaces, supports and loads, and none with a converged stress. This plan adds no result to them",
+    "studies": [
+      {
+        "study": "V5 and V6f Ti-6Al-4V bionic revisions",
+        "where": "parts/993-eng-carrier-0001/source/bionic-20261011/comprehensive-review.md",
+        "state": "Both rejected at structural screening. For V5 the combined case on the fine mesh gave 3.913 mm with fixed eyes and 23.143 mm with assumed 1,000 N/mm eyes: the assumed mount stiffness moves the answer about six-fold"
+      },
+      {
+        "study": "C1 and R2 convergence",
+        "where": "docs/reports/carrier-convergence-20261022/README.md",
+        "state": "Mechanical convergence open; accepted spatial calculations still differ materially"
+      },
+      {
+        "study": "R9 organic study, public projection",
+        "where": "parts/993-eng-carrier-0001/media/r9/study-public.json",
+        "state": "Peaks rise at K1-K3 from h/2 to h/4 (K2: 670.9 to 1,028.2 MPa); stress_converged false"
+      },
+      {
+        "study": "H7 to H10 native refinements",
+        "where": "docs/reports/carrier-h10-native-results-20261107.md",
+        "state": "H9 to H10 energy-norm increments 1.70 % (gravity) and 2.01 % (combined) against a criterion of two successive increments below 1 %; pointwise peaks unresolved and not admitted as strengths"
+      },
+      {
+        "study": "Gyroid cell at constant solid fraction",
+        "where": "parts/993-eng-carrier-0001/source/design-20261016/constant-fraction-gpu-20261122/README.md",
+        "state": "Homogenised cell stiffness converged up to N = 80 under a 2 % condition. A property of the lattice cell, not a stress in the carrier"
+      }
+    ]
+  },
+  "analysis_cases": [
+    {
+      "name": "static_vertical_bad_road",
+      "description": "Vertical, bad road",
+      "loads": [
+        {
+          "type": "force",
+          "axis": "Z",
+          "nominal_n": 2271.02,
+          "range_n": [
+            860.83,
+            4600.89
+          ]
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    },
+    {
+      "name": "static_longitudinal_braking",
+      "description": "Longitudinal, braking",
+      "loads": [
+        {
+          "type": "force",
+          "axis": "X",
+          "nominal_n": 965.18,
+          "range_n": [
+            401.72,
+            1840.36
+          ]
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    },
+    {
+      "name": "static_lateral_cornering",
+      "description": "Lateral, cornering",
+      "loads": [
+        {
+          "type": "force",
+          "axis": "Y",
+          "nominal_n": 738.08,
+          "range_n": [
+            286.94,
+            1472.28
+          ]
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    },
+    {
+      "name": "static_bump_pothole_shock",
+      "description": "Vertical shock",
+      "loads": [
+        {
+          "type": "force",
+          "axis": "Z",
+          "nominal_n": 3406.52,
+          "range_n": [
+            1147.77,
+            7361.42
+          ]
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    },
+    {
+      "name": "static_crank_axis_torque",
+      "description": "Crank-axis torque reaction (the first-gear drive reaction is not covered; see load-case-derivation.json)",
+      "loads": [
+        {
+          "type": "moment",
+          "axis": "crank axis (longitudinal)",
+          "nominal_nm": 270.0,
+          "range_nm": [
+            0.0,
+            540.0
+          ]
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    },
+    {
+      "name": "combined_envelope",
+      "description": "Maxima of the vertical, longitudinal and lateral cases and of the crank-axis torque applied together. ASSUMPTION: a conservative envelope, not a physical load combination",
+      "loads": [
+        {
+          "type": "force",
+          "axis": "Z",
+          "value_n": 4600.89
+        },
+        {
+          "type": "force",
+          "axis": "X",
+          "value_n": 1840.36
+        },
+        {
+          "type": "force",
+          "axis": "Y",
+          "value_n": 1472.28
+        },
+        {
+          "type": "moment",
+          "axis": "crank axis (longitudinal)",
+          "value_nm": 540.0
+        }
+      ],
+      "acceptance": "stress below 140 MPa away from singular points; interface displacement below 1.5 mm"
+    }
+  ],
+  "boundary_conditions": {
+    "load_path": "PET group 109-00, qualitative: engine, bracket 993 115 103 52, four central M10 × 20 bolts, carrier, two end interfaces, two engine mountings 993 375 049 05, four M8 × 40 bolts, body shell (source/pet-redo/requirements.json). No coordinate of any interface is known",
+    "load_introduction": "through the four central M10 attachments of the engine bracket",
+    "supports": "the two end interfaces, through the rubber engine mountings; stiffness unknown. Run as bounding cases (rigid, and stated assumed stiffnesses), since V5 showed a six-fold change in displacement between them",
+    "end_joint_preload_n": {
+      "per_joint": 35416.7,
+      "joints": 2,
+      "source": "load-case-derivation.json, end_joint_preload"
+    },
+    "unknown": [
+      "interface coordinates, bores and seating faces (D01-D09)",
+      "mounting stiffness and preload",
+      "torques of the central M10 and the body-side M8 bolts"
+    ]
+  },
+  "convergence": {
+    "status": "to be fixed and committed before the first run",
+    "proposed": [
+      "at least three refinements, sized from the measured minimum section (the first version's 8, 4 and 2 mm are placeholders)",
+      "energy norm: two successive increments below 1 %, the criterion of the H-series studies",
+      "stress: below 5 % change between successive refinements at named sites away from sharp re-entrant corners"
+    ],
+    "rule": "A peak at a sharp re-entrant corner is a singularity, not a stress: it is never quoted against a criterion (AGENTS.md; docs/AGENT_TOOL_GUIDE.md, section 5)"
+  },
+  "solver": {
+    "tool": "CalculiX 2.21 ccx and Gmsh, in the repository's cadsim image (docs/AGENT_TOOL_GUIDE.md)",
+    "threads": "OMP_NUM_THREADS=1: multithreaded SPOOLES has returned wrong solves",
+    "checks_before_results": [
+      "reaction forces balance the applied loads",
+      "energy consistency across refinements",
+      "the mesh and the measured geometry agree within a stated tolerance"
+    ]
+  },
+  "deck_generator": {
+    "committed": false,
+    "reason": "The first version's step755_fea_generator.py wrote decks with no *NODE or *ELEMENT cards, loads outside the step, a pressure label applied to node numbers and two *END STEP cards, and stopped with a KeyError for any torque case. CalculiX 2.21 in the cadsim image refused a generated deck on 2026-12-03 ('ERROR reading *ELEMENT'). A generator needs the measured geometry to define its node sets, so none is written yet"
+  },
+  "execution": {
+    "run": false,
+    "blocked_on": [
+      "measured interfaces (measurement-blocker.json)",
+      "a real load case for a release decision (SAFETY.md section 5); the screening loads suffice for a screening only"
+    ]
+  },
+  "next_steps_when_unblocked": [
+    "Commit the convergence criterion and the mount-stiffness bounds",
+    "Build the geometry from admitted interfaces; review it against the interface contract",
+    "Mesh at three or more refinements and run each case with one solver thread",
+    "Check reactions and energy, then compare away-from-singularity stresses and interface displacements with acceptance-criteria.json",
+    "Record settings, hashes and numbers; keep solver fields out of Git (AGENTS.md)"
+  ],
+  "limits": "A plan only. A converged result on measured geometry would still be a screening: it would not establish strength, fatigue life, fit or safety without tests and a signed engineering review"
+}

@@ -1,0 +1,237 @@
+{
+  "schema": "993-eng-carrier-load-case-derivation/1",
+  "generated_by": "parts/993-eng-carrier-0001/source/workstream-20261125/step751_load_cases.py",
+  "issue": "https://github.com/cluster2600/porscheparts/issues/751",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_name": "Turbo engine carrier (Motortraeger)",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "what_this_is": "Screening loads from registered public data and declared assumptions. Not the real, non-synthetic load case SAFETY.md section 5 requires, and not a basis for manufacture or fitting",
+  "units": {
+    "force": "N",
+    "torque": "N·m",
+    "mass": "kg",
+    "acceleration": "m/s²",
+    "pressure": "MPa"
+  },
+  "gravity_m_s2": 9.81,
+  "engine_mass": {
+    "min_kg": {
+      "value": 195.0,
+      "tag": "FACT_community (weighed complete 993 GT2 Race twin-turbo unit, ready to run, without gearbox; parts/993-eng-carrier-0001/evidence/load-cases.md section 1). Nearest weighed unit to the Turbo engine; not a road Turbo engine"
+    },
+    "max_kg": {
+      "value": 268.0,
+      "tag": "UNVERIFIED (circulating 993 Turbo engine figure with no registered source and no stated scope; load-cases.md section 1). Used only as an upper bound"
+    },
+    "nominal_kg": {
+      "value": 231.5,
+      "tag": "ASSUMPTION (midpoint of the unresolved 195-268 kg range; not an estimate of the Turbo engine mass)"
+    },
+    "contradiction": "195 kg weighed against 268 kg circulating: a 73 kg gap, the order of a gearbox, not settled (load-cases.md section 1, catalogue known_limits)",
+    "not_used": [
+      {
+        "value_kg": 232.0,
+        "what": "911 Carrera (993) engine weight, manual transmission, 'dry, ready for fitting'",
+        "source": "catalog/manual/page-checked/993-workshop-manual-group0-engine-weight.json",
+        "why_not_used": "Normally aspirated Carrera engine. The workshop manual has no Turbo (M64/60) volume, and the carrier is the Turbo part (decision 0021)"
+      },
+      {
+        "value_kg": 221.0,
+        "what": "993 RS Varioram engine with a lighter flywheel, as extracted in a DDK forum dataset",
+        "source": "https://www.ddk-online.com/phpBB2/viewtopic.php?p=326009#p326009",
+        "why_not_used": "Normally aspirated RS engine; taken from an extracted dataset record, the original post was not re-read for this file"
+      }
+    ]
+  },
+  "carrier_mass_fraction": {
+    "min": 0.3,
+    "nominal": 0.5,
+    "max": 0.7,
+    "tag": "ASSUMPTION (share of the engine weight carried by this carrier rather than by the gearbox mounts; unknown, bounded 30-70 %; declared screening value; no source registered)"
+  },
+  "static_carrier_load_n": {
+    "min": 573.88,
+    "nominal": 1135.51,
+    "max": 1840.36,
+    "equation": "F = m_engine × mass_fraction × g",
+    "tag": "DERIVED"
+  },
+  "engine_torque": {
+    "value": 540.0,
+    "tag": "FACT_official (standard 993 Turbo maximum torque; catalog source SRC-PORSCHE-UK-993-TURBO-BROCHURE-1995, page-checked)"
+  },
+  "load_path": "PET group 109-00, qualitative: engine, bracket 993 115 103 52, four central M10 × 20 bolts, carrier, two end interfaces, two engine mountings 993 375 049 05, four M8 × 40 bolts, body shell (source/pet-redo/requirements.json). No coordinate of any interface is known",
+  "load_cases": [
+    {
+      "name": "vertical_bad_road",
+      "axis": "Z",
+      "factor": {
+        "value": 2.0,
+        "tag": "ASSUMPTION (vertical acceleration on a bad road, in g; declared screening value; no source registered)"
+      },
+      "factor_range": [
+        1.5,
+        2.5
+      ],
+      "load_n_min": 860.83,
+      "load_n_nominal": 2271.02,
+      "load_n_max": 4600.89,
+      "equation": "F_z = m_engine × mass_fraction × g × f",
+      "bounds_rule": "min uses the lowest mass, share and factor; max uses the highest of each",
+      "tag": "DERIVED"
+    },
+    {
+      "name": "longitudinal_braking",
+      "axis": "X",
+      "factor": {
+        "value": 0.85,
+        "tag": "ASSUMPTION (longitudinal deceleration under heavy braking, in g; declared screening value; no source registered)"
+      },
+      "factor_range": [
+        0.7,
+        1.0
+      ],
+      "load_n_min": 401.72,
+      "load_n_nominal": 965.18,
+      "load_n_max": 1840.36,
+      "equation": "F_x = m_engine × mass_fraction × g × f",
+      "bounds_rule": "min uses the lowest mass, share and factor; max uses the highest of each",
+      "tag": "DERIVED"
+    },
+    {
+      "name": "lateral_cornering",
+      "axis": "Y",
+      "factor": {
+        "value": 0.65,
+        "tag": "ASSUMPTION (lateral acceleration in hard cornering, in g; declared screening value; no source registered)"
+      },
+      "factor_range": [
+        0.5,
+        0.8
+      ],
+      "load_n_min": 286.94,
+      "load_n_nominal": 738.08,
+      "load_n_max": 1472.28,
+      "equation": "F_y = m_engine × mass_fraction × g × f",
+      "bounds_rule": "min uses the lowest mass, share and factor; max uses the highest of each",
+      "tag": "DERIVED"
+    },
+    {
+      "name": "bump_pothole_shock",
+      "axis": "Z",
+      "factor": {
+        "value": 3.0,
+        "tag": "ASSUMPTION (short-duration vertical shock, in g; declared screening value; no source registered)"
+      },
+      "factor_range": [
+        2.0,
+        4.0
+      ],
+      "load_n_min": 1147.77,
+      "load_n_nominal": 3406.52,
+      "load_n_max": 7361.42,
+      "equation": "F_z = m_engine × mass_fraction × g × f",
+      "bounds_rule": "min uses the lowest mass, share and factor; max uses the highest of each",
+      "tag": "DERIVED"
+    },
+    {
+      "name": "crank_axis_torque_reaction",
+      "axis": "crank axis (longitudinal)",
+      "torque_nm_min": 0.0,
+      "torque_nm_nominal": 270.0,
+      "torque_nm_max": 540.0,
+      "factor": {
+        "value": 0.5,
+        "tag": "ASSUMPTION (share of the crank-axis reaction carried by this carrier; unknown, bounded 0-100 %; applying the whole engine torque to this carrier is itself an assumption, catalogue known_limits)"
+      },
+      "factor_range": [
+        0.0,
+        1.0
+      ],
+      "equation": "M = M_engine × torque_fraction",
+      "not_covered": "The drive reaction in first gear is not derived. With a longitudinal engine and a transaxle, the mounts also react the driveline torque about the transverse axis (engine torque times the gear and final-drive ratios, shared between the engine and gearbox mounts by their spacing). load-cases.md section 1 already lists 'the engine reaction torque in first gear, and its lever arm' as unknown; the ratios, the all-wheel-drive split and the mount spacing are not registered",
+      "tag": "DERIVED"
+    },
+    {
+      "name": "fatigue_cyclic",
+      "cycles": 1000000,
+      "cycles_tag": "ASSUMPTION (declared design-life cycle count for the screening; not an infinite-life claim, and no load spectrum supports it)",
+      "load_case_ref": "vertical_bad_road",
+      "tag": "ASSUMPTION"
+    }
+  ],
+  "end_joint_preload": {
+    "joints": {
+      "value": 2,
+      "tag": "FACT_official (PET group 109-00: the two end bosses receive the engine-mount studs; parts/993-eng-carrier-0001/source/pet-redo/requirements.json)"
+    },
+    "torque_nm": {
+      "value": 85.0,
+      "tag": "FACT_official (workshop manual group 10 tightening-torque table, 'Engine carrier to engine mount', M12, 85 Nm; Carrera and Carrera 4 tables, retained for this part by decision 0021)"
+    },
+    "thread_mm": {
+      "value": 12.0,
+      "tag": "FACT_official (workshop manual group 10 tightening-torque table, 'Engine carrier to engine mount', M12, 85 Nm; Carrera and Carrera 4 tables, retained for this part by decision 0021)"
+    },
+    "nut_factor": {
+      "value": 0.2,
+      "tag": "ASSUMPTION (torque coefficient K = 0.2, a common dry-steel value; the real K depends on lubrication, coating and thread condition)"
+    },
+    "clamp_load_per_joint_n": 35416.7,
+    "washer_od_mm": {
+      "value": 24.0,
+      "tag": "ASSUMPTION (bearing annulus under the nut; not measured)"
+    },
+    "washer_id_mm": {
+      "value": 13.0,
+      "tag": "ASSUMPTION (bearing annulus under the nut; not measured)"
+    },
+    "bearing_pressure_mpa": 110.8,
+    "equation": "F_clamp = T / (K × d); p = F_clamp / (π/4 × (D_o² - D_i²))",
+    "tag": "DERIVED",
+    "other_joints": "The four central M10 × 20 bolts to the engine bracket and the four M8 × 40 bolts of the two mountings to the body (PET group 109-00) have no registered torque; no preload is derived for them"
+  },
+  "factor_check": {
+    "what": "Arithmetic self-check: the nominal vertical load divided by the nominal static load returns the declared factor. It is not a force equilibrium, which needs support reactions and so a geometry",
+    "computed_factor": 2.0,
+    "declared_factor": 2.0,
+    "agrees": true
+  },
+  "sensitivity": {
+    "parameter": "carrier mass fraction, vertical_bad_road at nominal mass and factor",
+    "nominal_share": 0.5,
+    "share_minus_20_percent": 0.4,
+    "share_plus_20_percent": 0.6,
+    "load_nominal_n": 2271.02,
+    "load_at_minus_20_percent_n": 1816.81,
+    "load_at_plus_20_percent_n": 2725.22,
+    "change_percent": [
+      -20.0,
+      20.0
+    ],
+    "note": "The load is linear in the share, so ±20 % on the share moves it by ±20 %. The figure of ±80 % in the first version of this file divided a dynamic load span by a static load and was wrong",
+    "tag": "DERIVED"
+  },
+  "vendor_claims": {
+    "mass_kg": 1.96,
+    "envelope_mm": [
+      600.0,
+      50.0,
+      50.0
+    ],
+    "tag": "Vendor claim (FVD product listing). The catalogue record reads these as the part rounded to the centimetre rather than a parcel, which supersedes the parcel reading of load-cases.md section 0. Claimed, not measured",
+    "used_here": false
+  },
+  "open_items": [
+    "Turbo engine mass: 195 kg weighed (GT2 Race) against 268 kg circulating, scope unknown",
+    "Share of the engine weight carried by this carrier rather than by the gearbox mounts",
+    "Centre of gravity relative to the mounts",
+    "Drive reaction in first gear and its lever arm (gear and final-drive ratios, AWD split, mount spacing)",
+    "Tightening torques of the four central M10 bolts and of the M8 mounting bolts",
+    "Mounting stiffness and preload of the two rubber engine mountings",
+    "Every dynamic factor: declared, not measured"
+  ],
+  "limits": "No load here is measured. No finite-element analysis was run to produce this file. Nothing here establishes fit, strength, fatigue life or safety"
+}
