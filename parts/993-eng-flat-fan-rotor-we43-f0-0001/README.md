@@ -95,7 +95,7 @@ flowchart LR
 
 | folder | what it holds | files |
 |---|---|---|
-| `evidence/` | screens, reports and manifests — **pinned by SHA-256, never edited by hand** | [`evidence/cad-summary.json`](evidence/cad-summary.json), [`evidence/flat-fan-993-f0.json`](evidence/flat-fan-993-f0.json) |
+| `evidence/` | screens, reports and manifests — **pinned by SHA-256, never edited by hand** | [`evidence/cad-summary.json`](evidence/cad-summary.json), [`evidence/flat-fan-993-f0.json`](evidence/flat-fan-993-f0.json), [`evidence/public-hub-fe-trial-20261124.json`](evidence/public-hub-fe-trial-20261124.json) |
 | `media/` | concept-model views rendered from the CAD by `scripts/render_part_previews.py` — not pictures of the original | [`media/preview.json`](media/preview.json), [`media/preview.png`](media/preview.png), [`media/views.png`](media/views.png) |
 | `source/` | parametric source — the editable master that generates the geometry | [`source/build_flat_fan_993.py`](source/build_flat_fan_993.py), [`source/flat_fan_993_f0.py`](source/flat_fan_993_f0.py) |
 
