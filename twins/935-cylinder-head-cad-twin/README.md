@@ -3093,6 +3093,25 @@ The project measures nothing itself and pays nobody to measure
 an explicit licence, an identified specimen and a review independent of the
 contributor. No contributor is named here, and none has been asked.
 
+### Evidence dossier for the independent review ([dossier](params/review-dossier.json), #709)
+
+[review_dossier.py](source/review_dossier.py) assembles, from the committed
+records only, one row per claim of this twin for a reviewer who did not build
+it: the claim as this page and its records state it, the record and rule files
+with their SHA-256, what the records say about when each rule was committed,
+the records' own verdict and status words, the hypothesis ids they cite, and
+the blockers they name. It stops rather than write a row whose file, key or
+sentence has moved. Rerun it after a change to any file it cites; a test
+regenerates the dossier and compares the bytes.
+
+**The dossier holds no verdict.** Every row's `reviewer_verdict` is null, with
+`passed`, `failed`, `blocked` and `unknown` listed and none chosen. The
+reviewer named by the owner's decision of 2026-11-22 is Wolfe Classics; this
+work contacted nobody. Acceptance as a functional twin would not be a
+manufacturing or engine-use release: engine use and metal manufacture stay
+prohibited unless a documented professional review and an approved validation
+plan say otherwise.
+
 ## Phase ledger
 
 | Phase | Inputs | Output | Check | State |
