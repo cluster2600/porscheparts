@@ -121,7 +121,7 @@ flowchart LR
   SCAN["acquired scan facets"] --> OBS["observed<br/>within 0.2 mm of the scan<br/>(grey)"]
   GAP["regions the scanner never saw"] --> INF["inferred closure<br/>H01, H02, H04<br/>(orange)"]
   FIT["fitted rods"] --> HW["hardware: 10 studs<br/>separate bodies<br/>(blue)"]
-  NONE["not observable from a surface"] --> HYP["analytic hypotheses<br/>H03, H05, H06<br/>(magenta, not yet modelled)"]
+  NONE["not observable from a surface"] --> HYP["analytic hypotheses (magenta)<br/>H03, H06: not yet modelled<br/>H05: modelled from published values<br/>and declared assumptions"]
   INF -. "retired only by CT, rescan or drawing" .-> OBS
   HYP -. "retired only by specification" .-> OBS
   classDef ok fill:#e3f1e6,stroke:#2e7d32,color:#1a1a1a;
@@ -2695,7 +2695,18 @@ peak head alloy sits behind the exhaust seat in every case:
   the take-off row carries that miss.
 - Nothing is selected.
 
-TODO-AIR
+**The fit at the two ends of the air-side bound.** The contract also repeats
+the fit at the calibration row with the air coefficient at 116 and at
+233 W/(m²·K), Mackerle's bound, and reports it without judging it. Both fits
+converged:
+
+| Air coefficient | *f* | Peak head alloy | Heat into the assembly |
+|---|---|---|---|
+| 116 W/(m²·K) | 0.417 | 274.1 °C | 7,043 W |
+| 233 W/(m²·K) | 0.632 | 286.9 °C | 10,280 W |
+
+These are peaks of the same hypothesis screen under H20, not temperatures of
+this head.
 
 **How it ran.** The gate ran alone on 2026-11-22. The same start then solved
 four configurations side by side in one 5 GB container, which the
@@ -2703,7 +2714,10 @@ contract's solver line does not allow. Two of them finished before the host
 stopped, and neither is used. From 2026-11-25 every solve ran one at a time,
 on one CalculiX thread in the cadsim image, under the heavy-job lock, and
 only while the host had room below its memory limit. Each solve took about
-7 minutes and peaked at 2.5 GiB. TODO-REPEAT
+7 minutes and peaked at 2.5 GiB. The two results first solved side by side
+(fit-air116-0 and fit-air233-1) were solved again one at a time: the compared
+temperature, the peak and the heat agree to the 0.01 °C and 0.01 W the record
+keeps, and the side-by-side results are still not used.
 
 It is a hypothesis model loaded to an aircraft engine's operating point. It
 is not a temperature of this head or of any 935 engine, it validates nothing,

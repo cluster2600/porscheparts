@@ -250,7 +250,12 @@
       "status": "declared_values_no_source",
       "how": "frictionless rigid support normal to the fitted register-recess floor between the bore and collar radii (the barrel collar), two vertices on that floor holding in-plane rigid motion; no barrel body, no separation (checked after the solve), no cam housing, manifold, flange-stud or plug-tightening loads",
       "colour": "analytic_hypothesis",
-      "retire_with": "the barrel, its joint to the head (gasket or not) and the cam housing of this engine"
+      "retire_with": "the barrel, its joint to the head (gasket or not) and the cam housing of this engine",
+      "screened_on_2026_12_02": {
+        "finding": "the no-separation premise fails in every hot case: the support is in tension over 30.5 to 38.8 % of its area in the 14 hot cases (shares 0.3051 to 0.3881: seven alloy conditions, hot assembly and hot firing), against 1.6 % (0.0156) in the cold assembly. A barrel collar cannot pull, so the hot stresses at the support are a property of this hypothesis, not of the head",
+        "record": "params/head-stress-screen.json#support",
+        "why_not_retired": "a premise shown to fail retires nothing: the status word and retire_with are unchanged. The README adds that a unilateral contact with the barrel would be needed to read the hot stresses at the support"
+      }
     },
     {
       "id": "H25-elastic-screen",
