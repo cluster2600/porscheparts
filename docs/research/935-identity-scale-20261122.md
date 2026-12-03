@@ -141,3 +141,8 @@ The eleven questions for the reviewer are in the identity record. The scale
 stays the owner's instruction until a contributed measurement (decision
 [0019](../decisions/0019-accept-contributed-measurements.md)) or the seller's
 statement of the scanner's unit arrives.
+
+On 2026-12-03 the identity record's list of compared figures was extended,
+without new research, to the figures compared after this search: the valve,
+seat and guide case of #760, the thermal correlation of #764 and the thermal
+literature bounds. Each row now names its source ids; none is "same head".

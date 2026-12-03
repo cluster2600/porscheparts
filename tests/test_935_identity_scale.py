@@ -143,6 +143,60 @@ class IdentityRecordTests(unittest.TestCase):
         self.assertNotIn("same head", {r["relation"] for r in rows})
         self.assertTrue(self.rec["same_head_figures"].startswith("none"))
 
+    def test_every_source_of_a_compared_record_is_marked_or_declared_not_compared(self):
+        """Each source id that supplies a published figure compared with the twin sits in a marked row.
+
+        The ids are read from each record in its own spelling: its `sources`
+        map; for scale-check.json, the sources of the identity record's
+        published values that it names; for findings.json, the three sources
+        whose figures were compared (fia-3076, fisa-b-298, webcam-233); for
+        assembly-heat-paths-case.json, the catalogue facts M64-DEEP-P### it
+        quotes. An id that supplies no compared figure must be listed, with a
+        reason, under sources_not_compared for that record.
+        """
+        rows = self.rec["published_figures_already_compared"]
+        not_compared = self.rec["sources_not_compared"]
+        scale_text = (PARAMS / "scale-check.json").read_text()
+        pv_source = {v["id"]: v["source"] for v in self.rec["published_values"]}
+        scale_sources = {pv_source[pv] for pv in re.findall(r"pv-[a-z0-9.-]*[a-z0-9]", scale_text)}
+        marked = {}
+        for row in rows:
+            self.assertIsInstance(row["sources"], list, row)
+            self.assertTrue(row["sources"], row)
+            path = TWIN / row["record"] if (TWIN / row["record"]).exists() else ROOT / row["record"]
+            text = path.read_text()
+            sibling = path.parent / "sources.json"
+            if path.suffix == ".md" and sibling.exists():
+                text += sibling.read_text()
+            for sid in row["sources"]:
+                if row["record"] == "params/scale-check.json":   # it names published values of this record
+                    self.assertIn(sid, scale_sources, row["figures"])
+                else:
+                    self.assertTrue(sid in text, f"{sid} is not spelled so in {row['record']}")
+            marked.setdefault(row["record"], set()).update(row["sources"])
+
+        findings = "docs/research/935-head-published-data-20261116/findings.json"
+        compared = {
+            "params/valve-seat-guide-case.json": set(load("valve-seat-guide-case.json")["sources"]),
+            "params/thermal-correlation-contract.json": set(load("thermal-correlation-contract.json")["sources"]),
+            "params/thermal-correlation.json": set(load("thermal-correlation.json")["published_values"]["sources"]),
+            "params/scale-check.json": scale_sources,
+            findings: {"fia-3076", "fisa-b-298", "webcam-233"},
+            "params/assembly-heat-paths-case.json": set(
+                re.findall(r"M64-DEEP-P\d+", (PARAMS / "assembly-heat-paths-case.json").read_text())),
+        }
+        self.assertTrue(compared[findings] <= set(json.loads((ROOT / findings).read_text())["sources"]))
+        for record, ids in compared.items():
+            self.assertTrue(ids, record)
+            declared = not_compared.get(record, {})
+            for sid in ids:
+                self.assertTrue(sid in marked.get(record, set()) or sid in declared,
+                                f"{sid} of {record} is neither in a marked row nor declared not compared")
+            for sid, reason in declared.items():
+                self.assertIn(sid, ids, f"{sid} declared not compared but not a source of {record}")
+                self.assertNotIn(sid, marked.get(record, set()), sid)
+                self.assertTrue(reason.strip(), sid)
+
     def test_questions_for_the_reviewer_are_numbered_and_cover_scale_and_identity(self):
         qs = by_id(self.rec["questions_for_reviewer"])
         self.assertEqual(list(qs), [f"Q{n}" for n in range(1, len(qs) + 1)])
