@@ -5,6 +5,7 @@ import ctypes as ct
 import json
 import math
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,7 +30,7 @@ def face_incidence(cells, faces, out):
             "clang++",
             "-std=c++20",
             "-O3",
-            "-dynamiclib",
+            *(["-dynamiclib"] if sys.platform == "darwin" else ["-shared", "-fPIC"]),
             str(SOURCES / "altverify.cpp"),
             "-o",
             str(lib),

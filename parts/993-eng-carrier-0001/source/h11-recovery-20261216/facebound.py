@@ -14,6 +14,7 @@ import json
 import math
 import resource
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,7 +40,7 @@ def native(path, eigen):
             "-O2",
             "-std=c++20",
             "-ffp-contract=off",
-            "-dynamiclib",
+            *(["-dynamiclib"] if sys.platform == "darwin" else ["-shared", "-fPIC"]),
             f"-I{eigen}",
             str(SOURCES / "facebound.cpp"),
             "-o",

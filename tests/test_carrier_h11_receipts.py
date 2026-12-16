@@ -281,3 +281,99 @@ class CarrierConvergenceReceipts(unittest.TestCase):
             a["contract"]["serialized_vertex_bytes_sha256"],
             d["coordinate_bytes_sha256"],
         )
+
+    def test_h13_mixed_solve_and_low_energy_overlap(self):
+        new, old = load("h13-results.json"), load("h12-results.json")
+        self.assertEqual(
+            new["status"], "complete_two_case_reconstruction_global_checks_passed"
+        )
+        self.assertIsNone(new["mass_limit"])
+        self.assertFalse(new["two_successive_increments_below_one_percent"])
+        for key, tag in (
+            ("assembly", "h13-assembly"),
+            ("verification", "h13-verification"),
+            ("H12_comparison", "h12-results"),
+            ("H12_marking", "jumps-h12"),
+        ):
+            self.assertEqual(new["source"][key + "_sha256"], sha(tag + ".json"))
+        self.assertEqual(
+            new["source"]["nested_connectivity"], load("h13-assembly.json")["nesting"]
+        )
+        common = load("h13-overlap.json")
+        self.assertEqual(common["source_comparison_sha256"], sha("h12-results.json"))
+        self.assertEqual(common["comparison_sha256"], sha("h13-results.json"))
+        self.assertEqual(common["plan_sha256"], new["source"]["plan_sha256"])
+        self.assertAlmostEqual(common["transferred_low_mm3"], common["source_low_mm3"])
+        self.assertAlmostEqual(
+            common["retained_fraction"],
+            common["common_on_fine"]["volume_mm3"] / common["source_low_mm3"],
+        )
+        self.assertLessEqual(common["retained_fraction"], 1)
+        for n in ("12", "13"):
+            self.assertEqual(
+                common["screens_sha256"][n], sha("design" + n + "/result.json")
+            )
+        screen = load("design13/result.json")
+        record = load("map13/energy-map.json")
+        self.assertEqual(screen["comparison_sha256"], record["comparison_sha256"])
+        self.assertEqual(record["comparison_sha256"], sha("h13-results.json"))
+        for key, c in new["cases"].items():
+            self.assertEqual(c["H12"], old["cases"][key]["H12"])
+            self.assertTrue(c["packet_global_checks_passed"])
+            e = c["H12_to_H13"]
+            self.assertAlmostEqual(
+                e["increment_percent"],
+                100
+                * math.sqrt(
+                    2
+                    * e["stress_difference_compliance_energy_Nmm"]
+                    / c["H13"]["external_work_Nmm"]
+                ),
+            )
+            self.assertAlmostEqual(
+                record["cases"][key]["energy_Nmm"],
+                e["stress_difference_compliance_energy_Nmm"],
+            )
+            self.assertGreater(e["increment_percent"], 1)
+            self.assertEqual(
+                c["H13"]["stress_npy_sha256"], screen["cases"][key]["stress_npy_sha256"]
+            )
+            self.assertEqual(
+                load("jumps-h13.json")["stress_sha256"][key],
+                c["H13"]["stress_npy_sha256"],
+            )
+            for view in record["cases"][key]["projections"].values():
+                self.assertEqual(sha("map13/" + view["filename"]), view["sha256"])
+        for view in screen["projections"].values():
+            self.assertEqual(sha("design13/" + view["grid_file"]), view["grid_sha256"])
+
+    def test_h14_screen_is_separate_from_convergence(self):
+        marking = load("jumps-h13.json")
+        self.assertEqual(marking["comparison_sha256"], sha("h13-results.json"))
+        self.assertEqual(
+            4 * marking["cells"],
+            2 * marking["counts"]["interior_faces"]
+            + marking["counts"]["boundary_faces"],
+        )
+        domain = load("h14-continuous.json")
+        self.assertEqual(domain["marking_sha256"], sha("jumps-h13.json"))
+        self.assertEqual(
+            domain["witness_sha256"], load("h14-witnesses.json")["inventory_sha256"]
+        )
+        self.assertEqual(
+            domain["grid_sha256"], load("h14-all-edges.json")["inventory_sha256"]
+        )
+        bound = load("h14-bound.json")
+        self.assertEqual(bound["domain_sha256"], sha("h14-continuous.json"))
+        self.assertEqual(bound["certificate"], load("h14-recheck.json")["certificate"])
+        self.assertLess(
+            2 * bound["certificate"]["upper_units"], bound["certificate"]["units"]
+        )
+        wider = load("h14-face-bound.json")
+        self.assertEqual(wider["domain_sha256"], sha("h14-continuous.json"))
+        self.assertFalse(wider["coverage"]["gravity"]["below_half"])
+        for den in (18, 32):
+            self.assertEqual(
+                load(f"h14-faces{den}.json")["inventory_sha256"],
+                domain["inventory_sha256"],
+            )

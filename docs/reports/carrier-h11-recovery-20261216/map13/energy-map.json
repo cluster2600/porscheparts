@@ -1,0 +1,203 @@
+{
+  "coarse_level": "H12",
+  "fine_level": "H13",
+  "status": "two_complete_increments_localized",
+  "comparison_sha256": "fbfa7da27e39f99419868548b64f15d94226134d0ac4cd7803a0630a56ef6d94",
+  "input_hashes": {
+    "assembly": "e61692d42d578bec80955392d8287370175ad20aa6b851a1e4eafaa1c4331001",
+    "plan": "2312703d189df984ebe479fc369209deb9a9b44cdbfb5d45c8785a683e54d113",
+    "protected_npy": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+    "stresses": {
+      "gravity": {
+        "H12": "8a84fd17fad3f593fb5ddcb5f4beac0afb70f83c3823f40066de59452a2b1c1d",
+        "H13": "5a44653c3016066755be94c83d3cd94e0447b33cf55a21fc600311fe25541759"
+      },
+      "combined": {
+        "H12": "39dc64178821a60ab39eb8db20a6aa4c3522f2f13c7fb5654a283c245215faad",
+        "H13": "f95c6fa81fdd1bfab0eac074ec5ad1e60f1d6c7bfeff72788108249006ee8ac3"
+      }
+    }
+  },
+  "source_sha256": "1130a7b2ee7ebf35830da42f9a07d8ef5dbea9eef737bc46ccfb82cf10bfe651",
+  "source_cells": 27496678,
+  "fine_cells": 31757659,
+  "split_parents": 3902183,
+  "exact_volumes": 135,
+  "method": "Positive complementary energy of the full stress difference in each serialized tetrahedron. Values in each projection are fractions of the total, assigned by centroid without clipping or smoothing.",
+  "scope": "Localization of the H12 to H13 change. No estimate of absolute error, stress convergence or strength.",
+  "grid_step_mm": 2,
+  "extents_mm": {
+    "XZ": [
+      -298,
+      298,
+      -24,
+      32
+    ],
+    "XY": [
+      -298,
+      298,
+      -38,
+      38
+    ]
+  },
+  "grid_shapes": {
+    "XZ": [
+      28,
+      298
+    ],
+    "XY": [
+      38,
+      298
+    ]
+  },
+  "grid_orientation": "Rows ascend in the vertical axis. Columns ascend in X. Extents are left, right, bottom, top.",
+  "cases": {
+    "gravity": {
+      "energy_Nmm": 0.3434900079382177,
+      "comparison_energy_Nmm": 0.3434900079382177,
+      "relative_difference": 0.0,
+      "children_of_split_parents": {
+        "cells": 8163164,
+        "energy_Nmm": 0.3163355680810651,
+        "share": 0.9209454737267444
+      },
+      "unchanged": {
+        "cells": 23594495,
+        "energy_Nmm": 0.027154439857152612,
+        "share": 0.07905452627325561
+      },
+      "protected_subset_of_unchanged": {
+        "cells": 135,
+        "energy_Nmm": 1.145708355319147e-11,
+        "share": 3.335492529160328e-11
+      },
+      "highest_energy_cell": {
+        "element_one_based": 8793286,
+        "parent_one_based": 8793286,
+        "centroid_mm": [
+          32.81254363563257,
+          -6.257569873490333,
+          23.04763589041444
+        ],
+        "split": true,
+        "protected": false
+      },
+      "highest_energy_cells": {
+        "1": {
+          "cells": 1,
+          "energy_Nmm": 0.00021658986336291065,
+          "share": 0.0006305565179697101
+        },
+        "10": {
+          "cells": 10,
+          "energy_Nmm": 0.0013339604802919947,
+          "share": 0.0038835495923128256
+        },
+        "100": {
+          "cells": 100,
+          "energy_Nmm": 0.005906083414609243,
+          "share": 0.017194338344979014
+        },
+        "1000": {
+          "cells": 1000,
+          "energy_Nmm": 0.024358335399123028,
+          "share": 0.07091424739057992
+        }
+      },
+      "minimum_cells_for_percent": {
+        "50": 64941,
+        "90": 758265
+      },
+      "projections": {
+        "XZ": {
+          "filename": "gravity-xz.json",
+          "sha256": "dae52904df29c114b19f19ef3562f93e10cae7385c2cfc2564706001505a7ec9",
+          "total_Nmm": 0.34349000793821777,
+          "largest_bin_share": 0.0056822323310873534,
+          "occupied_bins": 6051
+        },
+        "XY": {
+          "filename": "gravity-xy.json",
+          "sha256": "9fe3146844a1f928b22f4981eb671c448fcf236b7022d8e40580a50c7cbdcbd5",
+          "total_Nmm": 0.3434900079382177,
+          "largest_bin_share": 0.005534157716261835,
+          "occupied_bins": 7755
+        }
+      }
+    },
+    "combined": {
+      "energy_Nmm": 5.600828208127632,
+      "comparison_energy_Nmm": 5.600828208127632,
+      "relative_difference": 0.0,
+      "children_of_split_parents": {
+        "cells": 8163164,
+        "energy_Nmm": 5.209787893360857,
+        "share": 0.9301816980925575
+      },
+      "unchanged": {
+        "cells": 23594495,
+        "energy_Nmm": 0.39104031476678164,
+        "share": 0.06981830190744365
+      },
+      "protected_subset_of_unchanged": {
+        "cells": 135,
+        "energy_Nmm": 2.041493612684008e-09,
+        "share": 3.644985235793338e-10
+      },
+      "highest_energy_cell": {
+        "element_one_based": 8793286,
+        "parent_one_based": 8793286,
+        "centroid_mm": [
+          32.81254363563257,
+          -6.257569873490333,
+          23.04763589041444
+        ],
+        "split": true,
+        "protected": false
+      },
+      "highest_energy_cells": {
+        "1": {
+          "cells": 1,
+          "energy_Nmm": 0.007286634951471444,
+          "share": 0.001300992403390887
+        },
+        "10": {
+          "cells": 10,
+          "energy_Nmm": 0.045255360080398634,
+          "share": 0.008080119296415196
+        },
+        "100": {
+          "cells": 100,
+          "energy_Nmm": 0.19473038546502028,
+          "share": 0.03476814110856634
+        },
+        "1000": {
+          "cells": 1000,
+          "energy_Nmm": 0.6815698267785244,
+          "share": 0.12169090024747867
+        }
+      },
+      "minimum_cells_for_percent": {
+        "50": 29021,
+        "90": 423767
+      },
+      "projections": {
+        "XZ": {
+          "filename": "combined-xz.json",
+          "sha256": "c3e17193537fcb1926c8f12369b133cbed5657d0f90c07d845e175322ddecf6a",
+          "total_Nmm": 5.600828208127634,
+          "largest_bin_share": 0.007826300891207522,
+          "occupied_bins": 6051
+        },
+        "XY": {
+          "filename": "combined-xy.json",
+          "sha256": "ae95c2f6d61f13c5352e9b6e4539626e6e35fd81f242e604107405af0f17e52f",
+          "total_Nmm": 5.600828208127633,
+          "largest_bin_share": 0.011848607264947205,
+          "occupied_bins": 7755
+        }
+      }
+    }
+  },
+  "seconds": 31.824064542000997
+}

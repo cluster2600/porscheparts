@@ -145,3 +145,24 @@ To regenerate the published H12 figures from the report alone, use the following
 python -B "$R/render_energy.py" "$R/map12" "$W/h12-energy.png"
 python -B "$R/render_design.py" "$R/design12" "$W/h12-design.png"
 ```
+
+## Locate the H13 changes
+
+The archived H13 comparison digest below pins the public energy reference. For a fresh run, compute the local comparison digest separately for the design diagnostic. The energy script checks the replay against the published geometry, plan and complete stress hashes even when timings differ.
+
+```sh
+H13REF=fbfa7da27e39f99419868548b64f15d94226134d0ac4cd7803a0630a56ef6d94
+H13RUN=$(shasum -a 256 "$W/compare13/result.json" | cut -d ' ' -f 1)
+guard map13 880 9 python -Bu "$S/energy_map.py" "$W" "$W/map13" --level 13 \
+  --plan "$W/altpack13/plan.npz" --comparison-sha256 "$H13REF"
+guard design13 880 9 python -Bu "$S/design_screen.py" "$W" "$W/design13" \
+  --level 13 --comparison-sha256 "$H13RUN"
+guard overlap13 900 10 python -Bu "$S/design_overlap.py" "$W" "$W/altpack13/plan.npz" \
+  "$W/overlap13" --level 13 --comparison-sha256 "$H13RUN"
+python -B "$R/render_energy.py" "$R/map13" "$W/h13-energy.png"
+python -B "$R/render_design.py" "$R/design13" "$W/h13-design.png"
+N=13
+scan_level
+```
+
+The overlap calculation uses re-integrated cell volumes and the verified parent map. It compares both normalized load fields with each mesh's own cutoffs. A common percentage in the two charts alone would be insufficient to establish spatial persistence.

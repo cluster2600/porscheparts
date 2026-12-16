@@ -30,6 +30,20 @@ with (
     import verify_plan
 
 
+EIGEN = next(
+    (
+        Path(root)
+        for root in (
+            "/opt/homebrew/include/eigen3",
+            "/usr/include/eigen3",
+            "/usr/local/include/eigen3",
+        )
+        if (Path(root) / "Eigen/Core").is_file()
+    ),
+    None,
+)
+
+
 class MixedCarrierFaces(unittest.TestCase):
     def setUp(self):
         self.vertices = np.array(
@@ -84,23 +98,17 @@ class MixedCarrierFaces(unittest.TestCase):
             verify_plan.quality(self.vertices, self.point, flipped.reshape(-1, 4))
 
     @unittest.skipUnless(
-        sys.platform == "darwin"
-        and shutil.which("clang++")
-        and Path("/opt/homebrew/include/eigen3/Eigen/Core").is_file(),
-        "Apple Eigen helper",
+        shutil.which("clang++") and EIGEN,
+        "Native face bound needs clang++ and Eigen",
     )
     def test_relaxed_face_bound(self):
         with tempfile.TemporaryDirectory() as tmp:
-            lib = facebound.native(
-                Path(tmp) / "facebound.dylib", Path("/opt/homebrew/include/eigen3")
-            )
+            lib = facebound.native(Path(tmp) / "facebound.dylib", EIGEN)
             controls = facebound.controls(lib)
             self.assertEqual(controls["dyadic_valid"], 121)
             self.assertTrue(controls["continuous"])
 
-    @unittest.skipUnless(
-        sys.platform == "darwin" and shutil.which("clang++"), "Apple native helper"
-    )
+    @unittest.skipUnless(shutil.which("clang++"), "Native incidence needs clang++")
     def test_actual_face_incidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             altverify.face_incidence(self.cells, self.faces, Path(tmp))

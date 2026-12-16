@@ -1,6 +1,6 @@
-# 993 Turbo engine carrier | H11 and H12 full-field convergence study
+# 993 Turbo engine carrier | H11–H13 full-field convergence study
 
-**The energy norm has not converged.** H11 → H12 changed the gravity solution by **2.1370%** and the combined solution by **2.1001%**. Both must stay below 1% for two steps in a row. The maximum displacements moved by less than 0.05% in both cases. Those small changes alone would give a misleading impression of stability.
+**The energy norm has not converged.** H12 → H13 changed the gravity solution by **2.1594%** and the combined solution by **2.4157%**. Both must stay below 1% for two steps in a row. The maximum displacements moved by 0.0463% and 0.0527%. Those small changes alone would give a misleading impression of stability.
 
 ![Energy-norm changes for each load and the one-percent threshold](carrier-h11-recovery-20261216/increments.png)
 
@@ -19,7 +19,11 @@ Both listings refer to the [Porsche parts catalogue, plate 109-00, item 17](http
 
 ### Where to investigate lighter sections
 
-![Orthographic projections of the H12 volume with low elastic energy density under both loads](carrier-h11-recovery-20261216/h12-design.png)
+**99.87% of the low-energy volume persists from H12 to H13.** The [3D comparison](carrier-h11-recovery-20261216/h13-overlap.json) maps each fine element to its parent and re-integrates the shared subset. This identifies **129.25 g** in common, accounting for 0.2625% of H13 gravity energy and 0.1747% under combined loading. The small energy share is an observation on the intact part.
+
+![H13 screening map for the two loads showing low-energy material on the unchanged carrier](carrier-h11-recovery-20261216/h13-design.png)
+
+The [H13 screen](carrier-h11-recovery-20261216/design13/result.json) and the [earlier H12 map](carrier-h11-recovery-20261216/h12-design.png) use the same scale. Color describes the portion of material in each projected square that belongs to the lowest tenth of the volume. The two projections show the same material from different directions.
 
 The [two-load screen](carrier-h11-recovery-20261216/design12/result.json) divides each cell’s elastic energy per unit volume by the volume mean for that load. We rank each cell by the larger of its two ratios. This prevents a region that carries one load strongly from appearing lightly loaded just because it carries the other weakly.
 
@@ -30,7 +34,7 @@ The [two-load screen](carrier-h11-recovery-20261216/design12/result.json) divide
 
 The two rows overlap. The screen identifies regions for a design study. It cannot predict a mass saving. The end patches carry the restraints and must stay fixed in any comparison. Start with regions away from holes, seats and rib roots. A changed section redistributes stress and requires a fresh solution on the new shape.
 
-For the same force and moment proportions, generalized stiffness is P² / W, with P the nominal downward force and W the external work. H12 gives **2,716.39 N/mm** under gravity and **834.05 N/mm** under the combined load. The second value includes the work of the applied moment. Compare variants only within a given load case.
+For the same force and moment proportions, generalized stiffness is P² / W, with P the nominal downward force and W the external work. H12 gives **2,716.39 N/mm** under gravity and **834.05 N/mm** under the combined load. H13 gives 2,715.12 and 833.56 N/mm, respectively. The combined value includes the work of the applied moment. Compare variants only within a given load case.
 
 ## What the two loads tell us
 
@@ -129,7 +133,7 @@ The first independent incidence count failed because multiplying large 32-bit ve
 | H11 → H12 correction energy (N mm) | 0.33622989 | 4.23026246 |
 | H11 → H12 relative energy increment | **2.13697402%** | **2.10007390%** |
 
-The [full comparison](carrier-h11-recovery-20261216/h12-results.json) passes the equilibrium and energy controls. The stress maxima continue to increase. Quoting a safety factor from those maxima or the p95 would be misleading.
+The [full comparison](carrier-h11-recovery-20261216/h12-results.json) passes the equilibrium and energy controls. The stress maxima rose again from H11 to H12. Quoting a safety factor from those maxima or the p95 would be misleading.
 
 ![H12 change in the gravity and combined fields viewed from the rear and above](carrier-h11-recovery-20261216/h12-energy-map.png)
 
@@ -165,9 +169,31 @@ The first [face search](carrier-h11-recovery-20261216/h13-faces18.json) screened
 
 The [initial selection](carrier-h11-recovery-20261216/h13-selection.json) and [packaged replay](carrier-h11-recovery-20261216/h13-selection-replay.json) produced identical draft bytes. Both generated the same final plan. The [independent verifier](carrier-h11-recovery-20261216/h13-verification.json) checks exact barycentric positions, the two adjacent tetrahedra for every inserted face point, the edge cycles and all child shapes. The [assembly record](carrier-h11-recovery-20261216/h13-assembly.json) confirms positive orientation and the same exterior in both coordinate frames. The [readback](carrier-h11-recovery-20261216/h13-decoding.json) reconstructs every coordinate and element from the 1,761,221,651-byte mesh deck.
 
+## H13 full-field results
+
+The [H13 comparison](carrier-h11-recovery-20261216/h13-results.json) reconstructs H12 from the archived displacements and matches both stored stress and reaction arrays. The solver factored the H13 matrix once for both loads, using 36.78 GB of double-precision factor storage. The solve stage took 646.6 seconds. Both cases passed energy and equilibrium checks.
+
+| Quantity | Gravity | Combined |
+|---|---:|---:|
+| External work (N mm) | 1,473.22910 | 19,194.71240 |
+| Maximum displacement (mm) | 0.817592 | 2.368581 |
+| Volume-weighted von Mises p95 (MPa) | 45.54542 | 172.08197 |
+| Unresolved von Mises maximum (MPa) | 139,905 | 515,699 |
+| Free-node residual norm / load norm | 3.86 × 10⁻⁵ | 1.12 × 10⁻⁵ |
+| Relative strain-energy vs work defect | 2.73 × 10⁻⁷ | 1.09 × 10⁻⁷ |
+| Relative Galerkin identity defect | 2.42 × 10⁻⁷ | 1.47 × 10⁻⁷ |
+| H12 → H13 correction energy (N mm) | 0.34349001 | 5.60082821 |
+| H12 → H13 relative energy increment | **2.15941895%** | **2.41574072%** |
+
+![Gravity and combined energy corrections on H13 with a common scale](carrier-h11-recovery-20261216/h13-energy-map.png)
+
+The pointwise peaks decreased slightly on H13, while both full-field increments increased. The [H13 energy projections](carrier-h11-recovery-20261216/map13/energy-map.json) show a more concentrated change around the two central openings. The largest single contribution in both cases is near (32.81, −6.26, 23.05) mm. Children of split parents account for 92.09% and 93.02% of each correction. Under combined loading, 29,021 elements carry half the change, down from 152,574 on H12.
+
+The [next ranking](carrier-h11-recovery-20261216/jumps-h13.json) covers all 60,632,974 internal faces. Gravity and combined jump totals are 8,307.47441 and 155,142.12126 N mm. Their work-normalized sum is 13.72150.
+
 ## Reproduction
 
-The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
+The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The [execution record](carrier-h11-recovery-20261216/execution.json) includes stage timings, the solver work and the hashes of all three replayed plans. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
 
 ```mermaid
 flowchart TD

@@ -13,13 +13,21 @@ ROOT = Path(__file__).resolve().parent
 past = json.loads(
     (ROOT.parent / "carrier-h10-native-results-20261107/figure-inputs.json").read_text()
 )["data"]
-h11 = json.loads((ROOT / "results.json").read_text())
-h12 = json.loads((ROOT / "h12-results.json").read_text())
+last = 13
+records = {
+    level: json.loads(
+        (
+            ROOT / ("results.json" if level == 11 else f"h{level}-results.json")
+        ).read_text()
+    )
+    for level in range(11, last + 1)
+}
 if any(
     row["status"] != "complete_two_case_reconstruction_global_checks_passed"
-    for row in (h11, h12)
+    for row in records.values()
 ):
-    raise ValueError("Both complete comparisons are required")
+    raise ValueError("Only complete comparisons are accepted")
+count = last - 7
 # Previous H7–H8 values from carrier-h9-native-results-20261107.md, table 1.
 cases = [
     ("gravity", "Gravity", 0.81168514, "#086b78"),
@@ -34,7 +42,7 @@ mpl.rcParams.update(
         "font.family": "DejaVu Sans",
     }
 )
-fig, ax = plt.subplots(figsize=(13.3, 5.8), dpi=150)
+fig, ax = plt.subplots(figsize=(15.5, 6.2), dpi=150)
 fig.subplots_adjust(left=0.081, right=0.969, bottom=0.235, top=0.752)
 fig.text(
     0.05,
@@ -51,18 +59,24 @@ ax.grid(axis="y", color="#dfe7eb", lw=0.8)
 ax.tick_params(length=0, labelcolor=subtle, pad=8)
 ax.set(
     ylim=(0, 3.85),
-    xlim=(-0.53, 4.53),
+    xlim=(-0.53, count - 0.47),
     yticks=np.arange(4),
     yticklabels=[f"{i}%" for i in range(4)],
 )
-ax.set_xticks(range(5), [f"H{k}  →  H{k + 1}" for k in range(7, 12)])
+ax.set_xticks(range(count), [f"H{k}  →  H{k + 1}" for k in range(7, last)])
 ax.axhspan(0, 1, color="#e9f4ed")
 for i, (case, label, initial, color) in enumerate(cases):
     values = [initial] + [100 * x["normalized_energy_difference"] for x in past[case]]
-    values.append(h11["cases"][case]["H10_to_H11"]["increment_percent"])
-    values.append(h12["cases"][case]["H11_to_H12"]["increment_percent"])
+    for level, record in records.items():
+        values.append(
+            record["cases"][case][f"H{level - 1}_to_H{level}"]["increment_percent"]
+        )
     bars = ax.bar(
-        np.arange(5) + (i - 0.5) * 0.33, values, width=0.283, color=color, label=label
+        np.arange(count) + (i - 0.5) * 0.33,
+        values,
+        width=0.283,
+        color=color,
+        label=label,
     )
     ax.bar_label(
         bars,
@@ -92,7 +106,7 @@ fig.text(
 fig.text(
     0.05,
     0.042,
-    "Historical steps use 7-digit fields. H9 to H10 uses 17 digits. H11 and H12 use a local double-precision solver.",
+    "Historical steps use 7-digit fields. H9 to H10 uses 17 digits. From H11 onward the local solver uses double precision.",
     size=10.5,
     color=subtle,
 )
