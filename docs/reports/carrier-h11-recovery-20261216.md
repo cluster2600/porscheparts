@@ -1,0 +1,190 @@
+# 993 Turbo engine carrier | H11 and H12 full-field convergence study
+
+**The energy norm has not converged.** H11 → H12 changed the gravity solution by **2.1370%** and the combined solution by **2.1001%**. Both must stay below 1% for two steps in a row. The maximum displacements moved by less than 0.05% in both cases. Those small changes alone would give a misleading impression of stability.
+
+![Energy-norm changes for each load and the one-percent threshold](carrier-h11-recovery-20261216/increments.png)
+
+This continues the 993 Turbo carrier study from [H8 and H9](carrier-h9-native-results-20261107.md) and [H10](carrier-h10-native-results-20261107.md). It keeps the central engine-side load patches, both end restraints and the exterior unchanged to isolate discretization effects. No mass limit was applied.
+
+## What this means for the design
+
+The carrier model contains **292,791.45 mm³** of material. At the [study density](../../parts/993-eng-carrier-0001/README.md) of 4,420 kg/m³ for dense Ti-6Al-4V, this gives **1.29414 kg**. Refinement changes the numerical representation inside that shape. It leaves the mounting surfaces, load patches, material and mass in place.
+
+| Reference for 993 115 021 53 | Listed weight | Difference from the model | Relative difference |
+|---|---:|---:|---:|
+| [Porsche Poitiers](https://www.boutiqueporschepoitiers.fr/produit/99311502153-berceau-du-moteur-porsche/) | 1.942 kg | 648 g | 33.36% |
+| [FVD, 993 Turbo carrier](https://www.fvd.net/en-us/shop/engine-suspension-bracket-carrier-993-turbo-99311502153~p248965) | 1.960 kg | 666 g | 33.97% |
+
+Both listings refer to the [Porsche parts catalogue, plate 109-00, item 17](https://www.porsche.at/media/Kwc_Basic_DownloadTag_Component/4740-45397-124814-downloadTag/default/f5000535/1779978391/kat017-d-911-98-katalog.pdf#page=116) part number. Packaging and the exact supplied assembly are unspecified. These differences compare a calculated volume with catalogue entries. The study has no matched original-part stress and displacement fields under the same support and load definitions. A comparative strength gain remains unknown.
+
+### Where to investigate lighter sections
+
+![Orthographic projections of the H12 volume with low elastic energy density under both loads](carrier-h11-recovery-20261216/h12-design.png)
+
+The [two-load screen](carrier-h11-recovery-20261216/design12/result.json) divides each cell’s elastic energy per unit volume by the volume mean for that load. We rank each cell by the larger of its two ratios. This prevents a region that carries one load strongly from appearing lightly loaded just because it carries the other weakly.
+
+| Lowest H12 volume by this ranking | Material represented | Gravity energy | Combined energy |
+|---|---:|---:|---:|
+| 5% | 64.71 g | 0.0686% | 0.0394% |
+| 10% | 129.41 g | 0.2632% | 0.1753% |
+
+The two rows overlap. The screen identifies regions for a design study. It cannot predict a mass saving. The end patches carry the restraints and must stay fixed in any comparison. Start with regions away from holes, seats and rib roots. A changed section redistributes stress and requires a fresh solution on the new shape.
+
+For the same force and moment proportions, generalized stiffness is P² / W, with P the nominal downward force and W the external work. H12 gives **2,716.39 N/mm** under gravity and **834.05 N/mm** under the combined load. The second value includes the work of the applied moment. Compare variants only within a given load case.
+
+## What the two loads tell us
+
+| Complete field | Gravity H10 | Gravity H11 | Combined H10 | Combined H11 |
+|---|---:|---:|---:|---:|
+| External work (N mm) | 1,471.34359 | 1,471.87019 | 19,164.49027 | 19,175.05271 |
+| Maximum displacement (mm) | 0.816535 | 0.816821 | 2.365252 | 2.366405 |
+| Volume-weighted von Mises p95 (MPa) | 45.50445 | 45.51545 | 171.86159 | 171.94078 |
+| Unresolved von Mises maximum (MPa) | 44,955 | 82,930 | 216,602 | 463,786 |
+
+Gravity applies 2,000 N downward. The combined case applies 4,000 N downward and 850 N m about the y axis. Both cases reuse the same 4,486 loaded nodes and 14,064 restrained nodes. The linear isotropic study uses E = 107,000 MPa and ν = 0.31. The [load definitions and mechanical history](carrier-current-mechanics-20261104.md) describe the assumptions behind these cases.
+
+### H10 → H11 correction energy
+
+![Two orthographic views for each load showing the percentage of the total stress-difference energy in each projected area](carrier-h11-recovery-20261216/h11-energy-map.png)
+
+Each 2 mm square sums the correction energy of all tetrahedra with a centroid projecting into that square. The four views share a scale. A bright area indicates a larger share of the change between solutions. Each projection includes the complete volume.
+
+- Descendants of the 2,224,561 split parents account for **83.25%** of the gravity change energy and **82.77%** under combined loading.
+- The leading 1,000 elements contribute about 5% in each case. Reaching half takes **79,526** and **78,880** elements, respectively. The change extends well beyond a single peak.
+- Both H11 pointwise stress maxima occur in element 19,199,992, near (34.29, −5.14, 30.00) mm. The greatest energy contributions occur in different elements, near (−32.79, 6.46, 26.71) and (32.14, 5.97, 27.05) mm. The stress peaks are unresolved and cannot support a strength conclusion.
+
+The [localization record](carrier-h11-recovery-20261216/energy-map.json) reconciles both maps to the independently integrated totals. The stress-difference energies are 0.26325531 and 5.28079554 N mm.
+
+## How the H11 mesh was recovered
+
+The archived H11 search had reached 269,976 selected edges and about 45.96% of each traction-jump indicator. Retaining every accepted edge and every earlier exclusion would cap a 75% gravity / 25% combined mixture at **49.9093%**, even with optimistic cell credit under the original indexing estimate. Both individual indicators must reach half. The [checkpoint bound](carrier-h11-recovery-20261216/domain-bound.json) explains why a simple restart could not work.
+
+The revised search reopened choices, screened 3,556,642 edges and evaluated exact rational positions in both the original and serialized coordinate frames. A mixed-integer exchange removed 2,098 stars and inserted 2,854 before the greedy extension. An edge star comprises all tetrahedra around one interior edge. Splitting it as a unit preserves the matching triangles on shared faces.
+
+| H11 mesh check | Result |
+|---|---:|
+| Disjoint stars | 429,074 |
+| Exact off-midpoint splits | 57,245 |
+| Gravity / combined / joint marking | 50.0010% / 51.0594% / 50.6286% |
+| Nodes / tetrahedra | 5,469,004 / 22,308,062 |
+| Free displacement components | 16,364,820 |
+| Preserved boundary triangles | 5,764,688 |
+| Protected extreme-condition elements left intact | 135 |
+| Largest normalized child condition number | 999,994.25 |
+| Integrated H11 volume | 292,791.45 mm³ |
+
+The [selection](carrier-h11-recovery-20261216/plan.json) and [independent replay](carrier-h11-recovery-20261216/replayed-plan.json) have identical plan hashes. The [two-frame audit](carrier-h11-recovery-20261216/assembly.json) and [deck readback](carrier-h11-recovery-20261216/decoding.json) checked every element and vertex before solving. Status flags in each receipt refer to that stage alone.
+
+## Separating solver effects from mesh effects
+
+A 17-digit text stream for one H11 case would have needed 5,217,302,594 bytes. The local solver assembled the stiffness matrix directly from the fully decoded deck. It used double-precision sparse Cholesky with METIS ordering and anonymous file-backed factors. It reused one factorization for both load vectors. The independent comparison reconstructed all six stress components and the support reactions from the displacements.
+
+| Cross-check | Gravity | Combined |
+|---|---:|---:|
+| H10 CalculiX vs local H10, same mesh | 0.000009566% | 0.000005491% |
+| H10 CalculiX → local H11 | 1.8913365466% | 2.3469097607% |
+| Local H10 → local H11 | 1.8913365466% | 2.3469097607% |
+| H11 free-node residual norm / load norm | 2.11 × 10⁻⁵ | 5.08 × 10⁻⁶ |
+| H11 relative strain-energy vs work defect | 9.05 × 10⁻⁸ | 2.12 × 10⁻⁸ |
+| Relative Galerkin identity defect against archived H10 | 6.14 × 10⁻⁸ | 4.43 × 10⁻⁸ |
+
+The [full comparison](carrier-h11-recovery-20261216/results.json) and [same-mesh repeat](carrier-h11-recovery-20261216/runtime.json) passed the existing force, moment and energy checks at a relative scale of 10⁻⁴. Free-node residuals and Galerkin defects are reported separately. A [restricted internal-node calculation](carrier-h11-recovery-20261216/restricted.json) was used only as a diagnostic.
+
+For each fine tetrahedron, the comparison subtracts its parent stress from its fine stress. Let ΔU be the sum of half the volume times the compliance quadratic form of that difference. With fine external work W, the relative increment is √(2 ΔU / W). Each case needs **two consecutive complete increments strictly below 1%**. A small global equilibrium residual only checks the solution on the current mesh.
+
+## Finding a valid H12 refinement
+
+The [native H10 replay](carrier-h11-recovery-20261216/native-h10.json) verified the size and SHA-256 of each compressed and uncompressed DAT stream. The new [face-pairing routine](carrier-h11-recovery-20261216/jumps-h10.json) reproduced all three H10 indicator totals. None of the 60,250,503 cell values exceeded the absolute plus relative comparison tolerance of 10⁻¹⁶ + 10⁻⁹ |reference|.
+
+On H11 each of the 41,733,780 interior faces contributes half its traction-jump term to each adjacent tetrahedron. The term is the largest face edge times face area times squared traction difference divided by E. The [complete H11 marking](carrier-h11-recovery-20261216/jumps-h11.json) sums to 7,557.161698 N mm and 140,828.865092 N mm. Dividing each by its own external work and adding gives 12.478774. All 22,308,062 joint entries [reproduced bit for bit](carrier-h11-recovery-20261216/jumps-readback.json).
+
+The first search used the 1.2 million highest-ranked cells per load. The old cumulative estimate allowed 814,875 additional parents, limiting even optimistic gravity coverage to [46.3532%](carrier-h11-recovery-20261216/h12-domain.json) for the screened operator. We replaced that estimate with a direct count of the actual free-node graph.
+
+- H11 has 36,004,354 lower-triangular 3 × 3 blocks including 5,454,940 diagonal blocks. An independent edge enumeration reproduced the solver count.
+- A closed star with *k* parents adds one diagonal, at most *k* free opposite-vertex links and at most one net endpoint link after deleting the old edge. Disjoint stars share no parent, so no two added vertices connect.
+- For *P* split parents and *S* stars, at most *P* + 2*S* lower blocks are added. Since 3*S* ≤ *P*, the full scalar pattern grows by at most 27*P*. Even the structural bound for every unprotected parent is 1,201,297,941 entries, below 2³¹. Factor storage and workspace still require a separate symbolic check.
+
+The [full edge inventory](carrier-h11-recovery-20261216/h12-all-edges.json) covered 30,659,432 edges and 133,848,372 tetrahedron-edge incidences. It gave optimistic credit to large grids. A [second pass](carrier-h11-recovery-20261216/h12-witnesses.json) required actual candidate points. It found 12,522,634 stars among 207 rational fractions and 3,803 more with other rational positions. These sets overlap. Each split parent can appear only once.
+
+| H12 selection | Stars | Split parents | Gravity | Combined | Joint |
+|---|---:|---:|---:|---:|---:|
+| [First packing](carrier-h11-recovery-20261216/h12-initial.json) | 1,187,282 | 5,531,903 | 50.0010% | 51.1757% | 50.6924% |
+| [Selected packing](carrier-h11-recovery-20261216/h12-selection.json) | 1,098,239 | 5,188,616 | 50.0010% | 50.8977% | 50.5288% |
+
+The first independent incidence count failed because multiplying large 32-bit vertex indices overflowed the edge key. Computing the product in 64 bits fixed the verifier. A regression test covers a valid edge above the 32-bit range and a missing incident tetrahedron. H11 verification used 64-bit connectivity throughout.
+
+## H12 full-field results
+
+[Independent verification](carrier-h11-recovery-20261216/h12-verification.json) retained all 135 protected elements. The largest raw and normalized child condition numbers were 999,997.79 and 999,982.40. The [two coordinate frames](carrier-h11-recovery-20261216/h12-assembly.json) each contain one connected volume, with all 27,496,678 tetrahedra positively oriented. The [complete deck readback](carrier-h11-recovery-20261216/h12-decoding.json) reproduced the ordered connectivity and coordinates. The sparse solve used 19,659,537 free displacement components.
+
+| Quantity | Gravity | Combined |
+|---|---:|---:|
+| External work (N mm) | 1,472.54248 | 19,183.51356 |
+| Maximum displacement (mm) | 0.817214 | 2.367334 |
+| Volume-weighted von Mises p95 (MPa) | 45.52840 | 172.00277 |
+| Unresolved von Mises maximum (MPa) | 147,109 | 521,309 |
+| Free-node residual norm / load norm | 3.02 × 10⁻⁵ | 8.72 × 10⁻⁶ |
+| Relative strain-energy vs work defect | 3.03 × 10⁻⁸ | 3.81 × 10⁻⁸ |
+| Relative Galerkin identity defect | 1.21 × 10⁻⁷ | 1.69 × 10⁻⁸ |
+| H11 → H12 correction energy (N mm) | 0.33622989 | 4.23026246 |
+| H11 → H12 relative energy increment | **2.13697402%** | **2.10007390%** |
+
+The [full comparison](carrier-h11-recovery-20261216/h12-results.json) passes the equilibrium and energy controls. The stress maxima continue to increase. Quoting a safety factor from those maxima or the p95 would be misleading.
+
+![H12 change in the gravity and combined fields viewed from the rear and above](carrier-h11-recovery-20261216/h12-energy-map.png)
+
+In the [H12 energy projections](carrier-h11-recovery-20261216/map12/energy-map.json), descendants of split parents account for 85.93% of the gravity correction and 84.30% of the combined correction. Half the change is now spread over 246,081 and 152,574 elements respectively. Bright patches at the ends are particularly visible under gravity. The combined case highlights the transitions inboard of the arms. Color encodes each square’s share of the change within its load case. Use the totals above to compare magnitudes.
+
+## Why H13 needs a different split
+
+The [H12 marking](carrier-h11-recovery-20261216/jumps-h12.json) pairs all 52,111,012 interior faces. The gravity and combined jump totals are 8,129.13390 and 153,238.97526 N mm. The work-normalized sum is 13.50853. A large jump locates a potential refinement site. It gives no direct measure of strength.
+
+1. The [edge scan](carrier-h11-recovery-20261216/h13-all-edges.json) covered 36,946,287 edges and 164,980,068 incidences. The [finite search](carrier-h11-recovery-20261216/h13-witnesses.json) found 16,590,281 candidate edge stars. Their union covered 49.2426% of the gravity indicator.
+2. The [interval test](carrier-h11-recovery-20261216/h13-continuous.json) examined 192,051 remaining candidates. It retained all 14,981 undecided cases, including any position too close to the shape threshold to reject. Even granting credit to all those edges, the union covered only 49.5645% under gravity.
+3. The [disjoint packing bound](carrier-h11-recovery-20261216/h13-bound.json) assigns nonnegative prices to cells. A disjoint selection can spend each cell price once. We add every positive shortfall between a star’s indicator sum and its cell prices, even for stars that conflict. Rounding upward in units of 2⁻⁴⁹ gives an upper bound of 271,846,613,262,295 / 562,949,953,421,312 = **48.28966%**. [Recomputing from stored prices](carrier-h11-recovery-20261216/h13-recheck.json) produced the same integer.
+
+The integer bound applies to the retained inventory. The preceding floating-point shape screen includes a one-unit margin at 10⁶ and is a numerical exclusion test. This limits the conclusion to the current single-edge operator. A larger solver alone cannot close the marking deficit.
+
+A point inside a shared triangular face can split the two adjacent tetrahedra into six. Both sides use the same point and matching triangles. The new basis function has support on both sides of the stress jump. A point strictly inside one unloaded linear tetrahedron would have zero residual against its constant stress field, so that split would add no useful correction.
+
+## Recovering H13 with mixed splits
+
+The first [face search](carrier-h11-recovery-20261216/h13-faces18.json) screened one million cells outside the optimistic edge domain with 712 positive barycentric triples. A [second search](carrier-h11-recovery-20261216/h13-faces32.json) tried 4,267 triples on the highest-ranked 400,000 cells. The two passes overlap. We chose disjoint faces, excluded all edge stars touching their parents, and packed the remaining edges against the residual targets.
+
+| H13 check | Result |
+|---|---:|
+| Edge stars / face stars | 746,114 / 179,399 |
+| Split parents / additional tetrahedra | 3,902,183 / 4,260,981 |
+| Gravity / combined / joint marking | 50.0010% / 51.9607% / 51.1598% |
+| Nodes / tetrahedra | 7,492,756 / 31,757,659 |
+| Free displacement components | 22,436,076 |
+| Preserved exterior triangles | 5,764,688 |
+| Matched interior faces | 60,632,974 |
+| Protected elements left intact | 135 |
+| Largest normalized child condition number | 999,998.53 |
+
+The [initial selection](carrier-h11-recovery-20261216/h13-selection.json) and [packaged replay](carrier-h11-recovery-20261216/h13-selection-replay.json) produced identical draft bytes. Both generated the same final plan. The [independent verifier](carrier-h11-recovery-20261216/h13-verification.json) checks exact barycentric positions, the two adjacent tetrahedra for every inserted face point, the edge cycles and all child shapes. The [assembly record](carrier-h11-recovery-20261216/h13-assembly.json) confirms positive orientation and the same exterior in both coordinate frames. The [readback](carrier-h11-recovery-20261216/h13-decoding.json) reconstructs every coordinate and element from the 1,761,221,651-byte mesh deck.
+
+## Reproduction
+
+The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
+
+```mermaid
+flowchart TD
+    A["H10 archive and native CalculiX fields"] --> B["Check loads and repeat H10 on the local solver"]
+    B --> C["Solve H11 and H12 for both loads"]
+    C --> D["Pair every interior face and rank traction jumps"]
+    D --> E{"Cover 50% in each case and jointly?"}
+    E -->|Edges alone fall short| F["Try exact points on shared faces"]
+    F --> G["Combine disjoint face and edge splits"]
+    E -->|Yes| H["Verify both frames, boundaries and parent map"]
+    G --> H
+    H --> I["Read back the deck and solve both loads"]
+    I --> J{"Equilibrium and energy checks pass?"}
+    J -->|No| K["Reject the comparison"]
+    J -->|Yes| L["Integrate the stress difference over all fine cells"]
+    L --> M{"Both increments below 1% twice in a row?"}
+    M -->|No| D
+    M -->|Yes| N["Record energy convergence for these loads"]
+    L --> O["Track low-energy material across the two meshes"]
+```

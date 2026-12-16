@@ -1,0 +1,59 @@
+{
+  "sources": {
+    "jumps.py": "fbe327db76a8b4f014c97078bf90a4af8fdd727fef1b0481d7d25ecd4968dc38",
+    "jumps.cpp": "31858bde1bc73ddcfc8880262a2dbb549552a0ea513355abee16b63a65b511a9",
+    "jumps.dylib": "807aaea328f3b844bd93923e3e455024aee876e419abc9495f87de45d1f9ca77"
+  },
+  "comparison_sha256": "7d3dd6f418e96a8d5b3c2c78a4b1114da2aa3d014daf1de383a6903691ff07ef",
+  "mesh": {
+    "serialized_vertex_bytes_sha256": "cbc7b9951e77ff7c48be4ce4140ebe0f572f014246d013e3e8c756a91ad5c625",
+    "vertex_count": 5469004,
+    "element_count": 22308062,
+    "connectivity_i8_bytes_sha256": "8587f1e6b36214b105582a3d296f336397389d855010eb6c6b95403b068acd2e",
+    "source_volume_sha256_provenance_only": "8c1e08cbe6f9f89cc233f4a88ee146d64fe50cfdb710736a4f5e1d40218bb763"
+  },
+  "E_MPa": 107000.0,
+  "cells": 22308062,
+  "vertices": 5469004,
+  "counts": {
+    "interior_faces": 41733780,
+    "boundary_faces": 5764688,
+    "nonzero_faces": {
+      "gravity": 41733779,
+      "combined": 41733779
+    }
+  },
+  "vectors": {
+    "gravity": {
+      "total": 7557.161697648715,
+      "array_sha256": "047d28d7c0eec239e67b6fcebeba0c98dce35416788b9e3609bdc7110c1a47f5",
+      "npy_sha256": "8560547417a7b6d22a57fade098101d13989e73c101b80d073f50a22cb2ef1c0"
+    },
+    "combined": {
+      "total": 140828.86509160782,
+      "array_sha256": "823e32c46bc9366970389389a228dba1a085227a3f8627a912f3ca1ac85ea580",
+      "npy_sha256": "a11e3b42950639c8eeb83e725a32eb93cff4dd95bd00a5ca12fee77dbe3c94ad"
+    },
+    "joint": {
+      "total": 12.478773695421673,
+      "array_sha256": "57cd940fa21db385754f264f86f95c335151772a51088ec3ab20dc2a15089396",
+      "npy_sha256": "2f4f6b8a9ccc49f1ac648f031fe664a6d20a0dcb1423d3c8453137e2e2187149"
+    }
+  },
+  "stress_sha256": {
+    "gravity": "73e2a9abb8ffe8dfd27c198fcc19b9a9605cf012931aeedafa797646cee6593f",
+    "combined": "278a97f3c057f69afe72d9a37820d155ef7f0f4ff38bd387822cf3436fce9fc6"
+  },
+  "external_work_Nmm": {
+    "gravity": 1471.8701936522207,
+    "combined": 19175.052710126143
+  },
+  "formula": "Half h_f A_f ||(sigma_i - sigma_j) n_f||^2 / E to each adjacent cell",
+  "joint": "gravity/W_gravity + combined/W_combined",
+  "boundary_residuals_included": false,
+  "convergence_claimed": false,
+  "scope": "Interior marking indicator on the serialized mesh. No global error bound.",
+  "status": "complete_H11_interior_ranking",
+  "verification_sha256": "121377785077567a2324962331c3406d6499120e013475fc9ad50c3623061a11",
+  "elapsed_seconds": 18.668985374999465
+}

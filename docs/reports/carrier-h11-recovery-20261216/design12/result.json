@@ -1,0 +1,683 @@
+{
+  "level": "H12",
+  "status": "fixed_geometry_two_load_diagnostic",
+  "scope": "Sensitivity on the existing linear mesh. No prediction of removable mass, redesigned stiffness, strength or convergence.",
+  "response": "W=f^T u accumulated exactly over binary64 inputs and rounded once. At fixed load ratios P=nominal downward force, q=W/P, C=q/P, K=1/C. Combined q includes moment work.",
+  "ranking": "Ascending maximum of the two cell strain energy densities divided by their own volume means. Quantiles split tied volume uniformly for accounting only.",
+  "projection": "2 mm centroid bins, X then vertical bounds in mm. 6 by 3 groups of whole bins. The two views integrate the same material. Low denotes the lowest 10% by volume.",
+  "material_density_kg_m3": 4420,
+  "volume_mm3": 292791.4496688455,
+  "mass_kg": 1.2941382075362973,
+  "cells": 27496678,
+  "exact_volumes": 135,
+  "protected_npy_sha256": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+  "comparison_sha256": "0ec19ed24adf8f9ea34bff2edbbf0553dd16be1f744f07cc0947fd3fa5df05dc",
+  "assembly_sha256": "45f7ab96e20eaa218ca7f8568e5955272a9cb52e260914a4acce3f6fbf99671d",
+  "script_sha256": "1805ce510753fe88f22e28a45471682536019df010ae406ed9da30ec9c07d361",
+  "cases": {
+    "gravity": {
+      "amplitude_N": 2000,
+      "compliance_fTu_Nmm": 1472.5424757137189,
+      "generalized_displacement_mm": 0.7362712378568594,
+      "generalized_compliance_mm_per_N": 0.00036813561892842973,
+      "generalized_stiffness_N_per_mm": 2716.3902338784906,
+      "energy_Nmm": 736.2712155319709,
+      "VM_volume_weighted_p95_MPa": 45.52840360293686,
+      "mean_energy_density_MPa": 0.002514660917744395,
+      "relative_work_defect": 3.0321554600476475e-08,
+      "u_sha256": "8536acde4cbff58e661983b4b87f9e22f1412090e322e5dc29533771ab859e93",
+      "rhs_sha256": "82dde29c03acfa1cf845ec37a0c9377b91278856d7018e5bd5c792f7448bb821",
+      "stress_npy_sha256": "8a84fd17fad3f593fb5ddcb5f4beac0afb70f83c3823f40066de59452a2b1c1d"
+    },
+    "combined": {
+      "amplitude_N": 4000,
+      "compliance_fTu_Nmm": 19183.51355896841,
+      "generalized_displacement_mm": 4.795878389742103,
+      "generalized_compliance_mm_per_N": 0.0011989695974355256,
+      "generalized_stiffness_N_per_mm": 834.0495056245785,
+      "energy_Nmm": 9591.757144836272,
+      "VM_volume_weighted_p95_MPa": 172.00277280350045,
+      "mean_energy_density_MPa": 0.03275969006500972,
+      "relative_work_defect": 3.8090213871910805e-08,
+      "u_sha256": "c2c44593ee7161e2922215724febb2be37e355c1d4650cfdb9739745a4672253",
+      "rhs_sha256": "43f67b644b843c2afa32570abfc5d7ae54dce35ab6d556e7a464acb394bf7a95",
+      "stress_npy_sha256": "39dc64178821a60ab39eb8db20a6aa4c3522f2f13c7fb5654a283c245215faad"
+    }
+  },
+  "low_volume": {
+    "5": {
+      "maximum_normalized_density": 0.02993081524556029,
+      "volume_mm3": 14639.572483442276,
+      "volume_share": 0.05,
+      "mass_kg": 0.06470691037681486,
+      "energy_share": {
+        "gravity": 0.0006864039821037208,
+        "combined": 0.0003937053187440364
+      }
+    },
+    "10": {
+      "maximum_normalized_density": 0.06190286708794368,
+      "volume_mm3": 29279.144966884553,
+      "volume_share": 0.1,
+      "mass_kg": 0.12941382075362973,
+      "energy_share": {
+        "gravity": 0.0026321119074708987,
+        "combined": 0.001752756358261323
+      }
+    }
+  },
+  "projections": {
+    "XZ": {
+      "extent_mm": [
+        -298,
+        298,
+        -24,
+        32
+      ],
+      "grid_shape": [
+        28,
+        298
+      ],
+      "step_mm": 2,
+      "grid_file": "xz.json",
+      "grid_sha256": "1993a55efe543f18152ffdb4af102044416f237b3431805fd4ac280436f0f47c",
+      "regions": [
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            -24,
+            -4
+          ],
+          "volume_mm3": 22947.55961443187,
+          "low_volume_mm3": 3220.6224072798614,
+          "within_region_low_share": 0.1403470548238337,
+          "low_mass_kg": 0.014235151040176988,
+          "energy_share": {
+            "gravity": 0.15583138449184905,
+            "combined": 0.004316603400418401
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            -24,
+            -4
+          ],
+          "volume_mm3": 12796.718571148003,
+          "low_volume_mm3": 1818.2500026808118,
+          "within_region_low_share": 0.14208720716733675,
+          "low_mass_kg": 0.008036665011849188,
+          "energy_share": {
+            "gravity": 0.027962371484802143,
+            "combined": 0.010061379401196127
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            -24,
+            -4
+          ],
+          "volume_mm3": 5178.367042457364,
+          "low_volume_mm3": 45.120652313067616,
+          "within_region_low_share": 0.008713297443600266,
+          "low_mass_kg": 0.00019943328322375887,
+          "energy_share": {
+            "gravity": 0.0034634988492228506,
+            "combined": 0.013132259442384392
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            -24,
+            -4
+          ],
+          "volume_mm3": 5659.122740802119,
+          "low_volume_mm3": 113.30337249147493,
+          "within_region_low_share": 0.020021366858605266,
+          "low_mass_kg": 0.0005008009064123191,
+          "energy_share": {
+            "gravity": 0.0036501606463924365,
+            "combined": 0.02205945084433502
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            -24,
+            -4
+          ],
+          "volume_mm3": 11173.347694684504,
+          "low_volume_mm3": 1117.443523297769,
+          "within_region_low_share": 0.1000097333254357,
+          "low_mass_kg": 0.004939100372976139,
+          "energy_share": {
+            "gravity": 0.0299239024050432,
+            "combined": 0.01718925586860034
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            -24,
+            -4
+          ],
+          "volume_mm3": 22677.919025769537,
+          "low_volume_mm3": 3221.406635781273,
+          "within_region_low_share": 0.14205036326837137,
+          "low_mass_kg": 0.014238617330153226,
+          "energy_share": {
+            "gravity": 0.1530103413050761,
+            "combined": 0.14176398183295968
+          }
+        },
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            -4,
+            14
+          ],
+          "volume_mm3": 25004.600134755838,
+          "low_volume_mm3": 5560.340620321194,
+          "within_region_low_share": 0.2223727070361123,
+          "low_mass_kg": 0.02457670554181968,
+          "energy_share": {
+            "gravity": 0.11593777494721946,
+            "combined": 0.0014757932058637553
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            -4,
+            14
+          ],
+          "volume_mm3": 7718.3921911391535,
+          "low_volume_mm3": 1654.4035095855843,
+          "within_region_low_share": 0.21434561351843043,
+          "low_mass_kg": 0.007312463512368282,
+          "energy_share": {
+            "gravity": 0.007972241716295875,
+            "combined": 0.0011216371114107957
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            -4,
+            14
+          ],
+          "volume_mm3": 50012.49802806354,
+          "low_volume_mm3": 3950.6997324427766,
+          "within_region_low_share": 0.07899424920198783,
+          "low_mass_kg": 0.017462092817397072,
+          "energy_share": {
+            "gravity": 0.0789523775672139,
+            "combined": 0.09451885215466778
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            -4,
+            14
+          ],
+          "volume_mm3": 47873.05277459034,
+          "low_volume_mm3": 1777.561400066582,
+          "within_region_low_share": 0.037130730067209364,
+          "low_mass_kg": 0.007856821388294292,
+          "energy_share": {
+            "gravity": 0.07785600090904579,
+            "combined": 0.31743598075357515
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            -4,
+            14
+          ],
+          "volume_mm3": 5842.893320847137,
+          "low_volume_mm3": 80.04919770435221,
+          "within_region_low_share": 0.01370026685559034,
+          "low_mass_kg": 0.00035381745385323676,
+          "energy_share": {
+            "gravity": 0.008214302800156673,
+            "combined": 0.012032560390482056
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            -4,
+            14
+          ],
+          "volume_mm3": 24895.02595363609,
+          "low_volume_mm3": 5548.438406141784,
+          "within_region_low_share": 0.22287337303745194,
+          "low_mass_kg": 0.024524097755146686,
+          "energy_share": {
+            "gravity": 0.11450714608789758,
+            "combined": 0.11746594342053146
+          }
+        },
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            14,
+            32
+          ],
+          "volume_mm3": 6949.3604702265675,
+          "low_volume_mm3": 289.033323465044,
+          "within_region_low_share": 0.04159135573746123,
+          "low_mass_kg": 0.0012775272897154945,
+          "energy_share": {
+            "gravity": 0.0563262461237054,
+            "combined": 0.001904895005475783
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            14,
+            32
+          ],
+          "volume_mm3": 9026.838239808585,
+          "low_volume_mm3": 356.26760707017013,
+          "within_region_low_share": 0.0394675962508136,
+          "low_mass_kg": 0.001574702823250152,
+          "energy_share": {
+            "gravity": 0.020515312284562288,
+            "combined": 0.013083379077762781
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            14,
+            32
+          ],
+          "volume_mm3": 9982.340664076524,
+          "low_volume_mm3": 104.43021128760542,
+          "within_region_low_share": 0.010461495434975356,
+          "low_mass_kg": 0.00046158153389121593,
+          "energy_share": {
+            "gravity": 0.034917517523344696,
+            "combined": 0.031313462322175564
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            14,
+            32
+          ],
+          "volume_mm3": 10149.612552451337,
+          "low_volume_mm3": 41.10100592045134,
+          "within_region_low_share": 0.004049514767982411,
+          "low_mass_kg": 0.00018166644616839493,
+          "energy_share": {
+            "gravity": 0.03458939011049733,
+            "combined": 0.12661762329274662
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            14,
+            32
+          ],
+          "volume_mm3": 8150.993172064595,
+          "low_volume_mm3": 99.29257264699777,
+          "within_region_low_share": 0.012181653272302717,
+          "low_mass_kg": 0.00043887317109973014,
+          "energy_share": {
+            "gravity": 0.02156390463774156,
+            "combined": 0.025740494373946213
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            14,
+            32
+          ],
+          "volume_mm3": 6752.80747789218,
+          "low_volume_mm3": 281.3807863876827,
+          "within_region_low_share": 0.04166871146688056,
+          "low_mass_kg": 0.0012437030758335574,
+          "energy_share": {
+            "gravity": 0.054806126109931935,
+            "combined": 0.048766448101467005
+          }
+        }
+      ]
+    },
+    "XY": {
+      "extent_mm": [
+        -298,
+        298,
+        -38,
+        38
+      ],
+      "grid_shape": [
+        38,
+        298
+      ],
+      "step_mm": 2,
+      "grid_file": "xy.json",
+      "grid_sha256": "032bab77085eef50ab5f3d700b5b4d706e0db5fac7dd04890444008ac0396948",
+      "regions": [
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            -38,
+            -12
+          ],
+          "volume_mm3": 15187.289215803698,
+          "low_volume_mm3": 1882.8111071375733,
+          "within_region_low_share": 0.12397282229789529,
+          "low_mass_kg": 0.008322025093548074,
+          "energy_share": {
+            "gravity": 0.11658517358006823,
+            "combined": 0.0028576095100448103
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            -38,
+            -12
+          ],
+          "volume_mm3": 15290.864758982927,
+          "low_volume_mm3": 2611.8200383211533,
+          "within_region_low_share": 0.17080917786463234,
+          "low_mass_kg": 0.011544244569379497,
+          "energy_share": {
+            "gravity": 0.0249779942643858,
+            "combined": 0.011202496628330148
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            -38,
+            -12
+          ],
+          "volume_mm3": 22130.972069045707,
+          "low_volume_mm3": 1515.6834620028571,
+          "within_region_low_share": 0.06848698092763957,
+          "low_mass_kg": 0.006699320902052629,
+          "energy_share": {
+            "gravity": 0.03398613833125279,
+            "combined": 0.04052936017246911
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            -38,
+            -12
+          ],
+          "volume_mm3": 21684.800595166707,
+          "low_volume_mm3": 737.1131262576246,
+          "within_region_low_share": 0.0339921560736841,
+          "low_mass_kg": 0.0032580400180587006,
+          "energy_share": {
+            "gravity": 0.033440820827824555,
+            "combined": 0.12319763884222985
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            -38,
+            -12
+          ],
+          "volume_mm3": 11367.343850658119,
+          "low_volume_mm3": 83.25500079001034,
+          "within_region_low_share": 0.007324050533158654,
+          "low_mass_kg": 0.0003679871034918457,
+          "energy_share": {
+            "gravity": 0.026778209297385374,
+            "combined": 0.02483553556262209
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            -38,
+            -12
+          ],
+          "volume_mm3": 14974.78700477437,
+          "low_volume_mm3": 1879.5430169406745,
+          "within_region_low_share": 0.12551383978559594,
+          "low_mass_kg": 0.008307580134877781,
+          "energy_share": {
+            "gravity": 0.11329493661810144,
+            "combined": 0.10894302525936027
+          }
+        },
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            -12,
+            14
+          ],
+          "volume_mm3": 26595.447874228652,
+          "low_volume_mm3": 5700.042573824669,
+          "within_region_low_share": 0.2143239926163487,
+          "low_mass_kg": 0.025194188176305036,
+          "energy_share": {
+            "gravity": 0.09957087810776158,
+            "combined": 0.0019416558909534773
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            -12,
+            14
+          ],
+          "volume_mm3": 3300.6597139925148,
+          "low_volume_mm3": 881.2617223871077,
+          "within_region_low_share": 0.2669956307980394,
+          "low_mass_kg": 0.003895176812951016,
+          "energy_share": {
+            "gravity": 0.0020054793840146605,
+            "combined": 0.0018004687191701455
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            -12,
+            14
+          ],
+          "volume_mm3": 22395.85176403347,
+          "low_volume_mm3": 1229.9221556596394,
+          "within_region_low_share": 0.05491740919784208,
+          "low_mass_kg": 0.005436255928015606,
+          "energy_share": {
+            "gravity": 0.051955350298176745,
+            "combined": 0.06080103915541275
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            -12,
+            14
+          ],
+          "volume_mm3": 21662.614735144838,
+          "low_volume_mm3": 581.3799206253412,
+          "within_region_low_share": 0.02683793843603405,
+          "low_mass_kg": 0.0025696992491640084,
+          "energy_share": {
+            "gravity": 0.051641847565941146,
+            "combined": 0.2284662068699996
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            -12,
+            14
+          ],
+          "volume_mm3": 3353.3290487515455,
+          "low_volume_mm3": 933.3850474201353,
+          "within_region_low_share": 0.27834579722131275,
+          "low_mass_kg": 0.004125561909596998,
+          "energy_share": {
+            "gravity": 0.002152886862422815,
+            "combined": 0.0038108243354629846
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            -12,
+            14
+          ],
+          "volume_mm3": 26433.723500244843,
+          "low_volume_mm3": 5695.797814937735,
+          "within_region_low_share": 0.21547466874596677,
+          "low_mass_kg": 0.025175426342024788,
+          "energy_share": {
+            "gravity": 0.09830200416792209,
+            "combined": 0.09360210460668926
+          }
+        },
+        {
+          "bounds_mm": [
+            -298,
+            -198,
+            14,
+            38
+          ],
+          "volume_mm3": 13118.783129381873,
+          "low_volume_mm3": 1487.1426701038572,
+          "within_region_low_share": 0.11335980292052651,
+          "low_mass_kg": 0.006573170601859049,
+          "energy_share": {
+            "gravity": 0.11193935387494426,
+            "combined": 0.0028980262107596547
+          }
+        },
+        {
+          "bounds_mm": [
+            -198,
+            -98,
+            14,
+            38
+          ],
+          "volume_mm3": 10950.424529120317,
+          "low_volume_mm3": 335.83935862830265,
+          "within_region_low_share": 0.030669072028687978,
+          "low_mass_kg": 0.0014844099651370977,
+          "energy_share": {
+            "gravity": 0.02946645183725983,
+            "combined": 0.011263430242869413
+          }
+        },
+        {
+          "bounds_mm": [
+            -98,
+            2,
+            14,
+            38
+          ],
+          "volume_mm3": 20646.38190151828,
+          "low_volume_mm3": 1354.6449783809512,
+          "within_region_low_share": 0.06561173695432487,
+          "low_mass_kg": 0.0059875308044438046,
+          "energy_share": {
+            "gravity": 0.03139190531035197,
+            "combined": 0.03763417459134589
+          }
+        },
+        {
+          "bounds_mm": [
+            2,
+            102,
+            14,
+            38
+          ],
+          "volume_mm3": 20334.37273753223,
+          "low_volume_mm3": 613.4727315955417,
+          "within_region_low_share": 0.030169247879636953,
+          "low_mass_kg": 0.0027115494736522946,
+          "energy_share": {
+            "gravity": 0.031012883272169837,
+            "combined": 0.11444920917842728
+          }
+        },
+        {
+          "bounds_mm": [
+            102,
+            200,
+            14,
+            38
+          ],
+          "volume_mm3": 10446.561288186553,
+          "low_volume_mm3": 280.1452454389731,
+          "within_region_low_share": 0.02681698194369224,
+          "low_mass_kg": 0.0012382419848402612,
+          "energy_share": {
+            "gravity": 0.030771013683133244,
+            "combined": 0.026315950734943513
+          }
+        },
+        {
+          "bounds_mm": [
+            200,
+            298,
+            14,
+            38
+          ],
+          "volume_mm3": 12917.241952278606,
+          "low_volume_mm3": 1475.8849964323279,
+          "within_region_low_share": 0.11425697543522294,
+          "low_mass_kg": 0.006523411684230889,
+          "energy_share": {
+            "gravity": 0.11072667271688205,
+            "combined": 0.10545124348890868
+          }
+        }
+      ]
+    }
+  },
+  "seconds": 31.967382708011428,
+  "macOS_peak_rss_bytes": 3113598976
+}

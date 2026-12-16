@@ -1,0 +1,119 @@
+{
+  "status": "restricted_interior_vertex_relaxation_only",
+  "solver": "Independent SPD 3x3 Cholesky solves on disjoint edge stars",
+  "scope": "All old nodes frozen at the recorded displacement. No global re-equilibration, no error bound or spatial convergence claim.",
+  "E_MPa": 107000.0,
+  "nu": 0.31,
+  "thread_limit": 1,
+  "controls": {
+    "independent_12x12_child_assemblies": 64,
+    "affine_closed_patch": true,
+    "rigid_translation": true
+  },
+  "inputs": {
+    "H9": {
+      "gravity": {
+        "level": 9,
+        "case": "gravity",
+        "xz_sha256": "7d42446b88d3ddb4f24aaade37d57623c2ad4de01ce311fe9733967973c48d7e",
+        "rows": 4881980,
+        "u_npy_sha256": "42ab617dfc5f3218e0b7fdc57d8191591b1a91891cbdef7c54e12696202c3a1f",
+        "work_Nmm": 1470.9182399552867,
+        "replayed_work_Nmm": 1470.9182399552867,
+        "load_sha256": "bd4768fb99a64b2fef3e7f8ba56894af3a39b0c8dc06c7a302052ce8c0db4c42",
+        "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16"
+      },
+      "combined": {
+        "level": 9,
+        "case": "combined",
+        "xz_sha256": "aaf1dc5ed534ff1f482c93e7002f89df9372801c7167af8ac69619cc6e673f13",
+        "rows": 4881980,
+        "u_npy_sha256": "79232021980356b48756684e83b277ecbca605dd31e860380b02b015d258e8b5",
+        "work_Nmm": 19156.756035364662,
+        "replayed_work_Nmm": 19156.75603536466,
+        "load_sha256": "c45b35de84a982637764f789d91c048a445764ae87cc94c97bf5ef6ecafa3f98",
+        "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16"
+      }
+    },
+    "H10": {
+      "gravity": {
+        "level": 10,
+        "case": "gravity",
+        "xz_sha256": "12d85ad5de5dac2fc048e61a915f8f4296e8691f9573b6205e7f91c1fc3546b1",
+        "rows": 5039930,
+        "u_npy_sha256": "2a081fb293eadea768f7be98d5847fa08f1124af83a5dad2a166f339e07bd398",
+        "work_Nmm": 1471.3435926860257,
+        "replayed_work_Nmm": 1471.3435926860257,
+        "load_sha256": "bd4768fb99a64b2fef3e7f8ba56894af3a39b0c8dc06c7a302052ce8c0db4c42",
+        "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16"
+      },
+      "combined": {
+        "level": 10,
+        "case": "combined",
+        "xz_sha256": "18212367942fc304cb1f50d90edee00367c96bc29c94f0858c4c5b8a6a37ef51",
+        "rows": 5039930,
+        "u_npy_sha256": "b3fad0703ab70f0d0429c19fb1b8de065101b5b5e206f431de14e7f7ef9d6ff0",
+        "work_Nmm": 19164.49027012802,
+        "replayed_work_Nmm": 19164.490270128015,
+        "load_sha256": "c45b35de84a982637764f789d91c048a445764ae87cc94c97bf5ef6ecafa3f98",
+        "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16"
+      }
+    }
+  },
+  "public_H10_sha256": "9ad14fa903c40739a5217e2d853086c1381318ccb37d22da78b149471afa7d4b",
+  "script_sha256": "af63406f4174dd367b7cd10ac237239075a1953415cdc11895636515a69c357e",
+  "numpy_version": "2.2.6",
+  "H10_serialized_connectivity_sha256": "1eba4ad07d118d63588f2d793a09972666abc547090279a1a734157f3f6349dc",
+  "H9_to_H10_calibration": {
+    "stars": 157950,
+    "split_parents": 883520,
+    "interior_dofs": 473850,
+    "max_scaled_backward_error": 2.836740945112809e-16,
+    "cases": {
+      "gravity": {
+        "squared_energy_norm_Nmm": 0.3107900595109092,
+        "strain_energy_Nmm": 0.1553950297554546,
+        "max_local_correction_mm": 7.192136832927973e-05,
+        "full_field_strain_energy_Nmm": 0.21262231527366454,
+        "captured_fraction_of_full_energy": 0.7308500500309522,
+        "local_norm_over_H10_norm": 0.014533710616904234,
+        "full_increment_over_H10_norm": 0.0170005263667037
+      },
+      "combined": {
+        "squared_energy_norm_Nmm": 5.656721301423169,
+        "strain_energy_Nmm": 2.8283606507115846,
+        "max_local_correction_mm": 0.0002708458994344821,
+        "full_field_strain_energy_Nmm": 3.867417392374332,
+        "captured_fraction_of_full_energy": 0.731330591905717,
+        "local_norm_over_H10_norm": 0.017180419139639313,
+        "full_increment_over_H10_norm": 0.020089858809217178
+      }
+    }
+  },
+  "full_H11_solved": false,
+  "spatial_convergence_demonstrated": false,
+  "mass_limit": null,
+  "H10_to_H11_restricted": {
+    "stars": 429074,
+    "split_parents": 2224561,
+    "interior_dofs": 1287222,
+    "max_scaled_backward_error": 3.0966066966087586e-16,
+    "cases": {
+      "gravity": {
+        "squared_energy_norm_Nmm": 0.37973535209990994,
+        "strain_energy_Nmm": 0.18986767604995497,
+        "max_local_correction_mm": 5.18760634027219e-05,
+        "local_norm_over_H10_norm": 0.01606510113869147
+      },
+      "combined": {
+        "squared_energy_norm_Nmm": 7.536240355019192,
+        "strain_energy_Nmm": 3.768120177509596,
+        "max_local_correction_mm": 0.00021752400500766784,
+        "local_norm_over_H10_norm": 0.019830274879056024
+      }
+    },
+    "plan_sha256": "28d7b1e2c1e9a33ee9371e284b4497e0978a93635a68622ecb55e0a706334ae2"
+  },
+  "seconds": 33.02508545901219,
+  "peak_rss_macos_bytes": 1439170560
+}

@@ -1,0 +1,283 @@
+"""Check the public carrier convergence chain without accessing solver payloads."""
+
+import hashlib
+import json
+import math
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / "docs/reports/carrier-h11-recovery-20261216"
+
+
+def load(name):
+    return json.loads((REPORT / name).read_text())
+
+
+def sha(name):
+    return hashlib.sha256((REPORT / name).read_bytes()).hexdigest()
+
+
+class CarrierConvergenceReceipts(unittest.TestCase):
+    def test_replay_and_assembly(self):
+        p = load("plan.json")
+        replay = load("replayed-plan.json")
+        for k in (
+            "plan_sha256",
+            "indicators",
+            "original",
+            "serialized",
+            "split_parents",
+        ):
+            self.assertEqual(p[k], replay[k])
+        for prefix, plan_file, source in (
+            ("", "plan.json", 20083501),
+            ("h12-", "h12-verification.json", p["cells"]),
+        ):
+            a, d, plan = (
+                load(prefix + "assembly.json"),
+                load(prefix + "decoding.json"),
+                load(plan_file),
+            )
+            self.assertEqual(a["status"], "both_frames_and_complete_deck_verified")
+            self.assertEqual(a["verification_sha256"], sha(plan_file))
+            self.assertEqual(a["plan_sha256"], plan["plan_sha256"])
+            self.assertEqual(plan["cells"], source + plan["split_parents"])
+            self.assertEqual(plan["protected_untouched"], 135)
+            self.assertIsNone(plan["mass_limit"])
+            for key in ("original", "serialized"):
+                self.assertLess(plan[key]["raw_max"], 1e6)
+                self.assertLess(plan[key]["normalized_max"], 1e6)
+                audit = a["frames"][key]["audit"]
+                self.assertEqual(audit["exact_positive_cells"], plan["cells"])
+                self.assertEqual(audit["cell_components"], 1)
+                self.assertEqual(audit["unused_vertices"], 0)
+                self.assertEqual(audit["oriented_boundary_faces"], 5764688)
+                self.assertEqual(
+                    4 * plan["cells"],
+                    5764688 + 2 * audit["oppositely_oriented_interior_faces"],
+                )
+            self.assertEqual(
+                d["coordinate_bytes_sha256"],
+                a["contract"]["serialized_vertex_bytes_sha256"],
+            )
+            self.assertEqual(
+                d["connectivity_bytes_sha256"],
+                a["contract"]["connectivity_i8_bytes_sha256"],
+            )
+            self.assertEqual(d["vertices"], plan["vertices"])
+            self.assertEqual(d["elements"], plan["cells"])
+            for key in ("gravity", "combined", "joint"):
+                row = plan["indicators"][key]
+                self.assertGreaterEqual(2 * row["selected"], row["total"])
+                self.assertAlmostEqual(row["selected"] / row["total"], row["fraction"])
+
+    def test_complete_h11_energy_and_runtime_repeat(self):
+        result = load("results.json")
+        repeat = load("runtime.json")
+        self.assertEqual(result["source"]["assembly_sha256"], sha("assembly.json"))
+        self.assertFalse(result["spatial_convergence_demonstrated"])
+        self.assertIsNone(result["mass_limit"])
+        for key in ("gravity", "combined"):
+            data = result["cases"][key]
+            self.assertTrue(data["packet_global_checks_passed"])
+            self.assertFalse(result["pointwise_stress_converged"])
+            self.assertEqual(data["H11"]["protected_count"], 135)
+            self.assertTrue(data["H11"]["global_equilibrium_and_energy_passed"])
+            row = data["H10_to_H11"]
+            norm = math.sqrt(
+                2
+                * row["stress_difference_compliance_energy_Nmm"]
+                / data["H11"]["external_work_Nmm"]
+            )
+            self.assertAlmostEqual(norm * 100, row["increment_percent"])
+            self.assertEqual(norm < 0.01, row["measured_increment_below_one_percent"])
+            self.assertGreater(norm, 0.01)
+            independently = repeat["cases"][key]
+            self.assertTrue(independently["packet_global_checks_passed"])
+            self.assertLess(
+                independently["H10_runtime_difference"]["increment_percent"], 0.00001
+            )
+            self.assertAlmostEqual(
+                independently["H10_alternate_to_H11"]["normalized_energy_difference"],
+                norm,
+                places=10,
+            )
+
+    def test_complete_energy_projections(self):
+        data = load("energy-map.json")
+        self.assertEqual(data["comparison_sha256"], sha("results.json"))
+        for name, case in data["cases"].items():
+            total = load("results.json")["cases"][name]["H10_to_H11"][
+                "stress_difference_compliance_energy_Nmm"
+            ]
+            self.assertAlmostEqual(case["energy_Nmm"], total)
+            self.assertAlmostEqual(
+                case["children_of_split_parents"]["share"] + case["unchanged"]["share"],
+                1,
+            )
+            for projection in case["projections"].values():
+                self.assertEqual(projection["sha256"], sha(projection["filename"]))
+                self.assertAlmostEqual(projection["total_Nmm"], total)
+
+    def test_marking_and_inventory(self):
+        old = load("jumps-h10.json")
+        new = load("jumps-h11.json")
+        self.assertEqual(new["sources"], old["sources"])
+        self.assertEqual(old["comparison_sha256"], sha("native-h10.json"))
+        self.assertEqual(new["verification_sha256"], sha("jumps-h10.json"))
+        self.assertEqual(new["comparison_sha256"], sha("results.json"))
+        self.assertEqual(
+            load("jumps-readback.json")["source_sha256"], sha("jumps-h11.json")
+        )
+        for case in ("gravity", "combined", "joint"):
+            self.assertEqual(old["vectors"][case]["comparison"]["outside_tolerance"], 0)
+        full, witness = load("h12-all-edges.json"), load("h12-witnesses.json")
+        self.assertEqual(full["tetrahedron_edge_incidences"], 6 * new["cells"])
+        self.assertEqual(witness["input_inventory_sha256"], full["inventory_sha256"])
+        self.assertEqual(
+            witness["eligible_edges"],
+            witness["standard_witnesses"] + witness["additional_witnesses"],
+        )
+        plan, selected = load("h12-verification.json"), load("h12-selection.json")
+        self.assertEqual(selected["inventory_sha256"], witness["inventory_sha256"])
+        self.assertEqual(selected["plan_sha256"], plan["plan_sha256"])
+        self.assertEqual(plan["marking_sha256"], sha("jumps-h11.json"))
+        graph = plan["graph"]
+        self.assertEqual(
+            graph["symmetric_full_scalar_pattern"],
+            9 * (2 * graph["lower_blocks"] - graph["free_nodes"]),
+        )
+        self.assertLess(graph["symmetric_full_scalar_pattern"], 2**31)
+
+    def test_h12_field_chain(self):
+        data, old = load("h12-results.json"), load("results.json")
+        ref = data["source"]
+        for key, name in (
+            ("assembly", "h12-assembly"),
+            ("verification", "h12-verification"),
+            ("H11_assembly", "assembly"),
+            ("H11_comparison", "results"),
+            ("H11_marking", "jumps-h11"),
+        ):
+            self.assertEqual(ref[key + "_sha256"], sha(name + ".json"))
+        self.assertIsNone(data["mass_limit"])
+        self.assertFalse(data["spatial_convergence_demonstrated"])
+        self.assertEqual(ref["H12"], load("h12-assembly.json")["contract"])
+        design = load("design12/result.json")
+        self.assertEqual(design["comparison_sha256"], sha("h12-results.json"))
+        self.assertAlmostEqual(
+            design["mass_kg"],
+            design["material_density_kg_m3"] * design["volume_mm3"] * 1e-9,
+        )
+        for projection in design["projections"].values():
+            name = "design12/" + projection["grid_file"]
+            self.assertEqual(sha(name), projection["grid_sha256"])
+            for key, factor in (("low_volume_mm3", 0.1), ("volume_mm3", 1)):
+                self.assertAlmostEqual(
+                    math.fsum(map(math.fsum, load(name)[key])),
+                    factor * design["volume_mm3"],
+                )
+        record = load("map12/energy-map.json")
+        self.assertEqual(record["comparison_sha256"], sha("h12-results.json"))
+        for name, c in data["cases"].items():
+            self.assertEqual(old["cases"][name]["H11"], c["H11"])
+            fine, delta = c["H12"], c["H11_to_H12"]
+            self.assertTrue(fine["global_equilibrium_and_energy_passed"])
+            self.assertAlmostEqual(
+                delta["increment_percent"],
+                100
+                * math.sqrt(
+                    2
+                    * delta["stress_difference_compliance_energy_Nmm"]
+                    / fine["external_work_Nmm"]
+                ),
+            )
+            self.assertGreater(delta["increment_percent"], 1)
+            self.assertEqual(
+                design["cases"][name]["stress_npy_sha256"], fine["stress_npy_sha256"]
+            )
+            self.assertEqual(
+                load("jumps-h12.json")["stress_sha256"][name], fine["stress_npy_sha256"]
+            )
+            projection = record["cases"][name]
+            self.assertAlmostEqual(
+                delta["stress_difference_compliance_energy_Nmm"],
+                projection["energy_Nmm"],
+            )
+            for grid in projection["projections"].values():
+                file = "map12/" + grid["filename"]
+                self.assertEqual(sha(file), grid["sha256"])
+                self.assertAlmostEqual(math.fsum(map(math.fsum, load(file))), 1)
+
+    def test_h13_edge_ceiling_and_face_recovery(self):
+        marking = load("jumps-h12.json")
+        self.assertEqual(marking["comparison_sha256"], sha("h12-results.json"))
+        self.assertEqual(
+            4 * marking["cells"],
+            2 * marking["counts"]["interior_faces"]
+            + marking["counts"]["boundary_faces"],
+        )
+        grid = load("h13-all-edges.json")
+        witness = load("h13-witnesses.json")
+        domain = load("h13-continuous.json")
+        self.assertEqual(grid["tetrahedron_edge_incidences"], 6 * marking["cells"])
+        self.assertEqual(domain["grid_sha256"], grid["inventory_sha256"])
+        self.assertEqual(domain["witness_sha256"], witness["inventory_sha256"])
+        self.assertEqual(
+            witness["eligible_edges"] + domain["candidate_undecided"],
+            domain["eligible_edges"],
+        )
+        self.assertLess(domain["full_no_budget_upper"]["gravity"], 0.5)
+        bound = load("h13-bound.json")
+        recheck = load("h13-recheck.json")
+        self.assertEqual(bound["domain_sha256"], sha("h13-continuous.json"))
+        self.assertEqual(bound["prices_sha256"], recheck["prices_sha256"])
+        cert = bound["certificate"]
+        self.assertEqual(cert, recheck["certificate"])
+        self.assertEqual(
+            cert["upper_units"], cert["total_price_units"] + cert["all_shortfall_units"]
+        )
+        self.assertLess(cert["upper_units"] * 2, cert["units"])
+        selection = load("h13-selection.json")
+        replay = load("h13-selection-replay.json")
+        self.assertEqual(selection["draft_sha256"], replay["draft_sha256"])
+        self.assertEqual(selection["inventory_sha256"], witness["inventory_sha256"])
+        for label, d in (("alt13a", 18), ("alt13b", 32)):
+            face = load(f"h13-faces{d}.json")
+            self.assertEqual(replay["pins"][label], face["probe_sha256"])
+            self.assertEqual(face["inventory_sha256"], domain["inventory_sha256"])
+        ver = load("h13-verification.json")
+        self.assertEqual(ver["marking_sha256"], sha("jumps-h12.json"))
+        self.assertEqual(ver["source_assembly_sha256"], sha("h12-assembly.json"))
+        self.assertEqual(ver["protected_untouched"], 135)
+        self.assertEqual(
+            ver["cells"],
+            marking["cells"] + selection["edge_parents"] + 4 * selection["faces"],
+        )
+        self.assertEqual(
+            ver["vertices"],
+            marking["vertices"] + selection["edges"] + selection["faces"],
+        )
+        for case in ("gravity", "combined", "joint"):
+            ind = ver["indicators"][case]
+            self.assertEqual(ind["total"], marking["vectors"][case]["total"])
+            self.assertGreaterEqual(2 * ind["selected"], ind["total"])
+        a = load("h13-assembly.json")
+        d = load("h13-decoding.json")
+        self.assertEqual(a["verification_sha256"], sha("h13-verification.json"))
+        self.assertEqual(a["plan_sha256"], ver["plan_sha256"])
+        for name, frame in a["frames"].items():
+            self.assertEqual(
+                frame["boundary_sha256"],
+                load("h12-assembly.json")["frames"][name]["boundary_sha256"],
+            )
+            self.assertEqual(frame["audit"]["exact_positive_cells"], ver["cells"])
+        self.assertEqual(
+            a["contract"]["connectivity_i8_bytes_sha256"],
+            d["connectivity_bytes_sha256"],
+        )
+        self.assertEqual(
+            a["contract"]["serialized_vertex_bytes_sha256"],
+            d["coordinate_bytes_sha256"],
+        )

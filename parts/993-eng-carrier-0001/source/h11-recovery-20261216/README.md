@@ -1,0 +1,147 @@
+# Replaying the 993 Turbo carrier study
+
+The [engineering report](../../../../docs/reports/carrier-h11-recovery-20261216.md) includes the results, decision rule, geometry checks and plots. The public files support numerical controls and figure regeneration. The full replay also needs the private H9/H10 archives, the H11 checkpoint and a fresh working directory. Keep the solver output outside Git.
+
+## Public controls
+
+Run from the repository root. The recorded host used macOS arm64, Apple clang 21, Accelerate, Eigen 5.0.1, CGAL, GMP and MPFR. The sparse solve is specific to Accelerate. The Python-only numerical controls do not require that library.
+
+```sh
+set -eu
+S=parts/993-eng-carrier-0001/source/h11-recovery-20261216
+R=docs/reports/carrier-h11-recovery-20261216
+W=$(mktemp -d)
+uv venv --python 3.12 "$W/venv"
+uv pip install --python "$W/venv/bin/python" numpy==2.2.6 scipy==1.17.1 orjson==3.13.0 psutil==7.2.2 matplotlib==3.11.2
+export PATH="$W/venv/bin:$PATH"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONPATH="$PWD/scripts"
+python -B -m unittest discover -s tests -p 'test_carrier_h11*.py'
+python -B "$R/plot.py"
+python -B "$R/render_energy.py" "$R" "$W/map.png"
+clang++ -std=c++20 -O3 -fno-fast-math -ffp-contract=off -I/opt/homebrew/include/eigen3 \
+  -framework Accelerate "$S/elastic.cpp" -o "$W/elastic"
+python -B "$S/controls.py" "$W"
+cp "$S/jumps.cpp" "$S/jumps.py" "$W/"
+clang++ -std=c++17 -O3 -ffp-contract=off -dynamiclib "$W/jumps.cpp" -o "$W/jumps.dylib"
+python -B "$W/jumps.py" tests
+```
+
+## Rebuild the mesh and solve
+
+Set `D` to the private archive root containing `geometry-h10-selection-004`, `geometry-h11-selection-004/checkpoints/selection-000020.json`, `h10-print17-joint-marking-001`, the `scientific-*` XZ archives and `packet019-build`. The packet supplies the pinned mesh reader, group and material definitions and serialized loads. The H10 intake and H11 selection script verify hashes before use. Use an empty output path for every stage. The original host had 64 GiB RAM and local scratch storage. Reserve at least 100 GiB free for a full replay including temporary factors, arrays and retained fields.
+
+```sh
+G="$D/geometry-h10-selection-004"
+guard() {
+  python -B "$S/guard.py" "$W/$1" "$2" "$3" "${@:4}"
+}
+clang++ -std=c++20 -O3 -fno-fast-math -ffp-contract=off \
+  -I/opt/homebrew/include -L/opt/homebrew/lib \
+  "$S/../design-20261016/convergence-20261022/check_oriented_tet_complex.cpp" \
+  -o "$W/check" -lgmp -lmpfr
+guard bound 600 11 python -Bu "$S/domain_bound.py" "$D" "$W/domain.json"
+guard search 800 10 python -Bu "$S/repack.py" "$D" "$W/selection"
+cp "$W/selection/plan.npz" "$W/"
+guard verify1 600 10 python -Bu "$S/verify_plan.py" "$G" "$W/plan.npz" "$W/ver1"
+guard assembly1 700 13 python -Bu "$S/assemble.py" "$D" "$W/plan.npz" \
+  "$W/ver1/verification.json" "$W/check" "$W/geo1"
+python -B "$S/loads.py" "$D" "$W/geo1"
+python -B "$S/coarse.py" "$G" "$W/geo1" "$W/coarse"
+python -B - "$G" "$W" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+import numpy as np
+g, w = map(Path, sys.argv[1:])
+p = json.loads((g / 'population-verified.json').read_text())
+np.save(w / 'protected.npy', np.asarray(p['cells_at_or_above_1e6'], dtype=np.int64))
+assert hashlib.sha256((w / 'protected.npy').read_bytes()).hexdigest() == 'd3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3'
+PY
+guard restricted 900 7 python -Bu "$S/local_increment.py" "$D" "$W/plan.npz" "$W/restricted.json"
+VECLIB_MAXIMUM_THREADS=6 guard solve1 2400 42 "$W/elastic" 5469004 22308062 "$W/geo1" metis "$W/solve1"
+guard fullcheck1 1000 9 python -Bu "$S/full_compare.py" "$D" "$W/plan.npz" "$W/geo1" "$W/solve1" "$W/compare1" --retain-h10
+VECLIB_MAXIMUM_THREADS=5 guard solve10 2400 42 "$W/elastic" 5039930 20083501 "$W/coarse" metis "$W/solve10"
+guard runtime1 1500 11 python -Bu "$S/full_compare.py" "$D" "$W/plan.npz" "$W/geo1" "$W/solve1" "$W/runtime1" --coarse-run "$W/solve10"
+guard map 600 5 python -Bu "$S/energy_map.py" "$W" "$W/energy-map"
+```
+
+The restricted calculation builds the displacement cache next to the output folder. Keep that parent directory fixed. The solver handles both loads using the same factor. The guard samples memory for the entire process group, monitors free storage and terminates the group on a limit. It records wall time, peak sampled memory and return code beside the log.
+
+## Mark and refine H11
+
+```sh
+guard extract 1500 7 python -Bu "$S/native_h10.py" "$D" "$W/native1"
+guard checkjump 950 7 python -Bu "$W/jumps.py" h10 --comparison "$W/native1" --geometry "$D" --output "$W/jumps-h10-1"
+guard mark11 950 7 python -Bu "$W/jumps.py" h11 --comparison "$W/compare1" --geometry "$W/geo1" \
+  --verification "$W/jumps-h10-1/result.json" --output "$W/jumps-h11-1"
+J="$W/jumps-h11-1"
+guard grid 1200 12 python -Bu "$S/h12all.py" "$J" "$W/allgrid1" --geometry "$W/geo1"
+guard witness 1200 12 python -Bu "$S/h12witness.py" "$J" "$W/allgrid1" "$W/witness1" --geometry "$W/geo1"
+guard select2 1200 10 python -Bu "$S/h12select.py" "$W/witness1" "$W/select2" --geometry "$W/geo1" \
+  --marking "$J" --focus 2200000 --rounds 4 --trials 1
+guard verify12b 1200 13 python -Bu "$S/validate12.py" "$W" "$W/select2/plan.npz" "$W/ver12b"
+guard assemble12 1350 18 python -Bu "$S/assemble.py" "$D" "$W/select2/plan.npz" \
+  "$W/ver12b/verification.json" "$W/check" "$W/geo12" "$W/geo1"
+VECLIB_MAXIMUM_THREADS=4 guard solve12 3200 46 "$W/elastic" 6567243 27496678 "$W/geo12" metis "$W/solve12"
+guard compare12 1500 11 python -Bu "$S/compare12.py" "$D" "$W" "$W/select2/plan.npz" "$W/geo12" "$W/solve12" "$W/compare12"
+```
+
+The exploratory limited search used `h12probe.py` with `--seeds 1200000 --save-inventory` and `h12bound.py` with `--focus 200000`. The complete scan superseded this subset. The 50% target governs selection. The full comparison separately evaluates the 1% increment threshold for each load.
+
+## Screen the solutions and the next mesh
+
+A replay checks published reference hashes and the corresponding numerical fields. Wall times, peak RSS, script digests and links through those run-specific records can change. The comparison checks local receipt links against the actual files. A different mesh, load vector, numerical field or indicator invalidates an exact reproduction. A different solver build can produce a valid new study without reproducing these field hashes. Keep that output separate.
+
+The H12 screening run used the commands below. The executable and library are built in the public controls above. Use one large factorization at a time. The elevated capacities in the published solver allow H13. Its sparse graph, memory and disk checks still run before factorization.
+
+```sh
+N=12
+scan_level() {
+  J="$W/jumps-h$N-1"
+  G0="$W/geo$N"
+  guard "mark$N" 1350 12 python -Bu "$S/level.py" "$N" \
+    --comparison "$W/compare$N" --geometry "$G0" --output "$J"
+  guard "grid$N" 1500 16 python -Bu "$S/h12all.py" "$J" "$W/allgrid$N" --level "$N" --geometry "$G0"
+  guard "witness$N" 1500 16 python -Bu "$S/h12witness.py" "$J" "$W/allgrid$N" "$W/witness$N" --level "$N" --geometry "$G0"
+  guard "continuous$N" 1500 16 python -Bu "$S/h12continuous.py" "$J" "$W/allgrid$N" "$W/witness$N" \
+    "$W/continuous$N" --level "$N" --geometry "$G0"
+}
+scan_level
+guard dual12 800 9 python -Bu "$S/leveldual.py" "$J" "$W/continuous12" "$W/dual12" \
+  --level 12 --gravity 1 --cutoff 1e-9 --iterations 250
+guard audit12 800 9 python -Bu "$S/leveldual.py" "$J" "$W/continuous12" "$W/audit12" \
+  --level 12 --gravity 1 --verify "$W/dual12/prices.npy"
+guard map12 880 9 python -Bu "$S/energy_map.py" "$W" "$W/map12" --level 12
+guard design12 880 9 python -Bu "$S/design_screen.py" "$W" "$W/design12" --level 12
+```
+
+The integer bound only covers the candidate domain supplied to it. Each accepted price vector is re-evaluated over the entire stored inventory. The optimizer's objective alone is insufficient.
+
+## Add shared-face degrees of freedom
+
+The edge-only search cannot reach the gravity target on H12. The next search considers cells outside even the relaxed edge set. It tries strictly interior rational positions on their shared faces. The seed sets overlap. Candidate counts must never be added together.
+
+```sh
+N=12
+F=$((N + 1))
+PACK="$W/altpack$F"
+guard "alt${F}a" 900 11 python -Bu "$S/altface.py" "$W" "$W/alt${F}a" --level "$N" --seeds 1000000 --denominator 18
+guard "alt${F}b" 900 11 python -Bu "$S/altface.py" "$W" "$W/alt${F}b" --level "$N" --seeds 400000 --denominator 32
+guard "altpack$F" 1500 15 python -Bu "$S/altpack.py" "$W" "$PACK" "$W/alt${F}a" "$W/alt${F}b" --level "$N"
+guard "altmake$F" 900 12 python -Bu "$S/altmake.py" "$W" "$PACK" --level "$N"
+guard "altverify$F" 1350 14 python -Bu "$S/altverify.py" "$W" "$PACK" --level "$N"
+guard "assemble$F" 1800 20 python -Bu "$S/assemble.py" "$D" "$PACK/plan.npz" "$PACK/verification.json" \
+  "$W/check" "$W/geo$F" "$W/geo$N" "$F"
+VECLIB_MAXIMUM_THREADS=4 guard solve13 3900 49 "$W/elastic" 7492756 31757659 "$W/geo13" metis "$W/solve13"
+guard compare13 1650 14 python -Bu "$S/compare_mixed.py" "$D" "$W" "$PACK/plan.npz" \
+  "$W/geo13" "$W/solve13" "$W/compare13" --level 13
+```
+
+An edge split produces two children per parent. A face split produces three per parent. The first child keeps the parent index. The remaining children appear in the order encoded by `appended_parents`. The assembly and comparison both check this map and the unchanged elements. The comparison verifies both sets of split positions and reconstructs the entire earlier solution before computing the increment.
+
+To regenerate the published H12 figures from the report alone, use the following commands.
+
+```sh
+python -B "$R/render_energy.py" "$R/map12" "$W/h12-energy.png"
+python -B "$R/render_design.py" "$R/design12" "$W/h12-design.png"
+```
