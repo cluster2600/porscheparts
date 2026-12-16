@@ -405,6 +405,8 @@ def render(record: dict, private_cad: Path | None = None) -> dict:
     legacy_master = geometry.get("master_file", "").startswith("parts/picogk-catalog/")
     smooth = not private and picogk_model and (not exact_step or legacy_master)
     tint = color(record)
+    # The F3 frame points X rearwards. The usual zoom clips its lower sill.
+    f3_tub = part_id == "964-CENTRAL-CELL-F3"
     media = PARTS / part_id.lower() / "media"
     media.mkdir(parents=True, exist_ok=True)
 
@@ -432,7 +434,7 @@ def render(record: dict, private_cad: Path | None = None) -> dict:
             {"front": plotter.view_xz, "side": plotter.view_yz, "top": plotter.view_xy}[view]()
             plotter.enable_parallel_projection()
         plotter.reset_camera()
-        plotter.camera.zoom(1.15 if view == "iso" else 1.05)
+        plotter.camera.zoom(1.15 if view == "iso" and not f3_tub else 1.05)
 
     p = pv.Plotter(off_screen=True, window_size=(1400, 900), lighting="three lights")
     scene(p, "iso")
@@ -448,6 +450,9 @@ def render(record: dict, private_cad: Path | None = None) -> dict:
     labels = {"front": f"front (X-Z)  {dims[0]} x {dims[2]} mm",
               "side": f"side (Y-Z)  {dims[1]} x {dims[2]} mm",
               "top": f"top (X-Y)  {dims[0]} x {dims[1]} mm"}
+    if f3_tub:
+        labels["front"] = f"side (X-Z)  {dims[0]} x {dims[2]} mm"
+        labels["side"] = f"rear (Y-Z)  {dims[1]} x {dims[2]} mm"
     for i, view in enumerate(("front", "side", "top")):
         p.subplot(0, i)
         scene(p, view)

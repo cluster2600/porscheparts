@@ -1,0 +1,147 @@
+{
+  "scope": "Design-space tests only. No wheel motion or physical linkage model.",
+  "proxy_sha256": "8da2540a3ee9099ab747dfe042ebb84c67bc994808f0bc0e35fb1a084af754d4",
+  "static_report_sha256": "026e88f87773a038dc6931f881713cccdf5aa7721ff97c5a4177c2efa9c34726",
+  "C2_wheels": {
+    "width_height_clearance_mm": [
+      1574.0,
+      1271.781119,
+      163.0
+    ],
+    "budget_margins_mm": [
+      26.0,
+      18.218881,
+      43.0
+    ],
+    "proxy_translation_mm": [
+      210,
+      0,
+      200
+    ],
+    "front_L": {
+      "centre_mm": [
+        0,
+        690,
+        315.95
+      ],
+      "radius_mm": 315.95,
+      "width_mm": 205,
+      "box_lower_mm": 34.05,
+      "pairs": 20,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 34.05,
+      "closest": [
+        "front_L",
+        "Sill_L"
+      ]
+    },
+    "front_R": {
+      "centre_mm": [
+        0,
+        -690,
+        315.95
+      ],
+      "radius_mm": 315.95,
+      "width_mm": 205,
+      "box_lower_mm": 34.05,
+      "pairs": 20,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 34.05,
+      "closest": [
+        "front_R",
+        "Sill_R"
+      ]
+    },
+    "rear_L": {
+      "centre_mm": [
+        2272,
+        687,
+        315.7
+      ],
+      "radius_mm": 315.7,
+      "width_mm": 225,
+      "box_lower_mm": 36.881466,
+      "pairs": 20,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 36.881466,
+      "closest": [
+        "rear_L",
+        "Floor"
+      ]
+    },
+    "rear_R": {
+      "centre_mm": [
+        2272,
+        -687,
+        315.7
+      ],
+      "radius_mm": 315.7,
+      "width_mm": 225,
+      "box_lower_mm": 36.881466,
+      "pairs": 20,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 36.881466,
+      "closest": [
+        "rear_R",
+        "Floor"
+      ]
+    }
+  },
+  "translation_norm_limit_mm": 5,
+  "c2": {
+    "static": {
+      "pairs": 48,
+      "booleans": 2,
+      "touches": 0,
+      "minimum_mm": 7.527864,
+      "closest": [
+        "Tower",
+        "Cover"
+      ]
+    },
+    "gap_witness_mm": 7.527864,
+    "translation_lower_mm": 2.527,
+    "negative_control": [
+      "Tower",
+      "Cover"
+    ],
+    "offset_y_mm": [
+      -10,
+      10
+    ],
+    "intersections_mm3": [
+      7924.016834,
+      7924.016834
+    ]
+  },
+  "c4": {
+    "static": {
+      "pairs": 120,
+      "booleans": 6,
+      "touches": 0,
+      "minimum_mm": 8.0,
+      "closest": [
+        "Guide",
+        "Rear"
+      ]
+    },
+    "gap_witness_mm": 8,
+    "translation_lower_mm": 2.999,
+    "negative_control": [
+      "Guide",
+      "Front"
+    ],
+    "offset_y_mm": [
+      -10,
+      10
+    ],
+    "intersections_mm3": [
+      1260.356267,
+      1260.356267
+    ]
+  }
+}

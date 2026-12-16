@@ -4,11 +4,12 @@
 
 **Nothing on this page is a catalogue part.** Every record below is refused by the publication gate of the [public catalogue](README.md). None is dimensionally accurate, fitted, tested or released, and none may be printed or fitted to a vehicle. Images, where present, show concept geometry or a status card, never a manufactured part.
 
-47 records.
+48 records.
 
 | part | name | status | safety class | why it is not published |
 |---|---|---|---|---|
 | [964-CENTRAL-CELL-ASSUMED-F1](../parts/964-central-cell-assumed-f1.md) | **Not ready to print.** 964 central carbon cell, F1 assumption-only study | `concept` | prohibited_pending_engineering | validation status `concept`, not `released`; no recorded reviewer and review date |
+| [964-CENTRAL-CELL-F3](../parts/964-central-cell-f3.md) | **Not ready to print.** 964 F3 central carbon tub, Carrera 2 packaging study | `concept` | prohibited_pending_engineering | validation status `concept`, not `released`; no recorded reviewer and review date |
 | [964-CENTRAL-CELL-SCULPTED-F2](../parts/964-central-cell-sculpted-f2.md) | **Not ready to print.** Archived F2 sculpted central-cell study | `concept` | prohibited_pending_engineering | validation status `concept`, not `released`; no recorded reviewer and review date |
 | [993-BODY-FRONT-IMPACT-SUPPORT-ALSI10MG-F0-0001](../parts/993-body-front-impact-support-alsi10mg-f0-0001.md) | **Not ready to print.** 993 front impact support, AlSi10Mg graded-core concept F0 | `concept` | prohibited_pending_engineering | validation status `concept`, not `released`; no recorded reviewer and review date |
 | [993-BODY-FRONT-LID-0001](../parts/993-body-front-lid-0001.md) | **Not ready to print.** Front lid, composite panel | `concept` | functional | validation status `concept`, not `released`; no validation evidence; no recorded reviewer and review date |

@@ -1,5 +1,10 @@
 # Digital twin of the Porsche 911 (964) chassis
 
+**16 December 2026 · [F3 central cell](cell-f3-20261216/README.md).**
+Compare the C2 and C4 tunnel layouts, inspect the flat base and test tool
+withdrawal. [Registration](cell-f3-20261216/interfaces.md) remains open.
+All F3 geometry uses an assumed design frame.
+
 **Owner-authorized hypothesis study, 6 November 2026:** the
 [new F1 central-tub study](assumed-cell-20261106/README.md) starts an editable
 floor/sill/tunnel/bulkhead architecture in a separate design frame. Its assumed
