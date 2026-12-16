@@ -1,0 +1,114 @@
+{
+  "parent_level": 11,
+  "parent_assembly_sha256": "53921bd69d71fbf5326b1a0b723e68dd811a8e1ff455c969acc2e24d71ed4924",
+  "patch_sha256": "06667377533027fea29ff6bd04db399c63fe82b1cdeea491af16a808827baa8d",
+  "builder_sha256": "7f70c638ced2fadc64efb600f1c4b162bd685f794b3b6e23a7b78ffd24e0eaec",
+  "checker_sha256": "c63bf5d9229af4bb06c815d5f9ae6e965e3915de57a4ef17131d242d82a2949d",
+  "protected_sha256": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+  "frames": {
+    "original": {
+      "archive_sha256": "523b603931aeec2da92e3a109c6a7d6e9dcbb361b8baf8de45821afa7ee9763d",
+      "boundary_sha256": "c424988e6d946aeb985874929bd163439c04b72d21e2a97f3891f6de7a28611a",
+      "audit": {
+        "status": "exact_orientations_and_indexed_boundary_passed",
+        "error": "",
+        "exact_positive_cells": 22308079,
+        "oriented_boundary_faces": 5764688,
+        "oppositely_oriented_interior_faces": 41733814,
+        "cell_components": 1,
+        "unused_vertices": 0,
+        "maximum_interval_volume_upper_mm3": 0.4913760421791031,
+        "minimum_interval_volume_lower_mm3": 8.087277142490678e-15,
+        "mechanical_mesh_admitted": false,
+        "manufacturing_authorized": false
+      }
+    },
+    "serialized": {
+      "archive_sha256": "2027401d96e944d88440a60efbf46f2907c45b988b4a935c7e8efbb377e1ad1a",
+      "boundary_sha256": "13a00d644e996af535c3c21bd6abbc5257734dc88cc1f06293221e4fa8714fd3",
+      "audit": {
+        "status": "exact_orientations_and_indexed_boundary_passed",
+        "error": "",
+        "exact_positive_cells": 22308079,
+        "oriented_boundary_faces": 5764688,
+        "oppositely_oriented_interior_faces": 41733814,
+        "cell_components": 1,
+        "unused_vertices": 0,
+        "maximum_interval_volume_upper_mm3": 0.4913760421791031,
+        "minimum_interval_volume_lower_mm3": 8.087277142490678e-15,
+        "mechanical_mesh_admitted": false,
+        "manufacturing_authorized": false
+      }
+    }
+  },
+  "scope": "Repaired baseline. Local reconfiguration breaks nesting with its source.",
+  "original_patch": {
+    "old_cells": 61,
+    "replacement_cells": 78,
+    "boundary_triangles": 42,
+    "moved_interior": 6,
+    "added_interior": 4,
+    "pico": [
+      {
+        "patch_index": 32,
+        "minimum_weight": 0.022029363691655226
+      },
+      {
+        "patch_index": 59,
+        "minimum_weight": 0.008093213771745923
+      }
+    ],
+    "exact_volume_equal": true,
+    "positive_orientation": true,
+    "quality": {
+      "raw_max": 946071.9310612171,
+      "normalized_max": 997000.0116795154,
+      "minimum_mean_ratio": 3.20104602371529e-05
+    }
+  },
+  "serialized_patch": {
+    "old_cells": 61,
+    "replacement_cells": 78,
+    "boundary_triangles": 42,
+    "moved_interior": 6,
+    "added_interior": 4,
+    "pico": [
+      {
+        "patch_index": 32,
+        "minimum_weight": 0.022029363691655226
+      },
+      {
+        "patch_index": 59,
+        "minimum_weight": 0.008093213771745923
+      }
+    ],
+    "exact_volume_equal": true,
+    "positive_orientation": true,
+    "quality": {
+      "raw_max": 946071.9310612171,
+      "normalized_max": 997000.0116795154,
+      "minimum_mean_ratio": 3.20104602371529e-05
+    }
+  },
+  "status": "both_frames_and_complete_deck_verified",
+  "deck": {
+    "mesh_sha256": "35298f71967fb23183bb03decdf7a3a0b672ebf8ecc73480777d1a9c3cc84840",
+    "mesh_bytes": 1244537174,
+    "ordered_connectivity_readback_sha256": "77e40f213c979226905e97c79cdddf164d6b4896ff1b5f5e5f0cf1e7cbd42281"
+  },
+  "contract": {
+    "serialized_vertex_bytes_sha256": "8bafefc8a02f2a0cbe5524c4752644c5d1ff9d6fa5e62f9e8e70ebd63814c696",
+    "vertex_count": 5469008,
+    "element_count": 22308079,
+    "connectivity_i8_bytes_sha256": "77e40f213c979226905e97c79cdddf164d6b4896ff1b5f5e5f0cf1e7cbd42281",
+    "source_volume_sha256_provenance_only": "523b603931aeec2da92e3a109c6a7d6e9dcbb361b8baf8de45821afa7ee9763d"
+  },
+  "decoder_sha256": "89186fe2a64a00015d6cedb91c7b32cace7506978568312ae6d285de5183f74a",
+  "free_dofs": 16364832,
+  "load_decks_sha256": {
+    "gravity": "627d80ca343f230ecd8fd216b45d384236773f91213827b38671bdff3a58c207",
+    "combined": "b8fdec95b7c9aa7dcfb9158e462366796f4e2a7ee4cada032095f774e5a7269c"
+  },
+  "mass_limit": null,
+  "convergence_claimed": false
+}

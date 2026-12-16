@@ -1,0 +1,277 @@
+{
+  "scope": "Native PicoGK interior samples on the H14 cavity surfaces. Local checks on both patch proposals. No voxel-derived triangles enter the finite element study. No mechanical claim.",
+  "cavities_sha256": "31240b0f8fc70ba96fafe283dff0db704792d91233473966c37242c63b24ea1f",
+  "points_mm": [
+    [
+      -35.5078125,
+      6.3515625,
+      15.3203125
+    ],
+    [
+      34.390625,
+      -4.9609375,
+      29.9375
+    ]
+  ],
+  "points_sha256": "78d31506742aeb13d7db046f86c33acdd345092f5cd4413758fbeb98a5a0baa4",
+  "runtime": {
+    "dotnet_sdk": "9.0.321",
+    "picogk_nuget": "2.3.0",
+    "native_abi": "26.2",
+    "managed_sha256": "204c9a86b23fc4c31f8b034e8313e7d6d9a4d41dd6ae6a06fea827f7e9810ad1",
+    "native_sha256": "5c1cd3fc12766a85bc5c1441a95f065fb274338d1333c3ae2d3396b59d0e18e7"
+  },
+  "sources": {
+    "Program.cs": "b6c115c8d7bd2da6a471d9e88d6de88896f82215b695cdefc7e4e4e521c9b7be",
+    "Probe.csproj": "e8be4347464b8fe305164ee79d7925fbca46fbd6a55144bf2fc5740b7c1856de",
+    "probe.py": "5099d43ccdc25ebc7abf71f493eb143d9950c20027749eae96a1a84da6d3822e",
+    "cavity_boundary.py": "aace3eb5584546546d7aeb1b7479e93c09bc2af47cb8b22193d0eb194437016e",
+    "lattice_bound.py": "aaafd446d1ff81c93ad5d609d926b447ca548e29f5db9ab4539aa552037414d2",
+    "condition_bound.py": "33b131e33f1063f04436cd40c98f3c3d6cd66fc3bd0f092a9173eae2fff061b4",
+    "verify_plan.py": "a2f30f063019afcf0f7c0b4521f84b5a231d07decd04b8eb4042fd7191947297"
+  },
+  "H14": {
+    "assembly_sha256": "e8c309b4ec734639e11f233a9bb8accfb57eaee64651fae8433d8289301cd089",
+    "patch_sha256": "ff4012afd3db3120a7652e1d2175a6a5a2d43801edee5546d1059f752a9eb7ba",
+    "old_cells": 124,
+    "patched_cells": 137,
+    "fixed_faces": 98,
+    "groups": [
+      {
+        "source_tetrahedra": 70,
+        "volume_mm3": 0.011876385987599498,
+        "max_float_coordinate_change_mm": 1.3374581442349154e-08,
+        "direct_four_way_condition_guard": 1000010,
+        "direct_bounds": {
+          "18698912": {
+            "denominator": 10000000000,
+            "lower_numerators": [
+              4317754903,
+              3115962160,
+              2585835463,
+              1119437097
+            ],
+            "lower_sum": 1.1138989623,
+            "excluded": true
+          },
+          "18698913": {
+            "denominator": 10000000000,
+            "lower_numerators": [
+              6391717251,
+              4264626609,
+              1681269304,
+              1259695259
+            ],
+            "lower_sum": 1.3597308423,
+            "excluded": true
+          }
+        },
+        "native": [
+          {
+            "native_volume_mm3": 0.012244134,
+            "occupied": 3300,
+            "source_faces": 56,
+            "extracted_faces": 7924,
+            "pitch_mm": 0.015625,
+            "sample_mm": [
+              -35.515625,
+              6.34375,
+              15.34375
+            ],
+            "grid_distance_to_empty_mm": 0.05846339666834283,
+            "exact_face_matches_ignoring_orientation": 0,
+            "exact_face_set_match": false,
+            "occupancy_sha256": "ed538988ace6af50a93f6d8525629c490405201325a2f5eb8965e10741e10a1f",
+            "extraction_sha256": "2bbebea9e03bb69554123ce59b62f279f4f2c6c86e2950dedc8166d1a86efe1f",
+            "original_parent": 24460962,
+            "original_split": {
+              "minimum_barycentric_coordinate": 0.04953662996539294,
+              "max_decimal_width": 10,
+              "children": {
+                "raw_max": 61.63765249329461,
+                "normalized_max": 44.21752368611633,
+                "minimum_mean_ratio": 0.09307015301998783
+              },
+              "positive_exact_partition": true
+            },
+            "volume_difference_percent": 3.0964639645804537
+          },
+          {
+            "native_volume_mm3": 0.011971321,
+            "occupied": 26089,
+            "source_faces": 56,
+            "extracted_faces": 34132,
+            "pitch_mm": 0.0078125,
+            "sample_mm": [
+              -35.5078125,
+              6.3515625,
+              15.3203125
+            ],
+            "grid_distance_to_empty_mm": 0.05002440810494413,
+            "exact_face_matches_ignoring_orientation": 0,
+            "exact_face_set_match": false,
+            "occupancy_sha256": "6d92de268055b718272c80389a197843f496643fcf08da15817d74a9cacb5092",
+            "extraction_sha256": "65325ac13fd7b6a763e6d2720b079335adc139cc41e22d8c4c7633a53d58cf3f",
+            "original_parent": 24460962,
+            "original_split": {
+              "minimum_barycentric_coordinate": 0.046829242114724716,
+              "max_decimal_width": 11,
+              "children": {
+                "raw_max": 75.50111282965456,
+                "normalized_max": 58.05764641745136,
+                "minimum_mean_ratio": 0.07548157751621605
+              },
+              "positive_exact_partition": true
+            },
+            "volume_difference_percent": 0.7993594389709591
+          }
+        ]
+      },
+      {
+        "source_tetrahedra": 54,
+        "volume_mm3": 0.012029105670772528,
+        "max_float_coordinate_change_mm": 6.752088665962219e-09,
+        "direct_four_way_condition_guard": 1000010,
+        "direct_bounds": {
+          "20083511": {
+            "denominator": 10000000000,
+            "lower_numerators": [
+              93700,
+              80769,
+              16003,
+              10903
+            ],
+            "lower_sum": 2.01375e-05,
+            "excluded": false
+          },
+          "20083512": {
+            "denominator": 10000000000,
+            "lower_numerators": [
+              7329685312,
+              848766468,
+              792754893,
+              4694569526
+            ],
+            "lower_sum": 1.3665776199,
+            "excluded": true
+          }
+        },
+        "native": [
+          {
+            "native_volume_mm3": 0.011616125,
+            "occupied": 3036,
+            "source_faces": 42,
+            "extracted_faces": 7448,
+            "pitch_mm": 0.015625,
+            "sample_mm": [
+              34.390625,
+              -4.96875,
+              29.9375
+            ],
+            "grid_distance_to_empty_mm": 0.05633673867912483,
+            "exact_face_matches_ignoring_orientation": 0,
+            "exact_face_set_match": false,
+            "occupancy_sha256": "40d41ab6f0da35c7b7ef427407c713d7fdfef1c6b201f381cfdcb0dd453765eb",
+            "extraction_sha256": "57e450ed8214acbd3f8325aa3f56655f7330b79ba2a38bfe62e2e708f07e1174",
+            "original_parent": 20083511,
+            "original_split": {
+              "minimum_barycentric_coordinate": 0.04422429114255911,
+              "max_decimal_width": 9,
+              "children": {
+                "raw_max": 39.79996932540793,
+                "normalized_max": 38.11398574355342,
+                "minimum_mean_ratio": 0.05680843884856084
+              },
+              "positive_exact_partition": true
+            },
+            "volume_difference_percent": -3.4331785094877
+          },
+          {
+            "native_volume_mm3": 0.011838109,
+            "occupied": 24843,
+            "source_faces": 42,
+            "extracted_faces": 31952,
+            "pitch_mm": 0.0078125,
+            "sample_mm": [
+              34.390625,
+              -4.9609375,
+              29.9375
+            ],
+            "grid_distance_to_empty_mm": 0.05579240959799102,
+            "exact_face_matches_ignoring_orientation": 0,
+            "exact_face_set_match": false,
+            "occupancy_sha256": "3d5e8be3e0cf6ff1e4ddcb2283ec76be407a5ac79f30cb3583df0b6b31297578",
+            "extraction_sha256": "e88aaaf9f111ebbee7ffc42ddf62998d9cc5d141322a1f86320132510ec65da6",
+            "original_parent": 20083511,
+            "original_split": {
+              "minimum_barycentric_coordinate": 0.06433652300396903,
+              "max_decimal_width": 10,
+              "children": {
+                "raw_max": 29.201069833084606,
+                "normalized_max": 38.20928512497424,
+                "minimum_mean_ratio": 0.07306159967929178
+              },
+              "positive_exact_partition": true
+            },
+            "volume_difference_percent": -1.5877877873880397
+          }
+        ]
+      }
+    ],
+    "splits": [
+      {
+        "index": 52,
+        "minimum_barycentric_coordinate": 0.06290903732181977,
+        "max_decimal_width": 11,
+        "children": {
+          "raw_max": 131.52711113763996,
+          "normalized_max": 114.30939516636747,
+          "minimum_mean_ratio": 0.06632644578385713
+        },
+        "positive_exact_partition": true
+      },
+      {
+        "index": 135,
+        "minimum_barycentric_coordinate": 0.13795720071010648,
+        "max_decimal_width": 10,
+        "children": {
+          "raw_max": 30.989358317944195,
+          "normalized_max": 28.85091218438874,
+          "minimum_mean_ratio": 0.07491413272576873
+        },
+        "positive_exact_partition": true
+      }
+    ]
+  },
+  "H11": {
+    "assembly_sha256": "53921bd69d71fbf5326b1a0b723e68dd811a8e1ff455c969acc2e24d71ed4924",
+    "patch_sha256": "06667377533027fea29ff6bd04db399c63fe82b1cdeea491af16a808827baa8d",
+    "old_cells": 61,
+    "patched_cells": 72,
+    "fixed_faces": 42,
+    "splits": [
+      {
+        "index": 32,
+        "minimum_barycentric_coordinate": 0.022029363691655226,
+        "max_decimal_width": 11,
+        "children": {
+          "raw_max": 417.4895553263587,
+          "normalized_max": 361.6981118691113,
+          "minimum_mean_ratio": 0.029511369629104167
+        },
+        "positive_exact_partition": true
+      },
+      {
+        "index": 59,
+        "minimum_barycentric_coordinate": 0.008093213771745923,
+        "max_decimal_width": 10,
+        "children": {
+          "raw_max": 763.3820311710382,
+          "normalized_max": 630.9015545034771,
+          "minimum_mean_ratio": 0.013006396468644977
+        },
+        "positive_exact_partition": true
+      }
+    ]
+  }
+}

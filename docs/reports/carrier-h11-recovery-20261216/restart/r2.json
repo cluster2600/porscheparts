@@ -1,0 +1,376 @@
+{
+  "status": "complete_two_case_reconstruction_global_checks_passed",
+  "step": "R2",
+  "scope": "R0 is an independent remeshed baseline. Only complete nested R-series increments count.",
+  "criterion": "Two consecutive complete increments strictly below 1% for both loads.",
+  "source": {
+    "previous_assembly_sha256": "44fca14050f54c18608894c555f5266eeacc39127a03819ea1ff115ac390f947",
+    "previous_comparison_sha256": "2b6c5f9210e4f949abd86b3f6d9cf229177d5047e2fc445eb9322863feaccbc8",
+    "previous_marking_sha256": "958ffa1988ff21064a158c893d2c3344c3ed89e310a6fa0eaa2e210449e300a5",
+    "R2": {
+      "serialized_vertex_bytes_sha256": "b643eb66429889067ebaa9add52495c2ba7c94c925744a3aff3c05d5904057bd",
+      "vertex_count": 6555938,
+      "element_count": 27242268,
+      "connectivity_i8_bytes_sha256": "cd6c2fe6bd6eadb963138bd3b651fcaf4362c0fc5071e58d9673681032f54652",
+      "source_volume_sha256_provenance_only": "e09c6d2500de792add4fea5334e60097d46fdd3c14ef9a70db7dc5d905875e7d"
+    },
+    "assembly_sha256": "dc141a44484fd6f355fff9a5fc45e562fa3f50e181d5831cbb12a061fa160617",
+    "baseline_sha256": "c69ae53fa657f682a488f51e20f5417c49b886e0f06a683c7d7e5ad924e133a8",
+    "parent_h11_assembly_sha256": "53921bd69d71fbf5326b1a0b723e68dd811a8e1ff455c969acc2e24d71ed4924",
+    "protected_sha256": "690432f6775f4752e69f4d7340b66cc49d0f3e4b870111d98764e0bd67b420c4",
+    "protected_npy_sha256": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+    "graph": {
+      "free_nodes": 6541874,
+      "lower_blocks": 43105559,
+      "lower_block_bytes": 3103600248,
+      "symmetric_full_scalar_pattern": 717023196,
+      "symmetric_full_scalar_pattern_fits_int32": true
+    },
+    "solver": {
+      "guard_sha256": "c46bd7a5b7c7371038b04ac688f63b1b20fb2a73d98d52c131b7e96bda7ed904",
+      "log_sha256": "49ee1ccc8ee6aa8f9cfd6ddc42f385e26962a86379b930690a78033b21622dc3",
+      "work_Nmm": {
+        "gravity": 1472.8322547148457,
+        "combined": 19190.50147890469
+      }
+    },
+    "full_compare_sha256": "82624e39466b1008423a7d9fb258e6593f78ce4197f7e7dcc5e2352c64d469c5",
+    "plan_sha256": "a8b4b09e4169266aa82d1c46ee91ed8310c34c7785eac0f8ba18b2a712e9a9bf",
+    "verification_sha256": "9d79a29c3defd3ce71ad885e092d7a093131c78809dbbee055ca388efe0727f9",
+    "nested_connectivity": {
+      "source_cells": 23988045,
+      "fine_cells": 27242268,
+      "edge_stars": 646940,
+      "face_stars": 57401,
+      "split_parents": 3139421,
+      "appended_cells": 3254223,
+      "unchanged_cells": 20848624,
+      "appended_parents_sha256": "969c675239b27e6e79accb5ff4c34e05e991f2aac4ee045d8c026c2b1418a1d4"
+    }
+  },
+  "cases": {
+    "gravity": {
+      "case": "gravity",
+      "load_sha256": "bd4768fb99a64b2fef3e7f8ba56894af3a39b0c8dc06c7a302052ce8c0db4c42",
+      "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16",
+      "deck_sha256": "627d80ca343f230ecd8fd216b45d384236773f91213827b38671bdff3a58c207",
+      "R1": {
+        "force_residual_N": [
+          -6.331973172146732e-05,
+          -0.0002983874530267938,
+          2.989521522067662e-05
+        ],
+        "moment_residual_Nmm": [
+          -0.01326756085933195,
+          0.014560654161200781,
+          -0.0006009952547927361
+        ],
+        "force_limit_N": 7.758678163010457,
+        "moment_limit_Nmm": 2327.603448903137,
+        "prescribed_node_count": 14064,
+        "loaded_node_count": 4486,
+        "reaction_resultant_N": [
+          -6.331973172146732e-05,
+          -0.0002983874530267938,
+          2000.000029895207
+        ],
+        "free_residual_l2_N": 0.0007989065293677281,
+        "free_residual_relative_l2": 2.4275630069477678e-05,
+        "max_free_residual_node_one_based": 646670,
+        "max_free_residual_vector_N": [
+          -4.496221306512713e-08,
+          0.0006144412821226185,
+          -0.0001602463914957377
+        ],
+        "force_moment_passed": true,
+        "nodes": 5851597,
+        "cells": 23988045,
+        "free_dofs": 17512599,
+        "exact_determinant_and_gradient_cells": 135,
+        "protected_count": 135,
+        "integrated_volume_mm3": 292791.44966884423,
+        "external_work_Nmm": 1472.4541466957287,
+        "displacement_max_mm": 0.8171407407161628,
+        "displacement_max_node_one_based": 1263431,
+        "VM_volume_weighted_p95_MPa": 45.52885396497661,
+        "VM_peak_MPa": 156478.05212993338,
+        "peak_element_one_based": 19199989,
+        "peak_centroid_mm": [
+          -35.508552788904844,
+          6.398598829716163,
+          15.44942166069423
+        ],
+        "compliance_energy_Nmm": 736.2270836842322,
+        "strain_energy_Nmm": 736.2270836842322,
+        "compliance_work_relative_defect": 1.4039646476614623e-08,
+        "strain_work_relative_defect": 1.4039646476614623e-08,
+        "energy_relative_limit": 0.0001,
+        "global_equilibrium_and_energy_passed": true,
+        "stress_npy_sha256": "2d73149c905644f0ad9884d40b0d8dc6cd046b33089f8ec6fbb2f2c06724c197",
+        "reactions_npy_sha256": "ef74a27a64a9850fa1ab37523bc872b12dd24fe0db82a186b868685f3a9f786f"
+      },
+      "R1_u_sha256": "c0d9c8611516cfa56d86263be251af777223741ba1ffb01a03d4d297363d7837",
+      "R2": {
+        "force_residual_N": [
+          -0.0006265876985072083,
+          -0.00045773201249260653,
+          2.4029891392274294e-05
+        ],
+        "moment_residual_Nmm": [
+          0.01499869055228703,
+          0.006477010162725727,
+          0.014026986123823804
+        ],
+        "force_limit_N": 7.751884196320456,
+        "moment_limit_Nmm": 2325.565258896137,
+        "prescribed_node_count": 14064,
+        "loaded_node_count": 4486,
+        "reaction_resultant_N": [
+          -0.0006265876985072083,
+          -0.00045773201249260653,
+          2000.0000240298832
+        ],
+        "free_residual_l2_N": 0.0009391567870047575,
+        "free_residual_relative_l2": 2.8537284276059247e-05,
+        "max_free_residual_node_one_based": 646670,
+        "max_free_residual_vector_N": [
+          8.290495764666282e-08,
+          0.0005890898704740111,
+          -0.0002824420464287102
+        ],
+        "force_moment_passed": true,
+        "nodes": 6555938,
+        "cells": 27242268,
+        "free_dofs": 19625622,
+        "exact_determinant_and_gradient_cells": 135,
+        "protected_count": 135,
+        "integrated_volume_mm3": 292791.449668844,
+        "external_work_Nmm": 1472.832254714845,
+        "displacement_max_mm": 0.817350467419084,
+        "displacement_max_node_one_based": 1263431,
+        "VM_volume_weighted_p95_MPa": 45.53815341839496,
+        "VM_peak_MPa": 137765.3013801828,
+        "peak_element_one_based": 23075423,
+        "peak_centroid_mm": [
+          -35.507616404592035,
+          6.398596680107246,
+          15.430645419935631
+        ],
+        "compliance_energy_Nmm": 736.4162028475035,
+        "strain_energy_Nmm": 736.4162028475034,
+        "compliance_work_relative_defect": 1.0251008665655435e-07,
+        "strain_work_relative_defect": 1.0251008650217582e-07,
+        "energy_relative_limit": 0.0001,
+        "global_equilibrium_and_energy_passed": true,
+        "stress_npy_sha256": "f0fb8359b626f09d1d38ca9afc29d5f5fc27a414108a2b4e240aaf2d81b9404b",
+        "reactions_npy_sha256": "4fd77c58c0d9d2568ff78155cb673e8f7172f0c8f57fa752d03fe2618fdd97e3"
+      },
+      "R2_u_sha256": "fa8a99985a2025a69a59080d1594e9331127f12896aa6553cb946e21b9a1c79b",
+      "packet_global_checks_passed": true,
+      "R1_to_R2": {
+        "metrics": {
+          "external_work_Nmm": {
+            "source": 1472.4541466957287,
+            "refined": 1472.832254714845,
+            "relative_change": 0.00025678763577448
+          },
+          "displacement_max_mm": {
+            "source": 0.8171407407161628,
+            "refined": 0.817350467419084,
+            "relative_change": 0.0002566592172816853
+          },
+          "VM_volume_weighted_p95_MPa": {
+            "source": 45.52885396497661,
+            "refined": 45.53815341839496,
+            "relative_change": 0.00020425406326950458
+          },
+          "VM_peak_MPa": {
+            "source": 156478.05212993338,
+            "refined": 137765.3013801828,
+            "relative_change": -0.11958706345738657
+          }
+        },
+        "stress_difference_compliance_energy_Nmm": 0.188988885610857,
+        "normalized_energy_difference": 0.016019777750901014,
+        "increment_percent": 1.6019777750901014,
+        "compliance_increment_Nmm": 0.3781080191163255,
+        "Galerkin_identity_defect_Nmm": 0.00013024789461152375,
+        "Galerkin_identity_defect_relative_to_work": 8.843362453162804e-08,
+        "monotonic_work_observed": true,
+        "measured_increment_below_one_percent": false
+      },
+      "two_successive_increments_below_one_percent": false
+    },
+    "combined": {
+      "case": "combined",
+      "load_sha256": "c45b35de84a982637764f789d91c048a445764ae87cc94c97bf5ef6ecafa3f98",
+      "groups_sha256": "d52a0054401c0f5b0c2fb6217956f13e9d9d83d8a1f84da62f8f4a9758602e16",
+      "deck_sha256": "b8fdec95b7c9aa7dcfb9158e462366796f4e2a7ee4cada032095f774e5a7269c",
+      "R1": {
+        "force_residual_N": [
+          -7.4980807291242e-05,
+          -0.0005654879488844534,
+          -0.00012868622934547602
+        ],
+        "moment_residual_Nmm": [
+          -0.03222069717146381,
+          0.04849675053264946,
+          -0.00910728011683739
+        ],
+        "force_limit_N": 15.504720414723748,
+        "moment_limit_Nmm": 4651.416124417125,
+        "prescribed_node_count": 14064,
+        "loaded_node_count": 4486,
+        "reaction_resultant_N": [
+          -7.49808072910696e-05,
+          -0.0005654879488845577,
+          3999.999871313787
+        ],
+        "free_residual_l2_N": 0.001502409861304284,
+        "free_residual_relative_l2": 5.2292258513621215e-06,
+        "max_free_residual_node_one_based": 646670,
+        "max_free_residual_vector_N": [
+          -1.898906765545553e-05,
+          0.001001178899208359,
+          -0.00032942306567579875
+        ],
+        "force_moment_passed": true,
+        "nodes": 5851597,
+        "cells": 23988045,
+        "free_dofs": 17512599,
+        "exact_determinant_and_gradient_cells": 135,
+        "protected_count": 135,
+        "integrated_volume_mm3": 292791.44966884423,
+        "external_work_Nmm": 19185.735346771005,
+        "displacement_max_mm": 2.367593121252694,
+        "displacement_max_node_one_based": 2115896,
+        "VM_volume_weighted_p95_MPa": 172.01956967490156,
+        "VM_peak_MPa": 498602.4903854099,
+        "peak_element_one_based": 10453214,
+        "peak_centroid_mm": [
+          75.25750938463938,
+          31.613606749849538,
+          3.68277139115824
+        ],
+        "compliance_energy_Nmm": 9592.86735076584,
+        "strain_energy_Nmm": 9592.86735076584,
+        "compliance_work_relative_defect": 3.363120114242864e-08,
+        "strain_work_relative_defect": 3.363120114242864e-08,
+        "energy_relative_limit": 0.0001,
+        "global_equilibrium_and_energy_passed": true,
+        "stress_npy_sha256": "3b2def0c8e38030bddfb227698db45254b8cc3e74dd43b9a11179f423fc907aa",
+        "reactions_npy_sha256": "0f502a64ae5ac41483938d0197dd3f77b362a67bee338b0ca579e419c60200fb"
+      },
+      "R1_u_sha256": "71a9ea7338cc5d73696924b0c95d9d29933be3d4e2200baef683d8a4d5bfaf8f",
+      "R2": {
+        "force_residual_N": [
+          -0.0017529850946511108,
+          -0.0008794237890058577,
+          9.060892898560269e-05
+        ],
+        "moment_residual_Nmm": [
+          0.028309712352286187,
+          0.10248436441179365,
+          0.030940993973728494
+        ],
+        "force_limit_N": 15.496603363059773,
+        "moment_limit_Nmm": 4648.981008917932,
+        "prescribed_node_count": 14064,
+        "loaded_node_count": 4486,
+        "reaction_resultant_N": [
+          -0.0017529850946509384,
+          -0.000879423789005962,
+          4000.0000906089454
+        ],
+        "free_residual_l2_N": 0.0021300802771659984,
+        "free_residual_relative_l2": 7.413869635522253e-06,
+        "max_free_residual_node_one_based": 646670,
+        "max_free_residual_vector_N": [
+          5.1780606993736275e-05,
+          0.000979806863380216,
+          -0.0004749349686283507
+        ],
+        "force_moment_passed": true,
+        "nodes": 6555938,
+        "cells": 27242268,
+        "free_dofs": 19625622,
+        "exact_determinant_and_gradient_cells": 135,
+        "protected_count": 135,
+        "integrated_volume_mm3": 292791.449668844,
+        "external_work_Nmm": 19190.501478904745,
+        "displacement_max_mm": 2.3681277479884564,
+        "displacement_max_node_one_based": 2115896,
+        "VM_volume_weighted_p95_MPa": 172.0474731467406,
+        "VM_peak_MPa": 540770.4641495011,
+        "peak_element_one_based": 10453214,
+        "peak_centroid_mm": [
+          75.25655670870077,
+          31.61370651312373,
+          3.6822836165477204
+        ],
+        "compliance_energy_Nmm": 9595.250967807204,
+        "strain_energy_Nmm": 9595.250967807204,
+        "compliance_work_relative_defect": 2.379873515057095e-08,
+        "strain_work_relative_defect": 2.379873515057095e-08,
+        "energy_relative_limit": 0.0001,
+        "global_equilibrium_and_energy_passed": true,
+        "stress_npy_sha256": "ff72e0b0e063e94684d1461623b0ec8daed8693fbd6481af79d0e20fc88e3768",
+        "reactions_npy_sha256": "dad156ef10e2ec382a907970f464ca6e750f1def301c95c2dce3c99630bd7b88"
+      },
+      "R2_u_sha256": "74dc34735c616db95dbcd60ac0e54e6f8247d348d85eb7dc3dada1e287b4dc43",
+      "packet_global_checks_passed": true,
+      "R1_to_R2": {
+        "metrics": {
+          "external_work_Nmm": {
+            "source": 19185.735346771005,
+            "refined": 19190.501478904745,
+            "relative_change": 0.00024842061289780993
+          },
+          "displacement_max_mm": {
+            "source": 2.367593121252694,
+            "refined": 2.3681277479884564,
+            "relative_change": 0.00022581022514525737
+          },
+          "VM_volume_weighted_p95_MPa": {
+            "source": 172.01956967490156,
+            "refined": 172.0474731467406,
+            "relative_change": 0.0001622110315225979
+          },
+          "VM_peak_MPa": {
+            "source": 498602.4903854099,
+            "refined": 540770.4641495011,
+            "relative_change": 0.0845723288134725
+          }
+        },
+        "stress_difference_compliance_energy_Nmm": 2.3825151937237816,
+        "normalized_energy_difference": 0.01575758561462858,
+        "increment_percent": 1.5757585614628582,
+        "compliance_increment_Nmm": 4.7661321337400295,
+        "Galerkin_identity_defect_Nmm": 0.001101746292466288,
+        "Galerkin_identity_defect_relative_to_work": 5.741102147212714e-08,
+        "monotonic_work_observed": true,
+        "measured_increment_below_one_percent": false
+      },
+      "two_successive_increments_below_one_percent": false
+    }
+  },
+  "stress_order": [
+    "xx",
+    "yy",
+    "zz",
+    "xy",
+    "xz",
+    "yz"
+  ],
+  "stress_units": "MPa",
+  "E_MPa": 107000.0,
+  "nu": 0.31,
+  "mass_limit": null,
+  "script_sha256": "9ef386f2af704e740234872e765793aaa1681f9848b68dadae7c0c08089edf08",
+  "numpy_version": "2.2.6",
+  "two_successive_increments_below_one_percent": false,
+  "pointwise_stress_converged": false,
+  "strength_qualified": false,
+  "manufacturing_authorized": false,
+  "elapsed_seconds": 165.9897251670045
+}

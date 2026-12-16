@@ -1,0 +1,711 @@
+{
+  "scope": "Independent direct PicoGK carrier. Non-nested voxel grids with changing boundaries. Nominal web and cap are underresolved.",
+  "retained_stl_sha256": "b77f459759131018fbb01b7821072fbf62eb110b8f7ee50fb5c6f8c4ee85774f",
+  "retained_volume_mm3": 289545.53740057204,
+  "study_sha256": "8637fa166fbb1853c118a84a4952c5c15f049f3599c27c6a39078c440adc6614",
+  "sources": {
+    "hexa.cpp": "cae3a1c87c2b810b24c2191bd1191e7f1ad9172395411fcdadba819710b28cc0",
+    "hexa.py": "b29a75809d07a417e248c9941801392fa7002deef1c68d55af7c81ff98d1edc5"
+  },
+  "library_sha256": "0d93ec068199859b56b71166e86ba28e94c94d11f2d3cac4c6e1522a65cecf27",
+  "method": "Fixed origin. Occupied cell centres by oriented Z rays. Reject offset-sensitive classifications. Split edge/point contacts. Q1 full 2x2x2 Gauss. Accelerate METIS Cholesky.",
+  "fixture": "Two Y-eye walls fixed. Four Z-bore walls loaded by projected area, equal group weights, minimum weighted norm transfer about the origin. Bore order follows the study.",
+  "material": {
+    "E_MPa": 107000.0,
+    "nu": 0.31,
+    "density_tonne_mm3": 4.42e-09
+  },
+  "load_cases": {
+    "gravity": {
+      "force_N": [
+        0,
+        0,
+        -2000
+      ],
+      "moment_Nmm": [
+        0,
+        0,
+        0
+      ]
+    },
+    "combined": {
+      "force_N": [
+        0,
+        0,
+        -4000
+      ],
+      "moment_Nmm": [
+        0,
+        850000,
+        0
+      ]
+    }
+  },
+  "allocation_order": [
+    "factor",
+    "workspace",
+    "lower_block_matrix"
+  ],
+  "factor_budget_bytes": 6442450944,
+  "levels": [
+    {
+      "pitch_mm": 2.0,
+      "occupancy_sha256": "ef99e4b64ef2380466d77a1b1b0e8011e89ace841f4d1b615a26babaea8a8d90",
+      "cells": 38102,
+      "volume_mm3": 304816.0,
+      "mass_kg": 1.34728672,
+      "volume_bias_pct": 5.2739416177918885,
+      "opposite_offset_changes": 672,
+      "nominal_cap_cells": 0.75,
+      "nominal_web_cells": 0.805,
+      "components": 10,
+      "cells_outside_largest": 114,
+      "one_cell_thick_count": 13510,
+      "status": "refused_geometry"
+    },
+    {
+      "pitch_mm": 1.5,
+      "occupancy_sha256": "2746befee3280e6d6006f5c46a34e14b6517d14d2c664e3fc1cacbd011bd895d",
+      "cells": 88692,
+      "volume_mm3": 299335.5,
+      "mass_kg": 1.3230629100000002,
+      "volume_bias_pct": 3.381147810917229,
+      "opposite_offset_changes": 0,
+      "nominal_cap_cells": 1.0,
+      "nominal_web_cells": 1.0733333333333335,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 23032,
+      "nodes": 137535,
+      "free_dofs": 406281,
+      "split_grid_nodes": 671,
+      "bores": [
+        {
+          "faces": 1020,
+          "nodes": 1054,
+          "projected_mm2": 1850.6108658348228
+        },
+        {
+          "faces": 1020,
+          "nodes": 1054,
+          "projected_mm2": 1850.6108658348228
+        },
+        {
+          "faces": 168,
+          "nodes": 196,
+          "projected_mm2": 313.3349597766486
+        },
+        {
+          "faces": 168,
+          "nodes": 196,
+          "projected_mm2": 313.3349597766486
+        },
+        {
+          "faces": 168,
+          "nodes": 196,
+          "projected_mm2": 313.3349597766486
+        },
+        {
+          "faces": 168,
+          "nodes": 196,
+          "projected_mm2": 313.3349597766486
+        }
+      ],
+      "status": "balanced_elastic_screen",
+      "allocation_bytes": [
+        1285105204,
+        25861865,
+        104619456
+      ],
+      "cases": {
+        "gravity": {
+          "work_Nmm": 2133.8691340960886,
+          "strain_energy_Nmm": 1066.9345662507862,
+          "displacement_max_mm": 1.1878742375947835,
+          "vm_gauss_p95_MPa": 54.196179619227635,
+          "vm_gauss_peak_MPa": 315.27946989912607,
+          "peak_position_mm": [
+            -243.3169872981078,
+            20.68301270189222,
+            -20.68301270189222
+          ],
+          "reaction_N": [
+            2.9027842618489785e-07,
+            -1.227531915004576e-07,
+            1999.9999985174954
+          ],
+          "reaction_moment_Nmm": [
+            1.2455647038223105e-06,
+            -4.296589395380579e-08,
+            2.1053267573734047e-08
+          ],
+          "relative_error": {
+            "energy": 7.47241712950597e-10,
+            "force": 7.578103442361326e-10,
+            "moment": 2.1025905473030327e-12,
+            "free_residual": 2.5430849121840454e-10
+          }
+        },
+        "combined": {
+          "work_Nmm": 26515.920905730665,
+          "strain_energy_Nmm": 13257.960449086459,
+          "displacement_max_mm": 3.2771364266886533,
+          "vm_gauss_p95_MPa": 205.8866739356105,
+          "vm_gauss_peak_MPa": 1052.9576721496162,
+          "peak_position_mm": [
+            30.31698729810778,
+            8.683012701892219,
+            4.81698729810778
+          ],
+          "reaction_N": [
+            5.823495712320437e-07,
+            -2.3982031738256637e-07,
+            3999.9999970357403
+          ],
+          "reaction_moment_Nmm": [
+            2.266414639962022e-06,
+            -849999.9999381034,
+            -9.623966661820305e-06
+          ],
+          "relative_error": {
+            "energy": 2.850267799558992e-10,
+            "force": 1.7988828060167885e-10,
+            "moment": 1.2553569312430759e-11,
+            "free_residual": 6.411958828508235e-11
+          }
+        }
+      },
+      "fields_sha256": "a33877bdf61527cc51260007dc3a7f428e87982de01964d50804574f59aae69d"
+    },
+    {
+      "pitch_mm": 1.375,
+      "occupancy_sha256": "4c20bff6b7954bfd2a137c8b566ab1d09d39b99dc28d8cc127452b55977e515b",
+      "cells": 110702,
+      "volume_mm3": 287781.95703125,
+      "mass_kg": 1.271996250078125,
+      "volume_bias_pct": -0.609085667544651,
+      "opposite_offset_changes": 0,
+      "nominal_cap_cells": 1.0909090909090908,
+      "nominal_web_cells": 1.170909090909091,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 25020,
+      "nodes": 168132,
+      "free_dofs": 495996,
+      "split_grid_nodes": 436,
+      "bores": [
+        {
+          "faces": 1360,
+          "nodes": 1400,
+          "projected_mm2": 2010.2308687513805
+        },
+        {
+          "faces": 1360,
+          "nodes": 1400,
+          "projected_mm2": 2010.2308687513805
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 278.0214606327679
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 278.0214606327679
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 278.0214606327679
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 278.0214606327679
+        }
+      ],
+      "status": "balanced_elastic_screen",
+      "allocation_bytes": [
+        1676082208,
+        31403832,
+        129263400
+      ],
+      "cases": {
+        "gravity": {
+          "work_Nmm": 2308.901475905074,
+          "strain_energy_Nmm": 1154.4507394988855,
+          "displacement_max_mm": 1.2911248073531305,
+          "vm_gauss_p95_MPa": 57.05076436056073,
+          "vm_gauss_peak_MPa": 354.36779466672374,
+          "peak_position_mm": [
+            -245.04057168993214,
+            20.334428310067867,
+            -20.334428310067867
+          ],
+          "reaction_N": [
+            1.451269175944958e-07,
+            4.259296874087326e-07,
+            2000.0000030167155
+          ],
+          "reaction_moment_Nmm": [
+            -3.3257285281251825e-07,
+            2.824230705300579e-06,
+            -1.2421327255651704e-07
+          ],
+          "relative_error": {
+            "energy": 1.3394667597310672e-09,
+            "force": 1.5250435391342343e-09,
+            "moment": 4.798497584123358e-12,
+            "free_residual": 2.874697711288572e-10
+          }
+        },
+        "combined": {
+          "work_Nmm": 29339.752267451942,
+          "strain_energy_Nmm": 14669.876141466406,
+          "displacement_max_mm": 3.5855163571999866,
+          "vm_gauss_p95_MPa": 218.25645747532377,
+          "vm_gauss_peak_MPa": 1362.48517069853,
+          "peak_position_mm": [
+            30.540571689932133,
+            7.959428310067867,
+            4.415571689932133
+          ],
+          "reaction_N": [
+            2.332908426438962e-07,
+            8.408517677693794e-07,
+            4000.0000060122634
+          ],
+          "reaction_moment_Nmm": [
+            -7.220569386845455e-08,
+            -850000.0002513413,
+            3.495274165743467e-05
+          ],
+          "relative_error": {
+            "energy": 5.276414860588829e-10,
+            "force": 3.5969285523101306e-10,
+            "moment": 5.0657595163901435e-11,
+            "free_residual": 7.30905422177917e-11
+          }
+        }
+      },
+      "fields_sha256": "2a9c849d4015e48a0a26b5cbc5dfad0f4e78b9b6879f81f9ed39e75808266792",
+      "change_pct_from_previous_solved_grid": {
+        "gravity": {
+          "work_Nmm": 8.202580889906796,
+          "displacement_max_mm": 8.692045545781802,
+          "vm_gauss_p95_MPa": 5.2671327783413435,
+          "vm_gauss_peak_MPa": 12.39799241609485
+        },
+        "combined": {
+          "work_Nmm": 10.649569259768699,
+          "displacement_max_mm": 9.410042499296623,
+          "vm_gauss_p95_MPa": 6.008054481263714,
+          "vm_gauss_peak_MPa": 29.396005816360372
+        }
+      }
+    },
+    {
+      "pitch_mm": 1.3333333333333333,
+      "occupancy_sha256": "c959306a3f9911d3ac21dd006a020d35bc42b3d304c5ff7968f3824eac5a9da3",
+      "cells": 125232,
+      "volume_mm3": 296846.22222222213,
+      "mass_kg": 1.3120603022222217,
+      "volume_bias_pct": 2.5214288872116075,
+      "opposite_offset_changes": 12700,
+      "nominal_cap_cells": 1.125,
+      "nominal_web_cells": 1.2075000000000002,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 19287,
+      "status": "refused_geometry"
+    },
+    {
+      "pitch_mm": 1.3,
+      "occupancy_sha256": "a356556be771857ca6d6e24c30d545cd27576b6112d47d9a0837cccb53cfc304",
+      "cells": 129724,
+      "volume_mm3": 285003.628,
+      "mass_kg": 1.2597160357600001,
+      "volume_bias_pct": -1.5686338809941636,
+      "opposite_offset_changes": 0,
+      "nominal_cap_cells": 1.1538461538461537,
+      "nominal_web_cells": 1.2384615384615385,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 26758,
+      "nodes": 193648,
+      "free_dofs": 571596,
+      "split_grid_nodes": 162,
+      "bores": [
+        {
+          "faces": 1512,
+          "nodes": 1558,
+          "projected_mm2": 1975.7729224145048
+        },
+        {
+          "faces": 1512,
+          "nodes": 1558,
+          "projected_mm2": 1975.7729224145053
+        },
+        {
+          "faces": 216,
+          "nodes": 252,
+          "projected_mm2": 273.08284968342656
+        },
+        {
+          "faces": 216,
+          "nodes": 252,
+          "projected_mm2": 273.0828496834265
+        },
+        {
+          "faces": 216,
+          "nodes": 252,
+          "projected_mm2": 273.0828496834265
+        },
+        {
+          "faces": 216,
+          "nodes": 252,
+          "projected_mm2": 273.0828496834265
+        }
+      ],
+      "status": "balanced_elastic_screen",
+      "allocation_bytes": [
+        2134811200,
+        36195444,
+        150542424
+      ],
+      "cases": {
+        "gravity": {
+          "work_Nmm": 1899.3025246154125,
+          "strain_energy_Nmm": 949.6512614557428,
+          "displacement_max_mm": 1.0722774315075112,
+          "vm_gauss_p95_MPa": 54.55709963116569,
+          "vm_gauss_peak_MPa": 183.82750247901657,
+          "peak_position_mm": [
+            262.8747223250268,
+            21.07472232502674,
+            -11.425277674973259
+          ],
+          "reaction_N": [
+            5.901631183746758e-08,
+            -1.219635834548427e-07,
+            1999.9999981913397
+          ],
+          "reaction_moment_Nmm": [
+            9.339451594314596e-07,
+            -3.193387783539947e-06,
+            1.919819396789535e-07
+          ],
+          "relative_error": {
+            "energy": 8.971330345275419e-10,
+            "force": 9.068550427313736e-10,
+            "moment": 5.604293957943791e-12,
+            "free_residual": 2.68268970307599e-10
+          }
+        },
+        "combined": {
+          "work_Nmm": 27284.29030518195,
+          "strain_energy_Nmm": 13642.14514821471,
+          "displacement_max_mm": 3.161341464536794,
+          "vm_gauss_p95_MPa": 211.0170706697096,
+          "vm_gauss_peak_MPa": 1207.0458981199502,
+          "peak_position_mm": [
+            27.025277674973264,
+            10.674722325026744,
+            4.925277674973257
+          ],
+          "reaction_N": [
+            8.77690666811759e-08,
+            -2.3483985245320582e-07,
+            3999.9999964146846
+          ],
+          "reaction_moment_Nmm": [
+            9.540922292217147e-07,
+            -849999.9999024202,
+            -1.2130248137509625e-05
+          ],
+          "relative_error": {
+            "energy": 3.20790061181242e-10,
+            "force": 2.1311972501406447e-10,
+            "moment": 1.960825478828196e-11,
+            "free_residual": 7.060633762881875e-11
+          }
+        }
+      },
+      "fields_sha256": "ab8b80118af3a72231b081f09af3a26154df8f488d3cb7d15d8540441ea81eb8",
+      "change_pct_from_previous_solved_grid": {
+        "gravity": {
+          "work_Nmm": -17.739992613981137,
+          "displacement_max_mm": -16.95013329457028,
+          "vm_gauss_p95_MPa": -4.3709576152829115,
+          "vm_gauss_peak_MPa": -48.12522321564157
+        },
+        "combined": {
+          "work_Nmm": -7.005723645970319,
+          "displacement_max_mm": -11.830231699024807,
+          "vm_gauss_p95_MPa": -3.316917579143175,
+          "vm_gauss_peak_MPa": -11.408511147236045
+        }
+      }
+    },
+    {
+      "pitch_mm": 1.25,
+      "occupancy_sha256": "505578762cd6b4685d57e69043cba7ed5848e5d4a4499751a92562096c64685a",
+      "cells": 158064,
+      "volume_mm3": 308718.75,
+      "mass_kg": 1.364536875,
+      "volume_bias_pct": 6.621829772117249,
+      "opposite_offset_changes": 0,
+      "nominal_cap_cells": 1.2,
+      "nominal_web_cells": 1.288,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 13048,
+      "nodes": 227287,
+      "free_dofs": 672981,
+      "split_grid_nodes": 170,
+      "bores": [
+        {
+          "faces": 1440,
+          "nodes": 1480,
+          "projected_mm2": 1869.5554008134236
+        },
+        {
+          "faces": 1440,
+          "nodes": 1480,
+          "projected_mm2": 1869.5554008134236
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 257.05475488078264
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 257.05475488078264
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 257.05475488078264
+        },
+        {
+          "faces": 192,
+          "nodes": 224,
+          "projected_mm2": 257.05475488078264
+        }
+      ],
+      "status": "balanced_elastic_screen",
+      "allocation_bytes": [
+        2630118268,
+        42537134,
+        181101312
+      ],
+      "cases": {
+        "gravity": {
+          "work_Nmm": 1651.5958763441704,
+          "strain_energy_Nmm": 825.7979385185556,
+          "displacement_max_mm": 0.9287843799075658,
+          "vm_gauss_p95_MPa": 49.198904687574746,
+          "vm_gauss_peak_MPa": 192.43849296031672,
+          "peak_position_mm": [
+            264.0141560817565,
+            20.985843918243518,
+            -10.985843918243516
+          ],
+          "reaction_N": [
+            4.128091202204587e-07,
+            7.41215130661832e-07,
+            2000.0000009475998
+          ],
+          "reaction_moment_Nmm": [
+            -1.5252160210366128e-06,
+            1.5899186109891161e-06,
+            -4.170323109065066e-07
+          ],
+          "relative_error": {
+            "energy": 4.1955838803175993e-10,
+            "force": 6.359565992442853e-10,
+            "moment": 3.773353456549852e-12,
+            "free_residual": 2.0238559854219442e-10
+          }
+        },
+        "combined": {
+          "work_Nmm": 27197.95880218586,
+          "strain_energy_Nmm": 13598.979403148702,
+          "displacement_max_mm": 2.944578367410607,
+          "vm_gauss_p95_MPa": 210.69004023897827,
+          "vm_gauss_peak_MPa": 1455.0166897809706,
+          "peak_position_mm": [
+            30.264156081756482,
+            8.485843918243516,
+            4.014156081756484
+          ],
+          "reaction_N": [
+            8.085481439934483e-07,
+            1.4594316439797694e-06,
+            4000.0000018799483
+          ],
+          "reaction_moment_Nmm": [
+            -3.2967525385174667e-06,
+            -850000.000105302,
+            9.24318383681566e-05
+          ],
+          "relative_error": {
+            "energy": 1.5117107565743026e-10,
+            "force": 1.4889164167448687e-10,
+            "moment": 2.7941017782703442e-11,
+            "free_residual": 5.756126694021587e-11
+          }
+        }
+      },
+      "fields_sha256": "b7d2ed05e2989a50774c6a90fac05e8cfbbfa7945d32796b40182ce6e7619a3a",
+      "change_pct_from_previous_solved_grid": {
+        "gravity": {
+          "work_Nmm": -13.041979624673006,
+          "displacement_max_mm": -13.382082601347767,
+          "vm_gauss_p95_MPa": -9.821260623851202,
+          "vm_gauss_peak_MPa": 4.684277578260132
+        },
+        "combined": {
+          "work_Nmm": -0.31641469149626955,
+          "displacement_max_mm": -6.856680923518887,
+          "vm_gauss_p95_MPa": -0.1549781871644007,
+          "vm_gauss_peak_MPa": 20.543609157468712
+        }
+      }
+    },
+    {
+      "pitch_mm": 1.1,
+      "occupancy_sha256": "3aac11ed5c28dc88a10edfbcac1951c9a4439f8cfa6f44b98afa4d851ef75e57",
+      "cells": 218278,
+      "volume_mm3": 290528.0180000001,
+      "mass_kg": 1.2841338395600006,
+      "volume_bias_pct": 0.33931816330114994,
+      "opposite_offset_changes": 0,
+      "nominal_cap_cells": 1.3636363636363635,
+      "nominal_web_cells": 1.4636363636363636,
+      "components": 1,
+      "cells_outside_largest": 0,
+      "one_cell_thick_count": 31234,
+      "nodes": 307447,
+      "free_dofs": 909441,
+      "split_grid_nodes": 272,
+      "bores": [
+        {
+          "faces": 2100,
+          "nodes": 2150,
+          "projected_mm2": 1955.0273184835708
+        },
+        {
+          "faces": 2100,
+          "nodes": 2150,
+          "projected_mm2": 1955.027318483571
+        },
+        {
+          "faces": 320,
+          "nodes": 362,
+          "projected_mm2": 301.24728315189236
+        },
+        {
+          "faces": 320,
+          "nodes": 362,
+          "projected_mm2": 301.24728315189236
+        },
+        {
+          "faces": 320,
+          "nodes": 362,
+          "projected_mm2": 301.24728315189236
+        },
+        {
+          "faces": 320,
+          "nodes": 362,
+          "projected_mm2": 301.24728315189236
+        }
+      ],
+      "status": "balanced_elastic_screen",
+      "allocation_bytes": [
+        4202433052,
+        57528145,
+        247665456
+      ],
+      "cases": {
+        "gravity": {
+          "work_Nmm": 1936.7778968790444,
+          "strain_energy_Nmm": 968.388944613508,
+          "displacement_max_mm": 1.0818462804430882,
+          "vm_gauss_p95_MPa": 54.514037992049346,
+          "vm_gauss_peak_MPa": 188.00605388785198,
+          "peak_position_mm": [
+            -26.1675426480543,
+            15.167542648054296,
+            4.632457351945706
+          ],
+          "reaction_N": [
+            9.31139596538344e-08,
+            2.145371150730213e-07,
+            1999.9999914247383
+          ],
+          "reaction_moment_Nmm": [
+            -3.846349358127554e-06,
+            -7.79869696998503e-06,
+            -3.1544459488941357e-07
+          ],
+          "relative_error": {
+            "energy": 3.9509064908571645e-09,
+            "force": 4.289226994314012e-09,
+            "moment": 1.4656991825078607e-11,
+            "free_residual": 5.479810090704646e-10
+          }
+        },
+        "combined": {
+          "work_Nmm": 25014.179597351504,
+          "strain_energy_Nmm": 12507.089779635573,
+          "displacement_max_mm": 3.0399594611263,
+          "vm_gauss_p95_MPa": 200.51796494685823,
+          "vm_gauss_peak_MPa": 1375.7922069280398,
+          "peak_position_mm": [
+            31.03245735194571,
+            7.4675426480542955,
+            4.632457351945706
+          ],
+          "reaction_N": [
+            2.9094205800106465e-07,
+            4.2432568170269747e-07,
+            3999.9999829093667
+          ],
+          "reaction_moment_Nmm": [
+            -8.906626419502572e-06,
+            -849999.9993734515,
+            1.7628687487558636e-05
+          ],
+          "relative_error": {
+            "energy": 1.5223508009754028e-09,
+            "force": 1.0122012132951229e-09,
+            "moment": 1.2501763769482825e-10,
+            "free_residual": 1.3935289858050312e-10
+          }
+        }
+      },
+      "fields_sha256": "217ffec0b980fae09ed840a169714299e331694e338ca6f6c6069630473427f6",
+      "change_pct_from_previous_solved_grid": {
+        "gravity": {
+          "work_Nmm": 17.267058159900973,
+          "displacement_max_mm": 16.479809937238098,
+          "vm_gauss_p95_MPa": 10.80335698167878,
+          "vm_gauss_peak_MPa": -2.303301696183402
+        },
+        "combined": {
+          "work_Nmm": -8.029202561549765,
+          "displacement_max_mm": 3.2392105698843654,
+          "vm_gauss_p95_MPa": -4.827981085666044,
+          "vm_gauss_peak_MPa": -5.444919182669771
+        }
+      }
+    }
+  ],
+  "converged": false,
+  "strength_qualified": false,
+  "manufacturing_authorized": false
+}

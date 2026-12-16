@@ -1,8 +1,10 @@
-# 993 Turbo engine carrier | H11–H14 full-field convergence study
+# 993 Turbo engine carrier | H11–H14 and the repaired R series
 
-**The energy norm has not converged.** H13 → H14 changed the gravity solution by **2.4432%** and the combined solution by **2.9285%**. Both exceed the preceding step. The target is below 1% for each load twice in a row. The maximum displacements changed by only 0.0632% and 0.0770%, so displacement alone would give a misleading impression of stability.
+**The energy norm has not converged.** After rebuilding two interior regions, the [R1 → R2 comparison](carrier-h11-recovery-20261216/restart/r2.json) gives **1.60198%** for gravity and **1.57576%** for combined loading. Both increments fell from the previous step. The target is below 1% for each load twice in a row.
 
-**H15 selection stopped at a [49.99293% gravity ceiling](#why-h15-cannot-proceed-with-these-subdivisions).** H14 is the last mesh solved for both loads.
+On the original mesh sequence, H13 → H14 changed the gravity solution by **2.4432%** and the combined solution by **2.9285%**. Both exceed the preceding step. The maximum displacements changed by only 0.0632% and 0.0770%, so displacement alone would give a misleading impression of stability.
+
+**H15 selection stopped at a [49.99293% gravity ceiling](#why-h15-cannot-proceed-with-these-subdivisions).** H14 is the last mesh solved for both loads in that sequence. A [repaired baseline and new refinement series](#restarting-with-new-interior-points) follow below. The [whole-part PicoGK study](carrier-picogk-whole-20261216.md) builds a new geometry with its own results.
 
 ![Energy-norm changes for each load and the one-percent threshold](carrier-h11-recovery-20261216/increments.png)
 
@@ -322,11 +324,60 @@ We then [expanded the search to two neighborhoods](carrier-h11-recovery-20261216
 
 Neither neighborhood permits removal of even one of the two target cells using only the existing vertices. This test allows overlaps during screening. Positive counts alone cannot certify a valid replacement.
 
-The next experiment needs new interior points or a larger neighborhood, keeping the exterior triangles, bolt seats and both loads fixed. A new mesh that crosses the old element boundaries needs stress integration on their intersections, or a fresh nested sequence from the repaired mesh. Comparing element numbers across unrelated meshes would invalidate the energy test. Retain the two successive increments below 1% for both loads before using the result to rank a lighter section.
+This result motivated the use of new interior points while keeping exterior triangles, bolt seats and both loads fixed. A new mesh that crosses the old element boundaries needs stress integration on their intersections, or a fresh nested sequence from the repaired mesh. Comparing element numbers across unrelated meshes would invalidate the energy test. Retain the two successive increments below 1% for both loads before using the result to rank a lighter section.
+
+## Restarting with new interior points
+
+The four difficult cells are already present in H11. Restarting there costs less than restarting at H14 and permits a fresh series of nested refinements. Both [H11](carrier-h11-recovery-20261216/restart/rebuild11.json) and [H14](carrier-h11-recovery-20261216/restart/rebuild14.json) were tested locally. H11 was used for the full solve. Neither local replacement is a nested child of its source mesh.
+
+![Local grid sections and inserted interior points in the two problem areas](carrier-h11-recovery-20261216/pico/sections.png)
+
+1. Optimize six movable interior coordinates and add two edge points. The H11 neighborhoods grow from 61 to 72 cells. A total of 2,556 cell pairs were checked. The H14 local trial goes from 124 to 137 cells with 9,316 pair checks. Exterior faces, loaded and fixed nodes and the protected population remain locked.
+2. Probe each rebuilt region using [PicoGK and exact containment checks](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/pico/README.md). The voxel skins reproduce none of the required interface triangles. Keep the original interfaces. Insert the two selected interior samples at a 1/128 mm pitch, split the two containing tetrahedra and verify each signed child volume in both representations.
+3. The [R0 assembly](carrier-h11-recovery-20261216/restart/r0-assembly.json) replaces the 61 cells with 78. All 42 local boundary triangles are unchanged. Both coordinate representations retain the exact patch volume. The complete mesh has 5,469,008 vertices and 22,308,079 positive tetrahedra. The full deck reread preserves 5,764,688 exterior faces, 14,064 fixed nodes, 4,486 loaded nodes and all 135 protected elements.
+4. Solve [both loads on R0](carrier-h11-recovery-20261216/restart/r0.json) and [rank every interior face](carrier-h11-recovery-20261216/restart/r0-ranking.json). The [edge search](carrier-h11-recovery-20261216/restart/r0-edges.json) and [face search](carrier-h11-recovery-20261216/restart/r0-faces.json) provide candidate splits. The [R1 selection](carrier-h11-recovery-20261216/restart/r1-selection.json) adds 198,755 edge points and 183,834 face points. [Independent verification](carrier-h11-recovery-20261216/restart/r1-verification.json) covers 50.35318% of the gravity indicator, 50.00100% combined and 50.14426% joint. All clear the unchanged 50% threshold.
+
+### Nested results on the repaired geometry
+
+The [R1 deck](carrier-h11-recovery-20261216/restart/r1-assembly.json) contains 23,988,045 tetrahedra. It has the same exterior hashes and load digests as R0. The [two complete field reconstructions](carrier-h11-recovery-20261216/restart/r1.json) reproduce R0 from its displacements before evaluating the stress difference within each child. R0 is the origin of this series. No H-to-R comparison counts toward convergence.
+
+| Quantity | Gravity | Combined |
+| --- | ---: | ---: |
+| R0 → R1 peak displacement (mm) | 0.816821 → 0.817141 | 2.366405 → 2.367593 |
+| R1 volume-weighted 95th percentile von Mises (MPa) | 45.529 | 172.020 |
+| R0 → R1 correction energy (N mm) | 0.292152 | 5.343552 |
+| Relative Galerkin identity defect | 4.43e−8 | 2.70e−8 |
+| R0 → R1 energy increment | **1.99204%** | **2.36016%** |
+
+The jump ranking on [R1](carrier-h11-recovery-20261216/restart/r1-ranking.json) includes all interior faces. Local extreme stresses remain unstable. The combined peak rises from 234,292 to 498,602 MPa in this idealized model. That extreme is a numerical diagnostic and cannot be used to size the carrier. The original rule requires two consecutive full-field increments strictly below 1% for **both** loads.
+
+### R1 → R2
+
+The [edge inventory](carrier-h11-recovery-20261216/restart/r1-edges.json) and [face search](carrier-h11-recovery-20261216/restart/r1-faces.json) led to a [selection](carrier-h11-recovery-20261216/restart/r2-selection.json) of **704,341 new vertices**. Of these, 646,940 lie on edges and 57,401 on faces. [Independent verification](carrier-h11-recovery-20261216/restart/r2-verification.json) found 50.10301% coverage for gravity, 50.00100% for combined loading and 50.04213% for their joint indicator. These percentages describe the selection before the solve.
+
+The [R2 assembly](carrier-h11-recovery-20261216/restart/r2-assembly.json) has 6,555,938 vertices and 27,242,268 tetrahedra. The exterior and load hashes still match R0. [Both reconstructed fields](carrier-h11-recovery-20261216/restart/r2.json) pass the global balance and energy checks.
+
+| Quantity | Gravity | Combined |
+| --- | ---: | ---: |
+| R1 → R2 peak displacement (mm) | 0.817141 → 0.817350 | 2.367593 → 2.368128 |
+| R2 volume-weighted 95th percentile von Mises (MPa) | 45.538 | 172.047 |
+| R1 → R2 correction energy (N mm) | 0.188989 | 2.382515 |
+| Relative Galerkin identity defect | 8.84e−8 | 5.74e−8 |
+| R1 → R2 energy increment | **1.60198%** | **1.57576%** |
+
+Peak displacements changed by only 0.0257% and 0.0226%. The full-field increments still exceed 1% and the combined stress peak rose another 8.46%. Neither step in this series counts toward the required pair. The [R2 ranking](carrier-h11-recovery-20261216/restart/r2-ranking.json) covers all 51,602,192 interior faces and supplies the indicators for further refinement.
+
+### What prevents the next step?
+
+The third selection stopped before assembly. The two face searches used denominators up to [18](carrier-h11-recovery-20261216/restart/r2-faces.json) and [32](carrier-h11-recovery-20261216/restart/r2-faces32.json). Their [combined inventory](carrier-h11-recovery-20261216/restart/r2-union.json) reaches at most **47.99967%** of the gravity indicator with witnessed edge positions. Even granting all unresolved edge positions raises this to only **48.32633%**. The 50% rule applies before any new solve. There is no R3 energy change.
+
+To test how much the finite search could miss, the [wider screen](carrier-h11-recovery-20261216/restart/r2-bound2.json) visited all 4,106,898 unprotected parents left outside the relaxed edge set. [Integer lattice exclusions](carrier-h11-recovery-20261216/restart/r2-lattice2.json) reduced the optimistic bound to 50.98458%. [Shape exclusions](carrier-h11-recovery-20261216/restart/r2-cond2.json) on the first 2,000 candidates reduced it to 50.65002%. Enforcing edge conflicts and [independently checking the stored prices](carrier-h11-recovery-20261216/restart/r2-confirm2l.json) gave 50.49069%. A [deeper search over 20,000 candidates](carrier-h11-recovery-20261216/restart/r2-cond2deep.json) and a [second price check](carrier-h11-recovery-20261216/restart/r2-confirm2deep.json) give **50.48079%**. This upper bound leaves a narrow unresolved interval above 50%. No verified combination in the stored inventory reaches that interval. The evidence rules out proceeding with that inventory. It leaves other interior subdivisions open.
+
+The [independent R0 replay](carrier-h11-recovery-20261216/restart/r0-replay.json) reproduced both coordinate frames, all connectivity and the complete deck. The builder digest is the only changed field after initializing its cross-frame comparison variable explicitly.
 
 ## Reproduction
 
-The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The [execution record](carrier-h11-recovery-20261216/execution.json) includes stage timings, the solver work and the hashes of all three replayed plans. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
+The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The [execution record](carrier-h11-recovery-20261216/execution.json) includes stage timings, the solver work and the hashes of all three replayed plans. The [restart timings](carrier-h11-recovery-20261216/restart/runtime.json) give wall time and sampled peak memory by stage. The R2 solve took 562.4 s for both loads and peaked at 26.25 GiB sampled resident memory. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
 
 ```mermaid
 flowchart TD

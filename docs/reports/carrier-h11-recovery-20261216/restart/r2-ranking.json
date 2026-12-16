@@ -1,0 +1,63 @@
+{
+  "status": "complete_H102_interior_ranking",
+  "step": "R2",
+  "scope": "Restarted mesh. The numeric H key is only a file index for the refinement tools.",
+  "verification_sha256": "121377785077567a2324962331c3406d6499120e013475fc9ad50c3623061a11",
+  "sources": {
+    "jumps.py": "fbe327db76a8b4f014c97078bf90a4af8fdd727fef1b0481d7d25ecd4968dc38",
+    "jumps.cpp": "31858bde1bc73ddcfc8880262a2dbb549552a0ea513355abee16b63a65b511a9",
+    "jumps.dylib": "807aaea328f3b844bd93923e3e455024aee876e419abc9495f87de45d1f9ca77"
+  },
+  "level_script_sha256": "9ef386f2af704e740234872e765793aaa1681f9848b68dadae7c0c08089edf08",
+  "source_assembly_sha256": "dc141a44484fd6f355fff9a5fc45e562fa3f50e181d5831cbb12a061fa160617",
+  "comparison_sha256": "8694c450f28bdbf8eb0146ceb1de1b68236d190e913c37e917748a73636b3283",
+  "mesh": {
+    "serialized_vertex_bytes_sha256": "b643eb66429889067ebaa9add52495c2ba7c94c925744a3aff3c05d5904057bd",
+    "vertex_count": 6555938,
+    "element_count": 27242268,
+    "connectivity_i8_bytes_sha256": "cd6c2fe6bd6eadb963138bd3b651fcaf4362c0fc5071e58d9673681032f54652",
+    "source_volume_sha256_provenance_only": "e09c6d2500de792add4fea5334e60097d46fdd3c14ef9a70db7dc5d905875e7d"
+  },
+  "lower_blocks": 43105559,
+  "E_MPa": 107000.0,
+  "cells": 27242268,
+  "vertices": 6555938,
+  "counts": {
+    "interior_faces": 51602192,
+    "boundary_faces": 5764688,
+    "nonzero_faces": {
+      "gravity": 51602191,
+      "combined": 51602191
+    }
+  },
+  "vectors": {
+    "gravity": {
+      "total": 8512.154808509014,
+      "array_sha256": "0be60782288051c6b28f1945c04d4ed23da7c271fa8ae82b5a7f4a32496dd669",
+      "npy_sha256": "106e50603578f2570ca2c38fa0644d9249f35b49396d02576fea0e098c438fad"
+    },
+    "combined": {
+      "total": 153081.41239111926,
+      "array_sha256": "9dff8cf073305a4fbfc049ef01c348e7b98b07a3ee4283674efa91096befc541",
+      "npy_sha256": "f6a04c07f6bc9530207c33b667a0a0d01f86951b86234f410ec52f54576ddeb0"
+    },
+    "joint": {
+      "total": 13.756382756878693,
+      "array_sha256": "1e47bd4e5dadec9a9e82c2d102fbb6598e134da8a75bf6b8019ed3738ea4d155",
+      "npy_sha256": "6226f602754e1c5086df3fb52d526abe7307a6d6d76b2f0504d2d8560d1ff3ec"
+    }
+  },
+  "stress_sha256": {
+    "gravity": "f0fb8359b626f09d1d38ca9afc29d5f5fc27a414108a2b4e240aaf2d81b9404b",
+    "combined": "ff72e0b0e063e94684d1461623b0ec8daed8693fbd6481af79d0e20fc88e3768"
+  },
+  "external_work_Nmm": {
+    "gravity": 1472.832254714845,
+    "combined": 19190.501478904745
+  },
+  "formula": "Half h_f A_f ||(sigma_i - sigma_j) n_f||^2 / E to each adjacent cell",
+  "joint": "gravity/W_gravity + combined/W_combined",
+  "boundary_residuals_included": false,
+  "convergence_claimed": false,
+  "elapsed_seconds": 18.075142166999285
+}
