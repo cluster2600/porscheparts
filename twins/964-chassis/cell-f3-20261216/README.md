@@ -4,10 +4,27 @@
 
 ![Central cell with removable tunnel lid and space for the shifter](media/cell.jpg)
 
-**Decision for the next iteration.** Retain the flat base, compare a structural
-path around the C2 shifter opening and keep C4 separate. The first full-length
-sill inserts have to come out before the roof goes on. The current model can
-test access and relative placement. Vehicle fit and strength remain unresolved.
+**Characterise the lid and the bulkhead connections before selecting a
+partition.** Keep the continuous flat floor and the C2 shifter aperture.
+The first full-length sill inserts must come out before the roof goes on.
+Keep C4 separate. Vehicle fit and strength remain unresolved.
+
+## What changes when the tunnel joins the floor?
+
+[Lower cell](mechanics/lower_cell/README.md) · [Combined edge trials](mechanics/coupled/README.md) · [Lid sensitivity](mechanics/seams/README.md) · [End springs](mechanics/restraint/README.md) · [Six-point survey](survey/README.md)
+
+![How much of the imposed sill twist reaches the two tunnel ends](mechanics/lower_cell/transfer.svg)
+
+The four studies retain 106 additional local CPU solves. At the finest
+lower-cell grid the ideal divider adds **14.45%** to the integrated response
+when sill ends can warp. Blocking axial movement at the grips leaves a
+difference of **0.066%**, smaller than the grid sensitivity. In the soft
+lid trial, a perfect divider restores some response but still falls
+**4.4% short of the uniform lid without a divider**. The edge bands are
+hypothetical. The separate CAD panel has installation gaps and receives no
+structural credit. The next physical comparison needs the same grip
+conditions, measured edge compliance and independent rotation readings on
+the sills and the tunnel.
 
 F3 is an original study inspired by the central cell architecture shown in
 the ZESAD reference. All shapes and positions are design assumptions. The
