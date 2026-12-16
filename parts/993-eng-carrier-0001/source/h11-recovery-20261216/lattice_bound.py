@@ -274,7 +274,7 @@ def run(args):
         neighbor = sample["neighbor"] if args.altitude else None
     n = meta["seed_count"]
     require(
-        0 < n <= 1000000
+        0 < n <= min(info["cells"], 6000000)
         and seeds.dtype == np.int32
         and seeds.shape == (n,)
         and len(np.unique(seeds)) == n

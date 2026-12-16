@@ -275,3 +275,57 @@ for N in 13 14; do
     --level "$N" --cap 4096 --altitude
 done
 ```
+
+### Bound the H15 search before constructing another mesh
+
+Use H14 as the source. The two edge-only bounds ignore all face insertions. The face probes are explicit points. The last three steps credit every position that could not be ruled out. The `--seeds 6000000` request covers all 5,718,670 remaining unprotected parents in this run.
+
+```sh
+guard price14 800 13 python -Bu "$S/leveldual.py" "$W/jumps-h14-1" "$W/continuous14" "$W/price14" \
+  --level 14 --iterations 120 --cutoff 1e-9
+guard probea15 900 12 python -Bu "$S/altface.py" "$W" "$W/a15" --level 14 --seeds 1500000 --denominator 18
+guard probeb15 900 12 python -Bu "$S/altface.py" "$W" "$W/b15" --level 14 --seeds 500000 --denominator 32
+guard lattice15a 600 10 python -Bu "$S/lattice.py" "$W" "$W/fbound14" "$W/ex15a" \
+  "$W/a15" "$W/b15" --level 14 --points 800
+guard lattice15b 600 10 python -Bu "$S/lattice.py" "$W" "$W/fbound14" "$W/ex15b" \
+  "$W/a15" "$W/b15" --level 14 --points 150000 --retry "$W/ex15a" --stop 3200
+set -- "$W/a15" "$W/b15" "$W/ex15a" "$W/ex15b"
+guard unionrun15b 300 6 python -Bu "$S/union_bound.py" "$W" "$W/union15b" "$@" --level 14
+guard deep14 900 13 python -Bu "$S/facebound.py" "$W" "$W/deep14" \
+  --level 14 --seeds 5000 --depth 12 --cap 512 --gravity 1
+guard deep14x 900 3 python -Bu "$S/lattice_bound.py" "$W" "$W/deep14" "$W/deep14x" \
+  --level 14 --cap 4096 --altitude
+guard total15 1600 16 python -Bu "$S/facebound.py" "$W" "$W/total15" \
+  --level 14 --seeds 6000000 --depth 4 --cap 128 --workers 6
+guard total15l 1800 7 python -Bu "$S/lattice_bound.py" "$W" "$W/total15" "$W/total15l" \
+  --level 14 --cap 4096 --altitude
+guard cb15 800 2 python -Bu "$S/condition_bound.py" "$W" "$W/total15" "$W/total15l" "$W/cb15" \
+  --level 14 --seeds 2000 --depth 14 --tiles 1024 --witness "$@"
+```
+
+The first union check exceeded its 3 GiB process limit. The successful run above used a 6 GiB guard. The old partial screen and the exhaustive screen have different populations. Never add the reductions from overlapping samples.
+
+### Check conflicts without undercounting the possible faces
+
+```sh
+guard screen15 1550 15 python -Bu "$S/conflict_bound.py" "$W" "$W/screen15" --level 14 --cutoff 1e-8
+guard screen15l 1200 7 python -Bu "$S/restrict_faces.py" "$W" "$W/screen15" "$W/screen15l" \
+  --level 14 --cutoff 1e-7
+for suffix in '' l; do
+  guard "ceil15$suffix" 980 12 python -Bu "$S/mixed_ceiling.py" "$W" "$W/total15" "$W/cb15" \
+    "$W/screen15$suffix" "$W/ceil15$suffix" --level 14
+  guard "confirm15$suffix" 400 10 python -Bu "$S/mixed_ceiling.py" "$W" "$W/total15" "$W/cb15" \
+    "$W/screen15$suffix" "$W/confirm15$suffix" --level 14 --verify "$W/ceil15$suffix/prices.npy"
+done
+```
+
+The second pass reads the proposed prices and recomputes all shortfalls without calling the optimizer. Compare the `certificate` and `gravity` objects in each pair. Keep zero-weight incidences in the graph. A parent outside the restricted group can still prevent two edge stars from being selected together.
+
+### Inspect alternative connectivity
+
+```sh
+guard swaps15 450 3 python -Bu "$S/cavity_probe.py" "$W" "$W/total15" "$W/cb15" "$W/swaps.json" --level 14
+python -B "$R/render_selection.py"
+```
+
+The swap probe evaluates three exact signs for each two-tetrahedron cavity. The figure uses only published selection records and can be regenerated without private data.

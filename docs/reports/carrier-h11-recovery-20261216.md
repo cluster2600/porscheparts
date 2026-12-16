@@ -2,6 +2,8 @@
 
 **The energy norm has not converged.** H13 → H14 changed the gravity solution by **2.4432%** and the combined solution by **2.9285%**. Both exceed the preceding step. The target is below 1% for each load twice in a row. The maximum displacements changed by only 0.0632% and 0.0770%, so displacement alone would give a misleading impression of stability.
 
+**H15 selection stopped at a [49.99293% gravity ceiling](#why-h15-cannot-proceed-with-these-subdivisions).** H14 is the last mesh solved for both loads.
+
 ![Energy-norm changes for each load and the one-percent threshold](carrier-h11-recovery-20261216/increments.png)
 
 This continues the 993 Turbo carrier study from [H8 and H9](carrier-h9-native-results-20261107.md) and [H10](carrier-h10-native-results-20261107.md). It keeps the central engine-side load patches, both end restraints and the exterior unchanged to isolate discretization effects. No mass limit was applied.
@@ -277,6 +279,42 @@ The local calculation identifies more of the observed change at both levels. Thi
 
 We revisited the H13 face search using [exact integer coordinates](carrier-h11-recovery-20261216/h14-lattice-bound.json) in both representations and a [minimum-height check](carrier-h11-recovery-20261216/h14-altitude.json). The extra checks ruled out 44,770 more of the 200,000 sampled cells and lowered the optimistic gravity ceiling from 62.87% to 59.72%. None of the 270,277 candidate rows or the selected parents intersected those exclusions. The original numerical screening still limits the scope of this upper bound.
 
+## Why H15 cannot proceed with these subdivisions
+
+**The best numerical upper bound is 49.99293% of the gravity indicator.** The [existing rule](carrier-h10-native-results-20261107.md) requires at least 50% for gravity, combined loading and the joint indicator. Missing even one prevents admission. This is a constraint on the mesh sequence. It tells us nothing about the fraction of load the part can carry.
+
+![Gravity coverage limits for candidate inventories and the wider search over possible faces](carrier-h11-recovery-20261216/h15-selection.png)
+
+### Which points did we find?
+
+The [edge inventory](carrier-h11-recovery-20261216/h15-all-edges.json) tested 59,832,061 edges. The search found [30,694,500 edges with a candidate point](carrier-h11-recovery-20261216/h15-witnesses.json). Of the 818,613 remaining edges tested over continuous intervals, [793,110 were excluded](carrier-h11-recovery-20261216/h15-continuous.json). Counting all 25,503 undecided edges as available still covers just 47.90354% in gravity. Allowing for [edge conflicts](carrier-h11-recovery-20261216/h15-edge-conflicts.json) reduces that ceiling to 46.73246%. This latter figure applies to edges alone.
+
+We searched faces with denominators up to [18](carrier-h11-recovery-20261216/h15-faces18.json) and [32](carrier-h11-recovery-20261216/h15-faces32.json), then sampled the exact grids with [800 trials](carrier-h11-recovery-20261216/h15-lattice1.json) and [a deeper retry](carrier-h11-recovery-20261216/h15-lattice2.json). The [exact sum of the stored indicators](carrier-h11-recovery-20261216/h15-union.json) gives 49.38234% gravity, 51.44462% combined and 50.60637% joint. These values grant credit once to each of the 41,012,730 reachable parents, including unresolved edges, even when competing splits share a parent. The omitted gravity contribution needed to reach half is 54.50 N mm. Other face locations could improve those figures, so we tested the wider domain separately.
+
+### Could different points change the decision?
+
+The [400,000-parent screen](carrier-h11-recovery-20261216/h15-face-bound.json), [grid check](carrier-h11-recovery-20261216/h15-lattice-bound.json) and [minimum heights](carrier-h11-recovery-20261216/h15-altitude.json) first identified the largest unresolved cells. We revisited the [top 5,000 by gravity](carrier-h11-recovery-20261216/h15-deep-faces.json) with [deeper subdivision](carrier-h11-recovery-20261216/h15-deep-altitude.json). The calculation below uses a separate full count and does not add overlapping samples.
+
+| Test on the H14 mesh | Optimistic gravity coverage |
+|---|---:|
+| [All four faces](carrier-h11-recovery-20261216/h15-all-faces.json) of all 5,718,670 unprotected parents outside the edge inventory | 57.21876% |
+| [Coordinate grids and minimum heights](carrier-h11-recovery-20261216/h15-full-lattice.json) in both representations | 52.95879% |
+| [Integer bounds on child shape](carrier-h11-recovery-20261216/h15-condition.json) over 59,640 triangular regions | 50.18260% |
+| [Conflicts](carrier-h11-recovery-20261216/h15-relaxed.json) for 167,632 parents restricted to edge splits, with [replay](carrier-h11-recovery-20261216/h15-relaxed-replay.json) | 50.01919% |
+| [Conflicts after the additional grid check](carrier-h11-recovery-20261216/h15-ceiling.json), with [replay](carrier-h11-recovery-20261216/h15-ceiling-replay.json) | **49.99293%** |
+
+The conflict check grants full credit to any parent that might be split through a face. It also grants full credit to unscreened edge parents. The [four-face check](carrier-h11-recovery-20261216/h15-edge-faces.json) covered 4,160,981 edge-reachable parents. [Checking the coordinate grids](carrier-h11-recovery-20261216/h15-edge-lattice.json) for 605,433 of these ruled out faces for another 12,133. The resulting 179,765 parents can only contribute through edges.
+
+For those parents we kept every incidence of all 30,720,003 edge stars. Assign a nonnegative price to each parent. Disjoint stars can spend each price at most once. Add every positive difference between a star's weight and its total price, even for stars that cannot be chosen together. The result bounds any disjoint selection. The verifier uses upward-rounded weights and recomputes all differences in integer units of 2⁻⁴⁹. Reusing the prices without the optimizer reproduced all 32,912,582,169,622 units. The restricted share is at most 5.84645%, on top of 44.14648% free credit.
+
+**Scope.** The gap is 0.00707 percentage points. The integer arithmetic checks the pricing step and selected geometry exclusions. Earlier shape tests use floating-point arithmetic with guard margins. This is a numerical exclusion for disjoint single-point interior edge and triangular-face insertions on H14. It cannot rule out other meshes, other choices on H13 or general remeshing. No H15 mesh, stress field or convergence increment was accepted.
+
+### What would change the result?
+
+We [tested a different connection](carrier-h11-recovery-20261216/h15-swaps.json) on the 360 pairs rejected by the integer shape check. Replacing two tetrahedra by three around the opposite vertices creates a zero-volume child in 169 cases and inconsistent orientations in 62. Only 129 pass the necessary sign test. The most important pair alone accounts for 2.16458% of the gravity indicator. Its replacement has zero volume. None of the swaps was applied.
+
+The next experiment should rebuild a larger neighborhood around those slivers, keeping the exterior triangles, bolt seats and both loads fixed. A new mesh that crosses the old element boundaries needs stress integration on their intersections, or a fresh nested sequence from the repaired mesh. Comparing element numbers across unrelated meshes would invalidate the energy test. Retain the two successive increments below 1% for both loads before using the result to rank a lighter section.
+
 ## Reproduction
 
 The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The [execution record](carrier-h11-recovery-20261216/execution.json) includes stage timings, the solver work and the hashes of all three replayed plans. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.
@@ -290,7 +328,9 @@ flowchart TD
     E -->|Edges alone fall short| F["Try exact points on shared faces"]
     F --> G["Combine disjoint face and edge splits"]
     E -->|Yes| H["Verify both frames, boundaries and parent map"]
-    G --> H
+    G --> P{"Is 50% still attainable?"}
+    P -->|No| Q["H15 stopped · change mesh strategy"]
+    P -->|Yes and verified| H
     H --> I["Read back the deck and solve both loads"]
     I --> J{"Equilibrium and energy checks pass?"}
     J -->|No| K["Reject the comparison"]

@@ -598,3 +598,131 @@ class CarrierConvergenceReceipts(unittest.TestCase):
         for name, c in load("h14-altitude.json")["coverage"].items():
             actual = load("h14-verification.json")["indicators"][name]["fraction"]
             self.assertLessEqual(actual, c["optimistic_upper"])
+
+    def test_h15_face_candidates_and_exact_union(self):
+        from fractions import Fraction
+
+        self.check_lattice(15)
+        jump = sha("jumps-h14.json")
+        data = load("h15-union.json")
+        self.assertEqual(data["marking_sha256"], jump)
+        self.assertEqual(data["cells"], load("jumps-h14.json")["cells"])
+        for key, name in (("continuous", "continuous"), ("witness", "witnesses")):
+            branch = data[key]
+            receipt = load(f"h15-{name}.json")
+            self.assertEqual(branch["receipt_sha256"], sha(f"h15-{name}.json"))
+            self.assertEqual(receipt["marking_sha256"], jump)
+            self.assertEqual(branch["edges"], receipt["eligible_edges"])
+            for case, item in branch["cases"].items():
+                edge = Fraction(item["edge_only"]["exact_fraction"])
+                union = Fraction(item["with_probes"]["exact_fraction"])
+                self.assertLessEqual(edge, union)
+                self.assertEqual(float(union), item["with_probes"]["upper"])
+                self.assertEqual(union < Fraction(1, 2), case == "gravity")
+                self.assertAlmostEqual(
+                    float(edge), receipt["full_no_budget_upper"][case]
+                )
+        self.assertEqual(
+            [row["receipt_sha256"] for row in data["probes"]],
+            [
+                sha(f"h15-{t}.json")
+                for t in ("faces18", "faces32", "lattice1", "lattice2")
+            ],
+        )
+        self.assertEqual(
+            sha("h15-continuous.json"), load("h15-edge-conflicts.json")["domain_sha256"]
+        )
+
+    def test_h15_all_nonedge_parents_accounted_for(self):
+        full = load("h15-all-faces.json")
+        union = load("h15-union.json")
+        self.assertEqual(
+            full["seed_count"] + union["continuous"]["edge_parents"] + 135,
+            union["cells"],
+        )
+        self.assertEqual(sum(full["status_counts"].values()), 4 * full["seed_count"])
+        self.assertEqual(full["domain_sha256"], sha("h15-continuous.json"))
+        self.assertEqual(
+            load("h15-deep-altitude.json")["bound_sha256"], sha("h15-deep-faces.json")
+        )
+        lattice = load("h15-full-lattice.json")
+        condition = load("h15-condition.json")
+        self.assertEqual(condition["lattice_sha256"], sha("h15-full-lattice.json"))
+        self.assertEqual(
+            condition["skipped_probe_sha256"],
+            [row["probe_sha256"] for row in union["probes"]],
+        )
+        for record in (lattice, condition):
+            self.assertEqual(record["bound_sha256"], sha("h15-all-faces.json"))
+            self.assertEqual(record["marking_sha256"], sha("jumps-h14.json"))
+            for row in record["coverage"].values():
+                self.assertAlmostEqual(
+                    row["input_upper"] - row["additional_excluded"],
+                    row["optimistic_upper"],
+                    places=11,
+                )
+        for case, row in full["coverage"].items():
+            self.assertAlmostEqual(row["untested"], 0.0)
+            self.assertEqual(
+                row["optimistic_upper"], lattice["coverage"][case]["input_upper"]
+            )
+            self.assertEqual(
+                lattice["coverage"][case]["optimistic_upper"],
+                condition["coverage"][case]["input_upper"],
+            )
+
+    def test_h15_conflict_prices_replay_independently(self):
+        before = load("h15-condition.json")["coverage"]["gravity"]["optimistic_upper"]
+        self.assertGreater(before, 0.50)
+        for tag, screen, below in (
+            ("relaxed", "edge-faces", False),
+            ("ceiling", "edge-lattice", True),
+        ):
+            record = load(f"h15-{tag}.json")
+            replay = load(f"h15-{tag}-replay.json")
+            for key in (
+                "prices_sha256",
+                "certificate",
+                "gravity",
+                "restricted_parents",
+                "screen_sha256",
+                "domain_sha256",
+                "condition_sha256",
+                "marking_sha256",
+            ):
+                self.assertEqual(record[key], replay[key])
+            self.assertTrue(replay["verified_saved_prices"])
+            self.assertIsNone(replay["iterations"])
+            self.assertEqual(record["domain_sha256"], sha("h15-continuous.json"))
+            self.assertEqual(record["screen_sha256"], sha(f"h15-{screen}.json"))
+            self.assertEqual(record["condition_sha256"], sha("h15-condition.json"))
+            self.assertEqual(record["marking_sha256"], sha("jumps-h14.json"))
+            self.assertEqual(record["all_faces_sha256"], sha("h15-all-faces.json"))
+            s = load(f"h15-{screen}.json")
+            self.assertEqual(record["restricted_parents"], s["without_face"])
+            cost = record["certificate"]
+            total = cost["total_price_units"] + cost["all_shortfall_units"]
+            self.assertEqual(cost["fee"], 0)
+            self.assertEqual(total, cost["upper_units"])
+            result = record["gravity"]
+            self.assertEqual(result["incoming_upper"], before)
+            self.assertEqual(result["restricted_mass"], s["gravity_without_face"])
+            self.assertEqual(total / cost["units"], result["restricted_upper"])
+            self.assertAlmostEqual(
+                before - result["restricted_mass"] + total / cost["units"],
+                result["optimistic_upper"],
+                places=11,
+            )
+            self.assertEqual(result["optimistic_upper"] < 0.5, below)
+            self.assertEqual(result["below_half"], below)
+        self.assertEqual(
+            load("h15-edge-lattice.json")["screen_sha256"], sha("h15-edge-faces.json")
+        )
+
+    def test_swap_probe_uses_rejected_pairs_only(self):
+        result = load("h15-swaps.json")
+        self.assertEqual(result["condition_sha256"], sha("h15-condition.json"))
+        self.assertEqual(sum(result["counts"].values()), result["pairs"])
+        self.assertEqual(result["pairs"], load("h15-condition.json")["excluded_pairs"])
+        self.assertEqual(result["largest_pairs"][0]["outcome"], "zero_volume")
+        self.assertLess(result["possible_gravity_fraction"], 0.001)
