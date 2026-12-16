@@ -1,0 +1,777 @@
+{
+  "decision": "Assumed mid-surfaces for global fixture comparisons only",
+  "qualified_scan_contacts": 0,
+  "local_peak_stress_admitted": false,
+  "vehicle_stiffness_admitted": false,
+  "cell_step_sha256": "e866918293959519aee06588d50d54721130cf703e6986f3fd74f99bdb89f714",
+  "sources": {
+    "build.py": "c18c922bdd47e476bf9c53c4e1ba601e1fab53b95dde0eb268de8b599fee7298",
+    "parameters.json": "32adc34faa9950cde7550587417b7fd01511df1a597a08becc023c5d61b50dd8",
+    "interfaces.json": "1fed42b1c0b820faa320653a349fa71bd4c1ba4443f9e730366bddc46fb61520",
+    "clearance.json": "026e88f87773a038dc6931f881713cccdf5aa7721ff97c5a4177c2efa9c34726",
+    "mechanics/finite/solve.py": "f4d72c09659adc37fbb7ce2378948ceda7a13c198e4e9c16a731f892687679bc",
+    "mechanics/finite/result.json": "5abf370dd67bac2a59175d88811e738c1b16ed778c41f4f7ac6edd8c751f8a06"
+  },
+  "script_sha256": "aead9fcce6ff321bfeb93a317b3ebdb593735f0cdd45e5f9ffe6d22f1a2f2dda",
+  "image": "sha256:c9772ae9223a4f800a3ceda77d2494e67e34c8526eb0f204b3c8e052266641b4",
+  "G_MPa": 23133.280839204963,
+  "length_mm": 1369,
+  "thickness_mm": 3,
+  "chord_x_mm": [
+    449,
+    860,
+    1100,
+    1818
+  ],
+  "max_relative_residual": 4.26141e-07,
+  "largest_38_to_30_change_pct": 0.609647,
+  "divider_gain_pct": {
+    "ported_opening_0_52_free": 13.887112,
+    "ported_opening_0_52_fixed": 0.061353,
+    "ported_opening_0_38_free": 14.162913,
+    "ported_opening_0_38_fixed": 0.063576,
+    "ported_opening_0_30_free": 14.447909,
+    "ported_opening_0_30_fixed": 0.06609,
+    "none_opening_0_38_free": 0.012138,
+    "solid_opening_0_38_free": 14.308437,
+    "ported_open_0_38_free": 38.444234,
+    "ported_closed_0_38_free": 0.703994
+  },
+  "runs": {
+    "ported_opening_0_52_free": {
+      "pitch_mm": 52,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 9062,
+      "elements": 3012,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.02146199,
+        0.32512141,
+        0.45228997,
+        0.97752294
+      ],
+      "crown_chord": [
+        0.01580621,
+        0.33316911,
+        0.44430324,
+        0.98396697
+      ],
+      "grips": 144,
+      "ELSE_N_mm": 428.917,
+      "rear_torque_N_mm": 857834.063414,
+      "max_axial_end_displacement_mm": 0.201235,
+      "equivalent_N_m2": 1174374.832814,
+      "relative_residuals": [
+        7.392e-08,
+        1.248e-07,
+        1.1187e-07
+      ],
+      "inp_sha256": "1e6826fc744fb30e6cf63e8e6ac981678bcf97798ae65c8eaf7f87c0defa16bf",
+      "dat_sha256": "f76c4df06e1a6f18521920628987393ce34d3884d90a27d21863a265fe3028bf"
+    },
+    "ported_opening_1_52_free": {
+      "pitch_mm": 52,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 9641,
+      "elements": 3228,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03633758,
+        0.32787786,
+        0.45824538,
+        0.9594159
+      ],
+      "crown_chord": [
+        0.02159163,
+        0.33452459,
+        0.45182716,
+        0.97646606
+      ],
+      "grips": 144,
+      "ELSE_N_mm": 488.4813,
+      "rear_torque_N_mm": 976962.4381794,
+      "max_axial_end_displacement_mm": 0.1890441,
+      "equivalent_N_m2": 1337461.577868,
+      "relative_residuals": [
+        1.656e-07,
+        1.918e-07,
+        1.333e-08
+      ],
+      "inp_sha256": "32c12d32e601ac578a51fe3331a82ee3937ea440d6152adbb7445a0b3734f9b0",
+      "dat_sha256": "1e43192237d75ebffc55619cb14003b268fd2787a3d1363fadae4ff434917419"
+    },
+    "ported_opening_0_52_fixed": {
+      "pitch_mm": 52,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 9062,
+      "elements": 3012,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.03144743,
+        0.3277956,
+        0.46041211,
+        0.96625688
+      ],
+      "crown_chord": [
+        0.03308813,
+        0.33350024,
+        0.45489364,
+        0.96910214
+      ],
+      "grips": 144,
+      "ELSE_N_mm": 2997.215,
+      "rear_torque_N_mm": 5994430.0729745,
+      "max_axial_end_displacement_mm": 3.107032e-21,
+      "equivalent_N_m2": 8206374.769902,
+      "relative_residuals": [
+        1.217e-08,
+        3.971e-08,
+        2.107e-08
+      ],
+      "inp_sha256": "601c878a7e10f4e8bbd89cfd74558ac888a9f1c00e14561b930b892d5c467870",
+      "dat_sha256": "2060f1d545622b32dd03fa6b2f8e21ff2e903ca9b86ba1c9bee6625c13a9e9b0"
+    },
+    "ported_opening_1_52_fixed": {
+      "pitch_mm": 52,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 9641,
+      "elements": 3228,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03313289,
+        0.32895443,
+        0.46221052,
+        0.96389419
+      ],
+      "crown_chord": [
+        0.03361894,
+        0.33442942,
+        0.45688746,
+        0.96793884
+      ],
+      "grips": 144,
+      "ELSE_N_mm": 2999.054,
+      "rear_torque_N_mm": 5998107.8466334,
+      "max_axial_end_displacement_mm": 3.685752e-21,
+      "equivalent_N_m2": 8211409.642041,
+      "relative_residuals": [
+        2.557e-08,
+        4.349e-09,
+        4.4403e-08
+      ],
+      "inp_sha256": "3dcbc64a159c6e957b61c388dc776a196b6be3e4b72f22a94d8ff53d098bf4da",
+      "dat_sha256": "f286f8911923de9ab27427f1e7a32dd6bd6e4f94c192da4c39ad48953e6a873b"
+    },
+    "ported_opening_0_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 15916,
+      "elements": 5296,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.02113281,
+        0.32489523,
+        0.45235602,
+        0.97774862
+      ],
+      "crown_chord": [
+        0.01553845,
+        0.33356196,
+        0.44375609,
+        0.98422385
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 426.2972,
+      "rear_torque_N_mm": 852594.4968784,
+      "max_axial_end_displacement_mm": 0.2014165,
+      "equivalent_N_m2": 1167201.866227,
+      "relative_residuals": [
+        1.136e-07,
+        1.166e-07,
+        2.667e-08
+      ],
+      "inp_sha256": "349a107b40a8d59ea51a9794ef4d3c3b0981a1f7ac0cfb56d6fccb6ebdb109f3",
+      "dat_sha256": "bd0dbf2608a40d6f8eaa443bbbcc362da23b76778f757f96827ef0558580a597"
+    },
+    "ported_opening_1_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 16933,
+      "elements": 5666,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03622385,
+        0.32767235,
+        0.45824061,
+        0.95917859
+      ],
+      "crown_chord": [
+        0.02141793,
+        0.33481052,
+        0.45134086,
+        0.97656391
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 486.6734,
+      "rear_torque_N_mm": 973346.7122811,
+      "max_axial_end_displacement_mm": 0.1891173,
+      "equivalent_N_m2": 1332511.649113,
+      "relative_residuals": [
+        9.012e-08,
+        1.162e-08,
+        1.3436e-08
+      ],
+      "inp_sha256": "ab82e89dc58810be196c45c7c0bc82a77a63561871be736e24a265223994464b",
+      "dat_sha256": "f0265b5f9131f54c423bcd905a9555cc32ee02958b1eed8ffeb1fbfa785a6d62"
+    },
+    "ported_opening_0_38_fixed": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 15916,
+      "elements": 5296,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.03122439,
+        0.32761657,
+        0.46042349,
+        0.96602813
+      ],
+      "crown_chord": [
+        0.03288489,
+        0.33375187,
+        0.45447847,
+        0.96934924
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 2994.256,
+      "rear_torque_N_mm": 5988511.5159009,
+      "max_axial_end_displacement_mm": 3.640021e-21,
+      "equivalent_N_m2": 8198272.265268,
+      "relative_residuals": [
+        8.084e-08,
+        2.881e-08,
+        2.0389e-08
+      ],
+      "inp_sha256": "c020ce79581fcd79c29ecfb9b8cfde537ee4bde68ccc132fccdebed08072703f",
+      "dat_sha256": "5b54fec2113c5cc9f1c52aa26a53bdaee4e5475299749b6d505646a6ae3a94fe"
+    },
+    "ported_opening_1_38_fixed": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 16933,
+      "elements": 5666,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03300774,
+        0.32877193,
+        0.4621967,
+        0.96351743
+      ],
+      "crown_chord": [
+        0.03345252,
+        0.33465498,
+        0.45647284,
+        0.96811804
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 2996.159,
+      "rear_torque_N_mm": 5992318.799384,
+      "max_axial_end_displacement_mm": 2.949339e-21,
+      "equivalent_N_m2": 8203484.436357,
+      "relative_residuals": [
+        1.334e-07,
+        1.922e-08,
+        5.4089e-08
+      ],
+      "inp_sha256": "a4ade410c96a65f67070ae72d4bf1a2e32068fa1820a5ebd3b9a8bd35d9ef918",
+      "dat_sha256": "8f570169d4d823633a097ffae500b75a53fa86592eba10757ff5d314e68b08a2"
+    },
+    "ported_opening_0_30_free": {
+      "pitch_mm": 30,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 26601,
+      "elements": 8849,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.02076875,
+        0.32465664,
+        0.45240251,
+        0.97807095
+      ],
+      "crown_chord": [
+        0.01525696,
+        0.33358031,
+        0.4435419,
+        0.98449052
+      ],
+      "grips": 256,
+      "ELSE_N_mm": 423.6984,
+      "rear_torque_N_mm": 847396.6831214,
+      "max_axial_end_displacement_mm": 0.2015922,
+      "equivalent_N_m2": 1160086.059193,
+      "relative_residuals": [
+        1.379e-07,
+        1.237e-08,
+        9.341e-09
+      ],
+      "inp_sha256": "5efaef7b2ad89da8fb91c5f586d4f5eaee17416e616d88fcfa572f8ddc541631",
+      "dat_sha256": "3e81c22c412a21f231d33e3eaa8da8f9d8d6c74253a7a5bfd78ca84b13c01b97"
+    },
+    "ported_opening_1_30_free": {
+      "pitch_mm": 30,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 28550,
+      "elements": 9539,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03605661,
+        0.32746765,
+        0.45827321,
+        0.95918287
+      ],
+      "crown_chord": [
+        0.02122972,
+        0.33481492,
+        0.45115878,
+        0.97668991
+      ],
+      "grips": 256,
+      "ELSE_N_mm": 484.9139,
+      "rear_torque_N_mm": 969827.7887456,
+      "max_axial_end_displacement_mm": 0.1891777,
+      "equivalent_N_m2": 1327694.242793,
+      "relative_residuals": [
+        1.16e-08,
+        2.226e-08,
+        3.4899e-08
+      ],
+      "inp_sha256": "6d9226ecdac1fab7cfdc186fbd047a4b223aa514bc5ed5bd65390e3b46ff5cfc",
+      "dat_sha256": "86bbc62a313f65c982dc0638d0cf6031f00a73ed1fe5ddb388864fc4de171e84"
+    },
+    "ported_opening_0_30_fixed": {
+      "pitch_mm": 30,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 26601,
+      "elements": 8849,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.0309425,
+        0.32738495,
+        0.4603718,
+        0.96599694
+      ],
+      "crown_chord": [
+        0.03266713,
+        0.33369596,
+        0.45424771,
+        0.96953761
+      ],
+      "grips": 256,
+      "ELSE_N_mm": 2991.934,
+      "rear_torque_N_mm": 5983867.2794692,
+      "max_axial_end_displacement_mm": 5.877074e-21,
+      "equivalent_N_m2": 8191914.305593,
+      "relative_residuals": [
+        1.204e-07,
+        1.039e-08,
+        6.483e-08
+      ],
+      "inp_sha256": "6b077341392d071f407d9c146bd36ade9fe6c93f440315b31b97378c457cfc5a",
+      "dat_sha256": "6f08624682505444c33891155e4d5323de2796dee5239a0ad6c216ea69570be3"
+    },
+    "ported_opening_1_30_fixed": {
+      "pitch_mm": 30,
+      "lid": "opening",
+      "divider": true,
+      "walls": "ported",
+      "locked": true,
+      "theta_rad": 0.001,
+      "nodes": 28550,
+      "elements": 9539,
+      "area_mm2": 6654566.0,
+      "foot_chord": [
+        0.03281249,
+        0.32854465,
+        0.46215554,
+        0.96335535
+      ],
+      "crown_chord": [
+        0.03326727,
+        0.33460043,
+        0.45625401,
+        0.9682422
+      ],
+      "grips": 256,
+      "ELSE_N_mm": 2993.911,
+      "rear_torque_N_mm": 5987822.006104,
+      "max_axial_end_displacement_mm": 3.489053e-21,
+      "equivalent_N_m2": 8197328.326356,
+      "relative_residuals": [
+        1.019e-09,
+        1.076e-08,
+        1.304e-09
+      ],
+      "inp_sha256": "2525e0158001ebae9241dd317c834b837038f0a3d5e9d0a29ffc80c9ac7fde30",
+      "dat_sha256": "47a1c5dff86e1a4c5dceab689166bb71ee4d9a4fe45aef8e2e9cac62bccdbed6"
+    },
+    "none_opening_0_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": false,
+      "walls": "none",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 12141,
+      "elements": 4014,
+      "area_mm2": 4830335.0,
+      "foot_chord": [
+        0.4589726,
+        0.48328722,
+        0.49742899,
+        0.54005566
+      ],
+      "crown_chord": [
+        0.45888398,
+        0.48332355,
+        0.49740477,
+        0.54013865
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 289.7425,
+      "rear_torque_N_mm": 579485.0173182,
+      "max_axial_end_displacement_mm": 0.2108018,
+      "equivalent_N_m2": 793314.988709,
+      "relative_residuals": [
+        2.989e-08,
+        3.133e-07,
+        6.214e-09
+      ],
+      "inp_sha256": "a4cbfa0104887324d1df03f18752797b4f1fd223ce84c59d684884cf8e1a8928",
+      "dat_sha256": "13039f7271d49df88a507c178dcc9714d2c5954589d5505ab1de83bcd8c078d0"
+    },
+    "none_opening_1_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": true,
+      "walls": "none",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 13196,
+      "elements": 4384,
+      "area_mm2": 5277998.0,
+      "foot_chord": [
+        0.49056844,
+        0.49612911,
+        0.49952138,
+        0.50941055
+      ],
+      "crown_chord": [
+        0.4904589,
+        0.4961274,
+        0.49952453,
+        0.50952095
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 289.7777,
+      "rear_torque_N_mm": 579555.354669,
+      "max_axial_end_displacement_mm": 0.2107411,
+      "equivalent_N_m2": 793411.280542,
+      "relative_residuals": [
+        7.822e-08,
+        1.475e-07,
+        1.23138e-07
+      ],
+      "inp_sha256": "0e22e3c8c8f8112f3efc9f2a9d128bd863475ba5045abe72c58509c12699af20",
+      "dat_sha256": "c7cd05f5a9d20ce2d48e6d14ca55e0a9bd619a10611a21a235e56e0700698b98"
+    },
+    "solid_opening_0_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": false,
+      "walls": "solid",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 15927,
+      "elements": 5306,
+      "area_mm2": 6218207.0,
+      "foot_chord": [
+        0.02115235,
+        0.32539223,
+        0.45306239,
+        0.97974618
+      ],
+      "crown_chord": [
+        0.01555231,
+        0.33406979,
+        0.44445657,
+        0.98488379
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 426.4442,
+      "rear_torque_N_mm": 852888.3199675,
+      "max_axial_end_displacement_mm": 0.2015399,
+      "equivalent_N_m2": 1167604.110035,
+      "relative_residuals": [
+        9.384e-08,
+        3.037e-07,
+        1.80056e-07
+      ],
+      "inp_sha256": "618f3a33bd19150e4fd658edca5633e4c6ae339b2107f7e226a7222053003ed5",
+      "dat_sha256": "2c36e7504f6970a52954f6b461be0caa653e350196713231401c63fc475f726a"
+    },
+    "solid_opening_1_38_free": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": true,
+      "walls": "solid",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 16944,
+      "elements": 5676,
+      "area_mm2": 6665870.0,
+      "foot_chord": [
+        0.03638597,
+        0.32905884,
+        0.46029321,
+        0.96483976
+      ],
+      "crown_chord": [
+        0.0214958,
+        0.33620599,
+        0.45339052,
+        0.97910459
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 487.4617,
+      "rear_torque_N_mm": 974923.3054642,
+      "max_axial_end_displacement_mm": 0.1891815,
+      "equivalent_N_m2": 1334670.005181,
+      "relative_residuals": [
+        9.697e-08,
+        7.194e-08,
+        5.9603e-08
+      ],
+      "inp_sha256": "c0bab2455c2568949422ecc1d90d4c8b00a87771c9c9cbe84b987158fbff2fd2",
+      "dat_sha256": "b0a64b5e285eabbfcdbe7d5de27e966925117b681d56b012a982572223c324c1"
+    },
+    "ported_open_0_38_free": {
+      "pitch_mm": 38,
+      "lid": "open",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 15038,
+      "elements": 4982,
+      "area_mm2": 5823080.0,
+      "foot_chord": [
+        -4.18e-06,
+        0.30020563,
+        0.47552661,
+        1.00000428
+      ],
+      "crown_chord": [
+        3.53e-06,
+        0.30020703,
+        0.47552685,
+        0.99999694
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 289.6463,
+      "rear_torque_N_mm": 579292.4396586,
+      "max_axial_end_displacement_mm": 0.210971,
+      "equivalent_N_m2": 793051.349893,
+      "relative_residuals": [
+        2.768e-07,
+        1.947e-07,
+        4.26141e-07
+      ],
+      "inp_sha256": "0e15614d34791fe4132c78eefeac7a7a2cb6bf45920385479f5d7cf86082a765",
+      "dat_sha256": "19439eeb0ca2d8ebf6fe0bc8e698d3ef55ce5e67d7f44972d5c6576849ca5f1f"
+    },
+    "ported_open_1_38_free": {
+      "pitch_mm": 38,
+      "lid": "open",
+      "divider": true,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 16055,
+      "elements": 5352,
+      "area_mm2": 6270743.0,
+      "foot_chord": [
+        0.02494282,
+        0.30861498,
+        0.47479462,
+        0.96959633
+      ],
+      "crown_chord": [
+        0.01117242,
+        0.3087315,
+        0.47480661,
+        0.98638104
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 400.9985,
+      "rear_torque_N_mm": 801996.9829729,
+      "max_axial_end_displacement_mm": 0.1924146,
+      "equivalent_N_m2": 1097933.86969,
+      "relative_residuals": [
+        2.123e-08,
+        2.363e-07,
+        3.70134e-07
+      ],
+      "inp_sha256": "7d8eb4f810f5c08529171716c6adacdcc25ea2f2e8bd9a1b21662d2b25918dc4",
+      "dat_sha256": "cab37d28923066db2e88b0462e10aa9c28cd85726e02aacfdcb0b148e938da5c"
+    },
+    "ported_closed_0_38_free": {
+      "pitch_mm": 38,
+      "lid": "closed",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 16055,
+      "elements": 5352,
+      "area_mm2": 6270743.0,
+      "foot_chord": [
+        0.08180954,
+        0.33424428,
+        0.47783529,
+        0.91132416
+      ],
+      "crown_chord": [
+        0.06183498,
+        0.33472177,
+        0.47788208,
+        0.93709358
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 833.4634,
+      "rear_torque_N_mm": 1666926.6628415,
+      "max_axial_end_displacement_mm": 0.1730793,
+      "equivalent_N_m2": 2282022.60143,
+      "relative_residuals": [
+        8.228e-08,
+        1.213e-07,
+        1.23762e-07
+      ],
+      "inp_sha256": "85b0e6a6a8b8a4750cf246dda91aad92c52a6e7ad5908ad62a6588ac8e316086",
+      "dat_sha256": "faa42ef26c7fe4e1acdf017b580065ea84a295147c5034213765eebe9111e6df"
+    },
+    "ported_closed_1_38_free": {
+      "pitch_mm": 38,
+      "lid": "closed",
+      "divider": true,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": 0.001,
+      "nodes": 17072,
+      "elements": 5722,
+      "area_mm2": 6718406.0,
+      "foot_chord": [
+        0.08044875,
+        0.3343948,
+        0.47815076,
+        0.91368196
+      ],
+      "crown_chord": [
+        0.06281737,
+        0.33475945,
+        0.47818887,
+        0.93668012
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 839.3308,
+      "rear_torque_N_mm": 1678661.7265824,
+      "max_axial_end_displacement_mm": 0.175607,
+      "equivalent_N_m2": 2298087.903691,
+      "relative_residuals": [
+        7.541e-08,
+        6.897e-08,
+        4.6e-10
+      ],
+      "inp_sha256": "9832df6574cd55130c36d7da439a0c7a402e7f298ea3b12b18e7d396c8c27a25",
+      "dat_sha256": "167ba40de1cbedfb019b40ec8500d4ede263549ed2ca55968c077f09217fb73d"
+    },
+    "ported_opening_0_38_free_reverse": {
+      "pitch_mm": 38,
+      "lid": "opening",
+      "divider": false,
+      "walls": "ported",
+      "locked": false,
+      "theta_rad": -0.0005,
+      "nodes": 15916,
+      "elements": 5296,
+      "area_mm2": 6206903.0,
+      "foot_chord": [
+        0.02113281,
+        0.32489529,
+        0.45235596,
+        0.97774875
+      ],
+      "crown_chord": [
+        0.01553845,
+        0.33356196,
+        0.44375609,
+        0.9842241
+      ],
+      "grips": 176,
+      "ELSE_N_mm": 106.5743,
+      "rear_torque_N_mm": -426297.2020358,
+      "max_axial_end_displacement_mm": 0.1007082,
+      "equivalent_N_m2": 1167201.739174,
+      "relative_residuals": [
+        4.776e-09,
+        1.488e-08,
+        3.5829e-08
+      ],
+      "inp_sha256": "ab45077dd73bb6b5ccabba788f872239c8802dc8be0c85c8e319678613098dbf",
+      "dat_sha256": "93cfa8ca05ae000dc4f8f58b45f6e2e3745210ab07149d15d9fc8fd02e962b1e"
+    }
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "scope": "Synthetic end restraint only",
+  "script_sha256": "846944dd37589076fa7a09c8b7ff8cd60ef90762aa40345a5114c3aec3fc195d",
+  "reference_sha256": "5abf370dd67bac2a59175d88811e738c1b16ed778c41f4f7ac6edd8c751f8a06",
+  "image": "sha256:c9772ae9223a4f800a3ceda77d2494e67e34c8526eb0f204b3c8e052266641b4",
+  "theta_rad": 0.001,
+  "unit_factor_N_mm2": 131.8039375791079,
+  "vehicle_torsion_Nm_per_degree": null,
+  "strength_evaluated": false,
+  "manufacturing_authorised": false,
+  "controls": {
+    "travel_mm": 0.03,
+    "ground_N": -3.0,
+    "A_N_mm": 0.03,
+    "direct_spring_ELSE_N_mm": 37.52693
+  },
+  "sensitivity_at_18_mm": [
+    {
+      "factor": 0.0001,
+      "opening": 376275.5055,
+      "opening_24_18_pct": -0.6467,
+      "opening_divider": 573303.6625,
+      "opening_divider_24_18_pct": -0.293,
+      "gain_pct": 52.3627
+    },
+    {
+      "factor": 0.1,
+      "opening": 395666.8413,
+      "opening_24_18_pct": -0.5996,
+      "opening_divider": 582911.5233,
+      "opening_divider_24_18_pct": -0.2846,
+      "gain_pct": 47.3238
+    },
+    {
+      "factor": 1,
+      "opening": 520785.5311,
+      "opening_24_18_pct": -0.3847,
+      "opening_divider": 649738.2536,
+      "opening_divider_24_18_pct": -0.234,
+      "gain_pct": 24.7612,
+      "matched_perimeter_gain_pct": 24.1736
+    },
+    {
+      "factor": 10,
+      "opening": 785203.2022,
+      "opening_24_18_pct": -0.1751,
+      "opening_divider": 824733.6037,
+      "opening_divider_24_18_pct": -0.1483,
+      "gain_pct": 5.0344,
+      "matched_perimeter_gain_pct": 4.5593
+    },
+    {
+      "factor": 100,
+      "opening": 879282.5236,
+      "opening_24_18_pct": -0.138,
+      "opening_divider": 900868.4009,
+      "opening_divider_24_18_pct": -0.1256,
+      "gain_pct": 2.4549
+    },
+    {
+      "factor": 10000,
+      "opening": 892892.4878,
+      "opening_24_18_pct": -0.1341,
+      "opening_divider": 912593.3996,
+      "opening_divider_24_18_pct": -0.1232,
+      "gain_pct": 2.2064
+    },
+    {
+      "factor": 1000000,
+      "opening": 893036.3012,
+      "opening_24_18_pct": -0.1341,
+      "opening_divider": 912718.3585,
+      "opening_divider_24_18_pct": -0.1231,
+      "gain_pct": 2.2039
+    }
+  ],
+  "runs": {
+    "series_load": {
+      "inp_sha256": "8dc35f71d04ebcc79e2c9f06c58ad5b79d1bcd1796280a30f422ea3577189afc",
+      "dat_sha256": "8ff26979298af45124bc2536f321dbb074abb20afe6ebb3806d194a5b944de08"
+    },
+    "35_0.0001_opening": {
+      "inp_sha256": "b82f40cf684ed3bdc95eede97cb3ecb6634f5b6a0c10639828c6b78474ea2d87",
+      "dat_sha256": "6bcae62d080830e0021850ad5b538012d87c8364632c5a995d4b0bc136f08d6b",
+      "equivalent_N_m2": 383177.6941,
+      "rear_N_mm": 279896.051194,
+      "shell_N_mm": 139.9407,
+      "springs_N_mm": 0.00730324,
+      "max_residual": 1.598e-07,
+      "anchors": 160
+    },
+    "35_0.0001_opening_divider": {
+      "inp_sha256": "93b5b17ae5d3aa89474c660556ac2c55cf8ded0680b848e1c52c3b01d446d184",
+      "dat_sha256": "41a4b0744e2a1f7d8860e3ba60f5f923dcb2cd509dd974337c6b4ee9a975c525",
+      "equivalent_N_m2": 578044.2008,
+      "rear_N_mm": 422238.276711,
+      "shell_N_mm": 211.1155,
+      "springs_N_mm": 0.003593742,
+      "max_residual": 2.113e-07,
+      "anchors": 206
+    },
+    "35_0.1_opening": {
+      "inp_sha256": "49e6f6c5e910d2dd1ff451d56c0ad8b1794a8bf01b21b455f7536c50cbad9282",
+      "dat_sha256": "36817685db23e23f34240ecbf7011bde83c7123c6e16d9696240a3f4321af718",
+      "equivalent_N_m2": 402393.0137,
+      "rear_N_mm": 293932.077177,
+      "shell_N_mm": 140.2085,
+      "springs_N_mm": 6.757504576,
+      "max_residual": 2.314e-07,
+      "anchors": 160
+    },
+    "35_0.1_opening_divider": {
+      "inp_sha256": "bfe5f2fe8424d7d1725d58436f4b2c6e13e2a34e35fd4116bd00c9ac95405e68",
+      "dat_sha256": "1365872cb17e90f553546fcb5fe1db2f7923bb056ee32a3f40e0827b2e77ce2b",
+      "equivalent_N_m2": 587592.3053,
+      "rear_N_mm": 429212.786922,
+      "shell_N_mm": 211.2157,
+      "springs_N_mm": 3.390713834,
+      "max_residual": 9.493e-08,
+      "anchors": 206
+    },
+    "35_1_opening": {
+      "inp_sha256": "de40fcd3d0153dec8de5fddea88677a20b967c04d555730648757752fcf82523",
+      "dat_sha256": "1c8055de357abf5db72353bf0f786e84613228ac0afd97536aad7b34d27cec3b",
+      "equivalent_N_m2": 526447.4173,
+      "rear_N_mm": 384548.880436,
+      "shell_N_mm": 154.7475,
+      "springs_N_mm": 37.526928361,
+      "max_residual": 6.167e-08,
+      "anchors": 160
+    },
+    "independent": {
+      "inp_sha256": "c0718046bb07d08e911a9699c91613cd344df96d4d701a3d77db5115532c458f",
+      "dat_sha256": "d2d9080ac7043fa4433322481b859e88fb151b699078e13c1acc5a601a7d2256"
+    },
+    "35_1_opening_divider": {
+      "inp_sha256": "b3781727500271e9e666de04342d087db4f1a3da114f77b3d1854e34a17713d1",
+      "dat_sha256": "875f965a13dca542a6c29d1126a86cdb39679288c801477c2c18a0f55900dee4",
+      "equivalent_N_m2": 654022.4483,
+      "rear_N_mm": 477737.361767,
+      "shell_N_mm": 217.4292,
+      "springs_N_mm": 21.439469186,
+      "max_residual": 4.897e-08,
+      "anchors": 206
+    },
+    "35_1_perimeter": {
+      "inp_sha256": "4a76a5729657dbd8e11596f0de4b7f131e42aa70f4de160230da7054dbe402e9",
+      "dat_sha256": "ed9077e9a2820c5704b6fb71f59514a5a4219225a7048f6155188752eaa1890b",
+      "equivalent_N_m2": 650980.6037,
+      "rear_N_mm": 475515.41541,
+      "shell_N_mm": 216.929,
+      "springs_N_mm": 20.828748031,
+      "max_residual": 1.696e-07,
+      "anchors": 160
+    },
+    "35_10_opening": {
+      "inp_sha256": "ae0d1090d3d3cb60a03f6b9d446378d5d8d9806341103e8376e98b7d0f478a91",
+      "dat_sha256": "f53761410a2c0c71f464d7844cac94aa50ee8efb1b3aee8edf23da08d0989c79",
+      "equivalent_N_m2": 789031.5492,
+      "rear_N_mm": 576356.135262,
+      "shell_N_mm": 257.6535,
+      "springs_N_mm": 30.52454831,
+      "max_residual": 6.705e-08,
+      "anchors": 160
+    },
+    "35_10_opening_divider": {
+      "inp_sha256": "c693ecb8b7d4d04c2f1d906ce6bb0c36520d98e0568cc53765ca1382a86fcbee",
+      "dat_sha256": "a23612fe77ca1a17ddd4ced14168a1a891a34d1264121bc0c130f3a825f94add",
+      "equivalent_N_m2": 828141.0781,
+      "rear_N_mm": 604924.089155,
+      "shell_N_mm": 279.0475,
+      "springs_N_mm": 23.414515412,
+      "max_residual": 1.076e-07,
+      "anchors": 206
+    },
+    "35_10_perimeter": {
+      "inp_sha256": "7341f7de066098c2c7d4705a66a14d6de23ce64f4c53c8d297e4c4c6f14d985c",
+      "dat_sha256": "10b4828f3ae01c85ee5a7cdfea4108daf6c8600f13e6ed935eaf36f9e192214c",
+      "equivalent_N_m2": 824433.4482,
+      "rear_N_mm": 602215.813129,
+      "shell_N_mm": 277.2623,
+      "springs_N_mm": 23.845592814,
+      "max_residual": 4.567e-08,
+      "anchors": 160
+    },
+    "35_100_opening": {
+      "inp_sha256": "cf798515dd37e63c4ca29228c1bbb9a86637d4a30809b799a72348cbbeaff154",
+      "dat_sha256": "e787d7a8ad8f14c8ad76968acc133aed1892af631751a68e20963fe3f376e0e1",
+      "equivalent_N_m2": 882626.0733,
+      "rear_N_mm": 644723.209153,
+      "shell_N_mm": 317.5615,
+      "springs_N_mm": 4.800124968,
+      "max_residual": 6.326e-08,
+      "anchors": 160
+    },
+    "35_100_opening_divider": {
+      "inp_sha256": "3a92bfc9776050e4cbd44001fbe2aeabdf6d3b9d523b94e67be2bd66254fa8a1",
+      "dat_sha256": "c61e3f3499ea2ce4697870412baf24c4556c8d0fca880f94557826304c867e04",
+      "equivalent_N_m2": 903990.4726,
+      "rear_N_mm": 660329.05233,
+      "shell_N_mm": 326.0578,
+      "springs_N_mm": 4.106747979,
+      "max_residual": 6.607e-08,
+      "anchors": 206
+    },
+    "35_10000_opening": {
+      "inp_sha256": "d500f0ca91f69e98c0d179915c3393b021da97f1c3f0e4d93b24d441414ce954",
+      "dat_sha256": "a7ed5120ee432e730bfd676435967980ef8adf19b5db3b6957e63cb66239818e",
+      "equivalent_N_m2": 896189.085,
+      "rear_N_mm": 654630.449223,
+      "shell_N_mm": 327.2624,
+      "springs_N_mm": 0.052836874,
+      "max_residual": 5.952e-08,
+      "anchors": 160
+    },
+    "35_10000_opening_divider": {
+      "inp_sha256": "08e5955bc14ef3f2fa92421da2e166b05233ccbea1e2cba3b8e29dd9f5ba0baf",
+      "dat_sha256": "35eeb460a49f09f0af33e35afdbee1aea606bd3aa0da18dbdd16ec512b155421",
+      "equivalent_N_m2": 915690.2851,
+      "rear_N_mm": 668875.299555,
+      "shell_N_mm": 334.3917,
+      "springs_N_mm": 0.045972051,
+      "max_residual": 7.611e-08,
+      "anchors": 206
+    },
+    "35_1000000_opening": {
+      "inp_sha256": "4f778ec3b6a0f64e08c015e6508ec64bece2c73d8e41e006304662b030747b07",
+      "dat_sha256": "faf084067b61d3684540d9041ed53b39be014f3fed62cfdb10d516e8c3478dd0",
+      "equivalent_N_m2": 896332.5025,
+      "rear_N_mm": 654735.210019,
+      "shell_N_mm": 327.3671,
+      "springs_N_mm": 0.000529346,
+      "max_residual": 7.434e-08,
+      "anchors": 160
+    },
+    "35_1000000_opening_divider": {
+      "inp_sha256": "04d39c22dca7fd906aa74afee79841cb17e475f8c1a9012ba9daab2e465c9a68",
+      "dat_sha256": "a5583769c40cce2467ed6647c274661f41cdabb82d679bafcb59f6c3dc45656d",
+      "equivalent_N_m2": 915815.0493,
+      "rear_N_mm": 668966.434807,
+      "shell_N_mm": 334.4828,
+      "springs_N_mm": 0.000460664,
+      "max_residual": 1.293e-07,
+      "anchors": 206
+    },
+    "24_0.0001_opening": {
+      "inp_sha256": "3b008785451a67143b984b06184221d5371df4b207499268a77b2048d75cbb3e",
+      "dat_sha256": "4fb38edc69717e1b3756a67dda26f0d5433d0d1c3c4d1f9410f7b42402f8ebb1",
+      "equivalent_N_m2": 378724.6919,
+      "rear_N_mm": 276643.310355,
+      "shell_N_mm": 138.3143,
+      "springs_N_mm": 0.007346745,
+      "max_residual": 6.097e-08,
+      "anchors": 224
+    },
+    "24_0.0001_opening_divider": {
+      "inp_sha256": "cbb404d83d01fc5662c8a3afe952bda4cd82d800178656a54ea37c5a72d398bf",
+      "dat_sha256": "2b3f5d8c6ec6b50e0b97a3660ae1b28c98415d366a2677b522b2ffc789cc82b9",
+      "equivalent_N_m2": 574988.6461,
+      "rear_N_mm": 420006.315634,
+      "shell_N_mm": 209.9996,
+      "springs_N_mm": 0.003608316,
+      "max_residual": 2.405e-07,
+      "anchors": 286
+    },
+    "24_0.1_opening": {
+      "inp_sha256": "3384fafe933367f5dcb50b1cc6ed57508cd0c1cbec54c16dbcf7e3c3636ed702",
+      "dat_sha256": "468e275618fe4fdf587dbc5ee297ceb4639447f28c79058c182bf146e8936e4f",
+      "equivalent_N_m2": 398053.5486,
+      "rear_N_mm": 290762.270716,
+      "shell_N_mm": 138.584,
+      "springs_N_mm": 6.797112749,
+      "max_residual": 1.555e-07,
+      "anchors": 224
+    },
+    "24_0.1_opening_divider": {
+      "inp_sha256": "7ee09a76b776f2a9e25a4be1a3da4aacf18ded6f66f5714aeeccc2a60478bca4",
+      "dat_sha256": "46f83f93acd553b8bbf9d95b5797e91341a5f3fa0ae5d84eb0239bc809773231",
+      "equivalent_N_m2": 584575.2836,
+      "rear_N_mm": 427008.972646,
+      "shell_N_mm": 210.1002,
+      "springs_N_mm": 3.404320594,
+      "max_residual": 1.605e-07,
+      "anchors": 286
+    },
+    "24_1_opening": {
+      "inp_sha256": "58aa9c0e5aa4ae1cefb3aec292365a3ae68a426cff919f1b7c82f015564b247d",
+      "dat_sha256": "8e62d8f610e097f2ba8619da60a7baad178ae6de38c4e41b9bdf85fbe7aa0bce",
+      "equivalent_N_m2": 522796.7029,
+      "rear_N_mm": 381882.178891,
+      "shell_N_mm": 153.2175,
+      "springs_N_mm": 37.723624239,
+      "max_residual": 1.822e-07,
+      "anchors": 224
+    },
+    "24_1_opening_divider": {
+      "inp_sha256": "0dad0dddcffbe19954dbe052045277baa73c4c9f1ffa0f93b29223d0dca0109e",
+      "dat_sha256": "6fc863a4eaac77cc9f1d6b233caedbdbaece69c392fa9bfa01aa45832b535c8e",
+      "equivalent_N_m2": 651262.2137,
+      "rear_N_mm": 475721.120333,
+      "shell_N_mm": 216.3414,
+      "springs_N_mm": 21.519153254,
+      "max_residual": 3.205e-08,
+      "anchors": 286
+    },
+    "24_1_perimeter": {
+      "inp_sha256": "1ea1acfcbc4830f2a4ad91870fae5f6c1369e2589c43c4ae582c6b7cc2cd28c0",
+      "dat_sha256": "095c6ee7f34a11bd1155faaf3e8990a6f43b89419f11aa8cc97441d722accc25",
+      "equivalent_N_m2": 648208.6516,
+      "rear_N_mm": 473490.61476,
+      "shell_N_mm": 215.8391,
+      "springs_N_mm": 20.90625398,
+      "max_residual": 1.968e-07,
+      "anchors": 224
+    },
+    "24_10_opening": {
+      "inp_sha256": "9bb23b8e34e153fddebf0243b731805f0c419bc6c1e7d493489e200b8834cfe6",
+      "dat_sha256": "9c000d0b5eadc1c4aae1f6447a1531507e0e636167440374f8e035b097368652",
+      "equivalent_N_m2": 786580.2974,
+      "rear_N_mm": 574565.59343,
+      "shell_N_mm": 256.6405,
+      "springs_N_mm": 30.642329443,
+      "max_residual": 1.139e-07,
+      "anchors": 224
+    },
+    "24_10_opening_divider": {
+      "inp_sha256": "7ecea68cc6486587f88bc5d4d243f42da085d3239f8379425655f8f4e3872b09",
+      "dat_sha256": "e93dffe862c2112ecdd96fedf5edd5f515596d1625e3f0693fc48fcd788c9ca7",
+      "equivalent_N_m2": 825958.5286,
+      "rear_N_mm": 603329.823661,
+      "shell_N_mm": 278.1826,
+      "springs_N_mm": 23.482293046,
+      "max_residual": 6.227e-08,
+      "anchors": 286
+    },
+    "24_10_perimeter": {
+      "inp_sha256": "1451cbe86f215f54139de02c044c291bbe7c7f2ca9aab03594bc553758ca8863",
+      "dat_sha256": "44009a97baf2c14cc650cec8dab0473a9487e8e9d07c03730a55314741f94bf1",
+      "equivalent_N_m2": 822236.2132,
+      "rear_N_mm": 600610.820474,
+      "shell_N_mm": 276.3912,
+      "springs_N_mm": 23.914237308,
+      "max_residual": 9.015e-08,
+      "anchors": 224
+    },
+    "24_100_opening": {
+      "inp_sha256": "f4b4a3298ab52c50ec2d3ea7d82b72cbcd9891d39c2accb9d8383da7aed77751",
+      "dat_sha256": "fc1cf82908ed650ee7d7d80cfed2fc19e5d884c84bdcd69517dfef9206a6291d",
+      "equivalent_N_m2": 880497.4525,
+      "rear_N_mm": 643168.336373,
+      "shell_N_mm": 316.7714,
+      "springs_N_mm": 4.812753792,
+      "max_residual": 4.476e-08,
+      "anchors": 224
+    },
+    "24_100_opening_divider": {
+      "inp_sha256": "632465eb4a3dc72c999e093a73a2bf5ac64d8f094815b6ae74cee76be68c1fc7",
+      "dat_sha256": "3c5080d6074e4a7b0629ac84e3e061cbda9676197857f5f2da8a01f185c64435",
+      "equivalent_N_m2": 902001.6297,
+      "rear_N_mm": 658876.281719,
+      "shell_N_mm": 325.324,
+      "springs_N_mm": 4.114172335,
+      "max_residual": 9.554e-08,
+      "anchors": 286
+    },
+    "24_10000_opening": {
+      "inp_sha256": "2e2928306e19dbd81e5e55425a3614f0b391f88c1e2b5824427090fa2d229ae4",
+      "dat_sha256": "09a5503f7491c9b3a1b190ef83370da66c4b6b536965a226f1c48919c3f8e7e4",
+      "equivalent_N_m2": 894091.6577,
+      "rear_N_mm": 653098.362082,
+      "shell_N_mm": 326.4963,
+      "springs_N_mm": 0.052913334,
+      "max_residual": 9.889e-08,
+      "anchors": 224
+    },
+    "24_10000_opening_divider": {
+      "inp_sha256": "0ce22e3ef124b80a661f2e303a528486bc87c36a31ada47135a4dc7a66290e05",
+      "dat_sha256": "02668bfcfc388a5e038afab383742cdfd97986b8c44049f1697917d7228d6d6c",
+      "equivalent_N_m2": 913718.6814,
+      "rear_N_mm": 667435.121582,
+      "shell_N_mm": 333.6716,
+      "springs_N_mm": 0.045999607,
+      "max_residual": 1.163e-07,
+      "anchors": 286
+    },
+    "24_1000000_opening": {
+      "inp_sha256": "fd954bcbb22c92bed9b4994d249feea05565eb1a8a0167ef02f7d890427391c4",
+      "dat_sha256": "3707bb23e1288a3e0d10a8d3a530b66dda55137b178f984203034803bc54b800",
+      "equivalent_N_m2": 894235.1965,
+      "rear_N_mm": 653203.211456,
+      "shell_N_mm": 326.6011,
+      "springs_N_mm": 0.000530049,
+      "max_residual": 7.447e-08,
+      "anchors": 224
+    },
+    "24_1000000_opening_divider": {
+      "inp_sha256": "1a17bf0df7538d1dc89c31ed42b08b6294cf1057698b873f89f3bf25adc8d63a",
+      "dat_sha256": "73457b9a0207f4d8b287128ef6d4b564acf3f753cdfff4f223ead35bafb87389",
+      "equivalent_N_m2": 913843.4935,
+      "rear_N_mm": 667526.2918,
+      "shell_N_mm": 333.7627,
+      "springs_N_mm": 0.000460884,
+      "max_residual": 4.489e-08,
+      "anchors": 286
+    },
+    "18_0.0001_opening": {
+      "inp_sha256": "cbeead90b3edf9923b7e1e024af8fd88a4709f381a968ffb36cc577a10ddd3cd",
+      "dat_sha256": "26ec610164bbe23608aa6a60c80fcb5b882c24ab4c405587bb796c2bb057968c",
+      "equivalent_N_m2": 376275.5055,
+      "rear_N_mm": 274854.277198,
+      "shell_N_mm": 137.4198,
+      "springs_N_mm": 0.007370703,
+      "max_residual": 2.336e-07,
+      "anchors": 280
+    },
+    "18_0.0001_opening_divider": {
+      "inp_sha256": "2822536c5fe68c4fb1ba4d87495d5f6ab9264ccc3f125c7d7b843d8bc331a9af",
+      "dat_sha256": "497cc4cf05e0a0ed7d6ff7d416c5d58cb1a780fc1890160ee18d7fa8f492ef32",
+      "equivalent_N_m2": 573303.6625,
+      "rear_N_mm": 418775.502223,
+      "shell_N_mm": 209.3841,
+      "springs_N_mm": 0.003616366,
+      "max_residual": 1.659e-07,
+      "anchors": 354
+    },
+    "18_0.1_opening": {
+      "inp_sha256": "ff8a0fdf816bc836dda6932773094881e08b2598b540816712fd472430d58ba3",
+      "dat_sha256": "15a47c77a9dc60aa92ce87d294b8166aea186a5236d55ee48deea815abaafb0e",
+      "equivalent_N_m2": 395666.8413,
+      "rear_N_mm": 289018.876069,
+      "shell_N_mm": 137.6906,
+      "springs_N_mm": 6.818876887,
+      "max_residual": 2.689e-07,
+      "anchors": 280
+    },
+    "18_0.1_opening_divider": {
+      "inp_sha256": "109d38f2f1ed31eb22955f05ad6cc125bf053d144058965d93fbcebd0205f5df",
+      "dat_sha256": "b284a03e54fd1be0d4b743d739aaf425ac58cbe925a789e7c1653f308ca18af1",
+      "equivalent_N_m2": 582911.5233,
+      "rear_N_mm": 425793.662002,
+      "shell_N_mm": 209.485,
+      "springs_N_mm": 3.411813341,
+      "max_residual": 8.295e-08,
+      "anchors": 354
+    },
+    "18_1_opening": {
+      "inp_sha256": "87b267ffaea7402626eefe9e618103715ad5ed506c739ac266c4998499cd2395",
+      "dat_sha256": "175b932e9b55540ae29bc4dcfb62b906c965a76c4979137b8e5faf0eff733962",
+      "equivalent_N_m2": 520785.5311,
+      "rear_N_mm": 380413.097926,
+      "shell_N_mm": 152.3766,
+      "springs_N_mm": 37.829953084,
+      "max_residual": 2.166e-08,
+      "anchors": 280
+    },
+    "18_1_opening_divider": {
+      "inp_sha256": "d86b97e0ebd31644a398493f5b522ce1879c9d97387ee3ab58cbd6463edb578e",
+      "dat_sha256": "1c6bd0499bf486f80fded056e3ea0d612eaab6d7ac6f4b2f3e8587f0e842926b",
+      "equivalent_N_m2": 649738.2536,
+      "rear_N_mm": 474607.928141,
+      "shell_N_mm": 215.742,
+      "springs_N_mm": 21.562009033,
+      "max_residual": 1.895e-07,
+      "anchors": 354
+    },
+    "18_1_perimeter": {
+      "inp_sha256": "dc06648a6af75e22dc375b27229184514dd4a6f1828f263ba2c80b953d93c47a",
+      "dat_sha256": "7f322dcd745718db7e8c7db6555db2d2efe63d9bcfb55bc87a767634ad9480e0",
+      "equivalent_N_m2": 646678.2887,
+      "rear_N_mm": 472372.745602,
+      "shell_N_mm": 215.2384,
+      "springs_N_mm": 20.947926035,
+      "max_residual": 1.98e-07,
+      "anchors": 280
+    },
+    "18_10_opening": {
+      "inp_sha256": "37a86a7ae39a4c1d82ec7476c890e075e5e5ba9486bcdec68699ac7f71a892de",
+      "dat_sha256": "de56907d907bdf7bf15c5567ad1793dea1bce28387d32641e016b07b6f019ca4",
+      "equivalent_N_m2": 785203.2022,
+      "rear_N_mm": 573559.680224,
+      "shell_N_mm": 256.0772,
+      "springs_N_mm": 30.702680226,
+      "max_residual": 1.399e-07,
+      "anchors": 280
+    },
+    "18_10_opening_divider": {
+      "inp_sha256": "3ab52a26bfc8531c31652653c3c98a4e1392aabd9b24b2e3c5482c26aaf7e806",
+      "dat_sha256": "35db4de1bacd65d679123f308e864dbe2810574051e979cc349022fcc8d0b734",
+      "equivalent_N_m2": 824733.6037,
+      "rear_N_mm": 602435.064765,
+      "shell_N_mm": 277.7019,
+      "springs_N_mm": 23.515625935,
+      "max_residual": 2.141e-08,
+      "anchors": 354
+    },
+    "18_10_perimeter": {
+      "inp_sha256": "9dd7fb4c3662974da7dd190d11462b17a9c824e82ebbe322d7cce571dd540840",
+      "dat_sha256": "da7afc3b5b1967d7c80f2ccb6aa9919ff13e863d7094405f0d9b50a7cec80e1f",
+      "equivalent_N_m2": 821002.8909,
+      "rear_N_mm": 599709.927603,
+      "shell_N_mm": 275.9071,
+      "springs_N_mm": 23.947907837,
+      "max_residual": 1.469e-07,
+      "anchors": 280
+    },
+    "18_100_opening": {
+      "inp_sha256": "2efab917160ddfa15baff7dc965d66033b1ffc36cf80ac0611548c229da26229",
+      "dat_sha256": "f0251b09a3340d8613017437e467f4ce143746ab71cbcbc2e6441e9c6cac3dd1",
+      "equivalent_N_m2": 879282.5236,
+      "rear_N_mm": 642280.879162,
+      "shell_N_mm": 316.3218,
+      "springs_N_mm": 4.81868529,
+      "max_residual": 1.423e-07,
+      "anchors": 280
+    },
+    "18_100_opening_divider": {
+      "inp_sha256": "73fb37ddd4ad399dd088d220c5550c356b0eb6deaf543346f9ab40f6605bffbd",
+      "dat_sha256": "bafa419fd5bcd79d563c9c953b0b0f33b5342d9b3076999e3a51b40be918b696",
+      "equivalent_N_m2": 900868.4009,
+      "rear_N_mm": 658048.50324,
+      "shell_N_mm": 324.907,
+      "springs_N_mm": 4.11722084,
+      "max_residual": 9.355e-08,
+      "anchors": 354
+    },
+    "18_10000_opening": {
+      "inp_sha256": "44512adbae3f08d6c13019a8f77d8b838fc709ef091e4ccc87f8b009205abaec",
+      "dat_sha256": "e8fb279cf6edbf38e906d4badf7c37084121cd5c2fc79ecb06bbe2948c92c1d8",
+      "equivalent_N_m2": 892892.4878,
+      "rear_N_mm": 652222.416236,
+      "shell_N_mm": 326.0582,
+      "springs_N_mm": 0.053005682,
+      "max_residual": 1.44e-08,
+      "anchors": 280
+    },
+    "18_10000_opening_divider": {
+      "inp_sha256": "d5610f12666ad61496979b27fa6942300eb958cf885ac01b2d2de3d51275d8f4",
+      "dat_sha256": "9ed8aef58fbea7194aaba2b59325e7ebde8b799552485afd631f8c4026cb9164",
+      "equivalent_N_m2": 912593.3996,
+      "rear_N_mm": 666613.148011,
+      "shell_N_mm": 333.2605,
+      "springs_N_mm": 0.046059331,
+      "max_residual": 4.403e-08,
+      "anchors": 354
+    },
+    "18_1000000_opening": {
+      "inp_sha256": "d299d1766ca37a0ab778a300db2f067088c8f52fd287bfcbd95e3aabde59569b",
+      "dat_sha256": "56514e0319ce8d58e6cbd7bde607bda47df334d9bf80ea15807c13430e26d011",
+      "equivalent_N_m2": 893036.3012,
+      "rear_N_mm": 652327.466186,
+      "shell_N_mm": 326.1632,
+      "springs_N_mm": 0.000531007,
+      "max_residual": 6.757e-09,
+      "anchors": 280
+    },
+    "18_1000000_opening_divider": {
+      "inp_sha256": "c08b4ec8a54d47b0084bae7e3438ad74ea3804e07009e71977f7a3bba496a9ad",
+      "dat_sha256": "0ec10bdbc5a8ecbe12839fa74d00fef980b5f751b17ee5e2636296194269390d",
+      "equivalent_N_m2": 912718.3585,
+      "rear_N_mm": 666704.425503,
+      "shell_N_mm": 333.3518,
+      "springs_N_mm": 0.000461512,
+      "max_residual": 1.463e-07,
+      "anchors": 354
+    }
+  }
+}
