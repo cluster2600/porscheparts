@@ -1,0 +1,133 @@
+{
+  "source_grid_mm": 1.5,
+  "retained_stl_sha256": "b77f459759131018fbb01b7821072fbf62eb110b8f7ee50fb5c6f8c4ee85774f",
+  "fixed_nodes": 8296,
+  "loaded_nodes": 2912,
+  "coarse_cells": 88692,
+  "occupied_volume_mm3": 299335.5,
+  "solver": "PCG with symmetric two-grid Jacobi and a direct coarse Cholesky factor. Work and stress checked at all 8 Gauss points.",
+  "manufacturing_authorized": false,
+  "refined_grid_mm": 0.75,
+  "coarse_fields_sha256": "a33877bdf61527cc51260007dc3a7f428e87982de01964d50804574f59aae69d",
+  "coarse_results_sha256": "db566f37e139410a002792483956c63b373c979d351ffa3e1c202099fef374fa",
+  "nodes": 902283,
+  "cells": 709536,
+  "free_dofs": 2681961,
+  "split_grid_nodes": 1361,
+  "coarse_bores": [
+    {
+      "faces": 1020,
+      "nodes": 1054,
+      "projected_mm2": 1850.6108658348228
+    },
+    {
+      "faces": 1020,
+      "nodes": 1054,
+      "projected_mm2": 1850.6108658348228
+    },
+    {
+      "faces": 168,
+      "nodes": 196,
+      "projected_mm2": 313.3349597766486
+    },
+    {
+      "faces": 168,
+      "nodes": 196,
+      "projected_mm2": 313.3349597766486
+    },
+    {
+      "faces": 168,
+      "nodes": 196,
+      "projected_mm2": 313.3349597766486
+    },
+    {
+      "faces": 168,
+      "nodes": 196,
+      "projected_mm2": 313.3349597766486
+    }
+  ],
+  "cases": {
+    "gravity": {
+      "work_Nmm": 2243.154342650716,
+      "strain_energy_Nmm": 1121.5771679911172,
+      "displacement_max_mm": 1.247049540898591,
+      "vm_gauss_p95_MPa": 55.73848054070448,
+      "vm_gauss_peak_MPa": 531.5213909336745,
+      "peak_position_mm": [
+        -243.1584936490539,
+        20.84150635094611,
+        -20.84150635094611
+      ],
+      "reaction_N": [
+        1.26398249555848e-06,
+        -4.943481209662703e-07,
+        1999.9999933776398
+      ],
+      "reaction_moment_Nmm": [
+        1.5690635279952403e-06,
+        -2.92949948743626e-06,
+        -1.368705397908343e-07
+      ],
+      "relative_error": {
+        "energy": 2.9728144390617217e-09,
+        "force": 3.3799816054163545e-09,
+        "moment": 5.6104543258127795e-12,
+        "free_residual": 1.1751656184733835e-09
+      },
+      "iterations": 24,
+      "relative_recursive_residual": 8.701462002509982e-10,
+      "coarse_work_Nmm": 2133.8691340960886,
+      "increment_strain_energy_Nmm": 54.642606489395874,
+      "energy_norm_fraction": 0.22072479550532745,
+      "energy_identity_relative_error": 1.972296009769358e-09,
+      "transfer_max_error_N": 8.881784197001252e-16,
+      "relative_prolongation_energy_error": 7.47241712950597e-10
+    },
+    "combined": {
+      "work_Nmm": 28087.21416962095,
+      "strain_energy_Nmm": 14043.607068278,
+      "displacement_max_mm": 3.4574240550355917,
+      "vm_gauss_p95_MPa": 213.60403343027386,
+      "vm_gauss_peak_MPa": 1944.2097197218588,
+      "peak_position_mm": [
+        135.1584936490539,
+        -29.84150635094611,
+        20.84150635094611
+      ],
+      "reaction_N": [
+        2.5390189080098935e-06,
+        -9.72812841060211e-07,
+        3999.9999867941783
+      ],
+      "reaction_moment_Nmm": [
+        2.1143744675100606e-06,
+        -849999.9994703694,
+        -3.9585989185297876e-05
+      ],
+      "relative_error": {
+        "energy": 1.17722431802747e-09,
+        "force": 8.003015005735217e-10,
+        "moment": 1.0635916340836463e-10,
+        "free_residual": 4.0441901685274053e-10
+      },
+      "iterations": 24,
+      "relative_recursive_residual": 3.663946871938483e-10,
+      "coarse_work_Nmm": 26515.920905730665,
+      "increment_strain_energy_Nmm": 785.6466429992189,
+      "energy_norm_fraction": 0.23652349866928735,
+      "energy_identity_relative_error": 7.871251281332639e-10,
+      "transfer_max_error_N": 1.4210854715202004e-14,
+      "relative_prolongation_energy_error": 2.850264468889918e-10
+    }
+  },
+  "sources": {
+    "nested.py": "dd03b8c8a1aa67eebcddfd134fc15501bc24eb3fb636112455f2aa8d767b6979",
+    "nested.cpp": "155cbfc8c015c98438dd197d111ffaae616c03354606201c5cb808e143ead836",
+    "hexa.py": "b29a75809d07a417e248c9941801392fa7002deef1c68d55af7c81ff98d1edc5"
+  },
+  "library_sha256": "8d56eb6b34d0a3f74da003e2bd127cd6ce0aaab48b69912ed345a075cc78218a",
+  "converged": false,
+  "strength_qualified": false,
+  "scope": "One nested increment on the frozen 1.5 mm voxel boundary. Equal supports and bilinear traction integrated over all original wall faces.",
+  "fields_sha256": "d2a9836ddf928ea6f165530bc1df856dcac567667e806e485644c99cdac39d42"
+}

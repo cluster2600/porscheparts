@@ -1,0 +1,105 @@
+{
+  "coarse_results_sha256": "bf0f7c264924ca3e76b11195d1ab669f811b453672e5b735c0a79e87c9882f1c",
+  "coarse_fields_sha256": "d2a9836ddf928ea6f165530bc1df856dcac567667e806e485644c99cdac39d42",
+  "retained_stl_sha256": "b77f459759131018fbb01b7821072fbf62eb110b8f7ee50fb5c6f8c4ee85774f",
+  "source_grid_mm": 0.75,
+  "refined_grid_mm": 0.375,
+  "coarse_cells": 709536,
+  "cells": 5676288,
+  "nodes": 6441921,
+  "split_grid_nodes": 2741,
+  "fixed_nodes": 32912,
+  "loaded_nodes": 11200,
+  "free_dofs": 19227027,
+  "loaded_faces": 10752,
+  "fixed_faces": 32640,
+  "occupied_volume_mm3": 299335.5,
+  "solver": "Three-grid PCG with symmetric Jacobi smoothing, Q1 transfer and a METIS-ordered Cholesky root.",
+  "scope": "Second nested refinement of the frozen 1.5 mm occupancy. Original bilinear wall tractions integrated on all 16 subfaces.",
+  "sources": {
+    "hexa.py": "b29a75809d07a417e248c9941801392fa7002deef1c68d55af7c81ff98d1edc5",
+    "nested.py": "dd03b8c8a1aa67eebcddfd134fc15501bc24eb3fb636112455f2aa8d767b6979",
+    "nested.cpp": "155cbfc8c015c98438dd197d111ffaae616c03354606201c5cb808e143ead836",
+    "three_level.cpp": "29e5455dec7ba62751689e577341e276208b53f7bcf2dd3ca53728623f23beeb",
+    "three_level.py": "061d72c20821ef22d36c3ac4c25a0a24f0bde86c14a89b1c3bbf48f36f37d0f6"
+  },
+  "library_sha256": "66c749a2eda29196228728e912bc29ff6e53e0cc8c5e28aaac2b630e1837b3b3",
+  "cases": {
+    "gravity": {
+      "work_Nmm": 2291.72946334943,
+      "strain_energy_Nmm": 1145.8647177490059,
+      "displacement_max_mm": 1.2732405544097145,
+      "vm_gauss_p95_MPa": 56.297845791608225,
+      "vm_gauss_peak_MPa": 863.8809981158159,
+      "peak_position_mm": [
+        -243.07924682452693,
+        20.920753175473056,
+        -20.920753175473056
+      ],
+      "reaction_N": [
+        5.178929392668508e-06,
+        -2.0119996773371174e-06,
+        1999.999973071168
+      ],
+      "reaction_moment_Nmm": [
+        2.1891397210538344e-06,
+        -1.1815102141099487e-05,
+        -9.777733964710933e-07
+      ],
+      "relative_error": {
+        "energy": 1.2153013040361316e-08,
+        "force": 1.3748035519298205e-08,
+        "moment": 2.0336129201774008e-11,
+        "free_residual": 2.5849046942977977e-09
+      },
+      "iterations": 27,
+      "relative_recursive_residual": 8.926982482521902e-10,
+      "coarse_work_Nmm": 2243.154342650716,
+      "increment_strain_energy_Nmm": 24.287570350462612,
+      "energy_norm_fraction": 0.1455879260811315,
+      "transfer_max_error_N": 3.3306690738754696e-16,
+      "energy_identity_relative_error": 8.727998538690809e-09,
+      "relative_prolongation_energy_error": 2.972813550883302e-09
+    },
+    "combined": {
+      "work_Nmm": 28782.406866982205,
+      "strain_energy_Nmm": 14391.203364284996,
+      "displacement_max_mm": 3.5374209308414963,
+      "vm_gauss_p95_MPa": 216.38653420940284,
+      "vm_gauss_peak_MPa": 3688.0264898646637,
+      "peak_position_mm": [
+        135.07924682452693,
+        -29.920753175473056,
+        20.920753175473056
+      ],
+      "reaction_N": [
+        1.0359085376165922e-05,
+        -3.960138542591363e-06,
+        3999.9999463105028
+      ],
+      "reaction_moment_Nmm": [
+        -2.735183102231531e-07,
+        -849999.9978846877,
+        -0.00016268366260874245
+      ],
+      "relative_error": {
+        "energy": 4.808917153376058e-09,
+        "force": 3.2538861103540698e-09,
+        "moment": 4.248165286862854e-10,
+        "free_residual": 6.657174488238645e-10
+      },
+      "iterations": 27,
+      "relative_recursive_residual": 4.1656566751657367e-10,
+      "coarse_work_Nmm": 28087.21416962095,
+      "increment_strain_energy_Nmm": 347.59639825460806,
+      "energy_norm_fraction": 0.15541362043176485,
+      "transfer_max_error_N": 3.552713678800501e-15,
+      "energy_identity_relative_error": 3.44474188899912e-09,
+      "relative_prolongation_energy_error": 1.1772253172281921e-09
+    }
+  },
+  "converged": false,
+  "strength_qualified": false,
+  "manufacturing_authorized": false,
+  "fields_sha256": "897fb686615e31e16bfed7d279d33b5d1bc5800b71f7611eb755a5fc1000931a"
+}

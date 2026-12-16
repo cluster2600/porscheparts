@@ -8,17 +8,19 @@ using PicoGK;
 // Build the whole 993 Turbo carrier directly from the project's dimension study.
 // This is a separate implicit design. There is no input mesh, STEP or CAD kernel.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (args.Length is < 2 or > 3)
-    throw new ArgumentException("STUDY_JSON NEW_OUTPUT_DIRECTORY [PITCH_MM]");
+if (args.Length is < 2 or > 4)
+    throw new ArgumentException("STUDY_JSON NEW_OUTPUT_DIRECTORY [PITCH_MM] [reference|taper|ramp]");
 string folder = Path.GetFullPath(args[1]);
-float pitch = args.Length == 3 ? float.Parse(args[2]) : .25f;
+float pitch = args.Length >= 3 ? float.Parse(args[2]) : .25f;
 if (!(pitch >= .125f && pitch <= .5f)) throw new ArgumentException("Pitch outside 0.125–0.5 mm");
 if (Directory.Exists(folder) || File.Exists(folder)) throw new IOException("Use a fresh output path");
 byte[] input = File.ReadAllBytes(args[0]);
 using var study = JsonDocument.Parse(input);
 var g = study.RootElement.GetProperty("geometry");
 var density = study.RootElement.GetProperty("material").GetProperty("density_tonne_mm3").GetDouble()*1000;
-Carrier carrier = new(g);
+string variant = args.Length == 4 ? args[3] : "reference";
+if (variant is not ("reference" or "taper" or "ramp")) throw new ArgumentException("Unknown eye transition");
+Carrier carrier = new(g, variant);
 Directory.CreateDirectory(folder);
 using var library = new Library(pitch);
 using var log = new LogFile(Path.Combine(folder,"PicoGK.log"), false);
@@ -39,7 +41,7 @@ string Hash(Stream stream) => Convert.ToHexString(SHA256.HashData(stream)).ToLow
 using var stl=File.OpenRead(path);
 using var vdb=File.OpenRead(Path.Combine(folder,"carrier.vdb"));
 var result=new {
-    status="whole_implicit_design_study", pitch_mm=pitch,
+    status="whole_implicit_design_study", variant, pitch_mm=pitch,
     dimension_source="Project V6f / bounded webs assumptions, unmeasured",
     input_sha256=Hash(new MemoryStream(input)), assembly_version=typeof(Voxels).Assembly.GetName().Version?.ToString(),
     stl_sha256=Hash(stl), vdb_sha256=Hash(vdb), triangles=surface.nTriangleCount(),
@@ -62,8 +64,11 @@ sealed class Carrier : IImplicit
 
     readonly record struct Profile(float Edge, float Height, float Void, float Rib, float Top);
 
-    public Carrier(JsonElement g)
+    readonly string transition;
+
+    public Carrier(JsonElement g, string variant)
     {
+        transition=variant;
         float Get(string s) => g.GetProperty(s).GetSingle();
         var arm=g.GetProperty("arm_shell");
         var ribs=g.GetProperty("central_back_ribs");
@@ -128,6 +133,11 @@ sealed class Carrier : IImplicit
         float core=halfDepth-cap;
         float hollow=x<150 ? Curve(x,65,78,87,100,0,0,core,core)
                            : Curve(x,240,255,260,268,core,core,0,0);
+        // The reference boss blend fills the hollow at X = +/-260. Close the
+        // cavity progressively from both skins, preserving the external profile.
+        if (transition=="taper") hollow=MathF.Min(hollow,0.8f*(260-x));
+        // Carry the ramp to the inner tangent of the eye, keeping the seat solid.
+        if (transition=="ramp") hollow=MathF.Min(hollow,0.95f*(eyeX-eyeR-x));
         float rib=x<50 ? Curve(x,22,27,29,35,16,16,ribY,ribY)
                        : Curve(x,65,80,90,105,ribY,ribY,25,25);
         float top=Curve(x,65,80,90,105,ribZ,ribZ,halfDepth,halfDepth);
@@ -172,6 +182,7 @@ sealed class Carrier : IImplicit
             // Blend the root in XZ only, inside the arm width, leaving the seats flat.
             float fillet=Union(MathF.Max(z-q.Height,x-278),radius-eyeR,6);
             shell=MathF.Min(shell,MathF.Max(fillet,MathF.Max(y-q.Edge,260-x)));
+            if (transition=="ramp") shell=MathF.Max(shell,-core);
             shell=MathF.Max(shell,eyeBore-radius);
         }
         if (p.X < -140 && p.X > -200)
