@@ -27,6 +27,14 @@ checks. The physical mounting remains unresolved.
 revisits the smooth bore and rear pads using the two scans and photographs.
 The retained CAD below is the baseline for that comparison.
 
+[Separate PicoGK components and insertion checks](COMPONENT_REVIEW.md)
+test a removable hub, bearing carrier, flexible disc and shaft restraint.
+The hidden seats and fastening details remain hypotheses.
+
+[Load paths, revised bearing support and rotation](LOAD_REVIEW.md) compare
+the two assembly paths, screen the thread and evaluate isolated hub, disc
+and blade responses. The B model remains an inspection candidate.
+
 ## What the scan shows, in millimetres
 
 A thin-walled revolved hub with nine blades:
