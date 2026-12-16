@@ -1,11 +1,15 @@
-# Complete current carrier calendar: public source package
+# 993 Turbo engine carrier — archived slicing recipe v3
+
+**Use [v4](../process-float64-full-20261107-v4/README.md) for a full replay.**
+The direct layer profile did not include the extension loaded by the spawned worker.
+The [preparation record](../process-float64-full-20261107-v4/validation.json)
+identifies this attempt by its source manifest. The instructions below preserve
+the original setup for diagnosis.
 
 This separate recipe packages the executed full-calendar calculation for the
 same recorded macOS arm64 / CPython 3.11.18 runtime. It preserves the scientific
 worker loop of the completed [1,034-layer assessment](../../../../docs/reports/carrier-current-am-full-20261107.md).
-**A complete replay through this new public entrypoint is pending.** Bounded
-preparation controls are recorded separately; they do not claim another complete
-calendar execution.
+This version did not complete the full replay.
 
 The existing one-layer bundle and native slicing sources remain unchanged.
 The three storage/continuation modules are byte-identical copies of the qualified
@@ -15,7 +19,7 @@ The explicit import/pose adapter executes the unchanged, source-pinned setup
 statements of the public layer worker, stopping before its layer-517 assignment.
 It releases parent topology caches before starting the single slicing worker.
 
-## Inputs and command
+## Historical inputs and command
 
 Use the six-path private input manifest and recorded interpreter described by
 the [one-layer recipe](../process-float64-20261107/README.md). Keep the filled

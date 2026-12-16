@@ -74,8 +74,6 @@ bytes or a Python patch version. A fresh install or another platform is a new
 runtime qualification, not this same-profile replay. This draft does not install,
 resolve, upgrade or qualify any package or Linux environment.
 
-After this direct replay passes, migrate the already qualified full-calendar
-driver and its source-bound output/continuation controls into a separate recipe.
-Retain its exact all-index contract, golden worker check, byte cap, process guard
-and volume arithmetic. Do not implement a second full-calendar algorithm or
-silently expand this one-layer recipe. No supports or machine job are produced.
+For all 1,034 layers, use the [full v4 recipe](../process-float64-full-20261107-v4/README.md)
+with the same private inputs. It runs its own layer-517 check before processing
+the complete calendar. Neither recipe generates supports or a machine job.

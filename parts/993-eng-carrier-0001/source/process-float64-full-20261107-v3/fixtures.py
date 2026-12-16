@@ -34,3 +34,4 @@ def fixtures():
           'height_mm': height, 'ideal_circle_area_mm2': math.pi * (outer ** 2 - inner ** 2),
           'expected_area_formula': 'n*sin(2*pi/n)*(R**2-r**2)/2; exact regular polygon, not ideal circle'}),
     ]
+

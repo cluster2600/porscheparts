@@ -1,13 +1,20 @@
-# Complete current carrier calendar: public source package
+# 993 Turbo engine carrier — full slicing replay v4
 
-This separate recipe packages the executed full-calendar calculation for the
-same recorded macOS arm64 / CPython 3.11.18 runtime. It preserves the scientific
-worker loop of the completed [1,034-layer assessment](../../../../docs/reports/carrier-current-am-full-20261107.md).
-**A complete replay through this new public entrypoint is pending.** The
-[bounded preparation result](validation.json) passed in 30.72 seconds with
-4.44 GB sampled peak numerical-group RSS: source/geometry admission, actual
-layer-517 worker parity, storage/resume and arithmetic controls, and interrupted
-stage cleanup. This does not claim another complete calendar execution.
+**Use v4 to reproduce all 1,034 part layers** on the recorded macOS arm64 /
+CPython 3.11.18 runtime with the original private inputs. The
+[completed replay](../../../../docs/reports/carrier-current-am-full-20261107.md#complete-public-recipe-replay-passed)
+matched all 3,102 compressed NPZ files and 13,442 arrays byte for byte.
+The [replay receipt](../../../../docs/reports/carrier-current-am-full-20261107/public-replay.json)
+identifies the exact recipe. Support structures and machine instructions are
+separate from these part layers.
+
+The earlier [preparation record](validation.json) covers the layer-517 check
+and the three rejected versions. Its pending status predates the full replay.
+To check the published sources without private data, run this from the repository root.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_carrier_float64_calendar.py'
+```
 
 The existing one-layer bundle and native slicing sources remain unchanged.
 The three storage/continuation modules are byte-identical copies of the qualified
@@ -49,12 +56,25 @@ to the new guard while its separate worker group contains a TERM-resistant
 worker and descendant. Exact group cleanup must complete while an unrelated
 sentinel remains alive. The finite outer recipe timeout leaves time for cleanup.
 
-The full result additionally requires every native and independent section audit,
-source-edge arithmetic bounds, the complete-calendar volume bound, every expected
-file identity and exact process closure. Scalar checkpoints and raw arrays are
-retained privately. A software-stage exit alone is not the numerical acceptance.
+After a fresh run, check the files recorded by the runner.
 
-An interrupted prefix can only continue under its original contract, private
+```sh
+python3 scripts/run_part_workflow_v3.py verify /absolute/private/output/current-full-replay-001
+```
+
+The command checks the recorded hashes even for a partial run. Confirm that
+the workflow and both stages report `executed`. In `full/scientific/full-result.json`,
+look for `all_1034_current_part_layers_and_outward_volume_bound_passed` and
+`layers_complete` equal to 1,034. The [published comparison](../../../../docs/reports/carrier-current-am-full-20261107.md#complete-public-recipe-replay-passed)
+also checked the arrays against the original run independently.
+
+Check the prior attempt's `terminal.json` before resuming. The
+[continuation check](continuation.py) accepts only `finite_resource_or_observer_guard`,
+`worker_return_nonzero` or `complete` with an intact, incomplete prefix and
+verified process cleanup. If the supervisor recorded `supervisor_interrupted`
+after Ctrl-C or SIGTERM, start a fresh run in a new directory.
+
+An eligible prefix can only continue under its original contract, private
 output root, source identities and four explicit prior marker/terminal identities.
 The generic v3 runner always starts a fresh workflow output. Continuation uses
 this bundle's `run_full.py` directly with the same original input, controls and
