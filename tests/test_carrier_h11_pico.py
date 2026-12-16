@@ -28,6 +28,8 @@ with (
     patch.object(sys, "path", [str(SOURCE), str(ROOT / "scripts"), *sys.path]),
     patch.dict(sys.modules, {"repack": ModuleType("repack")}),
 ):
+    # A 935 test also imports an unrelated file named assemble.py.
+    sys.modules.pop("assemble", None)
     sys.modules["repack"].compile_helper = sys.modules["repack"].screen = None
     from pico import probe
     import restart

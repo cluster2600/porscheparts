@@ -211,12 +211,34 @@ def increment(delta, cells, grad, lam, mu, h):
     return float(total * h**3 / 8)
 
 
+def checked_surface(variant):
+    """Select only the reference or a separately audited transition."""
+    if variant == "reference":
+        return h.SURFACE_SHA
+    require(variant in ("ramp", "taper"), "Unknown variant")
+    path = (
+        h.SOURCE.parents[3]
+        / "docs/reports/carrier-picogk-whole-20261216"
+        / f"{variant}.json"
+    )
+    report = json.loads(path.read_text())
+    require(
+        report["build"]["variant"] == variant
+        and report["build"]["input_sha256"] == h.STUDY_SHA
+        and report["build"]["pitch_mm"] == 0.25
+        and report["unchanged_readback"]
+        and report["reread"]["input_surface_pass"]
+        and report["measure"]["stl_sha256"] == report["vertical"]["stl_sha256"],
+        "Invalid transition record",
+    )
+    return report["measure"]["stl_sha256"]
+
+
 def main(args):
+    surface = checked_surface(args.variant)
     args.output.mkdir(mode=0o700)
     study = json.loads(h.STUDY.read_text())
-    require(
-        sha(h.STUDY) == h.STUDY_SHA and sha(args.stl) == h.SURFACE_SHA, "Wrong study"
-    )
+    require(sha(h.STUDY) == h.STUDY_SHA and sha(args.stl) == surface, "Wrong study")
     data = np.memmap(args.stl, dtype="u1", mode="r", offset=84)
     a, limit, ties = h.grid(ct.CDLL(str(args.scanner.resolve())), data, H)
     del data
@@ -229,7 +251,9 @@ def main(args):
     (prior,) = [r for r in history["levels"] if r["pitch_mm"] == H]
     require(
         sha(path) == prior["fields_sha256"]
-        and history["retained_stl_sha256"] == h.SURFACE_SHA
+        and history["retained_stl_sha256"] == surface
+        and history.get("variant", "reference") == args.variant
+        and history["sources"]["hexa.cpp"] == sha(h.SOURCE / "hexa.cpp")
         and history["sources"]["hexa.py"] == sha(Path(h.__file__))
         and history["library_sha256"] == sha(args.scanner)
         and history["study_sha256"] == h.STUDY_SHA
@@ -312,7 +336,8 @@ def main(args):
     payload = {"xyz_mm": xyz, "cells": cells, "fixed": clamp}
     report = {
         "source_grid_mm": H,
-        "retained_stl_sha256": h.SURFACE_SHA,
+        "variant": args.variant,
+        "retained_stl_sha256": surface,
         "fixed_nodes": int(clamp.sum()),
         "loaded_nodes": int(np.any(rhs != 0, axis=(0, 2)).sum()),
         "coarse_cells": len(coarse),
@@ -377,4 +402,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for item in ("stl", "scanner", "parent", "lib", "output"):
         cli.add_argument(item, type=Path)
+    cli.add_argument(
+        "--variant", choices=("reference", "ramp", "taper"), default="reference"
+    )
     main(cli.parse_args())

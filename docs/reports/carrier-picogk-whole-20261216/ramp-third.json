@@ -1,0 +1,106 @@
+{
+  "coarse_results_sha256": "330d6c194b240aafe29d0d63935884f4947fe147e60748299af0cdf5d7dc409e",
+  "coarse_fields_sha256": "7caf8ede878c4d7bf89c54964b6e3d8c6868cf0b0270fef52824cb26c14e7c1c",
+  "variant": "ramp",
+  "retained_stl_sha256": "b67bc11dd4e68c7fdcd90afc9d5a5be82d7328fd8a8642d4684dbed646009e6c",
+  "source_grid_mm": 0.75,
+  "refined_grid_mm": 0.375,
+  "coarse_cells": 727456,
+  "cells": 5819648,
+  "nodes": 6585777,
+  "split_grid_nodes": 2741,
+  "fixed_nodes": 32912,
+  "loaded_nodes": 11200,
+  "free_dofs": 19658595,
+  "loaded_faces": 10752,
+  "fixed_faces": 32640,
+  "occupied_volume_mm3": 306895.5,
+  "solver": "Three-grid PCG with symmetric Jacobi smoothing, Q1 transfer and a METIS-ordered Cholesky root.",
+  "scope": "Second nested refinement of the frozen 1.5 mm occupancy. Original bilinear wall tractions integrated on all 16 subfaces.",
+  "sources": {
+    "hexa.py": "b29a75809d07a417e248c9941801392fa7002deef1c68d55af7c81ff98d1edc5",
+    "nested.py": "b140e46b2c7e13120613d4b3357c30339be4b1bb9e1fb0dc608b3647132284ee",
+    "nested.cpp": "155cbfc8c015c98438dd197d111ffaae616c03354606201c5cb808e143ead836",
+    "three_level.cpp": "29e5455dec7ba62751689e577341e276208b53f7bcf2dd3ca53728623f23beeb",
+    "three_level.py": "3e66788c0789cdbee0cf0070a7bf91bdff0aed623edfcf127f3ddc48572dc265"
+  },
+  "library_sha256": "66c749a2eda29196228728e912bc29ff6e53e0cc8c5e28aaac2b630e1837b3b3",
+  "cases": {
+    "gravity": {
+      "work_Nmm": 2073.1497238690117,
+      "strain_energy_Nmm": 1036.574850594251,
+      "displacement_max_mm": 1.1584212706331023,
+      "vm_gauss_p95_MPa": 54.27026443943486,
+      "vm_gauss_peak_MPa": 821.5840345327268,
+      "peak_position_mm": [
+        134.92075317547307,
+        30.079246824526944,
+        -20.920753175473056
+      ],
+      "reaction_N": [
+        4.656366872080042e-06,
+        -1.818056451746708e-06,
+        1999.9999755125193
+      ],
+      "reaction_moment_Nmm": [
+        4.560252904184381e-07,
+        -1.0114153667473147e-05,
+        -1.2960668769324002e-06
+      ],
+      "relative_error": {
+        "energy": 1.094012136437783e-08,
+        "force": 1.2496273142589142e-08,
+        "moment": 1.721743425078882e-11,
+        "free_residual": 2.2354525483665765e-09
+      },
+      "iterations": 28,
+      "relative_recursive_residual": 4.327830178607365e-10,
+      "coarse_work_Nmm": 2029.990154539351,
+      "increment_strain_energy_Nmm": 21.57979281565088,
+      "energy_norm_fraction": 0.14428570277649935,
+      "transfer_max_error_N": 3.3306690738754696e-16,
+      "energy_identity_relative_error": 7.863224129665528e-09,
+      "relative_prolongation_energy_error": 2.677329691280761e-09
+    },
+    "combined": {
+      "work_Nmm": 27344.92109253887,
+      "strain_energy_Nmm": 13672.460488298177,
+      "displacement_max_mm": 3.2880381956440092,
+      "vm_gauss_p95_MPa": 209.07368505439737,
+      "vm_gauss_peak_MPa": 3745.296119067795,
+      "peak_position_mm": [
+        135.07924682452693,
+        -29.920753175473056,
+        20.920753175473056
+      ],
+      "reaction_N": [
+        9.329264173629781e-06,
+        -3.5729216556479315e-06,
+        3999.9999516770945
+      ],
+      "reaction_moment_Nmm": [
+        -3.460742902916536e-06,
+        -849999.9979765048,
+        -0.0001569548566777712
+      ],
+      "relative_error": {
+        "energy": 4.240001794109105e-09,
+        "force": 2.9287440923688494e-09,
+        "moment": 4.063883756262716e-10,
+        "free_residual": 6.580811488487217e-10
+      },
+      "iterations": 27,
+      "relative_recursive_residual": 4.307390642224712e-10,
+      "coarse_work_Nmm": 26690.9813110907,
+      "increment_strain_energy_Nmm": 326.9699322795321,
+      "energy_norm_fraction": 0.15464310791080307,
+      "transfer_max_error_N": 3.552713678800501e-15,
+      "energy_identity_relative_error": 3.039354061373385e-09,
+      "relative_prolongation_energy_error": 1.0375892367520123e-09
+    }
+  },
+  "converged": false,
+  "strength_qualified": false,
+  "manufacturing_authorized": false,
+  "fields_sha256": "6af88334fd2b02ebb880c214ee8a4b1c3386c2129c6644a81af90b402dd88898"
+}

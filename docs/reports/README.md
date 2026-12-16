@@ -2,21 +2,22 @@
 
 # Execution and audit reports
 
-168 reports of runs, audits and checkpoints, newest first (16 undated, listed last). A report records what was run and what it found on that day; later work may have superseded it. Nothing here releases a part — see [SAFETY.md](../SAFETY.md).
+169 reports of runs, audits and checkpoints, newest first (16 undated, listed last). A report records what was run and what it found on that day; later work may have superseded it. Nothing here releases a part — see [SAFETY.md](../SAFETY.md).
 
 ```mermaid
 xychart-beta
     title "Reports written per day, 2026"
     x-axis ["09-01", "09-06", "09-07", "09-08", "09-09", "09-12", "09-14", "09-16", "09-24", "09-25", "09-26", "09-27", "09-28", "09-29", "10-15", "10-16", "10-22", "10-28", "11-04", "11-05", "11-06", "11-07", "12-16"]
     y-axis "reports" 0 --> 35
-    bar [1, 1, 21, 34, 13, 9, 7, 1, 2, 8, 6, 3, 15, 1, 1, 2, 1, 1, 2, 5, 10, 7, 1]
+    bar [1, 1, 21, 34, 13, 9, 7, 1, 2, 8, 6, 3, 15, 1, 1, 2, 1, 1, 2, 5, 10, 7, 2]
 ```
 
 ## December 16, 2026
 
 | report | file |
 |---|---|
-| 993 Turbo engine carrier \| H11–H14 full-field convergence study | [`carrier-h11-recovery-20261216.md`](carrier-h11-recovery-20261216.md) |
+| 993 Turbo engine carrier \| H11–H14 and the repaired R series | [`carrier-h11-recovery-20261216.md`](carrier-h11-recovery-20261216.md) |
+| 993 Turbo engine carrier \| Whole-part generation in PicoGK | [`carrier-picogk-whole-20261216.md`](carrier-picogk-whole-20261216.md) |
 
 ## November 7, 2026
 

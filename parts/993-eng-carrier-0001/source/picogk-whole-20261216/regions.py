@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import hexa as h
+import nested
 import numpy as np
 from hexa import CASES, CORNERS, require, sha
 
@@ -104,13 +105,16 @@ def cost(root_cells, root_nodes, mid_nodes, fine_nodes):
 def run(mid, third):
     prior = json.loads((mid / "result.json").read_text())
     data = json.loads((third / "result.json").read_text())
+    variant = data.get("variant", "reference")
+    surface = nested.checked_surface(variant)
     older = mid / "fields-0.75.npz"
     newer = third / "fields-0.375.npz"
     require(
         sha(mid / "result.json") == data["coarse_results_sha256"]
         and sha(older) == data["coarse_fields_sha256"] == prior["fields_sha256"]
         and sha(newer) == data["fields_sha256"]
-        and prior["retained_stl_sha256"] == data["retained_stl_sha256"] == h.SURFACE_SHA
+        and prior.get("variant", "reference") == variant
+        and prior["retained_stl_sha256"] == data["retained_stl_sha256"] == surface
         and prior["refined_grid_mm"] == data["source_grid_mm"] == 0.75
         and data["refined_grid_mm"] == PITCH
         and sha(Path(h.__file__)) == data["sources"]["hexa.py"]
@@ -121,6 +125,7 @@ def run(mid, third):
     K = h.brick(PITCH, material["E_MPa"], material["nu"])[0]
     result = {
         "scope": "Element strain energy of the nested 0.75 to 0.375 mm displacement change. Bin by brick centroid. Combine both arms by absolute X.",
+        "variant": variant,
         "source_sha256": sha(third / "result.json"),
         "script_sha256": sha(Path(__file__)),
         "abs_X_edges_mm": EDGES,

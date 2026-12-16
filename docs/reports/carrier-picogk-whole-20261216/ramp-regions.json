@@ -1,0 +1,113 @@
+{
+  "scope": "Element strain energy of the nested 0.75 to 0.375 mm displacement change. Bin by brick centroid. Combine both arms by absolute X.",
+  "variant": "ramp",
+  "source_sha256": "19de5d913a5a78c4e5114562b6918a300e9fe0f46a65a445d68071ece345c65c",
+  "script_sha256": "e9ad8d5d609f0307387d5ef2ad109f669bd854bd00d6acec63f84bceb469f87c",
+  "abs_X_edges_mm": [
+    0,
+    65,
+    105,
+    240,
+    268,
+    300
+  ],
+  "cases": {
+    "gravity": {
+      "increment_strain_energy_Nmm": 21.579792820565817,
+      "fractions": [
+        0.10013216401162806,
+        0.06911946098514206,
+        0.27963426209800285,
+        0.5174575436481123,
+        0.03365656925711332
+      ],
+      "largest_6mm_cubes": [
+        {
+          "lower_mm": [
+            -246,
+            18,
+            -24
+          ],
+          "fraction": 0.01736846043763098
+        },
+        {
+          "lower_mm": [
+            240,
+            18,
+            -24
+          ],
+          "fraction": 0.017292642145752213
+        },
+        {
+          "lower_mm": [
+            -246,
+            18,
+            18
+          ],
+          "fraction": 0.017046011434641496
+        },
+        {
+          "lower_mm": [
+            240,
+            18,
+            18
+          ],
+          "fraction": 0.017013623626677923
+        }
+      ],
+      "relative_error_vs_gauss": 2.2775648034212281e-10
+    },
+    "combined": {
+      "increment_strain_energy_Nmm": 326.9699323084569,
+      "fractions": [
+        0.19618748677837772,
+        0.4179067566843579,
+        0.14197073067596977,
+        0.22835793413032554,
+        0.015577091730970624
+      ],
+      "largest_6mm_cubes": [
+        {
+          "lower_mm": [
+            240,
+            18,
+            18
+          ],
+          "fraction": 0.013622306701821615
+        },
+        {
+          "lower_mm": [
+            240,
+            18,
+            -24
+          ],
+          "fraction": 0.01355628002428196
+        },
+        {
+          "lower_mm": [
+            240,
+            -24,
+            -24
+          ],
+          "fraction": 0.013259043325121006
+        },
+        {
+          "lower_mm": [
+            240,
+            -24,
+            18
+          ],
+          "fraction": 0.013252581358707792
+        }
+      ],
+      "relative_error_vs_gauss": 8.846323673594725e-11
+    }
+  },
+  "uniform_0.1875_mm_estimate": {
+    "solved": false,
+    "cells": 46557184,
+    "nodes": 49610917,
+    "free_dofs": 148439439,
+    "nine_free_fp64_vectors_GiB": 9.953640036284924
+  }
+}

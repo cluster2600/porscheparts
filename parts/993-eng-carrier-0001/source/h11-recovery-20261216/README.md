@@ -372,3 +372,39 @@ bash "$S/restart_step.sh" 2
 Step 0 rebuilds H11 in `$W/r/rebuilt`, inserts the two PicoGK samples and establishes an independent R0 baseline. Each later step screens edges and faces, selects disjoint splits, verifies coverage for both loads and their joint indicator, and rereads the assembled deck before solving. [The field checks](restart_fields.py) reconstruct both load cases, compare parent and child stresses and build the next ranking. The aliases `geo100` through `geo102` refer to `geo0` through `geo2` inside `$W/r`. The numbers 100–102 are internal indices.
 
 For step `n`, inspect `$W/r/fields<n>.json`, `$W/r/compare<n>/result.json` and `$W/r/jumps-h<100+n>-1/result.json`. A successful stage has zero return code and a null stop reason. Check both `packet_global_checks_passed` flags and the top-level `two_successive_increments_below_one_percent` separately. The driver refuses to advance a failed or converged series. Preserve the earlier records, arrays and logs for the next step.
+
+[The replay of R0](../../../../docs/reports/carrier-h11-recovery-20261216/restart/r0-replay.json) initializes the cross-frame comparison variable before visiting either frame. The original builder at commit `7e0e8f98` assigned it while visiting the first frame. Only the builder hash changed. The checker pins both receipts, requires the same baseline throughout a series and compares the complete records in the unit tests.
+
+### Diagnose the R3 selection
+
+The third step stops in the packing stage. Keep its failure record. The following independent probes read the completed R2 fields and the inventories produced before the stop. They give upper bounds for specific sets of possible splits. Run each in a fresh destination.
+
+```bash
+r="$W/r"
+export PYTHONPATH="$PWD/scripts"
+probe() {
+  local tag=$1 seconds=$2 gb=$3 code=$4
+  shift 4
+  python -B "$S/guard.py" "$r/$tag" "$seconds" "$gb" python -Bu "$S/$code.py" "$r" "$@" --level 102
+}
+probe faces2b 980 12 altface "$r/faces2b" --seeds 400000 --denominator 32
+probe union2 1100 13 union_bound "$r/union2" "$r/faces2" "$r/faces2b"
+probe bound2 1600 16 facebound "$r/bound2" --seeds 8000000 --depth 4 --cap 128 --workers 6
+probe lattice2 1800 8 lattice_bound "$r/bound2" "$r/lattice2" --cap 4096 --altitude
+probe cond2 900 4 condition_bound "$r/bound2" "$r/lattice2" "$r/cond2" \
+  --seeds 2000 --depth 14 --tiles 1024 --witness "$r/faces2" "$r/faces2b"
+probe screen2 1550 15 conflict_bound "$r/screen2" --cutoff 1e-8
+probe screen2l 1200 7 restrict_faces "$r/screen2" "$r/screen2l" --cutoff 1e-7
+for key in 2 2l
+do
+  probe "ceil$key" 980 12 mixed_ceiling "$r/bound2" "$r/cond2" "$r/screen$key" "$r/ceil$key"
+  probe "confirm$key" 490 11 mixed_ceiling "$r/bound2" "$r/cond2" "$r/screen$key" "$r/confirm$key" \
+    --verify "$r/ceil$key/prices.npy"
+done
+probe cond2deep 920 5 condition_bound "$r/bound2" "$r/lattice2" "$r/cond2deep" \
+  --seeds 20000 --depth 16 --tiles 2048 --witness "$r/faces2" "$r/faces2b"
+probe confirm2deep 490 11 mixed_ceiling "$r/bound2" "$r/cond2deep" "$r/screen2l" "$r/confirm2deep" \
+  --verify "$r/ceil2l/prices.npy"
+```
+
+The first five stages after step 2 are run by `bash "$S/restart_step.sh" 3`. The step exits with a nonzero status when coverage is insufficient. Run the diagnostic commands above after this expected stop. Do not count a failed selection as an energy comparison.

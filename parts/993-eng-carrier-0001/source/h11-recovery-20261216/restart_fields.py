@@ -23,7 +23,12 @@ import numpy as np
 import provenance
 from verify_plan import checked, require, sha
 
-BASELINE = "c69ae53fa657f682a488f51e20f5417c49b886e0f06a683c7d7e5ad924e133a8"
+# The second replay initializes the cross-frame comparison before the loop.
+# Its receipt differs only in the builder digest.
+BASELINES = {
+    "c69ae53fa657f682a488f51e20f5417c49b886e0f06a683c7d7e5ad924e133a8",
+    "c7034e9f9464c8adc821adf72ae8b2806599765b84b8a2d0a90abfc076a643b7",
+}
 OFFSET = 100
 
 
@@ -77,7 +82,7 @@ def geometry(folder, assembly, parent):
     return base.decoded(folder, assembly)
 
 
-def check_chain(root, step, kernel, verification):
+def check_chain(root, step, kernel, verification, baseline):
     """Recheck the chain back to the pinned independent baseline."""
     pins = {}
     prior = None
@@ -94,7 +99,8 @@ def check_chain(root, step, kernel, verification):
         require(
             report["step"] == info["step"] == key
             and report["status"] == base.SUCCESS
-            and (n > 0 or assembly_pin == BASELINE)
+            and (n > 0 or assembly_pin == baseline)
+            and src["baseline_sha256"] == baseline
             and src["assembly_sha256"] == assembly_pin
             and src[key] == info["mesh"] == assembly["contract"]
             and src["protected_npy_sha256"] == base.PROTECTED
@@ -349,13 +355,15 @@ def run(a):
         with roster.open("xb") as stream:
             stream.write(checked(a.work / "protected.npy", base.PROTECTED).read_bytes())
     checked(roster, base.PROTECTED)
-    original = base.receipt(root / "geo0/assembly.json", BASELINE)
+    baseline = sha(root / "geo0/assembly.json")
+    require(baseline in BASELINES, "Wrong R0 assembly")
+    original = base.receipt(root / "geo0/assembly.json", baseline)
     require(
         original["parent_assembly_sha256"] == ancestry["H11_assembly_sha256"]
         and original["protected_sha256"] == base.PROTECTED,
         "Wrong restart baseline",
     )
-    prior, pins = check_chain(root, n, kernel, verification)
+    prior, pins = check_chain(root, n, kernel, verification, baseline)
     geo = root / f"geo{n}"
     alias = root / f"geo{OFFSET + n}"
     if not alias.exists() and not alias.is_symlink():
@@ -370,7 +378,7 @@ def run(a):
         coarse, appended, ver = bind_step(root, n, assembly, fine, protected, pins)
         graph = ver["graph"]
     else:
-        require(pin == BASELINE, "Wrong R0 assembly")
+        require(pin == baseline, "Wrong R0 assembly")
         graph = graph_info(fine[1], len(fine[0]), fixed)
         ver = dict(graph=graph, cells=len(fine[1]))
     require(
@@ -386,7 +394,7 @@ def run(a):
         **pins,
         **{f"R{n}": assembly["contract"]},
         assembly_sha256=pin,
-        baseline_sha256=BASELINE,
+        baseline_sha256=baseline,
         parent_h11_assembly_sha256=ancestry["H11_assembly_sha256"],
         protected_sha256=fc.POPULATION_SHA,
         protected_npy_sha256=base.PROTECTED,

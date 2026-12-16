@@ -168,3 +168,21 @@ class RestartControls(unittest.TestCase):
         self.assertEqual(lower, 7)
         with self.assertRaisesRegex(ValueError, "Unverified"):
             fields.h12probe.source_info(dest, 101)
+
+    def test_replayed_baseline_preserves_both_frames_and_deck(self):
+        import json
+        from hashlib import sha256
+
+        folder = ROOT / "docs/reports/carrier-h11-recovery-20261216/restart"
+        first = (folder / "r0-assembly.json").read_bytes()
+        replay = (folder / "r0-replay.json").read_bytes()
+        self.assertEqual(
+            {sha256(b).hexdigest() for b in (first, replay)}, fields.BASELINES
+        )
+        old, new = json.loads(first), json.loads(replay)
+        old.pop("builder_sha256")
+        self.assertEqual(
+            new.pop("builder_sha256"),
+            sha256((SOURCE / "restart.py").read_bytes()).hexdigest(),
+        )
+        self.assertEqual(old, new)

@@ -260,6 +260,7 @@ def run(a):
         frames={},
         scope="Repaired baseline. Local reconfiguration breaks nesting with its source.",
     )
+    replacement = None
     for key, pre in (("original", ""), ("serialized", "serialized-")):
         with np.load(
             checked(src / (pre + "volume.npz"), base["frames"][key]["archive_sha256"])

@@ -32,7 +32,8 @@ def compare(args):
     )
     source = records / (args.variant + ".json")
     data = json.loads(source.read_text())
-    reference = json.loads((records / "elastic.json").read_text())
+    baseline = args.baseline or records / "elastic.json"
+    reference = json.loads(baseline.read_text())
     surface = data["measure"]["stl_sha256"]
     hexa.require(
         data["unchanged_readback"]
@@ -40,7 +41,12 @@ def compare(args):
         and hexa.sha(args.stl) == surface
         and data["build"]["variant"] == args.variant
         and hexa.sha(hexa.STUDY) == hexa.STUDY_SHA
-        and reference["sources"]["hexa.py"] == hexa.sha(Path(hexa.__file__))
+        and reference["study_sha256"] == hexa.STUDY_SHA
+        and reference["retained_stl_sha256"] == hexa.SURFACE_SHA
+        and all(
+            reference["sources"][k] == hexa.sha(hexa.SOURCE / k)
+            for k in ("hexa.py", "hexa.cpp")
+        )
         and reference["library_sha256"] == hexa.sha(args.library),
         "Incompatible geometry, study or solver",
     )
@@ -95,11 +101,23 @@ def compare(args):
                 for case in hexa.CASES
             }
         levels.append(result)
+    hexa.require(
+        [
+            level["pitch_mm"]
+            for level in levels
+            if level["status"] == "balanced_elastic_screen"
+        ]
+        == [1.5, 1.375, 1.3, 1.25, 1.1],
+        "Missing a paired solution",
+    )
     report = dict(
+        study_sha256=hexa.STUDY_SHA,
+        library_sha256=hexa.sha(args.library),
+        sources=reference["sources"],
         variant=args.variant,
         retained_stl_sha256=surface,
         comparison_script_sha256=hexa.sha(Path(__file__)),
-        reference_sha256=hexa.sha(records / "elastic.json"),
+        reference_sha256=hexa.sha(baseline),
         variant_sha256=hexa.sha(source),
         levels=levels,
         converged=False,
@@ -115,4 +133,5 @@ if __name__ == "__main__":
     p.add_argument("variant", choices=("taper", "ramp"))
     for key in ("reference", "stl", "library", "output"):
         p.add_argument(key, type=Path)
+    p.add_argument("--baseline", type=Path, help="Local hexa.py result.json")
     compare(p.parse_args())

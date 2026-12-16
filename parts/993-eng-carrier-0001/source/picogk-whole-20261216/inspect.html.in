@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Inspect Ramp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16374a;background:#e8eff0;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}main{max-width:1320px;margin:auto;padding:3vw 4vw 5vw}header,nav,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header{margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3.2vw,46px);letter-spacing:-.04em}h2{letter-spacing:-.03em}small{font-size:12px;letter-spacing:.12em;font-weight:700;color:#08706c;text-transform:uppercase}a{color:#065e5a}section{background:#fff;border-radius:17px;margin:15px 0;overflow:hidden}nav,footer{padding:18px 24px}button{border:1px solid #ccd9df;border-radius:8px;color:inherit;padding:9px 14px;background:white;font:inherit;font-weight:550;font-size:14px;cursor:pointer}button[aria-pressed=true],button:hover{color:#fff;background:#12514f}button:focus-visible{outline:3px solid #ff8133}#stage{background:radial-gradient(ellipse,#fff,#eef4f6);position:relative}canvas{width:100%;height:clamp(300px,40vw,540px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#help{position:absolute;left:24px;bottom:12px;font-size:13px;color:#425d70;pointer-events:none}.info{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d8e3e6;border-top:1px solid #d8e3e6}.info div{background:white;padding:20px 24px}.info span{display:block;color:#546b7a;font-size:14px}.info b{font-size:clamp(18px,2vw,27px)}img{display:block;width:100%;height:auto}.bar{padding:23px 24px 14px}.bar p,footer{font-size:14px;color:#436175}.bar p{margin-top:6px;max-width:86ch}#tools{display:flex;flex-wrap:wrap;gap:6px}input{accent-color:#08706c;vertical-align:middle;width:102px}label{font-size:14px}figure{padding:0;margin:0}footer{padding-left:0} @media(max-width:750px){.info{grid-template-columns:1fr 1fr}.info div{padding:14px}nav{padding:14px}button{padding:8px 10px}#help{font-size:11px;left:12px}}
+</style>
+<main><header><div><small>993 Turbo &nbsp; / &nbsp; 993 115 021 53</small><h1>Engine carrier &nbsp;·&nbsp; Ramp</h1></div><small>PicoGK 2.3 &nbsp; / &nbsp; Design study</small></header>
+<section><nav><div id="tools"><button id="iso" aria-pressed="true">Perspective</button><button id="plan">Top</button><button id="front">Front</button><button id="eye">Right eye</button><button id="cut">Cutaway</button></div><label>Zoom &nbsp;<input aria-label="Zoom" id="zoom" type="range" min="0.65" max="5" value="1" step=".01"></label></nav>
+<div id="stage"><canvas aria-label="Interactive 993 engine carrier. Drag to rotate or use the arrow keys" tabindex="0"></canvas><div id="help">Drag to rotate · Scroll to zoom · Press R to reset</div></div>
+<div class="info"><div><span>Overall length</span><b>592 mm</b></div><div><span>Eye centres</span><b>560 mm</b></div><div><span>Estimated mass</span><b>1.311 kg</b></div><div><span>Peak new area</span><b>102.89 mm²</b></div></div>
+<div class="bar"><p>The viewer uses a reduced copy of the 0.25 mm mesh. Dimensions are design inputs. Mass and peak layer area use the fine 0.125 mm surface with a 40 µm layer height along +X. Use the full-resolution file for measurements.</p></div></section>
+<section><div class="bar"><h2>How the arms close</h2><p>The Ramp cut follows the inside of the end eye. These three sections use 0.25 mm surfaces. The dashed line marks the original step.</p></div><img src="transitions.png" alt="Right hand eye through three internal transitions"></section>
+<section><div class="bar"><h2>Interfaces and sections</h2></div><img src="ramp-drawing.png" alt="Plan and front views"><img src="ramp-sections.png" alt="Sections at the central pad, left sleeve and hollow right arm"></section>
+<section><div class="bar"><h2>Load response</h2><p>The latest Ramp solution predicts 1.158 mm peak displacement under 2 kN and 3.288 mm under 4 kN plus 850 N m. The last energy changes are 14.43% and 15.46%. The grid results remain sensitive to refinement.</p></div><img src="ramp-fields.png" alt="Predicted maximum displacements and stresses"></section>
+<footer><a href="carrier-ramp-0125.stl">Fine STL · mm</a><a href="carrier-ramp-0250.stl">Iteration STL · mm</a><a href="carrier-ramp-0125.vdb">Fine VDB</a><a href="https://github.com/cluster2600/porscheparts/blob/codex/carrier-interior-20261216/docs/reports/carrier-picogk-whole-20261216.md">Full engineering report ↗</a></footer></main>
+<script>
+const c=document.querySelector('canvas'), gl=c.getContext('webgl2',{antialias:true,alpha:true}), slider=document.getElementById('zoom')
+if(!gl){c.outerHTML='<img src="ramp-studio.png" alt="Ramp mesh">';document.getElementById('help').textContent="Static view · WebGL 2 unavailable";throw Error("No WebGL 2")}
+const vs=`#version 300 es
+layout(location=0) in vec3 v;
+layout(location=1) in vec3 n;
+uniform vec4 view;
+uniform vec2 scale;
+out vec3 N;out float L;
+vec3 turn(vec3 p){
+float x=cos(view.x)*p.x-sin(view.x)*p.y;
+float y=sin(view.x)*p.x+cos(view.x)*p.y;
+return vec3(x,sin(view.y)*y+cos(view.y)*p.z,-cos(view.y)*y+sin(view.y)*p.z);
+}
+void main(){vec3 p=turn(v-vec3(view.z,0.,3.));N=turn(n);L=v.y;
+gl_Position=vec4(p.xy*scale,-p.z/650.,1.-view.w*p.z/1550.);}
+`,fs=`#version 300 es
+precision highp float;in vec3 N;in float L;out vec4 color;uniform bool clipEye;
+void main(){
+if(clipEye && L<0.031) discard;
+vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
+float a=max(0.,dot(n,normalize(vec3(-.5,.8,.65))));
+float b=max(0.,dot(n,normalize(vec3(.7,-.1,.3))));
+float spec=pow(max(0.,dot(n,normalize(vec3(-.35,.44,1.)))),22.);
+vec3 mat=gl_FrontFacing?vec3(.67,.76,.83):vec3(.12,.63,.61);
+color=vec4(mat*(.43+.59*a+.24*b)+vec3(.21*spec+.08*pow(1.-abs(n.z),3.)),1.);
+}`
+const p=gl.createProgram()
+for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p)
+function upload(target,s){const data=Uint8Array.from(atob(s),x=>x.charCodeAt(0));gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,data,gl.STATIC_DRAW);return data.length}
+upload(gl.ARRAY_BUFFER,'VERTEX_DATA');const count=upload(gl.ELEMENT_ARRAY_BUFFER,'INDEX_DATA')/4
+for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i)}
+gl.enable(gl.DEPTH_TEST)
+let yaw=-.37,tilt=.77,focus=0,clip=false,mode='iso',start=null
+const loc=x=>gl.getUniformLocation(p,x)
+function draw(){const d=Math.min(devicePixelRatio,2);c.width=c.clientWidth*d;c.height=c.clientHeight*d;const s=Number(slider.value)*Math.min(c.width/680,c.height/205)*2
+gl.viewport(0,0,c.width,c.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(loc('scale'),s/c.width,s/c.height);gl.uniform4f(loc('view'),yaw,tilt,focus,mode==='iso'?1:0);gl.uniform1i(loc('clipEye'),clip);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0)}
+function preset(k){mode=k;clip=k==='cut';focus=(clip||k==='eye')?249:0;yaw=k==='iso'?-.37:k==='eye'?-.48:0;tilt=k==='iso'?.77:k==='plan'?Math.PI/2:k==='eye'?.48:0;slider.value=focus?4.6:1
+document.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e.id===k));draw()}
+document.querySelectorAll('button').forEach(e=>e.onclick=()=>preset(e.id));slider.oninput=draw
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,yaw,tilt]}
+c.onpointermove=e=>{if(!start)return;yaw=start[2]+(e.clientX-start[0])*.009;tilt=start[3]+(e.clientY-start[1])*.009;draw()}
+c.onlostpointercapture=()=>start=null
+c.onwheel=e=>{e.preventDefault();slider.value=slider.value*Math.exp(-e.deltaY*.002);draw()}
+c.onkeydown=e=>{if(e.key.toLowerCase()==='r')return preset('iso');if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));tilt+=.12*((e.key==='ArrowUp')-(e.key==='ArrowDown'));draw()}
+window.onresize=draw;draw()
+</script></html>

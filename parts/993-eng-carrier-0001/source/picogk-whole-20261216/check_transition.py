@@ -49,10 +49,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument(
+        "--fine", action="store_true", help="Compare against the 0.125 mm reference"
+    )
     a = p.parse_args()
     source = (
         Path(__file__).resolve().parents[4]
-        / "docs/reports/carrier-picogk-whole-20261216/0250.json"
+        / "docs/reports/carrier-picogk-whole-20261216"
+        / ("0125.json" if a.fine else "0250.json")
     )
     result = compare(a.folder, json.loads(source.read_text()))
     with a.output.open("x") as f:

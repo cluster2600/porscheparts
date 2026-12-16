@@ -167,11 +167,14 @@ def run(args):
     hist = json.loads((args.coarse / "result.json").read_text())
     prior = json.loads((args.middle / "result.json").read_text())
     (base,) = [r for r in hist["levels"] if r["pitch_mm"] == H]
+    variant = hist.get("variant", "reference")
+    surface = nested.checked_surface(variant)
     first_file = args.coarse / "fields-1.5.npz"
     mid_file = args.middle / "fields-0.75.npz"
     require(
         hist["study_sha256"] == sha(h.STUDY) == h.STUDY_SHA
-        and hist["retained_stl_sha256"] == prior["retained_stl_sha256"] == h.SURFACE_SHA
+        and prior.get("variant", "reference") == variant
+        and hist["retained_stl_sha256"] == prior["retained_stl_sha256"] == surface
         and prior["coarse_results_sha256"] == sha(args.coarse / "result.json")
         and prior["coarse_fields_sha256"] == sha(first_file) == base["fields_sha256"]
         and prior["fields_sha256"] == sha(mid_file)
@@ -270,7 +273,8 @@ def run(args):
     report = {
         "coarse_results_sha256": sha(args.middle / "result.json"),
         "coarse_fields_sha256": sha(mid_file),
-        "retained_stl_sha256": h.SURFACE_SHA,
+        "variant": variant,
+        "retained_stl_sha256": surface,
         "source_grid_mm": H / 2,
         "refined_grid_mm": H / 4,
         "coarse_cells": len(cm),

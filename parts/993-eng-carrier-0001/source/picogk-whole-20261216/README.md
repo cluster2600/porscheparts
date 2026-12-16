@@ -60,3 +60,91 @@ python3 -B -m unittest discover -s tests -p 'test_carrier_h11_whole*.py'
 ```
 
 The global force, moment, free residual and energy checks apply to each represented grid. The non-nested brick screens change occupied volume with pitch. The [earlier study](../h11-recovery-20261216/README.md) has a different boundary, load transfer and convergence sequence.
+
+## Rebuild a different eye transition
+
+Select the last argument at generation time. The default is `reference`. The new core closes against the end eye in `ramp` and stops sooner in `taper`. Reuse the compiled checker from the inspection step. Install Shapely 2.2.0 for the layer tests. The following commands take several minutes and keep all output in a new private workspace.
+
+```bash
+Q=docs/reports/carrier-picogk-whole-20261216
+for variant in ramp taper
+do
+  d="$OUT/$variant"
+  bash "$C/generate.sh" "$d" 0.25 "$variant"
+  "$OUT/surface" "$d/retained.stl" > "$d/reread.json"
+  python3 -B "$C/check_transition.py" "$d" "$OUT/$variant.json"
+  python3 -B "$C/compare_transition.py" "$variant" "$OUT/retained.stl" \
+    "$d/retained.stl" "$OUT/hexa.dylib" "$d/paired" --baseline "$OUT/elastic/result.json"
+done
+python3 -B "$C/transitions.py" "$Q" "$OUT/retained.stl" \
+  "$OUT/taper/retained.stl" "$OUT/ramp/retained.stl" "$OUT/transitions.png"
+```
+
+`check_transition.py` independently checks the input hash, signed volume, retained readback and +X sections. Inspect `unchanged_readback` and `vertical`. The paired solver accepts only the published transition surfaces and study. It checks the reference source files, actual library, coordinate lists, load weights and five solved pitches. Use the same library for the reference and both alternatives. The output path can affect a macOS library digest, so link the local reference record with `--baseline`. The comparison illustration uses the compact published records for the captions.
+
+### Screen build directions
+
+```bash
+mkdir "$OUT/slices"
+cp "$Q/0250.json" "$OUT/slices/"
+python3 -B "$C/orientation.py" "$OUT/retained.stl" "$OUT/angles.json"
+python3 -B "$C/slices.py" "$OUT/retained.stl" "$OUT/slices"
+for pair in 40-0 90-0 45-30 55-45 90-55 90-60 90-65 90-75 0-90
+do
+  python3 -B "$C/reorient.py" "$OUT/retained.stl" "${pair%-*}" "${pair#*-}" \
+    "$OUT/slices/tilt-$pair-report.json"
+done
+```
+
+The rows of each rotation give build coordinates in the part frame. Tilt 90° points along +X. The contour plane in a full layer is 25 nm above its midpoint to avoid sampling coplanar triangles. Partial last layers use their own height. Identical edge endpoints must pair without snapping. Compare `new_islands_above_base`, `unlinked_layer_ranges`, `largest_added_footprints` and volume error together.
+
+## Refine a fixed domain
+
+The following commands work after the direct screen and paired runs. The reference and Ramp have independent coarse grids. Subdivision preserves each one's occupied volume. Changing geometry, loads or library between levels invalidates the comparison.
+
+```bash
+clang++ -O3 -std=c++17 -Wall -Wextra -dynamiclib -framework Accelerate \
+  "$C/nested.cpp" -o "$OUT/nested.dylib"
+clang++ -O3 -std=c++17 -Wall -Wextra -dynamiclib -framework Accelerate \
+  "$C/three_level.cpp" -o "$OUT/three.dylib"
+for variant in reference ramp
+do
+  d="$OUT"
+  parent="$OUT/elastic"
+  if [ "$variant" != reference ]; then
+    d="$OUT/$variant"
+    parent="$d/paired"
+  fi
+  python3 -B "$C/nested.py" "$d/retained.stl" "$OUT/hexa.dylib" "$parent" \
+    "$OUT/nested.dylib" "$d/refined" --variant "$variant"
+  python3 -B "$C/three_level.py" "$parent" "$d/refined" "$OUT/three.dylib" "$d/third"
+  python3 -B "$C/regions.py" "$d/refined" "$d/third" "$d/regions.json"
+done
+python3 -B "$C/fields.py" "$OUT/ramp/third" 0.375 "$OUT/ramp-fields.png"
+python3 -B -m unittest discover -s tests -p 'test_carrier_h11*.py'
+```
+
+The finest grid uses about 20 million free displacement components. Allow several GiB of free memory and keep the NPZ files for independent integration. Report the relative energy norm of the change for **each** load. The PCG residual tests algebraic solution accuracy on a single grid. The mesh comparison requires a different test.
+
+The original three reference build records identify the generator at commit `9dfebf00`. The initial reference solver and refinement sources are at `090f1fdc`. The current commands add named transitions and local baseline verification. Start with a fresh output directory for a new replay. Never combine earlier and current intermediate files. The retained reference and Ramp STLs reproduced byte for byte on this Mac. VDB metadata and execution times can differ.
+
+## Build the fine Ramp surface and local viewer
+
+Use the reference at 0.125 mm generated above. The 0.25 mm reference and its previously compiled surface checker remain in `$OUT`. The viewer uses VTK 9.7.1, WebGL 2 and a reduced 65,000-triangle display copy of Ramp. The HTML embeds its display data and illustrations. Keep the full-resolution STL and VDB files alongside the page for the download links. Only the source and template belong in Git.
+
+```bash
+D="$OUT/ramp-fine"
+bash "$C/generate.sh" "$D" 0.125 ramp
+"$OUT/surface" "$D/retained.stl" > "$D/reread.json"
+python3 -B "$C/check_transition.py" "$D" "$D/check.json" --fine
+python3 -B "$C/reference_layers.py" "$HOME/993-carrier-0125/retained.stl" "$OUT/vertical-0125.json"
+python3 -B "$C/render_carrier.py" "$D/retained.stl" "$D/render"
+python3 -B "$C/sections.py" "$D/retained.stl" "$D/sections.png"
+mkdir "$OUT/inspect"
+cp "$D/retained.stl" "$OUT/inspect/carrier-ramp-0125.stl"
+cp "$D/carrier.vdb" "$OUT/inspect/carrier-ramp-0125.vdb"
+cp "$OUT/ramp/retained.stl" "$OUT/inspect/carrier-ramp-0250.stl"
+python3 -B "$C/inspect_ramp.py" "$OUT/ramp/retained.stl" "$OUT/inspect/993-Ramp.html"
+```
+
+Open `993-Ramp.html` in a WebGL 2 browser. Use **Cutaway** to hide the near half of the mesh and see the internal closure. The display tool clips the triangles without adding a section cap. Use the section drawings for dimensions. The three engineering links open the original files. The measurements in the viewer come from the referenced study records. The fine run used the comparison function at `090f1fdc` before the command line gained the `--fine` option.
