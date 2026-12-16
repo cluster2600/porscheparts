@@ -1,0 +1,133 @@
+{
+  "scope": "Finite inventory upper bounds only. Every listed parent receives credit once. No claim about omitted positions, mesh quality or convergence.",
+  "arithmetic": "Exact sums of stored binary64 indicators. Fractions and comparisons are exact. Upper and shortfall display values are rounded. Shortfall is in N mm for individual loads and dimensionless for joint.",
+  "level": 14,
+  "cells": 46352595,
+  "script_sha256": "d67166bafc6b4fe94ea4438b32ea1e7daba843a748b6e37102ee30cc7a412554",
+  "marking_sha256": "09c1ee85bde696a6eaad31678a1bc3c57b71b2713438bd9b8c7fa5d7f06dbd50",
+  "probes": [
+    {
+      "receipt_sha256": "d7ffd3826c590eea85cde676f1980217cfbf267e612cd4b59dbc9af19347a90a",
+      "probe_sha256": "3c4cae5baa85e8b6caf21886a223eadb2f2e565d117b8eb1c765b36f9a072e92",
+      "rows": 239031
+    },
+    {
+      "receipt_sha256": "d7cc552662cd6d84f0187d77368a35e486e8ecabba5fa92437bbf10672baa50a",
+      "probe_sha256": "840de40fb224ec385704e200c7cd5dd2d81fe8c936b401014abba64b1cc0d7d8",
+      "rows": 53174
+    },
+    {
+      "receipt_sha256": "839095cac19d2e97ebb708c05b0b6c7dabe751d08334e50fce0ff56208117e7a",
+      "probe_sha256": "7bc7a069f85823cebd56e85268c7e8c9c88e213a61e19e6b3e0605a52f211494",
+      "rows": 10016
+    },
+    {
+      "receipt_sha256": "7afa42439a420709d8304378a57f84642be172559ba7c8a399b12ca8109a0bdf",
+      "probe_sha256": "3e6f96b7eceb18b225540791b72a9a0e5cef514439d3b58d8084ea9b0ad79099",
+      "rows": 16
+    }
+  ],
+  "face_parents": 461782,
+  "witness": {
+    "receipt_sha256": "e2b46649fa4da28e0dc9120baf7a70839ec0ebfadf5b377e15d022327c96e012",
+    "inventory_sha256": "2394c8ab851faf3b13ac960f75e0bb5dc7a62adc065ee6d0e2e31d515c1be7d7",
+    "edges": 30694500,
+    "edge_parents": 40616142,
+    "cases": {
+      "gravity": {
+        "edge_only": {
+          "exact_fraction": "1497230141489128809989799370120781100252677242771/3148252082846518676976698289924479878640515743635",
+          "upper": 0.4755750499291008,
+          "below_half": true,
+          "shortfall_to_half": 215.50821298114383
+        },
+        "with_probes": {
+          "exact_fraction": "1543833452864324183849382737650011199120838721427/3148252082846518676976698289924479878640515743635",
+          "upper": 0.4903779660072373,
+          "below_half": true,
+          "shortfall_to_half": 84.89791565611871
+        }
+      },
+      "combined": {
+        "edge_only": {
+          "exact_fraction": "471593421823104319734216606717026187152482687358137/958572751635909207244333170795332429231287776810169",
+          "upper": 0.4919745747187979,
+          "below_half": true,
+          "shortfall_to_half": 1347.515577388146
+        },
+        "with_probes": {
+          "exact_fraction": "488738253380156545396490397498870641309601150112953/958572751635909207244333170795332429231287776810169",
+          "upper": 0.5098603653672309,
+          "below_half": false,
+          "shortfall_to_half": 0.0
+        }
+      },
+      "joint": {
+        "edge_only": {
+          "exact_fraction": "20888958171919181308280142561998284573904165009495/43042626304053006980352265979916672238011035285591",
+          "upper": 0.4853086339193067,
+          "below_half": true,
+          "shortfall_to_half": 0.2163374176104836
+        },
+        "with_probes": {
+          "exact_fraction": "21604872820918456468494326722118983811427988535383/43042626304053006980352265979916672238011035285591",
+          "upper": 0.501941323661379,
+          "below_half": false,
+          "shortfall_to_half": 0.0
+        }
+      }
+    },
+    "union_parents": 40995239
+  },
+  "continuous": {
+    "receipt_sha256": "fca56288920d2c8e5a87d848ceee7d5f0cf639981446568178f9448adb70ecdb",
+    "inventory_sha256": "f0b1ace04905ba6efaf017e7125545d07cd835dc52e8099c0cead0847f8af8b4",
+    "edges": 30720003,
+    "edge_parents": 40633790,
+    "cases": {
+      "gravity": {
+        "edge_only": {
+          "exact_fraction": "1508124247469548333639078755808971459289030557587/3148252082846518676976698289924479878640515743635",
+          "upper": 0.4790354164098464,
+          "below_half": true,
+          "shortfall_to_half": 184.97642502003646
+        },
+        "with_probes": {
+          "exact_fraction": "310936133278506589612534985872763547981094997175/629650416569303735395339657984895975728103148727",
+          "upper": 0.4938234377302009,
+          "below_half": true,
+          "shortfall_to_half": 54.497548337554065
+        }
+      },
+      "combined": {
+        "edge_only": {
+          "exact_fraction": "476016576788790572498821432067252422937329437611193/958572751635909207244333170795332429231287776810169",
+          "upper": 0.4965888879862444,
+          "below_half": true,
+          "shortfall_to_half": 572.7455447772918
+        },
+        "with_probes": {
+          "exact_fraction": "493134141666091650185895594754203253558061005116601/958572751635909207244333170795332429231287776810169",
+          "upper": 0.5144462335534828,
+          "below_half": false,
+          "shortfall_to_half": 0.0
+        }
+      },
+      "joint": {
+        "edge_only": {
+          "exact_fraction": "21067381337009654269680050714540038188159697287255/43042626304053006980352265979916672238011035285591",
+          "upper": 0.48945390060982163,
+          "below_half": true,
+          "shortfall_to_half": 0.15529637580353706
+        },
+        "with_probes": {
+          "exact_fraction": "21782308706107404304356453095167593826715641706583/43042626304053006980352265979916672238011035285591",
+          "upper": 0.5060636530921052,
+          "below_half": false,
+          "shortfall_to_half": 0.0
+        }
+      }
+    },
+    "union_parents": 41012730
+  }
+}

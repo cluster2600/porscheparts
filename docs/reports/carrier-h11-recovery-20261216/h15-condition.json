@@ -1,0 +1,54 @@
+{
+  "level": 14,
+  "status": "mixed_numerical_upper_with_exact_condition_exclusions",
+  "lattice_sha256": "3454c387de199f99ab390ed448364194ab8c397a548e85d17c2357fb46b4f6d6",
+  "bound_sha256": "5f7a0ad09cd99b90ce8690e217c8e13a69746482d96efa04eb5f8897f5f07ede",
+  "marking_sha256": "09c1ee85bde696a6eaad31678a1bc3c57b71b2713438bd9b8c7fa5d7f06dbd50",
+  "source_assembly_sha256": "e8c309b4ec734639e11f233a9bb8accfb57eaee64651fae8433d8289301cd089",
+  "protected_sha256": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+  "exclusions_sha256": "b28810d7d067434ccd697dc2cfb7691dbeb9c8be6329212c3cc2b1152abee0fc",
+  "skipped_probe_sha256": [
+    "3c4cae5baa85e8b6caf21886a223eadb2f2e565d117b8eb1c765b36f9a072e92",
+    "840de40fb224ec385704e200c7cd5dd2d81fe8c936b401014abba64b1cc0d7d8",
+    "7bc7a069f85823cebd56e85268c7e8c9c88e213a61e19e6b3e0605a52f211494",
+    "3e6f96b7eceb18b225540791b72a9a0e5cef514439d3b58d8084ea9b0ad79099"
+  ],
+  "condition_guard": 1000010,
+  "requested_seeds": 2000,
+  "checked_seeds": 2000,
+  "max_depth": 14,
+  "max_tiles": 1024,
+  "tested_pairs": 3129,
+  "excluded_pairs": 360,
+  "tested_tiles": 59640,
+  "additional_excluded_seeds": 468,
+  "coverage": {
+    "gravity": {
+      "input_upper": 0.5295879255321755,
+      "additional_excluded": 0.02776189605726649,
+      "optimistic_upper": 0.501826029474909,
+      "below_half": false
+    },
+    "combined": {
+      "input_upper": 0.538917265152636,
+      "additional_excluded": 0.013325020442353999,
+      "optimistic_upper": 0.525592244710282,
+      "below_half": false
+    },
+    "joint": {
+      "input_upper": 0.5351251537100284,
+      "additional_excluded": 0.01919320012516313,
+      "optimistic_upper": 0.5159319535848653,
+      "below_half": false
+    }
+  },
+  "sources": {
+    "condition_bound.py": "33b131e33f1063f04436cd40c98f3c3d6cd66fc3bd0f092a9173eae2fff061b4",
+    "lattice_bound.py": "aaafd446d1ff81c93ad5d609d926b447ca548e29f5db9ab4539aa552037414d2",
+    "lattice.py": "4319bbbbeddb77f47440e657570c862baa947bf8a371605dba7e09ce55f78a22",
+    "h12probe.py": "6d5b679df7d775721bbea2e6c20bce711222d7f9d11c14e7c74df79ea9668488",
+    "verify_plan.py": "a2f30f063019afcf0f7c0b4521f84b5a231d07decd04b8eb4042fd7191947297"
+  },
+  "elapsed": 28.507655458000954,
+  "scope": "Exact integer normalized-condition exclusions for serialized face insertions added to the existing mixed numerical screen. All untested and unresolved positions retain credit."
+}

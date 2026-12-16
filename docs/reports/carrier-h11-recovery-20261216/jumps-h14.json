@@ -1,0 +1,62 @@
+{
+  "status": "complete_H14_interior_ranking",
+  "verification_sha256": "121377785077567a2324962331c3406d6499120e013475fc9ad50c3623061a11",
+  "sources": {
+    "jumps.py": "fbe327db76a8b4f014c97078bf90a4af8fdd727fef1b0481d7d25ecd4968dc38",
+    "jumps.cpp": "31858bde1bc73ddcfc8880262a2dbb549552a0ea513355abee16b63a65b511a9",
+    "jumps.dylib": "807aaea328f3b844bd93923e3e455024aee876e419abc9495f87de45d1f9ca77"
+  },
+  "level_script_sha256": "904f6a11e8fead7eb0a128cd67f5a10201ed5fda1b39e2945d374df9cd63ae33",
+  "source_assembly_sha256": "e8c309b4ec734639e11f233a9bb8accfb57eaee64651fae8433d8289301cd089",
+  "comparison_sha256": "f71138f7b6bcff44d863d46c28ef0f9de6431d508c09ff1d4b4bb7829612af38",
+  "mesh": {
+    "serialized_vertex_bytes_sha256": "8c9e2dc439680d533715c5a19e9582536813a88978b94a7dc4876bb1f40b93a4",
+    "vertex_count": 10597100,
+    "element_count": 46352595,
+    "connectivity_i8_bytes_sha256": "25137e11877ea3b6926546493e5c44afc77175ade51c2b672c8fe8cfd8ed5629",
+    "source_volume_sha256_provenance_only": "4fbfa8da7b63c0245888cd852227d6386ba1a70d1ead9ba4631e1a2476f10f4a"
+  },
+  "lower_blocks": 70260713,
+  "E_MPa": 107000.0,
+  "cells": 46352595,
+  "vertices": 10597100,
+  "counts": {
+    "interior_faces": 89822846,
+    "boundary_faces": 5764688,
+    "nonzero_faces": {
+      "gravity": 89822846,
+      "combined": 89822846
+    }
+  },
+  "vectors": {
+    "gravity": {
+      "total": 8823.281618000467,
+      "array_sha256": "6b3e1d486a9b1d8c6660728a5246a5e673eb2e07c1cf9fe3f8597b76e93a1a66",
+      "npy_sha256": "7949d53f71c88bcb40bf8f2b755604b26c0c43854080b86afedb8b98b63d13f0"
+    },
+    "combined": {
+      "total": 167905.81560137673,
+      "array_sha256": "de10a8cfdd67a237d29d221cb713643d04109f9d0edf3f6b4db8eb3df89bf175",
+      "npy_sha256": "3997dee58e5ace558806540fa3ddc055ce85732d1987ea7b629875ef3a655986"
+    },
+    "joint": {
+      "total": 14.725480014740345,
+      "array_sha256": "4bb0687aca09fd8205cbaf84db449da904c4e02e5039b6c07b84c4e6596af9b9",
+      "npy_sha256": "8a382a7749fd1ad656ac9c7da79ba58075dce09bab72599964fea9da4855b24a"
+    }
+  },
+  "stress_sha256": {
+    "gravity": "5852f3a80d1f046ded71caa373de7692c9877bcc8ab49401e1ad4eb72a4dcc70",
+    "combined": "015cc6da1e5899cf7d3559ef92b4306105d82d474bca6683b6682db64fe9046a"
+  },
+  "external_work_Nmm": {
+    "gravity": 1474.1120345153095,
+    "combined": 19211.21184045334
+  },
+  "formula": "Half h_f A_f ||(sigma_i - sigma_j) n_f||^2 / E to each adjacent cell",
+  "joint": "gravity/W_gravity + combined/W_combined",
+  "boundary_residuals_included": false,
+  "convergence_claimed": false,
+  "scope": "Interior marking indicator on the serialized mesh. No global error bound.",
+  "elapsed_seconds": 33.56840554099472
+}

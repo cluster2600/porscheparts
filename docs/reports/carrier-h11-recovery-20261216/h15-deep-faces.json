@@ -1,0 +1,72 @@
+{
+  "status": "mixed_numerical_domain_probe_only",
+  "level": 14,
+  "seed_count": 5000,
+  "requested": 5000,
+  "domain_sha256": "fca56288920d2c8e5a87d848ceee7d5f0cf639981446568178f9448adb70ecdb",
+  "inventory_sha256": "f0b1ace04905ba6efaf017e7125545d07cd835dc52e8099c0cead0847f8af8b4",
+  "marking_sha256": "09c1ee85bde696a6eaad31678a1bc3c57b71b2713438bd9b8c7fa5d7f06dbd50",
+  "source_assembly_sha256": "e8c309b4ec734639e11f233a9bb8accfb57eaee64651fae8433d8289301cd089",
+  "protected_sha256": "d3124abd523110e4f8246df47291a45d3be5e56ca9125dbd04536490f29b98c3",
+  "condition_guard": 1000010,
+  "sample_sha256": "6fb52577bdeae9dc376cf5a0109125b86f3143828c9f43faa67f6751f27e66cd",
+  "seeds_excluded": 4583,
+  "denominator_cap": 512,
+  "continuous_depth": 12,
+  "gravity_weight": 1.0,
+  "sources": {
+    "facebound.py": "4a5dac2fe103ff847b2b14b601364586295df8b8d8ded002bf43edeb31c6128c",
+    "facebound.cpp": "9d436d0ba54eb432c2a0e52dd876de753db318dfe06af284875046b74e509da1",
+    "altface.cpp": "5786c7a6e12cb922740bcabfb095771f5b4c8ea142b8fc5629a43eb4708f426c",
+    "h12select.cpp": "33244ae59dda6a2ebf27881621ee1f0a19ea0496aba9c3818a7bb8ea699a5cfc",
+    "repack.cpp": "77301e893abd99230b5c01bb74509b9c007e1a597b396f7cd501c37900988a3a",
+    "h12probe.py": "6d5b679df7d775721bbea2e6c20bce711222d7f9d11c14e7c74df79ea9668488"
+  },
+  "native_library_sha256": "2650892267861c0dab02937c6471d94a8f5fbe59872df3f2aabc8503d395b647",
+  "controls": {
+    "dyadic_valid": 121,
+    "adjacent_sides": true,
+    "protected": true,
+    "unimodular": true,
+    "altitude": true,
+    "continuous": true
+  },
+  "coverage": {
+    "gravity": {
+      "edge_only": 0.4790354164098465,
+      "face_seed_eligible": 0.022143074860229022,
+      "face_seed_excluded": 0.3750467618176591,
+      "untested": 0.12375069256215528,
+      "optimistic_upper": 0.6249291838332307,
+      "below_half": false
+    },
+    "combined": {
+      "edge_only": 0.49658888798624434,
+      "face_seed_eligible": 0.021035923217942364,
+      "face_seed_excluded": 0.33210052130194767,
+      "untested": 0.14976425270468735,
+      "optimistic_upper": 0.6673890639098741,
+      "below_half": false
+    },
+    "joint": {
+      "edge_only": 0.48945390060982163,
+      "face_seed_eligible": 0.02148594889845348,
+      "face_seed_excluded": 0.3495569476624417,
+      "untested": 0.13919047973761556,
+      "optimistic_upper": 0.6501303292468906,
+      "below_half": false
+    }
+  },
+  "status_counts": {
+    "boundary_or_protected": 653,
+    "opposite_triangle": 16449,
+    "lattice_order_below_three": 767,
+    "exhaustive_small_lattice": 47,
+    "continuous_condition": 1043,
+    "possible_small_lattice": 14,
+    "unresolved": 1027
+  },
+  "scope": "Numerical upper for disjoint one-star edge and triangular face insertions only. Every untested unprotected cell and every unresolved position receive credit. Exact dyadic denominator exclusions, floating-point condition screens with a safety margin, no exact-real SVD proof.",
+  "elapsed": 59.17884333299298,
+  "peak_rss": 8284651520
+}

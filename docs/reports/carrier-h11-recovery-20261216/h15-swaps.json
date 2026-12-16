@@ -1,0 +1,63 @@
+{
+  "scope": "Exploratory swaps at the rejected faces only. Serialized coordinates. Passing signs alone cannot establish a valid mesh. No carrier vertices, elements or load cases changed.",
+  "level": 14,
+  "marking_sha256": "09c1ee85bde696a6eaad31678a1bc3c57b71b2713438bd9b8c7fa5d7f06dbd50",
+  "condition_sha256": "070ccdcb33103b3a40efeb7cc299ba024699908e2c49e45a6743898668cad662",
+  "sources": {
+    "cavity_probe.py": "495f1ca699002ff67528a0ac3ee328bf917c22641b6fc169aa30d3e01366c30d",
+    "condition_bound.py": "33b131e33f1063f04436cd40c98f3c3d6cd66fc3bd0f092a9173eae2fff061b4",
+    "lattice_bound.py": "aaafd446d1ff81c93ad5d609d926b447ca548e29f5db9ab4539aa552037414d2",
+    "h12probe.py": "6d5b679df7d775721bbea2e6c20bce711222d7f9d11c14e7c74df79ea9668488"
+  },
+  "pairs": 360,
+  "counts": {
+    "zero_volume": 169,
+    "opposite_signs": 62,
+    "local_signs_pass": 129
+  },
+  "lost_parents": 468,
+  "possible_lost_parents": 178,
+  "possible_gravity_fraction": 0.0005059861101235624,
+  "largest_pairs": [
+    {
+      "zero_based_parents": [
+        18698912,
+        18698913
+      ],
+      "outcome": "zero_volume",
+      "lost_parent_gravity_fraction": 0.021645820442118054
+    },
+    {
+      "zero_based_parents": [
+        20083511,
+        20083512
+      ],
+      "outcome": "opposite_signs",
+      "lost_parent_gravity_fraction": 0.0031167274647347716
+    },
+    {
+      "zero_based_parents": [
+        18699210,
+        18699212
+      ],
+      "outcome": "zero_volume",
+      "lost_parent_gravity_fraction": 0.0008972665957208696
+    },
+    {
+      "zero_based_parents": [
+        18699042,
+        31040108
+      ],
+      "outcome": "opposite_signs",
+      "lost_parent_gravity_fraction": 0.000607654733494481
+    },
+    {
+      "zero_based_parents": [
+        11454159,
+        19201052
+      ],
+      "outcome": "zero_volume",
+      "lost_parent_gravity_fraction": 0.00014012318523235216
+    }
+  ]
+}
