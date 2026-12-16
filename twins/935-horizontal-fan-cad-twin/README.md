@@ -19,6 +19,10 @@ The original scans come from the private release `reconstruction-20261005`
 (`935-original-scans-20261005.tar.gz`, SHA-256
 `69f0a58a6cce33cbdba18fcf4ded8322f27d198e511a685c95e7b8f4c85f31a6`).
 
+[16 December rotor export, drive axes and conditional fit checks](ROTOR_DRIVE_REVIEW.md)
+cover the specimen variant. The two exported meshes pass their inspection
+checks. The physical mounting remains unresolved.
+
 ## What the scan shows, in millimetres
 
 A thin-walled revolved hub with nine blades:
