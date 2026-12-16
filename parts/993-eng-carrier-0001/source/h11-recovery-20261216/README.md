@@ -223,3 +223,55 @@ VECLIB_MAXIMUM_THREADS=4 guard solve14 3900 49 "$W/elastic" 10597100 46352595 "$
 guard compare14 1650 14 python -Bu "$S/compare_mixed.py" "$D" "$W" "$PACK/plan.npz" \
   "$W/geo14" "$W/solve14" "$W/compare14" --level 14
 ```
+
+## H14 fields and H15 search
+
+The same plot and overlap commands apply to H14. The comparison and marking reference digests bind the published files. The design and overlap scripts use the local comparison digest. A local rerun can have different elapsed times in its metadata.
+
+```sh
+H14REF=f71138f7b6bcff44d863d46c28ef0f9de6431d508c09ff1d4b4bb7829612af38
+J14REF=09c1ee85bde696a6eaad31678a1bc3c57b71b2713438bd9b8c7fa5d7f06dbd50
+H14RUN=$(shasum -a 256 "$W/compare14/result.json" | cut -d' ' -f1)
+N=14
+scan_level
+guard design14 880 9 python -Bu "$S/design_screen.py" "$W" "$W/design14" \
+  --level 14 --comparison-sha256 "$H14RUN"
+guard map14 880 9 python -Bu "$S/energy_map.py" "$W" "$W/map14" --level 14 \
+  --plan "$W/pack14d/plan.npz" --comparison-sha256 "$H14REF"
+guard overlap14 900 10 python -Bu "$S/design_overlap.py" "$W" "$W/pack14d/plan.npz" \
+  "$W/overlap14" --level 14 --comparison-sha256 "$H14RUN"
+guard localcheck14 900 6 python -Bu "$S/localize.py" "$D" "$W" "$W/pack14d/plan.npz" \
+  "$W/localize14.json" --level 14 --comparison-sha256 "$H14REF" --marking-sha256 "$J14REF"
+python -B "$R/render_energy.py" "$R/map14" "$W/h14-energy.png"
+python -B "$R/render_design.py" "$R/design14" "$W/h14-design.png"
+python -B "$R/render_location.py" 14 "$W/h14-location.png"
+```
+
+### Check the two ranking methods against the completed solves
+
+For each accepted subdivision, keep the old displacements fixed and solve the new node's three-component problem. Rank the inserted nodes independently for each load. Group each node's children in the full solution and measure the fraction of the actual correction in the highest-ranking groups. The two rankings use the same number of nodes per comparison.
+
+```sh
+for N in 13 14; do
+  PACK="$W/altpack13"
+  if [ "$N" = 14 ]; then PACK="$W/pack14d"; fi
+  guard "gainrun$N" 500 4 python -Bu "$S/mixed_gain.py" "$W" "$PACK/plan.npz" "$W/gain$N" \
+    --level "$N" --comparison-sha256 "$(shasum -a 256 "$W/compare$N/result.json" | cut -d' ' -f1)" \
+    --verification-sha256 "$(shasum -a 256 "$PACK/verification.json" | cut -d' ' -f1)"
+done
+```
+
+### Check actual coordinate representability
+
+After the face screen, a separate pass counts candidate positions on the integer lattice in both frames. On small grids it tests every point for exact binary64 representation. With `--altitude`, it also tests whether any candidate lies in the portion of the face left by necessary minimum child heights. Both checks retain every unresolved or unsampled cell.
+
+```sh
+guard fbound14 1000 13 python -Bu "$S/facebound.py" "$W" "$W/fbound14" \
+  --level 14 --seeds 400000 --cap 128 --depth 4
+for N in 13 14; do
+  guard "lbound$N" 950 3 python -Bu "$S/lattice_bound.py" "$W" "$W/fbound$N" "$W/lbound$N" \
+    --level "$N" --cap 4096
+  guard "lbound${N}x" 950 3 python -Bu "$S/lattice_bound.py" "$W" "$W/fbound$N" "$W/lbound${N}x" \
+    --level "$N" --cap 4096 --altitude
+done
+```

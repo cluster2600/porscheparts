@@ -1,6 +1,6 @@
-# 993 Turbo engine carrier | H11–H13 full-field convergence study
+# 993 Turbo engine carrier | H11–H14 full-field convergence study
 
-**The energy norm has not converged.** H12 → H13 changed the gravity solution by **2.1594%** and the combined solution by **2.4157%**. Both must stay below 1% for two steps in a row. The maximum displacements moved by 0.0463% and 0.0527%. Those small changes alone would give a misleading impression of stability.
+**The energy norm has not converged.** H13 → H14 changed the gravity solution by **2.4432%** and the combined solution by **2.9285%**. Both exceed the preceding step. The target is below 1% for each load twice in a row. The maximum displacements changed by only 0.0632% and 0.0770%, so displacement alone would give a misleading impression of stability.
 
 ![Energy-norm changes for each load and the one-percent threshold](carrier-h11-recovery-20261216/increments.png)
 
@@ -18,6 +18,10 @@ The carrier model contains **292,791.45 mm³** of material. At the [study densit
 Both listings refer to the [Porsche parts catalogue, plate 109-00, item 17](https://www.porsche.at/media/Kwc_Basic_DownloadTag_Component/4740-45397-124814-downloadTag/default/f5000535/1779978391/kat017-d-911-98-katalog.pdf#page=116) part number. Packaging and the exact supplied assembly are unspecified. These differences compare a calculated volume with catalogue entries. The study has no matched original-part stress and displacement fields under the same support and load definitions. A comparative strength gain remains unknown.
 
 ### Where to investigate lighter sections
+
+**99.07% of the low-energy volume persists from H13 to H14.** The [new parent–child overlap](carrier-h11-recovery-20261216/h14-overlap.json) contains **128.21 g**, with 0.2584% of the H14 gravity energy and 0.1715% of the combined energy. The [H14 screen](carrier-h11-recovery-20261216/design14/result.json) still includes constrained material at the mounting ends. Keep these seats out of any weight-reduction proposal.
+
+![Two H14 projections of the lowest-energy tenth of the material by volume](carrier-h11-recovery-20261216/h14-design.png)
 
 **99.87% of the low-energy volume persists from H12 to H13.** The [3D comparison](carrier-h11-recovery-20261216/h13-overlap.json) maps each fine element to its parent and re-integrates the shared subset. This identifies **129.25 g** in common, accounting for 0.2625% of H13 gravity energy and 0.1747% under combined loading. The small energy share is an observation on the intact part.
 
@@ -225,6 +229,53 @@ Each percentage is the fraction of the respective traction-jump indicator accoun
 The [final selection](carrier-h11-recovery-20261216/h14-selection.json) has 2,923,021 edge and 181,323 face insertions. The [independent verifier](carrier-h11-recovery-20261216/h14-verification.json) recomputed all three sums, found no repeated or protected parents and checked the positions, child shapes and volumes in both coordinate frames. This gives 10,597,100 nodes, 46,352,595 tetrahedra and 31,749,108 free displacement components. The largest normalized child condition number is 999,998.99, close to the study limit of one million. These highly distorted elements warrant separate scrutiny.
 
 [Assembly](carrier-h11-recovery-20261216/h14-assembly.json) found one connected component, 89,822,846 oppositely oriented interior face pairs and the original 5,764,688 exterior triangles. Both frames passed the orientation check for every cell. The [readback](carrier-h11-recovery-20261216/h14-decoding.json) reproduced all serialized coordinates and the ordered connectivity from a 2,563,203,937-byte deck.
+
+## H14 full-field results
+
+The [H14 comparison](carrier-h11-recovery-20261216/h14-results.json) reproduced the H13 stress, reaction and displacement hashes. It then integrated each stress difference across all 46,352,595 H14 cells. Both solutions passed the equilibrium and energy checks. A single factorization served both loads. The solve stage took 905.5 seconds and used 43.45 GB of file-backed factor storage.
+
+| Quantity | Gravity | Combined |
+|---|---:|---:|
+| External work (N mm) | 1,474.11203 | 19,211.21184 |
+| Maximum displacement (mm) | 0.818109 | 2.370404 |
+| Volume-weighted von Mises p95 (MPa) | 45.56656 | 172.19440 |
+| Unresolved von Mises maximum (MPa) | 137,922 | 853,615 |
+| Free-node residual norm / load norm | 7.85e-05 | 2.17e-05 |
+| Relative strain-energy vs work defect | 1.75e-06 | 1.11e-06 |
+| Relative Galerkin identity defect | 2.02e-06 | 1.22e-06 |
+| H13 → H14 correction energy (N mm) | 0.43998080 | 8.23803159 |
+| H13 → H14 relative energy increment | **2.44324273%** | **2.92852775%** |
+
+Generalized stiffness on H14 is 2,713.50 N/mm under gravity and 832.85 N/mm with the combined force and moment. The integrated volume gives 1.29414 kg at the same material density.
+
+The combined peak rose 65.53% while the volume-weighted 95th percentile rose only 0.0653%. The extreme value is retained for diagnosis. It cannot support a strength comparison.
+
+The [H14 ranking](carrier-h11-recovery-20261216/jumps-h14.json) includes all 89,822,846 internal faces. Gravity and combined jump totals are 8,823.28162 and 167,905.81560 N mm. Their work-normalized sum is 14.72548.
+
+![Full H13 to H14 stress-difference energy projected onto two views for each load](carrier-h11-recovery-20261216/h14-energy-map.png)
+
+Both [energy maps](carrier-h11-recovery-20261216/map14/energy-map.json) place the largest individual contribution at (22.39, −14.93, 27.42) mm, near a central opening. The newly subdivided cells carry 92.32% of the gravity correction and 91.38% under combined loading. The smallest groups that account for half the changes contain 333,047 and 204,041 cells, respectively.
+
+The [shape diagnostic](carrier-h11-recovery-20261216/h14-location.json) confirms the difference seen on H13. The 2,506,844 cells with a condition number above 100,000 now carry 67.56% and 63.70% of the respective jump indicators. Their contributions to the preceding corrections are just 0.095% and 0.098%. The combined peak is in a newly formed face child of volume 2.15 × 10⁻¹² mm³. The largest correction for either load occurs in a much larger cell, volume 0.02968 mm³.
+
+![H14 measured energy change and next refinement indicator by group](carrier-h11-recovery-20261216/h14-location.png)
+
+### Which subdivisions contributed most?
+
+We evaluated two ways of ranking the same inserted nodes. One sums the traction jumps on the parent cells. The other holds the old displacements fixed and solves a three-component elasticity problem for each new node. Its score is the predicted drop in potential energy, multiplied by two. Both scores use the earlier solution. The completed solve tells us how much of the actual correction occurred in the children of the top-ranked tenth.
+
+| Measured share of whole-mesh correction | Number of subdivisions | Ranked by jump | Ranked by local energy gain |
+|---|---:|---:|---:|
+| [H13 gravity](carrier-h11-recovery-20261216/h13-gain.json) | 92,551 | 27.47% | 82.32% |
+| H13 combined | 92,551 | 42.86% | 88.54% |
+| [H14 gravity](carrier-h11-recovery-20261216/h14-gain.json) | 310,434 | 26.97% | 77.86% |
+| H14 combined | 310,434 | 31.84% | 82.05% |
+
+The local calculation identifies more of the observed change at both levels. This comparison includes only the subdivisions actually performed. It cannot predict the error on a mesh built with a different selection. The fixed-node calculation also misses redistribution through the rest of the part. For H14 it gives 2.1875% and 2.6115%, both smaller than the complete increments. The next selection should use this score to prioritize compatible subdivisions while preserving the existing coverage requirement.
+
+### Checking which face points are possible
+
+We revisited the H13 face search using [exact integer coordinates](carrier-h11-recovery-20261216/h14-lattice-bound.json) in both representations and a [minimum-height check](carrier-h11-recovery-20261216/h14-altitude.json). The extra checks ruled out 44,770 more of the 200,000 sampled cells and lowered the optimistic gravity ceiling from 62.87% to 59.72%. None of the 270,277 candidate rows or the selected parents intersected those exclusions. The original numerical screening still limits the scope of this upper bound.
 
 ## Reproduction
 
