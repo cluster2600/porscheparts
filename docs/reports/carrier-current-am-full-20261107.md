@@ -114,9 +114,9 @@ The [public replay receipt](carrier-current-am-full-20261107/public-replay.json)
 binds the complete comparison, actual workflow `verify`, source/runtime pins,
 terminals and retained first readback refusal. This closes reproducibility from
 the public recipe **on the recorded Mac runtime with the explicit private
-inputs**. This complete replay used the original package paths. The frozen
-recipe files retain their pre-execution description; this report records the
-subsequent actual result.
+inputs**. This complete replay used the original package paths. The
+[preparation record](../../parts/993-eng-carrier-0001/source/process-float64-full-20261107-v4/validation.json)
+predates the replay and preserves the reasons why versions 1–3 stopped.
 
 ### Same-Mac package relocation: bounded checkpoint
 
