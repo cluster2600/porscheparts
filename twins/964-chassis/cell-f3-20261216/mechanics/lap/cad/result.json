@@ -1,0 +1,202 @@
+{
+  "scope": "C2 packaging only. Free gaps. No joint or load transfer.",
+  "build123d": "0.11.1",
+  "source_sha256": {
+    "cell.step": "e866918293959519aee06588d50d54721130cf703e6986f3fd74f99bdb89f714",
+    "tools.step": "70af9692447fd12559a9ee8fdec9aa9260a54460d70c0b3e46ebf822e4e6af50",
+    "drive_c2.step": "59e3800b13ecc256374a81db08b012a7cb2a40cbe908d334d330e6d46ada850b",
+    "services.step": "0d2f1e9664eda3d0c3358f869ed12578d197548ba0fec022733e50f71d06a70f"
+  },
+  "script_sha256": "7eac3a5b9d10db1ae51a05d4acd85293d1e34564ebb05e43a8a19aa23b454db7",
+  "step_sha256": "5f3d54be9b35d17581608be78578c1fe63da564925911bef918f23ff4f465c7d",
+  "fixed_during_initial_lift": [
+    "Cheek_L",
+    "Cheek_R",
+    "Floor",
+    "Foot_L",
+    "Foot_R",
+    "Front",
+    "Platen",
+    "Ramp_L",
+    "Ramp_R",
+    "Rear",
+    "Side_L",
+    "Side_R",
+    "Sill_L",
+    "Sill_R",
+    "Support1_L",
+    "Support1_R",
+    "Support2_L",
+    "Support2_R"
+  ],
+  "stroke_mm": 1300,
+  "independent_translations_per_axis_mm": {
+    "0": {
+      "strokes": {
+        "Lower": {
+          "objects": 18,
+          "min_mm": 3.0,
+          "endpoint_above_obstacles_mm": 740.0
+        },
+        "Rail_L": {
+          "objects": 18,
+          "min_mm": 1.0,
+          "endpoint_above_obstacles_mm": 821.0
+        },
+        "Rail_R": {
+          "objects": 19,
+          "min_mm": 1.0,
+          "endpoint_above_obstacles_mm": 821.0
+        },
+        "Panel": {
+          "objects": 20,
+          "min_mm": 1.0,
+          "endpoint_above_obstacles_mm": 834.0
+        },
+        "Upper": {
+          "objects": 21,
+          "min_mm": 3.0,
+          "endpoint_above_obstacles_mm": 840.0
+        }
+      },
+      "static_gaps_mm": {
+        "Rail_L": {
+          "Front": 1.0,
+          "Rear": 1.0,
+          "Side_L": 1.0,
+          "Side_R": 261.0,
+          "Cover": 153.0,
+          "Rod": 108.027129,
+          "Tower": 47.0,
+          "Rail_R": 244.0,
+          "Panel": 1.0,
+          "nearest_service": 77.706052
+        },
+        "Rail_R": {
+          "Front": 1.0,
+          "Rear": 1.0,
+          "Side_L": 261.0,
+          "Side_R": 1.0,
+          "Cover": 153.0,
+          "Rod": 108.027129,
+          "Tower": 47.0,
+          "Rail_L": 244.0,
+          "Panel": 1.0,
+          "nearest_service": 77.706052
+        },
+        "Panel": {
+          "Front": 1.0,
+          "Rear": 1.0,
+          "Side_L": 1.0,
+          "Side_R": 1.0,
+          "Cover": 149.0,
+          "Rod": 17.0,
+          "Tower": 43.0,
+          "Rail_L": 1.0,
+          "Rail_R": 1.0,
+          "nearest_service": 82.607453
+        }
+      },
+      "projected_areas_per_rail_mm2": {
+        "L": {
+          "to_panel": 21872.0,
+          "to_web": 16404.0
+        },
+        "R": {
+          "to_panel": 21872.0,
+          "to_web": 16404.0
+        }
+      }
+    },
+    "0.25": {
+      "strokes": {
+        "Lower": {
+          "objects": 18,
+          "min_mm": 3.0,
+          "endpoint_above_obstacles_mm": 740.0
+        },
+        "Rail_L": {
+          "objects": 18,
+          "min_mm": 0.75,
+          "endpoint_above_obstacles_mm": 820.75
+        },
+        "Rail_R": {
+          "objects": 19,
+          "min_mm": 0.75,
+          "endpoint_above_obstacles_mm": 820.75
+        },
+        "Panel": {
+          "objects": 20,
+          "min_mm": 0.5,
+          "endpoint_above_obstacles_mm": 833.75
+        },
+        "Upper": {
+          "objects": 21,
+          "min_mm": 2.75,
+          "endpoint_above_obstacles_mm": 840.0
+        }
+      },
+      "static_gaps_mm": {
+        "Rail_L": {
+          "Front": 0.75,
+          "Rear": 0.75,
+          "Side_L": 0.75,
+          "Side_R": 260.75,
+          "Cover": 152.75,
+          "Rod": 107.70946,
+          "Tower": 46.75,
+          "Rail_R": 243.5,
+          "Panel": 0.5,
+          "nearest_service": 77.389961
+        },
+        "Rail_R": {
+          "Front": 0.75,
+          "Rear": 0.75,
+          "Side_L": 260.75,
+          "Side_R": 0.75,
+          "Cover": 152.75,
+          "Rod": 107.70946,
+          "Tower": 46.75,
+          "Rail_L": 243.5,
+          "Panel": 0.5,
+          "nearest_service": 77.389961
+        },
+        "Panel": {
+          "Front": 0.75,
+          "Rear": 0.75,
+          "Side_L": 0.75,
+          "Side_R": 0.75,
+          "Cover": 148.75,
+          "Rod": 16.75,
+          "Tower": 42.75,
+          "Rail_L": 0.5,
+          "Rail_R": 0.5,
+          "nearest_service": 82.273698
+        }
+      },
+      "projected_areas_per_rail_mm2": {
+        "L": {
+          "to_panel": 21180.75,
+          "to_web": 16404.0
+        },
+        "R": {
+          "to_panel": 21180.75,
+          "to_web": 16404.0
+        }
+      }
+    }
+  },
+  "blocked_overlap_mm3": {
+    "panel_offset_y_2": 4101.0,
+    "panel_offset_z_minus_2_L": 21872.0,
+    "panel_offset_z_minus_2_R": 21872.0,
+    "panel_insertion_after_cover": 5644360.991842,
+    "lower_still_present_L": 190260.0,
+    "lower_still_present_R": 190260.0,
+    "original_gauge_to_panel": 1108944.0,
+    "lower_lift_after_panel": 1108944.0,
+    "upper_lift_after_cover": 5506768.991842
+  },
+  "functional_geometry": false,
+  "manufacturing_release": false
+}

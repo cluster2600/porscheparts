@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>964 · Central cell F3</title>
+<!--LICENSE-->
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142435;--muted:#486072;--line:#becad2;--active:#007363;--accent:#a25513}
+body{margin:0;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:440px;background:#f9fbfc}
+header,footer{padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+h1,p{margin:0}
+h1{font-size:22px;letter-spacing:-.8px;font-weight:680;line-height:1.22}
+.brand{display:flex;gap:14px;align-items:center}
+.mark{display:grid;place-items:center;background:var(--ink);color:white;font-style:italic;font-size:22px;letter-spacing:-1px;font-weight:750;width:53px;height:48px;clip-path:polygon(0 0,100% 0,100% 78%,80% 100%,0 100%)}
+.note,small{font-size:12px;font-weight:500;color:var(--muted)}
+.note{color:var(--accent);margin-top:2px}
+.switch,.actions{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.switch{background:#e7edf0;border:1px solid #d9e1e6;padding:3px;border-radius:9px}
+button{font:inherit;font-weight:560;color:var(--muted);background:transparent;border:0;cursor:pointer;padding:9px 18px;border-radius:6px}
+button:hover{background:#d8e3e9;color:var(--ink)}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:0 1px 2px #14243529}
+:focus-visible{outline:3px solid #0b8d94;outline-offset:3px}
+main{display:flex;flex:1;position:relative;min-height:200px;overflow:hidden;background:radial-gradient(ellipse at 48% 35%,#fff 0,#eef2f4 61%,#dfe7eb)}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.info,#scale,#hover,#hash{position:absolute;pointer-events:none}
+.info{top:20px;left:28px}
+.kicker{font:600 11px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--active);margin-bottom:4px}
+#mode{font-size:16px;line-height:1.25;font-weight:650;letter-spacing:-.3px}
+#extent{font-variant-numeric:tabular-nums}
+#hash{right:28px;bottom:20px;font:11px ui-monospace,monospace;color:var(--muted)}
+#scale{left:28px;bottom:24px;border-bottom:1px solid;border-inline:1px solid;height:7px;display:grid;justify-items:center;align-content:end;min-width:15px}
+#size{margin-bottom:7px;white-space:nowrap;font:12px ui-monospace,monospace}
+#hover{background:var(--ink);color:#fff;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:550;box-shadow:0px 3px 8px #122c4828}
+#hover small{color:#b5d0dd;display:block}
+#help{margin:auto;align-self:center;max-width:70%;text-align:center;z-index:1}
+.legend{position:absolute;right:28px;top:22px;font-size:12px;color:var(--muted);display:grid;gap:5px;pointer-events:none}
+.legend span:before{display:inline-block;content:"";background:var(--c);height:8px;width:8px;border-radius:2px;margin-right:7px}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);padding-block:13px}
+.actions button{font-size:13px;padding:8px 11px;display:inline-flex;align-items:center;gap:6px}
+.actions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+label{cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:580}
+input{accent-color:var(--active);margin:0;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px}
+input[type=range]{width:130px}
+output{font:12px ui-monospace,monospace;color:var(--active);min-width:4ch;text-align:right}
+#tools{display:flex;gap:8px;align-items:center}
+#hint{text-align:right}
+@media(max-width:950px){#hint{display:none}}
+@media(max-width:690px){
+ header,footer{padding:10px 15px;gap:10px;justify-content:center}
+ .brand,.switch{width:100%}.switch button{flex:1;font-size:13px;padding:7px 3px}
+ .brand{gap:10px}.mark{width:42px;height:39px;font-size:18px}
+ h1{font-size:19px}.note{font-size:11px}
+ .info{left:15px;top:14px}.legend{right:13px;top:15px;font-size:11px;gap:1px}
+ #extent{font-size:11px}#mode{font-size:14px}.kicker{font-size:10px}
+ #hash{right:15px;bottom:16px;font-size:10px}#scale{left:15px;bottom:18px}
+ .actions{width:100%;justify-content:center}.actions button{font-size:12px;padding:7px 9px}
+ label{font-size:13px}.legend span:before{margin-right:4px}
+ #tools{width:100%;justify-content:center}input[type=range]{flex:1;max-width:180px}
+}
+@media(max-height:560px){header,footer{padding-block:6px}.legend,#hash,#hint{display:none}.info{top:6px}.note{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">F3</div><div><h1>964 central cell</h1><p class="note">CAD envelopes · Fit and strength unverified · No build approval</p></div></div>
+ <nav class="switch" aria-label="Configuration">
+  <button id="c2" aria-pressed="true">Carrera 2</button>
+  <button id="c4" aria-pressed="false">Carrera 4</button>
+  <button id="tool" aria-pressed="false">Tool release</button>
+ </nav>
+</header>
+<main>
+ <canvas id="view" aria-label="3D cell model. Drag to orbit. Scroll or pinch to zoom. Right drag to pan."></canvas>
+ <p id="help" role="alert">Loading local geometry… If the model does not appear, open this file in a browser with WebGL 2 and JavaScript enabled.</p>
+ <div class="info" aria-live="polite">
+   <p class="kicker" id="status"></p><p id="mode"></p>
+   <small id="extent" title="Overall size of currently visible meshes in X, Y and Z, rounded to whole millimetres"></small>
+ </div>
+ <div class="legend">
+  <span style="--c:#303d4d">Cell</span>
+  <span style="--c:#e76414" id="drive">Gearshift</span>
+  <span style="--c:#de9b13" id="guide" hidden>Guide</span>
+  <span style="--c:#00898f" id="lines">Services</span>
+  <span style="--c:#157dad" id="pull" hidden>Tooling</span>
+ </div>
+ <div id="scale"><span id="size"></span></div>
+ <div id="hash"></div>
+ <div id="hover" hidden><span id="name"></span><small id="dims"></small></div>
+</main>
+<footer>
+ <label id="toggle"><input id="open" type="checkbox">Hide upper frame and tunnel lid</label>
+ <div id="tools" hidden><label for="slide">Tool travel</label><input type="range" id="slide" min="0" max="100" value="65" step="1"><output id="percent" for="slide">65%</output></div>
+ <div class="actions" role="group" aria-label="Camera">
+  <button id="iso" title="Reset view"><svg viewBox="0 0 20 20"><path d="m10 2 8 4.5v7l-8 4.5-8-4.5v-7zM2 6.5l8 4.5 8-4.5M10 11v7"/></svg>3D</button>
+  <button id="top">Top</button><button id="side">Side</button><button id="under">Below</button>
+  <button id="fit"><svg viewBox="0 0 20 20"><path d="M2 7V2h5M13 2h5v5M2 13v5h5M13 18h5v-5"/></svg>Fit</button>
+ </div>
+ <small id="hint">Drag to orbit · Scroll to zoom<br>Right drag to pan · Hover for dimensions</small>
+</footer>
+<script type="importmap">IMPORTMAP</script>
+<script type="application/json" id="buffers">GEOMETRY</script>
+<script type="module">VIEWER_JS</script>
+</body>
+</html>

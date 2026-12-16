@@ -1,0 +1,186 @@
+{
+  "scope": "Prismatic free-warping idealisations. The closed reference obstructs the C2 tower at this station.",
+  "inputs_sha256": "774de04ca9fcc3513b5040ee053aa56bc3687d9167d70e439ddd43b6bcb5c8a3",
+  "script_sha256": "206fb78d259cd054bcf662441fcebd72d9cdf2e55e684ae2e0fb5642a178a91e",
+  "python": "3.10.11",
+  "numpy": "2.0.2",
+  "scipy": "1.14.1",
+  "G_MPa": 23133.280839204963,
+  "station_x_mm": 980,
+  "nominal_thickness_mm": 3.0,
+  "side_cells_transverse_gaps_to_mesh_boxes_mm": {
+    "Gearshift/Tower": 14,
+    "Gearshift/Rod": 118,
+    "Transmission/Guide": 31,
+    "Transmission/Tube": 64,
+    "Tooling/Mandrel": 3
+  },
+  "lower_box_C2_only": {
+    "partition_z_mm": [
+      294.0,
+      297.0
+    ],
+    "vertical_gaps_mm": {
+      "Gearshift/Rod": 17.0,
+      "Gearshift/Tower": 43.0
+    },
+    "intersects_centred_envelopes": [
+      "Tooling/Mandrel",
+      "Transmission/Tube"
+    ],
+    "tooling_resolved": false
+  },
+  "strip_36x3_control": {
+    "pitch_mm": 0.25,
+    "holes_mm2": [],
+    "nodes": 1885,
+    "triangles": 3456,
+    "area_mm2": 108.0,
+    "lower_J_mm4": 304.6362105119432,
+    "upper_J_mm4": 309.1271354687363,
+    "relative_residual": 6.125263179727344e-15,
+    "normalised_net_shear": 4.1678736993622557e-16,
+    "relative_work_error": 7.771561172376096e-16,
+    "relative_gap_identity_error": 2.5283998706582564e-16
+  },
+  "strip_series_J_mm4": 306.98328034033585,
+  "cases": {
+    "closed": {
+      "pitch_mm": 0.5,
+      "holes_mm2": [
+        84564.0
+      ],
+      "nodes": 16548,
+      "triangles": 28368,
+      "area_mm2": 3546.0,
+      "lower_J_mm4": 75979760.04282916,
+      "upper_J_mm4": 76026771.60077363,
+      "relative_residual": 7.425434431818629e-14,
+      "normalised_net_shear": 1.7997944387008273e-15,
+      "relative_work_error": 6.861178292183467e-14,
+      "relative_gap_identity_error": 1.9519783776358498e-14,
+      "height_mm": 267.0,
+      "GJ_N_m2": [
+        1757661.1271661706,
+        1758748.6587387887
+      ]
+    },
+    "strips": {
+      "pitch_mm": 0.25,
+      "holes_mm2": [],
+      "nodes": 47645,
+      "triangles": 87936,
+      "area_mm2": 2748.0,
+      "lower_J_mm4": 8190.821942285407,
+      "upper_J_mm4": 8309.66831363116,
+      "relative_residual": 8.040805871225999e-13,
+      "normalised_net_shear": 1.4729893048391907e-12,
+      "relative_work_error": 7.170397609002066e-11,
+      "relative_gap_identity_error": 1.9478711916892443e-15,
+      "height_mm": 267.0,
+      "GJ_N_m2": [
+        189.4805842948106,
+        192.22989077987233
+      ],
+      "pct_of_closed": [
+        0.010773602205939335,
+        0.010936686703073384
+      ]
+    },
+    "same_height_U": {
+      "pitch_mm": 0.25,
+      "holes_mm2": [],
+      "nodes": 44629,
+      "triangles": 82368,
+      "area_mm2": 2574.0,
+      "lower_J_mm4": 7661.854076398686,
+      "upper_J_mm4": 7771.272724549949,
+      "relative_residual": 7.103092455861249e-13,
+      "normalised_net_shear": 1.5803402559773911e-12,
+      "relative_work_error": 7.71589458992139e-11,
+      "relative_gap_identity_error": 2.249226339011379e-16,
+      "height_mm": 267.0,
+      "GJ_N_m2": [
+        177.24382209833817,
+        179.7750344150675
+      ],
+      "pct_of_closed": [
+        0.010077836944901553,
+        0.010228082742258397
+      ]
+    },
+    "bare": {
+      "pitch_mm": 0.25,
+      "holes_mm2": [],
+      "nodes": 42757,
+      "triangles": 78912,
+      "area_mm2": 2466.0,
+      "lower_J_mm4": 7340.104076398687,
+      "upper_J_mm4": 7445.022724549947,
+      "relative_residual": 7.311688129284933e-13,
+      "normalised_net_shear": 2.409224827830437e-12,
+      "relative_work_error": 1.5178858170372678e-10,
+      "relative_gap_identity_error": 5.974457957248356e-16,
+      "height_mm": 249.0,
+      "GJ_N_m2": [
+        169.800688988324,
+        172.22780154127682
+      ],
+      "pct_of_closed": [
+        0.009654630759467887,
+        0.009798692073195874
+      ]
+    },
+    "cells": {
+      "pitch_mm": 0.5,
+      "holes_mm2": [
+        4860.0,
+        4860.0
+      ],
+      "nodes": 18949,
+      "triangles": 32496,
+      "area_mm2": 4062.0,
+      "lower_J_mm4": 1451771.482053418,
+      "upper_J_mm4": 1454147.7721066186,
+      "relative_residual": 3.3755152099542285e-13,
+      "normalised_net_shear": 1.0898152287469303e-13,
+      "relative_work_error": 6.884492975700596e-13,
+      "relative_gap_identity_error": 2.5147412233908057e-14,
+      "height_mm": 249.0,
+      "GJ_N_m2": [
+        33584.237408690526,
+        33639.20879384663
+      ],
+      "pct_of_closed": [
+        1.9095529791490518,
+        1.9138620223161114
+      ]
+    },
+    "lower_box": {
+      "pitch_mm": 0.5,
+      "holes_mm2": [
+        30456.0
+      ],
+      "nodes": 16044,
+      "triangles": 27504,
+      "area_mm2": 3438.0,
+      "lower_J_mm4": 14329921.167157393,
+      "upper_J_mm4": 14343119.175193356,
+      "relative_residual": 1.696483264205123e-13,
+      "normalised_net_shear": 1.9340635447196322e-14,
+      "relative_work_error": 4.085620730620576e-14,
+      "relative_gap_identity_error": 2.619637490036968e-14,
+      "height_mm": 249.0,
+      "GJ_N_m2": [
+        331498.0907635197,
+        331803.4039899338
+      ],
+      "pct_of_closed": [
+        18.84851989034291,
+        18.877552610206006
+      ]
+    }
+  },
+  "vehicle_stiffness": null,
+  "manufacture_or_fit_verified": false
+}

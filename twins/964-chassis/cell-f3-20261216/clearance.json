@@ -1,0 +1,218 @@
+{
+  "scope": "Assumed static packages and continuous tool paths. No physical qualification.",
+  "clearance_numerical_floor_mm": 1e-06,
+  "boolean_numerical_limit_mm3": 1e-05,
+  "build123d": "0.11.1",
+  "sha256": {
+    "cell.step": "e866918293959519aee06588d50d54721130cf703e6986f3fd74f99bdb89f714",
+    "c4.step": "57c48de79b1fac99c01401befbb0b9838279185e75756a17c071c60f9646f6e7",
+    "drive_c2.step": "59e3800b13ecc256374a81db08b012a7cb2a40cbe908d334d330e6d46ada850b",
+    "drive_c4.step": "f1aeaabb7facdbea34aae83f2c19d09b2cbd851833107590bd819b1f32d8a087",
+    "services.step": "0d2f1e9664eda3d0c3358f869ed12578d197548ba0fec022733e50f71d06a70f",
+    "tools.step": "70af9692447fd12559a9ee8fdec9aa9260a54460d70c0b3e46ebf822e4e6af50"
+  },
+  "controls_passed": true,
+  "duct_pairs": {
+    "pairs": 6,
+    "booleans": 0,
+    "touches": 0,
+    "minimum_mm": 12.0,
+    "closest": [
+      "BrakeFuel",
+      "Park_L"
+    ]
+  },
+  "tool_translation_mm": {
+    "Mandrel": [
+      0,
+      0,
+      1300
+    ],
+    "Platen": [
+      0,
+      0,
+      -300
+    ],
+    "Cheek_L": [
+      0,
+      300,
+      0
+    ],
+    "Cheek_R": [
+      0,
+      -300,
+      0
+    ]
+  },
+  "tool_pairs": {
+    "pairs": 6,
+    "booleans": 0,
+    "touches": 0,
+    "minimum_mm": 37.0,
+    "closest": [
+      "Mandrel",
+      "Platen"
+    ]
+  },
+  "sweep_pairs": {
+    "pairs": 6,
+    "booleans": 0,
+    "touches": 0,
+    "minimum_mm": 37.0,
+    "closest": [
+      "Mandrel",
+      "Platen"
+    ]
+  },
+  "c2": {
+    "floor_faces_z_mm": [
+      163.0,
+      197.0
+    ],
+    "floor_face_area_each_mm2": 2035040.0,
+    "cell_pairs": {
+      "pairs": 190,
+      "booleans": 54,
+      "touches": 54,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Floor",
+        "Sill_L"
+      ]
+    },
+    "drive_cell": {
+      "pairs": 40,
+      "booleans": 2,
+      "touches": 0,
+      "minimum_mm": 7.527864,
+      "closest": [
+        "Tower",
+        "Cover"
+      ]
+    },
+    "duct_cell": {
+      "pairs": 80,
+      "booleans": 20,
+      "touches": 0,
+      "minimum_mm": 4.0,
+      "closest": [
+        "Park_L",
+        "Foot_L"
+      ]
+    },
+    "duct_drive": {
+      "pairs": 8,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 119.206606,
+      "closest": [
+        "BrakeFuel",
+        "Tower"
+      ]
+    },
+    "tool_exclusions": [
+      "Cover",
+      "Header_F",
+      "Header_R",
+      "Roof_L",
+      "Roof_R"
+    ],
+    "tools_cell": {
+      "pairs": 60,
+      "booleans": 5,
+      "touches": 5,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Platen",
+        "Floor"
+      ]
+    },
+    "sweeps_cell": {
+      "pairs": 60,
+      "booleans": 5,
+      "touches": 5,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Platen",
+        "Floor"
+      ]
+    },
+    "assumed_gauge_to_cell_mm": 146.0,
+    "assumed_gauge_to_drive_c2_mm": 142.126704,
+    "assumed_gauge_to_services_mm": 344.0
+  },
+  "c4": {
+    "floor_faces_z_mm": [
+      163.0,
+      197.0
+    ],
+    "floor_face_area_each_mm2": 2035040.0,
+    "cell_pairs": {
+      "pairs": 190,
+      "booleans": 54,
+      "touches": 54,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Floor",
+        "Sill_L"
+      ]
+    },
+    "drive_cell": {
+      "pairs": 100,
+      "booleans": 6,
+      "touches": 0,
+      "minimum_mm": 8.0,
+      "closest": [
+        "Guide",
+        "Rear"
+      ]
+    },
+    "duct_cell": {
+      "pairs": 80,
+      "booleans": 20,
+      "touches": 0,
+      "minimum_mm": 4.0,
+      "closest": [
+        "Park_L",
+        "Foot_L"
+      ]
+    },
+    "duct_drive": {
+      "pairs": 20,
+      "booleans": 0,
+      "touches": 0,
+      "minimum_mm": 143.355331,
+      "closest": [
+        "BrakeFuel",
+        "Tube"
+      ]
+    },
+    "tool_exclusions": [
+      "Cover",
+      "Header_F",
+      "Header_R",
+      "Roof_L",
+      "Roof_R"
+    ],
+    "tools_cell": {
+      "pairs": 60,
+      "booleans": 5,
+      "touches": 5,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Platen",
+        "Floor"
+      ]
+    },
+    "sweeps_cell": {
+      "pairs": 60,
+      "booleans": 5,
+      "touches": 5,
+      "minimum_mm": 0.0,
+      "closest": [
+        "Platen",
+        "Floor"
+      ]
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "scope": "C2 static packaging study only. Zero panel edge allowance. No joint designed.",
+  "build123d": "0.11.1",
+  "source_sha256": {
+    "cell.step": "e866918293959519aee06588d50d54721130cf703e6986f3fd74f99bdb89f714",
+    "tools.step": "70af9692447fd12559a9ee8fdec9aa9260a54460d70c0b3e46ebf822e4e6af50",
+    "drive_c2.step": "59e3800b13ecc256374a81db08b012a7cb2a40cbe908d334d330e6d46ada850b",
+    "services.step": "0d2f1e9664eda3d0c3358f869ed12578d197548ba0fec022733e50f71d06a70f"
+  },
+  "output_sha256": {
+    "cell-lower-c2.step": "97f19d12d5390c46afae099a2200b7b05768b21d514b3db8cbb395f5f78d15e4",
+    "gauges.step": "2e56b29be217d6a791c77eb71c38e69c87c95d409bd5a7650d87f231f60bc4e8"
+  },
+  "script_sha256": "543d10235bedac34aa1ee3b98c37b2a72d3bc13241de69f478ce4c006a32d4aa",
+  "lift_mm": 1300,
+  "minimum_lift_endpoint_above_obstacles_mm": 740.0,
+  "stationary_during_lower_lift": [
+    "Cheek_L",
+    "Cheek_R",
+    "Floor",
+    "Foot_L",
+    "Foot_R",
+    "Front",
+    "Platen",
+    "Ramp_L",
+    "Ramp_R",
+    "Rear",
+    "Side_L",
+    "Side_R",
+    "Sill_L",
+    "Sill_R",
+    "Support1_L",
+    "Support1_R",
+    "Support2_L",
+    "Support2_R"
+  ],
+  "cell_solids": 21,
+  "divider_z_mm": [
+    294,
+    297
+  ],
+  "clear_height_above_floor_mm": 97,
+  "ideal_edge_contacts_mm2": {
+    "Side_L": 4107.0,
+    "Side_R": 4107.0,
+    "Front": 834.0,
+    "Rear": 834.0
+  },
+  "checks": {
+    "lower_in_place": {
+      "count": 18,
+      "closest": "Floor",
+      "gap_mm": 3.0,
+      "contacts": []
+    },
+    "lower_lift_before_divider": {
+      "count": 18,
+      "closest": "Floor",
+      "gap_mm": 3.0,
+      "contacts": []
+    },
+    "divider_insertion_without_gauges": {
+      "count": 18,
+      "closest": "Front",
+      "gap_mm": 0.0,
+      "contacts": [
+        "Front",
+        "Rear",
+        "Side_L",
+        "Side_R"
+      ]
+    },
+    "upper_in_place": {
+      "count": 19,
+      "closest": "Divider",
+      "gap_mm": 3.0,
+      "contacts": []
+    },
+    "upper_lift_before_lid": {
+      "count": 19,
+      "closest": "Divider",
+      "gap_mm": 3.0,
+      "contacts": []
+    },
+    "divider_in_complete_cell": {
+      "count": 20,
+      "closest": "Front",
+      "gap_mm": 0.0,
+      "contacts": [
+        "Front",
+        "Rear",
+        "Side_L",
+        "Side_R"
+      ]
+    },
+    "divider_to_c2_drive": {
+      "count": 2,
+      "closest": "Rod",
+      "gap_mm": 17.0,
+      "contacts": []
+    },
+    "divider_to_ducts": {
+      "count": 4,
+      "closest": "BrakeFuel",
+      "gap_mm": 81.707889,
+      "contacts": []
+    }
+  },
+  "blocked_overlap_mm3": {
+    "panel_offset_y_025": 1026.75,
+    "old_gauge_in_divider": 1108944.0,
+    "lower_lift_after_divider": 1108944.0,
+    "upper_lift_after_lid": 5506768.991842
+  },
+  "functional_geometry": false,
+  "manufacturing_release": false
+}
