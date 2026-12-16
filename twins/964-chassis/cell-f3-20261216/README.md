@@ -83,9 +83,23 @@ At X = 980 mm the opening leaves only two 32 mm lips. Of the
 deserves a C2 trial. It leaves 17 mm beneath the assumed rod and reaches
 about 19% of the uninterrupted tunnel reference, compared with about 2%
 for two closed side boxes. This comparison extends each profile indefinitely.
-The actual 240 mm cut-out requires a finite-length calculation. The lower
-box clashes with the current mandrel and with the C4 tube, so the baseline
-assemblies and scene omit it.
+The baseline STEP and OpenUSD scene omit the lower box.
+
+**The end conditions dominate the result.** In 35 [CalculiX simulations](mechanics/finite/README.md)
+of the finite 1,369 mm tunnel, the opening spans 240 mm. At the finest mesh
+the ideal connected divider increases equivalent torsional rigidity by
+52.4% with free axial warping and 2.2% with axial movement restrained.
+Keep both results visible. The joint and bulkhead response must be established
+before assigning any benefit to a real divider.
+
+* The [flush C2 divider](mechanics/lower/README.md) clashes with the original
+  mandrel. Two sequential gauges clear by 3 mm each, but the panel has zero
+  installation clearance. An offset of 0.25 mm causes interference.
+* The [C2 panel and rails](mechanics/lap/README.md) leave at least 0.50 mm
+  during the assumed independent ±0.25 mm translations. The gaps mean
+  there is **no structural connection** in that layout. Neither the
+  calculated rigidity nor the assumed gaps are approved design values.
+  The divider crosses the C4 tube and is excluded from C4.
 
 ## Tooling and inspection
 

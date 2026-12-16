@@ -1,0 +1,597 @@
+{
+  "scope": "F3 idealised finite tunnel only. No vehicle or joint prediction.",
+  "script_sha256": "f4d72c09659adc37fbb7ce2378948ceda7a13c198e4e9c16a731f892687679bc",
+  "inputs_sha256": "774de04ca9fcc3513b5040ee053aa56bc3687d9167d70e439ddd43b6bcb5c8a3",
+  "solver": "CalculiX 2.21",
+  "image": "sha256:c9772ae9223a4f800a3ceda77d2494e67e34c8526eb0f204b3c8e052266641b4",
+  "G_MPa": 23133.280839204963,
+  "nu": 0.3,
+  "theta_rad": 0.001,
+  "reverse_theta_rad": -0.0005,
+  "length_mm": 1369,
+  "closed_Bredt_N_m2": 1750267.2185733027,
+  "sensitivity": {
+    "free": {
+      "opening_change_24_to_18_pct": -0.6467,
+      "divider_change_24_to_18_pct": -0.2931,
+      "divider_gain_at_18_pct": 52.3683
+    },
+    "locked": {
+      "opening_change_24_to_18_pct": -0.1231,
+      "divider_change_24_to_18_pct": -0.1139,
+      "divider_gain_at_18_pct": 2.1973
+    }
+  },
+  "residual_order": [
+    "energy",
+    "torque",
+    "force"
+  ],
+  "residual_limit": 1e-05,
+  "max_relative_residual": 2.76e-07,
+  "vehicle_torsion_Nm_per_degree": null,
+  "manufacturing_authorised": false,
+  "strength_evaluated": false,
+  "runs": {
+    "closed_55_free": {
+      "elements": 810,
+      "nodes": 2490,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 639.3396,
+      "rear_torque_N_mm": 1278679.3255314,
+      "max_axial_end_displacement_mm": 0.003361024,
+      "equivalent_N_m2": 1750511.996652,
+      "relative_residuals": [
+        9.817e-08,
+        1.736e-09,
+        2.537e-09
+      ],
+      "inp_sha256": "9fea9906dd8ae75f574cc4421eeb4e069d5c4099917ec07f5f4dd7c6d0ebf3d2",
+      "dat_sha256": "d54a51ea9c9a45dd60e807343799253c5a6dd6c290951ad183032657045fdbc3"
+    },
+    "closed_35_free": {
+      "elements": 1600,
+      "nodes": 4880,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 639.3395,
+      "rear_torque_N_mm": 1278679.0928817,
+      "max_axial_end_displacement_mm": 0.003361027,
+      "equivalent_N_m2": 1750511.678155,
+      "relative_residuals": [
+        7.264e-08,
+        3.434e-09,
+        5.116e-09
+      ],
+      "inp_sha256": "36a6eb7948058d263313f6fae2fc415c386fcf7b23deeaff5f1dea2eea8b481d",
+      "dat_sha256": "5762bab494e3cbe8adb90ee5bdd10584747e0fd850202d1a35ea739873b0fc5d"
+    },
+    "closed_24_free": {
+      "elements": 3248,
+      "nodes": 9856,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 639.3395,
+      "rear_torque_N_mm": 1278678.9859365,
+      "max_axial_end_displacement_mm": 0.003361028,
+      "equivalent_N_m2": 1750511.531747,
+      "relative_residuals": [
+        1.1e-08,
+        1.241e-08,
+        9.602e-09
+      ],
+      "inp_sha256": "1b2beae19add46504e69f95e4abf1c5889660450230420c77bb0a96d345ecf63",
+      "dat_sha256": "a3bf6694fed57180a946dafc6577fe1174d0edc80ad419187e4dcb1da4f228eb"
+    },
+    "opening_55_free": {
+      "elements": 785,
+      "nodes": 2434,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 142.466,
+      "rear_torque_N_mm": 284932.0786289,
+      "max_axial_end_displacement_mm": 0.05040148,
+      "equivalent_N_m2": 390072.015643,
+      "relative_residuals": [
+        2.76e-07,
+        1.275e-08,
+        3.042e-09
+      ],
+      "inp_sha256": "0eb7afa2bb9b7e214e3724b41ce208f1fbf304e2a6dcb3794b95a86eed111208",
+      "dat_sha256": "95bcac1b4c68ec3361b4b518dfe08d487fbc307843f232bd04679d9b15783ec4"
+    },
+    "opening_35_free": {
+      "elements": 1544,
+      "nodes": 4741,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 139.9407,
+      "rear_torque_N_mm": 279881.4390418,
+      "max_axial_end_displacement_mm": 0.05064554,
+      "equivalent_N_m2": 383157.690048,
+      "relative_residuals": [
+        1.395e-07,
+        1.29e-08,
+        2.124e-08
+      ],
+      "inp_sha256": "a9a53d922e14ec698321024df54b5c355bb4c567a59527c1c2dd87a52020b7a9",
+      "dat_sha256": "acf50ab34011f01eebca5954b1b1e6fa982b91fa8c598958a9c491c243f71cf2"
+    },
+    "opening_35_free_reverse": {
+      "elements": 1544,
+      "nodes": 4741,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 34.98518,
+      "rear_torque_N_mm": -139940.7222857,
+      "max_axial_end_displacement_mm": 0.02532277,
+      "equivalent_N_m2": 383157.697618,
+      "relative_residuals": [
+        1.633e-08,
+        1.584e-08,
+        4.419e-08
+      ],
+      "inp_sha256": "1a5076f6ebd877dd2592e60d8a173be6b3e90e428e47fe6a40ff2e00cd9a24e2",
+      "dat_sha256": "ff8e788eec7c9ad72ecb10ce3bc4f56d6e541381849154cc3002cc387a9afd91"
+    },
+    "opening_24_free": {
+      "elements": 3128,
+      "nodes": 9539,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 138.3143,
+      "rear_torque_N_mm": 276628.6195728,
+      "max_axial_end_displacement_mm": 0.05080057,
+      "equivalent_N_m2": 378704.580195,
+      "relative_residuals": [
+        7.075e-08,
+        4.165e-09,
+        6.284e-09
+      ],
+      "inp_sha256": "f3f429b3d735003514824b3317822dee682427f3d5bfa1535e333c34bbda0724",
+      "dat_sha256": "319d9f880463b295f261886b34a68aa1c4d0d74499d693abe8fb28d1d23f04f5"
+    },
+    "opening_18_free": {
+      "elements": 5180,
+      "nodes": 15737,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 137.4198,
+      "rear_torque_N_mm": 274839.5330416,
+      "max_axial_end_displacement_mm": 0.05088699,
+      "equivalent_N_m2": 376255.320734,
+      "relative_residuals": [
+        2.436e-07,
+        2.651e-08,
+        1.523e-09
+      ],
+      "inp_sha256": "28d4167d3628108de7dcf088f78ad3e5dc5e9abc4bb62414d275a043c9fe61cd",
+      "dat_sha256": "bdb8f79a94628990f965ccd6a3d21012715e024aaa38a47d43df4b9faba88961"
+    },
+    "opening_divider_55_free": {
+      "elements": 1028,
+      "nodes": 3126,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 212.8433,
+      "rear_torque_N_mm": 425686.6026737,
+      "max_axial_end_displacement_mm": 0.0344425,
+      "equivalent_N_m2": 582764.95906,
+      "relative_residuals": [
+        6.281e-09,
+        9.642e-08,
+        1.13e-07
+      ],
+      "inp_sha256": "e1f12450ba42084f2e537f5b83769997bd977763c59c9b20fdf7344221a98aa6",
+      "dat_sha256": "38a61cc67ed523c12f951671f79fe638c08fee099bd5146da0f762f683678857"
+    },
+    "opening_divider_35_free": {
+      "elements": 2024,
+      "nodes": 6124,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 211.1155,
+      "rear_torque_N_mm": 422231.0925139,
+      "max_axial_end_displacement_mm": 0.03456043,
+      "equivalent_N_m2": 578034.365652,
+      "relative_residuals": [
+        2.191e-07,
+        1.562e-08,
+        4.266e-09
+      ],
+      "inp_sha256": "4b6e40a1f7500a7e4567842651493f8d7e094f5b78b294f6e863f6a1087728b6",
+      "dat_sha256": "71d3f6c06dc53e0f6559a83b969634e2eb03f6c3a5f0cc16f13675e23eb2f22c"
+    },
+    "opening_divider_24_free": {
+      "elements": 4056,
+      "nodes": 12238,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 209.9996,
+      "rear_torque_N_mm": 419999.104535,
+      "max_axial_end_displacement_mm": 0.0346348,
+      "equivalent_N_m2": 574978.774108,
+      "relative_residuals": [
+        2.273e-07,
+        2.562e-08,
+        3.737e-08
+      ],
+      "inp_sha256": "9004396b634b6c365602f26ceda8f1f0bead4005e4449aaafaba3eac83e951b1",
+      "dat_sha256": "b09c8a2ae9fb567741a52533b94c16353956a0f23611b374edd9964c7cc39cc3"
+    },
+    "opening_divider_18_free": {
+      "elements": 6643,
+      "nodes": 20009,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 209.3841,
+      "rear_torque_N_mm": 418768.2720372,
+      "max_axial_end_displacement_mm": 0.03467661,
+      "equivalent_N_m2": 573293.764419,
+      "relative_residuals": [
+        1.72e-07,
+        1.723e-08,
+        3.111e-08
+      ],
+      "inp_sha256": "f407d9703797719769202339249263e052ff5644299661d928a8c0d741025b56",
+      "dat_sha256": "12cf953ba5979a2dd0529e17ca848aced711f36679a0b219460781f88fd18414"
+    },
+    "open_55_free": {
+      "elements": 567,
+      "nodes": 1798,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 0.06464689,
+      "rear_torque_N_mm": 129.2937721,
+      "max_axial_end_displacement_mm": 0.06305918,
+      "equivalent_N_m2": 177.003174,
+      "relative_residuals": [
+        6.093e-08,
+        9.908e-08,
+        9.029e-08
+      ],
+      "inp_sha256": "53821370c5ab1d3d3748986fc1106f7217b7b60e720658a79b258b7892598d99",
+      "dat_sha256": "2ab708224a907d1c04e2eecb308c6d1678b46b0670807f245ba9910111dd66d7"
+    },
+    "open_35_free": {
+      "elements": 1120,
+      "nodes": 3497,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 0.06457843,
+      "rear_torque_N_mm": 129.1568415,
+      "max_axial_end_displacement_mm": 0.06305917,
+      "equivalent_N_m2": 176.815716,
+      "relative_residuals": [
+        1.436e-07,
+        2.119e-07,
+        8.197e-08
+      ],
+      "inp_sha256": "9e44b23f802b8071d2e3b8148d674d0110fb9add11fd6a3eba28edf56942e869",
+      "dat_sha256": "e495f7d7067ce5d4d5fdc0e22a239ff7725502ec7c83edf98bda946f0b2f7a39"
+    },
+    "open_24_free": {
+      "elements": 2320,
+      "nodes": 7157,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 0.06453957,
+      "rear_torque_N_mm": 129.079159,
+      "max_axial_end_displacement_mm": 0.06305917,
+      "equivalent_N_m2": 176.709369,
+      "relative_residuals": [
+        1.47e-07,
+        1.495e-08,
+        1.481e-07
+      ],
+      "inp_sha256": "e144a5fe75fb2d385d5cd49188f2877ee015a824d663944ef06690885ff6cf5e",
+      "dat_sha256": "5a1c4731edc3855bd4d89ea1b8f279cbf7afe44a2e26ad6355fa976a80682d79"
+    },
+    "open_divider_55_free": {
+      "elements": 810,
+      "nodes": 2490,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 120.379,
+      "rear_torque_N_mm": 240757.959692,
+      "max_axial_end_displacement_mm": 0.03988971,
+      "equivalent_N_m2": 329597.646818,
+      "relative_residuals": [
+        1.674e-07,
+        4.695e-09,
+        4.901e-09
+      ],
+      "inp_sha256": "77d10b897187d16c05c6904155063c51b2828a6f8bb4d837955d288e69b928b0",
+      "dat_sha256": "137ab54a18eb77b5b5a677c7a454d6f079aca46b6653ee3465c3efbd8dd86ae9"
+    },
+    "open_divider_35_free": {
+      "elements": 1600,
+      "nodes": 4880,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 120.3789,
+      "rear_torque_N_mm": 240757.8013674,
+      "max_axial_end_displacement_mm": 0.03988971,
+      "equivalent_N_m2": 329597.430072,
+      "relative_residuals": [
+        5.679e-09,
+        3.294e-08,
+        2.662e-08
+      ],
+      "inp_sha256": "b9fce62bc7ba1ce9ddaec366e5cb4cf38f2272f761ffa2a3d5eba91e01f265b4",
+      "dat_sha256": "a5164aa45bbd2faab526f592c64c85d6c3e81a2ceeb6f9927b125e2b04729540"
+    },
+    "open_divider_24_free": {
+      "elements": 3248,
+      "nodes": 9856,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 120.3789,
+      "rear_torque_N_mm": 240757.7367485,
+      "max_axial_end_displacement_mm": 0.03988971,
+      "equivalent_N_m2": 329597.341609,
+      "relative_residuals": [
+        2.627e-07,
+        1.878e-08,
+        6.51e-09
+      ],
+      "inp_sha256": "ae7d56819b7a6140cdbcc0af474d045ebb22e5760094d5baf39af0457683de45",
+      "dat_sha256": "c1124886a9d65521fadde36c72b7ad8facb740418dce490b6ae64bb1e2dcbac9"
+    },
+    "closed_55_locked": {
+      "elements": 810,
+      "nodes": 2490,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 640.117,
+      "rear_torque_N_mm": 1280234.0206566,
+      "max_axial_end_displacement_mm": 9.655232e-22,
+      "equivalent_N_m2": 1752640.374279,
+      "relative_residuals": [
+        1.614e-08,
+        2.476e-08,
+        3.935e-08
+      ],
+      "inp_sha256": "0c69a12573f62e6e17dfe1d5df80ebbc77659929b5ce74c7144fb82185eba457",
+      "dat_sha256": "884a753421e43fd83928817d8a7f5c00ffc46aa810a5c0bab924abdb1944dab5"
+    },
+    "closed_35_locked": {
+      "elements": 1600,
+      "nodes": 4880,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 640.1167,
+      "rear_torque_N_mm": 1280233.3839288,
+      "max_axial_end_displacement_mm": 1.351578e-21,
+      "equivalent_N_m2": 1752639.502599,
+      "relative_residuals": [
+        1.255e-08,
+        2.319e-08,
+        4.142e-08
+      ],
+      "inp_sha256": "f3328cb2478ed833079e03d0a60221e5bb8447ad0db6f7ded393a5e7d1a92828",
+      "dat_sha256": "6f06825e05334878fb44f6889cba6f73f47db88245e79e0c0ade8098cfc87036"
+    },
+    "closed_24_locked": {
+      "elements": 3248,
+      "nodes": 9856,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 640.1165,
+      "rear_torque_N_mm": 1280232.9209599,
+      "max_axial_end_displacement_mm": 1.180208e-21,
+      "equivalent_N_m2": 1752638.868794,
+      "relative_residuals": [
+        6.174e-08,
+        4.361e-08,
+        3.828e-08
+      ],
+      "inp_sha256": "3fd839e29cb7345f9935fe2d5414c38a4751887da34ed15776bf3b806f17872b",
+      "dat_sha256": "3015a3912bd41834d9ee2bfc957b1d18769ee77adc83125396b7c30ae719b926"
+    },
+    "opening_55_locked": {
+      "elements": 785,
+      "nodes": 2434,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 328.5506,
+      "rear_torque_N_mm": 657101.3118906,
+      "max_axial_end_displacement_mm": 1.020268e-21,
+      "equivalent_N_m2": 899571.695978,
+      "relative_residuals": [
+        1.703e-07,
+        5.519e-09,
+        7.843e-09
+      ],
+      "inp_sha256": "facfdc2f65ae4f25f9594a7802a893b5ff962f5ac43ae1fadd94dacb027bc20e",
+      "dat_sha256": "ed33b28a8a7da8bcff0f77fb8660952a0e35f9814538bc8d3a7f2d26a748d3c1"
+    },
+    "opening_35_locked": {
+      "elements": 1544,
+      "nodes": 4741,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 327.429,
+      "rear_torque_N_mm": 654858.0420501,
+      "max_axial_end_displacement_mm": 8.541651e-22,
+      "equivalent_N_m2": 896500.659567,
+      "relative_residuals": [
+        6.421e-08,
+        8.42e-08,
+        8.213e-08
+      ],
+      "inp_sha256": "258cab7e341b1241301244249318f59a44c95076ceedfd91a2d87cf8b41f2395",
+      "dat_sha256": "1d84247acf9a6fe3f82d9d6cd379dac7d3807bc45853aa35395c25e27b23adfe"
+    },
+    "opening_24_locked": {
+      "elements": 3128,
+      "nodes": 9539,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 326.6966,
+      "rear_torque_N_mm": 653393.1265112,
+      "max_axial_end_displacement_mm": 1.720346e-21,
+      "equivalent_N_m2": 894495.190194,
+      "relative_residuals": [
+        1.125e-07,
+        3.033e-09,
+        4.39e-09
+      ],
+      "inp_sha256": "752d41a5135660fadcfc582f172b113e3de11a24676764ae63ca7c79e7b3fc32",
+      "dat_sha256": "d4612d38955b1b88b7a76bbb2d6095f8e0081c241bc06ebf2649f8a6c334d73e"
+    },
+    "opening_18_locked": {
+      "elements": 5180,
+      "nodes": 15737,
+      "area_mm2": 1554318,
+      "ELSE_N_mm": 326.2945,
+      "rear_torque_N_mm": 652589.0074243,
+      "max_axial_end_displacement_mm": 9.647926e-22,
+      "equivalent_N_m2": 893394.351164,
+      "relative_residuals": [
+        1.138e-08,
+        1.6e-08,
+        1.742e-08
+      ],
+      "inp_sha256": "2a2c9355120edf072d9b022313683f4bfe4cbeb7fa9d7e3cbdb0cf41b8b0381f",
+      "dat_sha256": "6319031174c0c738059a693162d476ebe32fdaf36e15aaa611760973c15f1533"
+    },
+    "opening_divider_55_locked": {
+      "elements": 1028,
+      "nodes": 3126,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 335.5919,
+      "rear_torque_N_mm": 671183.8425399,
+      "max_axial_end_displacement_mm": 1.08567e-21,
+      "equivalent_N_m2": 918850.680437,
+      "relative_residuals": [
+        6.338e-08,
+        4.359e-08,
+        9.24e-09
+      ],
+      "inp_sha256": "05c868f5f7730ee3fcd0c56e7e9fbd7fbae4a16ec6984a9eda2ee41b55a338ca",
+      "dat_sha256": "cf7cd670df2a74bdc4b1677b82948a145a082860dd496fbe98bacc6fdca5644f"
+    },
+    "opening_divider_35_locked": {
+      "elements": 2024,
+      "nodes": 6124,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 334.5354,
+      "rear_torque_N_mm": 669070.7419179,
+      "max_axial_end_displacement_mm": 9.116882e-22,
+      "equivalent_N_m2": 915957.845686,
+      "relative_residuals": [
+        8.681e-08,
+        2.234e-09,
+        2.316e-09
+      ],
+      "inp_sha256": "52f5e5f1e7a3a811f0461ae4ae4218c1a0df50d30a32779232a134dc33f9a069",
+      "dat_sha256": "14ebea82254d24a7f65d941274c5978d207803f9375fc33c66bd9cf5420f3729"
+    },
+    "opening_divider_24_locked": {
+      "elements": 4056,
+      "nodes": 12238,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 333.8442,
+      "rear_torque_N_mm": 667688.3079418,
+      "max_axial_end_displacement_mm": 1.013716e-21,
+      "equivalent_N_m2": 914065.293572,
+      "relative_residuals": [
+        1.379e-07,
+        5.585e-09,
+        2.005e-08
+      ],
+      "inp_sha256": "e47efcab4f66823ccc112f392edf301ce392d3b90efcf9936fba36d295e467a6",
+      "dat_sha256": "37fa024e0aaef8718eb3c145d79e8bd0f6fcc88c5c59bd975db06250926e6592"
+    },
+    "opening_divider_18_locked": {
+      "elements": 6643,
+      "nodes": 20009,
+      "area_mm2": 2001981,
+      "ELSE_N_mm": 333.4641,
+      "rear_torque_N_mm": 666928.1303011,
+      "max_axial_end_displacement_mm": 1.637509e-21,
+      "equivalent_N_m2": 913024.610382,
+      "relative_residuals": [
+        1.045e-07,
+        9.336e-09,
+        2.711e-08
+      ],
+      "inp_sha256": "990cca7a1ff3426f707f59b336f564a6d1283b2edcb7df75f1394705eff68480",
+      "dat_sha256": "052fb0ec683c5b7137783be5eada3f14a2eb7d865c037cc930b0eee0ee7454aa"
+    },
+    "open_55_locked": {
+      "elements": 567,
+      "nodes": 1798,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 218.5701,
+      "rear_torque_N_mm": 437140.2711533,
+      "max_axial_end_displacement_mm": 1.016875e-21,
+      "equivalent_N_m2": 598445.031209,
+      "relative_residuals": [
+        1.628e-07,
+        4.001e-08,
+        6.414e-09
+      ],
+      "inp_sha256": "5c50dbb7c3bc43d271005f93a4bf028bd79eda51c7d5d0c7e164aa9cc9940b5c",
+      "dat_sha256": "7d62ed054fc6954ebf7c1e5c555c9e856244bda2ca9920b865c27d8fad1bc616"
+    },
+    "open_35_locked": {
+      "elements": 1120,
+      "nodes": 3497,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 218.5191,
+      "rear_torque_N_mm": 437038.2539318,
+      "max_axial_end_displacement_mm": 1.549208e-21,
+      "equivalent_N_m2": 598305.369633,
+      "relative_residuals": [
+        1.234e-07,
+        6.866e-09,
+        1.993e-08
+      ],
+      "inp_sha256": "169b80129362c2742efc55e592309af6f2de5eb6352c3c584eb2782d9e19a1a4",
+      "dat_sha256": "704bfc5f1dd87f2f2b3be0c82d252177068c260c66c61eb27b49a9bddb8cf409"
+    },
+    "open_24_locked": {
+      "elements": 2320,
+      "nodes": 7157,
+      "area_mm2": 1170495,
+      "ELSE_N_mm": 218.4841,
+      "rear_torque_N_mm": 436968.2398747,
+      "max_axial_end_displacement_mm": 1.560775e-21,
+      "equivalent_N_m2": 598209.520388,
+      "relative_residuals": [
+        9.125e-08,
+        1.208e-08,
+        1.184e-08
+      ],
+      "inp_sha256": "22a9f2d12429849aa0ca52687b42e663a9d808423471a041542ad52e463df546",
+      "dat_sha256": "8aab63bec7b874205b138751995ae6c051c1bee9ce959f631780ad758a2cedce"
+    },
+    "open_divider_55_locked": {
+      "elements": 810,
+      "nodes": 2490,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 238.7074,
+      "rear_torque_N_mm": 477414.8694229,
+      "max_axial_end_displacement_mm": 2.50877e-21,
+      "equivalent_N_m2": 653580.95624,
+      "relative_residuals": [
+        1.454e-07,
+        3.01e-09,
+        7.034e-09
+      ],
+      "inp_sha256": "fa7caf3a1d8ad22279f9c8fa39961a0985814efce9d1958fe7a7af57731f8fb3",
+      "dat_sha256": "f156b59a002a06036b50045d18d01aeef866c2120dab8df2de307f390096994a"
+    },
+    "open_divider_35_locked": {
+      "elements": 1600,
+      "nodes": 4880,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 238.6625,
+      "rear_torque_N_mm": 477324.8877364,
+      "max_axial_end_displacement_mm": 3.262657e-21,
+      "equivalent_N_m2": 653457.771311,
+      "relative_residuals": [
+        2.352e-07,
+        5.878e-08,
+        7.718e-08
+      ],
+      "inp_sha256": "6a94884e3420710278d122377329af4b5e52a01492e815fdd47196a577e50b59",
+      "dat_sha256": "1d3a2923ccc68738d4e2a684a1db8eeb003e89e70c44b311fe0a7bf29d878b8a"
+    },
+    "open_divider_24_locked": {
+      "elements": 3248,
+      "nodes": 9856,
+      "area_mm2": 1618158,
+      "ELSE_N_mm": 238.6324,
+      "rear_torque_N_mm": 477264.8595605,
+      "max_axial_end_displacement_mm": 2.364852e-21,
+      "equivalent_N_m2": 653375.592738,
+      "relative_residuals": [
+        1.248e-07,
+        1.494e-08,
+        8.976e-09
+      ],
+      "inp_sha256": "dfdb28459f7394f6540fad3b5b844acefa5a49bc58ae171e5036534ef1c55bf1",
+      "dat_sha256": "8690ca13533bdb444364f1cf8af2662c6e6e7e4406fd050ed626b4d6f5a2c284"
+    }
+  }
+}

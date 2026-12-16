@@ -35,8 +35,8 @@ The 26 mm web and 18 mm lid envelopes in CAD define space only.
 **The F3 opening is only 240 mm long.** Its ends, corner radii and
 surrounding panels can restrain warping and divert shear. These results cannot
 quantify the effect of that local opening on a finite tunnel or the car.
-The next comparison needs a finite-length model with the two ends of the
-aperture, the joint stiffness and the surrounding structure represented.
+The [finite-length comparison](../finite/README.md) includes both ends of
+the opening. Joint stiffness and the surrounding cell remain unknown.
 
 ## Side boxes as a candidate
 
@@ -62,10 +62,10 @@ retains 18.85–18.88% of the uninterrupted reference GJ with 25% more ideal
 material area than the lip case.
 
 **The partition intersects both the C4 tube and the current tooling mandrel**
-at X = 980 mm on Y = 0. Investigate the C2 case separately with a new
-longitudinal core and a demonstrated extraction route. No tool path, assembly
-sequence or partition connection is established. The partition remains a
-section study only and is absent from the CAD assembly.
+at X = 980 mm on Y = 0. The [C2 installation experiment](../lower/README.md)
+replaces that mandrel with two sequential gauges. The [clearance variant](../lap/README.md)
+explores free gaps along the joint. Neither establishes load transfer. The
+partition is absent from the baseline CAD assembly and USD scene.
 
 ## How to check the numbers
 
