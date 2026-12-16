@@ -11,11 +11,11 @@ Keep C4 separate. Vehicle fit and strength remain unresolved.
 
 ## What changes when the tunnel joins the floor?
 
-[Lower cell](mechanics/lower_cell/README.md) · [Combined edge trials](mechanics/coupled/README.md) · [Lid sensitivity](mechanics/seams/README.md) · [End springs](mechanics/restraint/README.md) · [Six-point survey](survey/README.md)
+[15-second twist comparison](media/lower-cell.mp4) · [Strain energy](mechanics/energy/README.md) · [Lower cell](mechanics/lower_cell/README.md) · [Combined edge trials](mechanics/coupled/README.md) · [Lid sensitivity](mechanics/seams/README.md) · [End springs](mechanics/restraint/README.md) · [Six-point survey](survey/README.md)
 
 ![How much of the imposed sill twist reaches the two tunnel ends](mechanics/lower_cell/transfer.svg)
 
-The four studies retain 106 additional local CPU solves. At the finest
+The studies retain 106 local CPU solves plus 16 repeats with panel energy output. At the finest
 lower-cell grid the ideal divider adds **14.45%** to the integrated response
 when sill ends can warp. Blocking axial movement at the grips leaves a
 difference of **0.066%**, smaller than the grid sensitivity. In the soft

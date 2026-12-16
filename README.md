@@ -6,7 +6,7 @@
 
 [12-second film](twins/964-chassis/cell-f3-20261216/media/review.mp4) · [C2 and C4 tunnel views](twins/964-chassis/cell-f3-20261216/README.md) · [OpenUSD scene](twins/964-chassis/cell-f3-20261216/F3.usdc) · [C2 STEP](parts/964-central-cell-f3/derived/cell.step) · [Sill moulds](twins/964-chassis/cell-f3-20261216/mechanics/sill_pair.md)
 
-[Lower cell twist](twins/964-chassis/cell-f3-20261216/mechanics/lower_cell/README.md) · [Lid and divider connections](twins/964-chassis/cell-f3-20261216/mechanics/coupled/README.md) · [Six-point survey check](twins/964-chassis/cell-f3-20261216/survey/README.md)
+[15-second twist comparison](twins/964-chassis/cell-f3-20261216/media/lower-cell.mp4) · [Panel energy](twins/964-chassis/cell-f3-20261216/mechanics/energy/README.md) · [Lower cell twist](twins/964-chassis/cell-f3-20261216/mechanics/lower_cell/README.md) · [Lid and divider connections](twins/964-chassis/cell-f3-20261216/mechanics/coupled/README.md) · [Six-point survey check](twins/964-chassis/cell-f3-20261216/survey/README.md)
 
 <sub>Independent packaging study with a flat base and separate drivetrain options. The scan has no qualified registration points yet. Vehicle fit, strength and manufacture remain unverified.</sub>
 
