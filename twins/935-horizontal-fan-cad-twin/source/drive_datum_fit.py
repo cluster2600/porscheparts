@@ -198,39 +198,85 @@ def measure(vertices):
 
 
 def export_planes(path, features, test):
-    """Export just the screened planar patches. Verify the file against held points."""
-    from build123d import Compound, Face, GeomType, Plane, Wire, export_step, import_step
+    """Export and independently re-read the five open faces using the CI OCCT runtime."""
+    from OCP.BRep import BRep_Builder
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.BRepBuilderAPI import (BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace,
+                                    BRepBuilderAPI_MakeVertex, BRepBuilderAPI_MakeWire)
+    from OCP.BRepCheck import BRepCheck_Analyzer
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GeomAbs import GeomAbs_Plane
+    from OCP.GProp import GProp_GProps
+    from OCP.IFSelect import IFSelect_RetDone
+    from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader, STEPControl_Writer
+    from OCP.TopAbs import TopAbs_FACE, TopAbs_SOLID, TopAbs_WIRE
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS, TopoDS_Compound
+    from OCP.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pnt
 
-    rings = []
+    def children(item, kind):
+        explorer = TopExp_Explorer(item, kind)
+        while explorer.More():
+            yield explorer.Current()
+            explorer.Next()
+
+    builder = BRep_Builder()
+    rings = TopoDS_Compound()
+    builder.MakeCompound(rings)
     for name, (radial, _) in PLANES.items():
         feature = features[name]
         if not feature["held_out_axial"]["screen_pass"]:
             raise ValueError(f"Plane {name} failed the axial screen")
-        plane = Plane(origin=(0, 0, feature["z_mm"]))
-        inner, outer = (Wire.make_circle(r, plane) for r in radial)
-        rings.append(Face(outer, [inner]))
-    if not export_step(Compound(rings), path):
-        raise ValueError("STEP export failed")
-    shape = import_step(path)
-    faces = sorted(shape.faces(), key=lambda f: f.bounding_box().max.X)
-    if not shape.is_valid or shape.solids() or len(faces) != len(PLANES):
-        raise ValueError("Expected only valid open plane patches")
+        axis = gp_Ax2(gp_Pnt(0, 0, feature["z_mm"]), gp_Dir(0, 0, 1))
+        inner, outer = [BRepBuilderAPI_MakeWire(
+            BRepBuilderAPI_MakeEdge(gp_Circ(axis, radius)).Edge()).Wire() for radius in radial]
+        ring = BRepBuilderAPI_MakeFace(outer, True)
+        inner.Reverse()
+        ring.Add(inner)
+        builder.Add(rings, ring.Face())
 
+    writer = STEPControl_Writer()
+    if (writer.Transfer(rings, STEPControl_AsIs) != IFSelect_RetDone
+            or writer.Write(str(path)) != IFSelect_RetDone):
+        raise ValueError("STEP export failed")
+    reader = STEPControl_Reader()
+    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.TransferRoots():
+        raise ValueError("STEP import failed")
+    shape = reader.OneShape()
+    faces = []
+    for raw in children(shape, TopAbs_FACE):
+        face = TopoDS.Face_s(raw)
+        props = GProp_GProps()
+        BRepGProp.SurfaceProperties_s(face, props)
+        faces.append((props.CentreOfMass().Z(), props.Mass(), face))
+    if (not BRepCheck_Analyzer(shape).IsValid() or TopExp_Explorer(shape, TopAbs_SOLID).More()
+            or len(faces) != len(PLANES)):
+        raise ValueError("Expected only valid open plane patches")
     errors = {}
-    for name, face in zip(sorted(PLANES, key=PLANES.get), faces):
+    for name in PLANES:
         radial, axial = PLANES[name]
         target_area = np.pi * (radial[1] ** 2 - radial[0] ** 2)
-        if (face.geom_type != GeomType.PLANE or len(face.wires()) != 2
-                or not np.isclose(face.area, target_area, atol=1e-6, rtol=0)):
+        z, area, face = min(faces, key=lambda x: abs(x[1]-target_area))
+        if (BRepAdaptor_Surface(face).GetType() != GeomAbs_Plane
+                or len(list(children(face, TopAbs_WIRE))) != 2
+                or abs(z-features[name]["z_mm"]) > 1e-6
+                or not np.isclose(area, target_area, atol=1e-6, rtol=0)):
             raise ValueError(f"Unexpected STEP face for {name}")
+        faces.remove((z, area, face))
         points = window(test, radial, axial)
-        distances = np.array([face.distance_to(tuple(p)) for p in points])
+        distances = []
+        for point in points:
+            query = BRepExtrema_DistShapeShape(BRepBuilderAPI_MakeVertex(gp_Pnt(*point)).Vertex(), face)
+            if not query.IsDone():
+                raise ValueError("OCCT distance query failed")
+            distances.append(query.Value())
         axial_error = abs(points[:, 2] - features[name]["z_mm"])
         if not np.allclose(distances, axial_error, atol=1e-6, rtol=0):
             raise ValueError(f"STEP deviation mismatch for {name}")
         errors[name] = float(np.max(abs(distances - axial_error)))
     return {
-        "file": path.name, "sha256": sha256(path), "open_planes": len(faces), "solids": 0,
+        "file": path.name, "sha256": sha256(path), "open_planes": len(errors), "solids": 0,
         "max_occt_minus_axial_distance_abs_mm": errors,
         "limits": "Trim radii delimit sampling windows. No shaft, thread, posts or solid exported.",
     }
@@ -319,7 +365,7 @@ def main():
         "split": "Zero-based even OBJ vertices for selection and fit, odd for diagnostics",
         "screen": "At least 90% within 0.2 mm and largest angular gap <= 90 degrees",
         "runtime": {"python": platform.python_version(), "OCP": OCP.__version__, **{
-            name: version(name) for name in ("numpy", "scipy", "build123d", "matplotlib")
+            name: version(name) for name in ("numpy", "scipy", "matplotlib")
         }},
         "step": export_planes(step, features, local[1::2]),
     })

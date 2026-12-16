@@ -88,7 +88,7 @@ class DriveDatum(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "pinned"):
             drive.load_obj(Path(__file__), drive.DRIVE_SCAN_SHA256)
 
-    @unittest.skipUnless(find_spec("build123d"), "Requires the local CAD runtime")
+    @unittest.skipUnless(find_spec("OCP"), "Requires OCCT")
     def test_occt_round_trip_open_planes_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             receipt = drive.export_planes(Path(tmp) / "planes.step", self.features, self.local[1::2])
