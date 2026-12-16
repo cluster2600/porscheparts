@@ -24,6 +24,7 @@ with (
     sys.modules["repack"].compile_helper = sys.modules["repack"].screen = None
     import mixed_ceiling as mixed
     from cavity_probe import orientation
+    from cavity_boundary import boundary, candidates, incidence, prune
 
 
 class MixedCeiling(unittest.TestCase):
@@ -79,3 +80,25 @@ class MixedCeiling(unittest.TestCase):
                 self.assertEqual(orientation(order + apex), expected)
         with self.assertRaises(ValueError):
             orientation(base + [[0, 0, 1], [0, 0, 2]])
+
+    def test_fixed_boundary_can_accept_a_real_alternative(self):
+        # Two tetrahedra with the apices projecting inside the shared face.
+        xyz = np.array(
+            [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0.25, 0.25, 1], [0.25, 0.25, -1]]
+        )
+        source = [(0, 1, 2, 3), (0, 2, 1, 4)]
+        target = boundary(source)
+        self.assertEqual(len(target), 6)
+        pool = candidates(list(range(5)), xyz)
+        other = {i for i, t in enumerate(pool) if {3, 4}.issubset(t)}
+        self.assertEqual(len(other), 3)
+        self.assertEqual(boundary([pool[i] for i in other]), target)
+        graph = incidence(pool)
+        self.assertEqual(prune(graph, target, other)["surviving_candidates"], 3)
+        self.assertGreater(
+            prune(graph, target, {min(other)})["missing_boundary_faces"], 0
+        )
+
+    def test_flat_tetrahedron_is_excluded(self):
+        xyz = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]])
+        self.assertEqual(candidates(list(range(4)), xyz), [])

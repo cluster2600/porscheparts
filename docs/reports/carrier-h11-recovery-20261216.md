@@ -313,7 +313,16 @@ For those parents we kept every incidence of all 30,720,003 edge stars. Assign a
 
 We [tested a different connection](carrier-h11-recovery-20261216/h15-swaps.json) on the 360 pairs rejected by the integer shape check. Replacing two tetrahedra by three around the opposite vertices creates a zero-volume child in 169 cases and inconsistent orientations in 62. Only 129 pass the necessary sign test. The most important pair alone accounts for 2.16458% of the gravity indicator. Its replacement has zero volume. None of the swaps was applied.
 
-The next experiment should rebuild a larger neighborhood around those slivers, keeping the exterior triangles, bolt seats and both loads fixed. A new mesh that crosses the old element boundaries needs stress integration on their intersections, or a fresh nested sequence from the repaired mesh. Comparing element numbers across unrelated meshes would invalidate the energy test. Retain the two successive increments below 1% for both loads before using the result to rank a lighter section.
+We then [expanded the search to two neighborhoods](carrier-h11-recovery-20261216/h15-cavities.json) around the two highest-weight pairs. We kept the original vertices and the oriented triangles on each neighborhood boundary. We examined every four-vertex combination, rejected zero volumes and shapes proven too flat by integer arithmetic, and removed candidates with internal faces that had no possible opposite side. Each original mesh passed this check.
+
+| Neighborhood | Original cells | Fixed boundary triangles | Four-vertex sets | Candidates after face matching | Candidates after removing either target |
+|---|---:|---:|---:|---:|---:|
+| First pair | 70 | 56 | 40,920 | 602 | 0 |
+| Second pair | 54 | 42 | 14,950 | 82 | 0 |
+
+Neither neighborhood permits removal of even one of the two target cells using only the existing vertices. This test allows overlaps during screening. Positive counts alone cannot certify a valid replacement.
+
+The next experiment needs new interior points or a larger neighborhood, keeping the exterior triangles, bolt seats and both loads fixed. A new mesh that crosses the old element boundaries needs stress integration on their intersections, or a fresh nested sequence from the repaired mesh. Comparing element numbers across unrelated meshes would invalidate the energy test. Retain the two successive increments below 1% for both loads before using the result to rank a lighter section.
 
 ## Reproduction
 

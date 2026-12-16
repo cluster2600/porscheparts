@@ -726,3 +726,26 @@ class CarrierConvergenceReceipts(unittest.TestCase):
         self.assertEqual(result["pairs"], load("h15-condition.json")["excluded_pairs"])
         self.assertEqual(result["largest_pairs"][0]["outcome"], "zero_volume")
         self.assertLess(result["possible_gravity_fraction"], 0.001)
+
+    def test_fixed_boundary_search_preserves_baseline_and_excludes_targets(self):
+        result = load("h15-cavities.json")
+        self.assertEqual(result["swaps_sha256"], sha("h15-swaps.json"))
+        self.assertEqual(result["source_assembly_sha256"], sha("h14-assembly.json"))
+        self.assertEqual(result["marking_sha256"], sha("jumps-h14.json"))
+        swaps = load("h15-swaps.json")["largest_pairs"]
+        self.assertEqual(len(result["groups"]), 2)
+        for group, pair in zip(result["groups"], swaps[:2], strict=True):
+            self.assertEqual(
+                group["tetrahedra_examined"], math.comb(group["vertices"], 4)
+            )
+            self.assertEqual(
+                group["original"]["surviving_candidates"], group["old_cells"]
+            )
+            self.assertEqual(group["original"]["missing_boundary_faces"], 0)
+            self.assertEqual(group["unrestricted"]["missing_boundary_faces"], 0)
+            self.assertEqual(
+                sorted(map(int, group["without_individual_cell"])),
+                pair["zero_based_parents"],
+            )
+            for trial in group["without_individual_cell"].values():
+                self.assertGreater(trial["missing_boundary_faces"], 0)

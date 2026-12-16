@@ -329,3 +329,12 @@ python -B "$R/render_selection.py"
 ```
 
 The swap probe evaluates three exact signs for each two-tetrahedron cavity. The figure uses only published selection records and can be regenerated without private data.
+
+### Reconnect the two neighborhoods using the same vertices
+
+```sh
+guard zone15 400 6 python -Bu "$S/cavity_boundary.py" "$W" "$W/swaps.json" "$W/zone15-result.json" \
+  --swaps-sha256 "$(shasum -a 256 "$R/h15-swaps.json" | cut -d' ' -f1)"
+```
+
+Each of the two trials starts from the union of all tetrahedra touching the three specified interior nodes. The output lists zero-based vertex and cell numbers. Every exterior face of the neighborhood must appear with the original orientation. For each internal face, at least one candidate with opposite orientation must remain. This is a necessary condition for a conforming tetrahedralization. The private mesh is read only.
