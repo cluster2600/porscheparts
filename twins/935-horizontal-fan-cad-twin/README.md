@@ -23,6 +23,10 @@ The original scans come from the private release `reconstruction-20261005`
 cover the specimen variant. The two exported meshes pass their inspection
 checks. The physical mounting remains unresolved.
 
+[Shaft retention, spline count and flexible coupling study](MOUNT_EVIDENCE.md)
+revisits the smooth bore and rear pads using the two scans and photographs.
+The retained CAD below is the baseline for that comparison.
+
 ## What the scan shows, in millimetres
 
 A thin-walled revolved hub with nine blades:
@@ -56,7 +60,7 @@ breaks every later boolean.
 | front heads (rivet or bolt heads) | 8 at r 51.6 mm, 45° apart, about Ø 11 × 7 mm |
 | back tails | 8 at r 51.6 mm, Ø 9–12 × 3.1–4.3 mm (the height swing is the back-pass tilt) |
 | step bosses | 4 at r 22–24 mm on the inner step, Ø 11–13 × 4–5 mm |
-| drive dogs | 2 crescent pads 16.7–17.3 mm proud of the flange back face, 1,014 and 1,073 mm², 176° apart; dog 1 shows two partial holes |
+| drive dogs | 2 crescent pads 16.7–17.3 mm proud of the flange back face, 1,014 and 1,073 mm², 176° apart; two partial holes modelled on dog 1, see the [four protrusions under review](MOUNT_EVIDENCE.md) |
 
 ### Blade ([`params/blade.json`](params/blade.json))
 
@@ -100,9 +104,9 @@ perfect 40° pitch, scores 63 % within 0.5 mm overall and only
 off nominal, which is why the specimen variant is the one that measures fidelity.
 
 The rest is blade-to-blade scatter (one mean blade for nine slightly
-different ones), the back-pass misregistration, and the debris streak
-across the front face (a fixture or stick through the bore during
-scanning), which accounts for most of the unexplained area.
+different ones), the back-pass misregistration, and a streak across the
+front face which accounts for most of the unexplained area. Its origin
+is unresolved. The photographed crossed straps are on the opposite side.
 
 ## Pipeline
 
