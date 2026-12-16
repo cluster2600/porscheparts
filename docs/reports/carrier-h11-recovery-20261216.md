@@ -191,6 +191,41 @@ The pointwise peaks decreased slightly on H13, while both full-field increments 
 
 The [next ranking](carrier-h11-recovery-20261216/jumps-h13.json) covers all 60,632,974 internal faces. Gravity and combined jump totals are 8,307.47441 and 155,142.12126 N mm. Their work-normalized sum is 13.72150.
 
+### Where the energy changed
+
+The [cell-by-cell comparison](carrier-h11-recovery-20261216/h13-location.json) separates the measured change from H12 to H13 and the indicator used to select the next mesh. The former integrates a difference in stress over each cell. The latter measures the jump in traction between neighbors. Each column in the chart uses its own total.
+
+![H13 correction energy and jump indicator by refinement type, shape and contact with the prescribed patches](carrier-h11-recovery-20261216/h13-location.png)
+
+Three findings help interpret the slow convergence.
+
+- **Face splits matter.** Their children make up 3.39% of H13 cells. They account for 71.49% of the gravity correction energy and 80.23% of the combined correction.
+- **The steepest stresses and largest corrections occur in different places.** Cells with a raw Jacobian condition number above 100,000 carry 63.57% and 58.70% of the two jump indicators, yet just 0.116% and 0.133% of the measured corrections. Both maximum von Mises stresses occur in that group. The largest energy correction for each case is in element 8,793,286, a face child with a condition number below 100.
+- **Cells touching a load or restraint contribute little to this step.** Together they account for 0.55% and 0.34% of the two corrections. This observation covers cells sharing nodes with the patches. It does not rule out effects farther away.
+
+The chart looks back one step for the measured change and forward one step for marking. It does not prove how much the next split will help. We kept all three marking targets and both load cases unchanged.
+
+## Finding a compatible H14 mesh
+
+On H13 we [examined 42,132,781 edges](carrier-h11-recovery-20261216/h14-all-edges.json). The search found [19,975,276 usable edge positions](carrier-h11-recovery-20261216/h14-witnesses.json). Even crediting the [17,293 unresolved cases](carrier-h11-recovery-20261216/h14-continuous.json), the gravity coverage ceiling falls from 50.4320% to **49.1947%** once two splits cannot consume the same parent. We [computed the bound](carrier-h11-recovery-20261216/h14-bound.json) and [rechecked the integer sums](carrier-h11-recovery-20261216/h14-recheck.json). This ceiling applies to the screened edge inventory. The geometric exclusions use floating-point tolerances.
+
+A shared face offers additional ways to refine a cell. A point chosen on that face must sit at exactly the same barycentric position in the original mesh and in the exported deck. With the first two searches, a fixed list of fractions with denominators [up to 18](carrier-h11-recovery-20261216/h14-faces18.json) and [up to 32](carrier-h11-recovery-20261216/h14-faces32.json) left the gravity target out of reach for both attempted selections.
+
+The second approach computes a grid of possible fractions separately for each face. Its spacing follows from the actual binary coordinates. We checked [200,000 highly ranked cells](carrier-h11-recovery-20261216/h14-face-bound.json), then [a wider set of 850,000](carrier-h11-recovery-20261216/h14-wide.json). Four passes covered the [initial grid](carrier-h11-recovery-20261216/h14-lattice1.json), a [deeper search](carrier-h11-recovery-20261216/h14-lattice2.json), the [remaining rows](carrier-h11-recovery-20261216/h14-lattice3.json) and [additional cells](carrier-h11-recovery-20261216/h14-lattice4.json). The published code reproduced each candidate file byte for byte. The sets overlap.
+
+| [Selection attempts](carrier-h11-recovery-20261216/h14-trials.json) | Gravity | Combined | Joint | Decision |
+|---|---:|---:|---:|---|
+| Fixed fractions | 48.1815% | 51.0518% | 49.8722% | Reject |
+| More exchanges | 48.4848% | 51.6280% | 50.3363% | Reject |
+| Face-specific grids | 49.8903% | 52.7871% | 51.5966% | Reject |
+| Wider search | **50.0010%** | **52.5111%** | **51.4795%** | Verify |
+
+Each percentage is the fraction of the respective traction-jump indicator accounted for by split parents. The 50% rule selects where to refine. Only the change in the complete displacement and stress fields measures convergence.
+
+The [final selection](carrier-h11-recovery-20261216/h14-selection.json) has 2,923,021 edge and 181,323 face insertions. The [independent verifier](carrier-h11-recovery-20261216/h14-verification.json) recomputed all three sums, found no repeated or protected parents and checked the positions, child shapes and volumes in both coordinate frames. This gives 10,597,100 nodes, 46,352,595 tetrahedra and 31,749,108 free displacement components. The largest normalized child condition number is 999,998.99, close to the study limit of one million. These highly distorted elements warrant separate scrutiny.
+
+[Assembly](carrier-h11-recovery-20261216/h14-assembly.json) found one connected component, 89,822,846 oppositely oriented interior face pairs and the original 5,764,688 exterior triangles. Both frames passed the orientation check for every cell. The [readback](carrier-h11-recovery-20261216/h14-decoding.json) reproduced all serialized coordinates and the ordered connectivity from a 2,563,203,937-byte deck.
+
 ## Reproduction
 
 The [replay guide and source](../../parts/993-eng-carrier-0001/source/h11-recovery-20261216/README.md) cover the numerical controls, plots, archive inputs, local solver and selection stages. The [execution record](carrier-h11-recovery-20261216/execution.json) includes stage timings, the solver work and the hashes of all three replayed plans. The report includes compact evidence and projected grids. Full nodal vectors, stresses, connectivity, raw geometry and temporary factors stay outside Git.

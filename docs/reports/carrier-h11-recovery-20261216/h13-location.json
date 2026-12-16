@@ -1,0 +1,126 @@
+{
+  "level": 13,
+  "scope": "H12 to H13 full stress difference and H13 interior traction jumps. These are separate diagnostics. Neither estimates absolute discretization error.",
+  "groups": "Edge children, face children and unchanged cells partition the fine mesh. Other groups overlap. Touching means sharing at least one node. Patch includes prescribed or loaded nodes. Condition uses the serialized raw Jacobian 2-norm condition number in stored vertex order.",
+  "script_sha256": "c0f817af557e88f42fbb323ceab7dce256533421cc14f9bf8fef8b844736090e",
+  "comparison_sha256": "fbfa7da27e39f99419868548b64f15d94226134d0ac4cd7803a0630a56ef6d94",
+  "marking_sha256": "7c4ce01da2b76c3b2155ba0fb71a17a2f070303314f39aaa990e2e357d65557b",
+  "cells": 31757659,
+  "counts": {
+    "touches_patch": 261502,
+    "touches_exterior": 17825340,
+    "condition_le_100": 20437762,
+    "condition_gt_100000": 1134450,
+    "edge_children": 7086770,
+    "face_children": 1076394,
+    "unchanged": 23594495
+  },
+  "cases": {
+    "gravity": {
+      "increment_Nmm": 0.34349000793821777,
+      "jump_total": 8307.47441375299,
+      "von_mises_peak": {
+        "element_one_based": 19199989,
+        "volume_mm3": 4.321476140046879e-11,
+        "increment_share": 3.94364835341228e-08,
+        "memberships": [
+          "condition_gt_100000",
+          "edge_children"
+        ]
+      },
+      "largest_increment": {
+        "element_one_based": 8793286,
+        "volume_mm3": 0.02150072240344482,
+        "increment_share": 0.0006305565179697103,
+        "memberships": [
+          "touches_exterior",
+          "condition_le_100",
+          "face_children"
+        ]
+      },
+      "shares": {
+        "touches_patch": {
+          "increment": 0.0055062888819578035,
+          "jump": 0.006789908118405704
+        },
+        "touches_exterior": {
+          "increment": 0.546796408639119,
+          "jump": 0.6014759007665683
+        },
+        "condition_le_100": {
+          "increment": 0.9357503068999196,
+          "jump": 0.1819543586097117
+        },
+        "condition_gt_100000": {
+          "increment": 0.0011578194530612088,
+          "jump": 0.6356876451026264
+        },
+        "edge_children": {
+          "increment": 0.20606601696121923,
+          "jump": 0.4409363694862262
+        },
+        "face_children": {
+          "increment": 0.7148794567655247,
+          "jump": 0.06039673218694038
+        },
+        "unchanged": {
+          "increment": 0.07905452627325561,
+          "jump": 0.49866689832683464
+        }
+      }
+    },
+    "combined": {
+      "increment_Nmm": 5.600828208127645,
+      "jump_total": 155142.12126017248,
+      "von_mises_peak": {
+        "element_one_based": 22998778,
+        "volume_mm3": 2.1255881474923586e-13,
+        "increment_share": 1.5956804741261338e-08,
+        "memberships": [
+          "condition_gt_100000",
+          "edge_children"
+        ]
+      },
+      "largest_increment": {
+        "element_one_based": 8793286,
+        "volume_mm3": 0.02150072240344482,
+        "increment_share": 0.001300992403390887,
+        "memberships": [
+          "touches_exterior",
+          "condition_le_100",
+          "face_children"
+        ]
+      },
+      "shares": {
+        "touches_patch": {
+          "increment": 0.00343789669701037,
+          "jump": 0.011246026900763532
+        },
+        "touches_exterior": {
+          "increment": 0.5673044936449507,
+          "jump": 0.5909103806519992
+        },
+        "condition_le_100": {
+          "increment": 0.923228850936866,
+          "jump": 0.18875554624269436
+        },
+        "condition_gt_100000": {
+          "increment": 0.001330148688604175,
+          "jump": 0.5869766324452567
+        },
+        "edge_children": {
+          "increment": 0.1278878217804521,
+          "jump": 0.4340502131983613
+        },
+        "face_children": {
+          "increment": 0.8022938763121044,
+          "jump": 0.07709443578036274
+        },
+        "unchanged": {
+          "increment": 0.06981830190744365,
+          "jump": 0.4888553510212759
+        }
+      }
+    }
+  }
+}

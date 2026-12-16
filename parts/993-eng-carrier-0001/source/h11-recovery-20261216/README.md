@@ -166,3 +166,60 @@ scan_level
 ```
 
 The overlap calculation uses re-integrated cell volumes and the verified parent map. It compares both normalized load fields with each mesh's own cutoffs. A common percentage in the two charts alone would be insufficient to establish spatial persistence.
+
+## Search for a disjoint H14 mesh
+
+After `scan_level` with `N=13`, check the edge-only ceiling, then use the face candidates. The first two sets enumerate small denominators. The next four use an integer lattice for the two independent barycentric coordinates of a face. The lattice search uses a Hermite normal form and a reduced basis to find representable points in both coordinate frames. The point count limits the search effort per face. Unvisited points remain unknown. Each candidate still needs the exact coordinate and element checks.
+
+```sh
+N=13
+J="$W/jumps-h13-1"
+guard dual13 800 9 python -Bu "$S/leveldual.py" "$J" "$W/continuous13" "$W/dual13" \
+  --level 13 --gravity 1 --cutoff 1e-9 --iterations 120
+guard audit13 800 9 python -Bu "$S/leveldual.py" "$J" "$W/continuous13" "$W/audit13" \
+  --level 13 --gravity 1 --verify "$W/dual13/prices.npy"
+guard fbound13 900 10 python -Bu "$S/facebound.py" "$W" "$W/fbound13" --level 13
+guard extrabound13 900 10 python -Bu "$S/facebound.py" "$W" "$W/extrabound13" \
+  --level 13 --seeds 850000 --cap 64 --depth 1
+guard probea14 900 11 python -Bu "$S/altface.py" "$W" "$W/a14" --level 13 --seeds 1000000 --denominator 18
+guard probeb14 900 11 python -Bu "$S/altface.py" "$W" "$W/b14" --level 13 --seeds 400000 --denominator 32
+guard extra1 600 8 python -Bu "$S/lattice.py" "$W" "$W/fbound13" "$W/extra1" \
+  "$W/a14" "$W/b14" --level 13 --points 700
+guard extra2 600 8 python -Bu "$S/lattice.py" "$W" "$W/fbound13" "$W/extra2" \
+  "$W/a14" "$W/b14" --level 13 --points 120000 --retry "$W/extra1" --stop 2500
+guard extra3 600 8 python -Bu "$S/lattice.py" "$W" "$W/fbound13" "$W/extra3" \
+  "$W/a14" "$W/b14" --level 13 --points 10000 --retry "$W/extra1" --start 2500
+guard extra4 600 8 python -Bu "$S/lattice.py" "$W" "$W/extrabound13" "$W/extra4" \
+  "$W/a14" "$W/b14" "$W/extra1" "$W/extra2" "$W/extra3" --level 13 --points 190
+PACK="$W/pack14d"
+guard pack14d 1500 15 python -Bu "$S/altpack.py" "$W" "$PACK" \
+  "$W/a14" "$W/b14" "$W/extra1" "$W/extra2" "$W/extra3" "$W/extra4" \
+  --level 13 --price 1e-9 --focus 13200000 --rounds 5 --gravity 1
+guard altmake14 900 16 python -Bu "$S/altmake.py" "$W" "$PACK" --level 13
+guard altverify14 1350 19 python -Bu "$S/altverify.py" "$W" "$PACK" --level 13
+```
+
+[Trial settings](../../../../docs/reports/carrier-h11-recovery-20261216/h14-trials.json) record the earlier rejected proposals. The gravity weight controls search order only. The final check recomputes all three sums independently from the marked parents, without scaling or rounding.
+
+## Compare the correction and the jump indicator
+
+For H13, use the published comparison and marking digests. The classification code checks the plan, mesh, groups, earlier and later stress fields and complete jump vectors. The two shares in each row use different denominators. To regenerate the chart alone, run the last command from the public checkout.
+
+```sh
+J13REF=7c4ce01da2b76c3b2155ba0fb71a17a2f070303314f39aaa990e2e357d65557b
+guard localcheck13 600 5 python -Bu "$S/localize.py" "$D" "$W" "$W/altpack13/plan.npz" \
+  "$W/localize13.json" --level 13 --comparison-sha256 "$H13REF" --marking-sha256 "$J13REF"
+python -B "$R/render_location.py" 13 "$W/h13-location.png"
+```
+
+## Assemble and solve H14
+
+Continue from `PACK="$W/pack14d"` only if verification passed. The complete mesh must decode back to the verified arrays. The recorded run used the original and serialized forms, both load decks and the H13 fixed-node list. Keep at least 150 GiB of scratch space available for the full series and temporary factors.
+
+```sh
+guard assemble14 1800 20 python -Bu "$S/assemble.py" "$D" "$PACK/plan.npz" "$PACK/verification.json" \
+  "$W/check" "$W/geo14" "$W/geo13" 14
+VECLIB_MAXIMUM_THREADS=4 guard solve14 3900 49 "$W/elastic" 10597100 46352595 "$W/geo14" metis "$W/solve14"
+guard compare14 1650 14 python -Bu "$S/compare_mixed.py" "$D" "$W" "$PACK/plan.npz" \
+  "$W/geo14" "$W/solve14" "$W/compare14" --level 14
+```
