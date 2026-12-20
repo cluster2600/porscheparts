@@ -1,5 +1,7 @@
 # 993 flat fan rotor F0 — a horizontal fan for the 993 from the measured 935 rotor
 
+See the [993 blade and packaging comparison](993_FLAT_FAN_TRADE.md) for the latest installation study.
+
 **Not ready to print.** Design study only: no installation, no structural
 screen, no engineering review (`prohibited_pending_engineering`).
 Catalogue record: [`993-ENG-FLAT-FAN-ROTOR-WE43-F0-0001`](../../parts/993-eng-flat-fan-rotor-we43-f0-0001/README.md).
@@ -20,8 +22,8 @@ The 993 rotor is an original design that copies no product. It keeps the
 envelope and interfaces of the measured 935 rotor:
 
 - tip Ø 270.5 mm, drum hub r 89.3 mm, the same axial band;
-- the two drive dogs and the fastener pattern of the 935 hub, so it fits a
-  935-type right-angle drive output.
+- the two drive dogs and the fastener pattern of the 935 hub for a proposed
+  935-type right-angle drive output. Shaft fit remains unverified.
 
 Inside that envelope:
 
