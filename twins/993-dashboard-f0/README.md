@@ -73,3 +73,30 @@ start with PET/variant identity, then [interface contracts](https://github.com/c
 [measured PicoGK assembly](https://github.com/cluster2600/porscheparts/issues/569),
 [independent physical correlation](https://github.com/cluster2600/porscheparts/issues/570)
 and [bounded operational observations](https://github.com/cluster2600/porscheparts/issues/571).
+
+### Operational observations remain blocked
+
+The first candidate for #571 is the installed trim-to-console gap in mm
+against local trim temperature. No instrument, temperature response model or
+operating range has been accepted. This is a question for a future study.
+No observation, prediction or state update exists.
+
+| Required evidence | Current gap |
+|---|---|
+| #568, identified M564-LHD installation | E1–E5 and the same-specimen evidence in the [intake](intake/README.md) are absent. |
+| #569, positioned junction | In [IF_CONSOLE_TO_DASH](interface-contracts.json), CD-P01 and CD-H02 lack edge profiles and CD-H01 lacks the support positions in the vehicle frame. |
+| #570, independent fit check | CD-H03 calls for the installed gap at five or more stations with at least three repetitions. The readings, uncertainties, comparison and verdict are missing. |
+| #571, repeat observations | No lawful temperature and gap time series, calibration history, predictive model or independent holdout exists for that installation. |
+
+After #570 passes, use the same named stations and freeze the sign and
+direction of each gap, thermal history, calibration intervals, units,
+sampling and update periods, uncertainty budget and acceptance limits
+before collecting data. Reserve entire sessions for independent validation.
+Record time-aligned predictions, residuals, exclusions and input hashes per
+station. A missing, stale, conflicting or out-of-domain reading leaves the
+accepted state unchanged. Retain the last approved version for rollback.
+
+The [offline replay](../993-turbo-cooling-fan-operational-f0/README.md)
+provides a precedent for time, privacy and failure records. Its fan equations,
+stations and numerical limits do not apply to the dashboard. This candidate
+does not authorise testing or establish occupant safety.

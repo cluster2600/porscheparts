@@ -4,7 +4,10 @@
 the repository has one [synthetic specimen](contract/slice.json), no verified
 physical assembly, no contributed session and no independent approval. There
 is no calibration or holdout result for [#513](https://github.com/cluster2600/porscheparts/issues/513).
-This intake plan authorises no testing, purchase or commission.
+The owner accepted this documented block and the verified session checks as
+the scope of campaign preparation. A physical campaign still needs the
+identity, review and approval below. No testing, purchase or commission is
+authorised.
 
 ## Before any collection
 
@@ -38,6 +41,47 @@ Freeze the plan and its digest before assigning observations to these groups.
 Record each session ID, role, UTC epoch, intervals and hashes. Reject overlaps,
 reused observations and post-hoc splitting of one hold. Preserve failed runs
 and deviations alongside the assigned group.
+
+## Check the session split before opening holdouts
+
+The independent reviewer keeps the signed plan, the complete session log
+and a private JSON file with the following five fields. Freeze its
+[canonical JSON digest](../../scripts/validate_operational_twin.py) before
+collection and retain the digest separately with the dated review.
+
+| Field | Frozen content |
+|---|---|
+| `slice_contract_sha256` | Canonical SHA-256 of the reviewed physical slice for this installation |
+| `calibration_register_sha256` | Canonical SHA-256 of the approved instrument register |
+| `calibration` | Nonempty list of observation set IDs for fitting |
+| `validation` | Nonempty list of untouched observation set IDs for validation |
+| `update_review` | Nonempty list of further untouched IDs for later comparisons |
+
+Keep one private JSON bundle per session with the five keys from the
+[observation contract](README.md). Each bundle contains `slice_contract`,
+`model_card`, `parameter_set`, `calibration_register` and `observation_set`.
+The last contains references to private channel data. At acquisition the
+reviewer retains a separate JSON log mapping each observation set ID to
+the canonical SHA-256 of its complete `observation_set`. Preserve that log
+independently. Rebuilding it from a submission would hide swapped sessions.
+After collection, the reviewer runs the [session check](../../scripts/check_993_fan_campaign.py)
+from the repository root, keeping all inputs outside the checkout.
+
+```sh
+python3 -m scripts.check_993_fan_campaign "$PLAN" "$FROZEN_DIGEST" "$ACQUISITION_LOG" "$SESSIONS"/*.json
+```
+
+The check compares the plan digest, log and frozen records, runs the existing
+document validator, and requires one measured header per planned ID. It
+rejects synthetic specimen identity, absent channels, zero counts, repeated
+channel digests, expired calibration and overlapping sessions, including a
+shared endpoint. An aborted or missing session leaves the group incomplete.
+Keep its failure record. Never silently replace it with a successful repeat.
+
+The check reads no sample payload. It cannot prove the freeze date, actual
+consent, independent custody, instrument accuracy or that the references
+match the private bytes. Verify those separately before any comparison.
+No physical campaign is currently admitted.
 
 ## Instrument and timing records
 

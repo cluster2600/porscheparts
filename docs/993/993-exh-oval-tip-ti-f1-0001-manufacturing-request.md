@@ -40,7 +40,9 @@ are not reproduced.
   ([`engineering-screen-ti64.json`](../../parts/993-exh-oval-tip-ti-f1-0001/evidence/engineering-screen-ti64.json)).
   Without a drawing no tolerance can be quoted.
 - Units: mm
-- Quantity: **open** — owner decision.
+- Quantity for evaluation: **one part**, with the coupons in the coupon
+  plan counted separately (owner decision, 2026-12-20). This is a draft
+  quantity only. No order or manufacture is authorised.
 - Declared use: none authorised at this revision. The catalogue record allows
   screening only: no manufacturing for fitting and no vehicle installation.
 - Safety class: `functional`
@@ -199,8 +201,10 @@ replicates). Three replicates is a screening count, not a statistical basis.
   supplier**.
 - Build plate identifier and position of the part and of each coupon: **to be
   supplied by the supplier**.
-- Part serial number, marking method and location: **open** — the marking
-  location must avoid the visible outlet; the owner decides.
+- Part serial number and marking method: **to be supplied by the supplier**.
+  The supplier must propose a concealed location away from the visible
+  outlet and show it on the drawing for approval before marking (owner
+  decision, 2026-12-20). The location remains open pending that drawing.
 - Process monitoring data recorded per ISO/ASTM 52953
   ([`SRC-ISO-ASTM-52953-2025`](../../catalog/sources/src-iso-astm-52953-2025.json)),
   and delivered: **to be supplied by the supplier**.
@@ -238,9 +242,10 @@ Acceptance criteria — **PROPOSED, NOT REVIEWED**:
 | AC-11 | traceability | every traceability field filled; monitoring data delivered | build package | proposed |
 | AC-12 | nonconformances | none open | nonconformance log | proposed |
 
-The review table is filled only by named human reviewers, and only in the same
-change that replaces the "Status: draft, not reviewed" line at the top of this
-request.
+Each human reviewer records their name, role, date (YYYY-MM-DD) and
+decision below in the change that updates the status line. Record any
+required revisions explicitly. A completed review alone does not clear
+the prerequisites above.
 
 | Reviewer | Role | Date | Decision |
 |---|---|---|---|

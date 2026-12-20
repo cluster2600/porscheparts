@@ -178,7 +178,24 @@ class Engine917InterfacesF8Test(unittest.TestCase):
             )
             report = json.loads(output.read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "blocked_missing_measured_interfaces")
-        self.assertGreater(report["missing_input_count"], 0)
+        # F8 has no measurements, so each required field must appear exactly once.
+        expected = {
+            (scope, item["id"], field)
+            for scope, contract in (
+                ("mechanical_connections", self.mechanical),
+                ("sealing_interfaces", self.seals),
+                ("ducts", self.ducts),
+                ("external_interfaces", self.external),
+            )
+            for item in contract[scope]
+            for field in contract["input_profiles"][item["input_profile"]]
+        }
+        self.assertEqual(len(expected), 607)
+        self.assertEqual(report["missing_input_count"], len(expected))
+        self.assertCountEqual(
+            [(row["scope"], row["id"], row["input"]) for row in report["missing_inputs"]],
+            expected,
+        )
         self.assertFalse(report["physics_joints_authored"])
         self.assertFalse(report["pressure_boundaries_released"])
         self.assertFalse(report["flow_simulation_executed"])

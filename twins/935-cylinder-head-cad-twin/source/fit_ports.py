@@ -31,6 +31,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from audit_port_domain import wall_share  # noqa: E402
 from twin_common import face_geometry, write_json  # noqa: E402
 
 COARSE = 4
@@ -245,7 +246,7 @@ def main(private, params):
             "name": name, "flange_y_mm": round(flanges[side], 2) if rec["port"] else None, "cavity": rec,
             "stations": len(stations), "closed_stations": int(sum(s["closed"] for s in stations)),
             "loft_station_range": [a, b], "loft_length_mm": round((b - a - 1) * STEP_MM, 1),
-            "wall_points_observed_share": round(float(obs.mean()), 3),
+            "wall_points_observed_share": wall_share(obs),
             "stations_fully_inferred": int((obs.mean(axis=1) < 0.05).sum()),
             "station_detail": stations,
         })

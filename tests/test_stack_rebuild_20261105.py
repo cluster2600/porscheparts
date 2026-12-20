@@ -32,12 +32,16 @@ class StackRebuildTests(unittest.TestCase):
             "build": {"build-exit-code.txt": "1"},
             "smoke": {"smoke-exit-code.txt": "1"},
             "missing_smoke": {"smoke-exit-code.txt": None},
+            "interrupted_build": {"build-exit-code.txt": None, "smoke-exit-code.txt": None, "finished.txt": None},
+            "ambiguous_latest": {"started.txt": "2026-11-05T00:00:01Z"},
             "stale_recipe": {},
             "missing_image": {"image.txt": None},
             "bad_digest": {"image.txt": "sha256:abc linux/amd64 123"},
             "wrong_platform": {"image.txt": image.replace("amd64", "arm64")},
             "empty_image": {"image.txt": image.replace("123", "0")},
             "missing_start": {"started.txt": None},
+            "missing_binding": {"recipe.sha256": None},
+            "bad_binding": {"recipe.sha256": "corrupt fixture.Dockerfile"},
             "missing_finish": {"finished.txt": None},
             "invalid_date": {"finished.txt": "2026-11-31T00:00:00Z"},
             "reversed_times": {"finished.txt": "2026-11-05T00:00:01Z"},
@@ -89,6 +93,44 @@ class StackRebuildTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     for name, content in originals.items():
                         self.assertEqual((root / name).read_text(), content)
+
+    def test_partial_refresh_cannot_drop_a_previous_attempt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / "refresh-receipts.py"
+            shutil.copyfile(STACK / script.name, script)
+            (root / "fixture.Dockerfile").write_text("FROM scratch\n")
+            (root / "inventory.json").write_text('{"recipes":[],"recipe_count":0}')
+            folder = root / "receipts"
+            for name in ("first", "second"):
+                receipt = folder / f"fixture.{name}"
+                receipt.mkdir(parents=True)
+                (receipt / "started.txt").write_text("2026-11-05T00:00:00Z")
+            command = [sys.executable, str(script), str(folder)]
+            subprocess.run(command, check=True, capture_output=True)
+            # An in-progress attempt may acquire its exit code after the first refresh.
+            first = folder / "fixture.first"
+            exit_code = first / "build-exit-code.txt"
+            exit_code.write_text("0")
+            image = first / "image.txt"
+            image.touch()  # The shell creates this before docker inspect writes the ID.
+            subprocess.run(command, check=True, capture_output=True)
+            image.write_text(f"sha256:{'a' * 64} linux/amd64 100")
+            subprocess.run(command, check=True, capture_output=True)
+            summaries = [root / name for name in ("build-results.json", "inventory.json")]
+            original = [p.read_bytes() for p in summaries]
+            self.assertEqual(json.loads(original[0])["images"][0]["attempts"][0]["build_exit"], 0)
+            for fault in ("changed_exit", "missing_exit", "missing_attempt"):
+                with self.subTest(fault=fault):
+                    if fault == "changed_exit":
+                        exit_code.write_text("1")
+                    elif fault == "missing_exit":
+                        exit_code.rename(root / "withheld-exit")
+                    else:
+                        first.rename(root / "withheld")
+                    result = subprocess.run(command, capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual([p.read_bytes() for p in summaries], original)
 
     def test_original_recipe_hashes_remain_unchanged(self):
         inventory = json.loads((STACK / "inventory.json").read_text())

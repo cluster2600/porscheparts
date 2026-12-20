@@ -360,9 +360,10 @@ programme. It therefore comes before detailed design, not after.
 ### M0 questions for counsel, 20 December 2026
 
 [Issue #439](https://github.com/cluster2600/porscheparts/issues/439) remains
-open. No target market, donor, ruling or legal opinion is recorded here.
-France, Germany and Great Britain are examples for review. The owner must
-name the country of registration and intended use before seeking an opinion.
+open. On 20 December the owner selected **Germany, road registration** for
+the first assessment. No donor, ruling or legal opinion is on file. France
+and Great Britain remain comparison questions. This selection authorises
+neither contacting counsel nor committing to tooling.
 
 Assess one existing 964 or 993 at a time. Specify model year, body style,
 drivetrain, original registration and modifications in a private brief.
@@ -377,7 +378,7 @@ restraint loads are unresolved.
 | Jurisdiction and official starting point checked on 20 December | Questions for qualified local counsel |
 |---|---|
 | France · [Ministry guidance on vehicle approval](https://www.ecologie.gouv.fr/politiques-publiques/homologation-vehicules) | Can DREAL or DRIEAT consider either configuration as a transformed vehicle under individual approval? Who must authorise the shell change, what evidence will the service require and how is identity recorded? |
-| Germany · [StVZO §19](https://www.gesetze-im-internet.de/stvzo_2012/__19.html) and [§21](https://www.gesetze-im-internet.de/stvzo_2012/__21.html) | What happens to the existing approval in each case? Can a recognised expert or technical service assess the complete vehicle, which rules apply by date and which authority can approve it? |
+| Germany · [StVZO §19](https://www.gesetze-im-internet.de/stvzo_2012/__19.html), [§21](https://www.gesetze-im-internet.de/stvzo_2012/__21.html), [§59](https://www.gesetze-im-internet.de/stvzo_2012/__59.html) and [FZV §15](https://www.gesetze-im-internet.de/fzv_2023/__15.html) | Who decides vehicle identity and the treatment of the original identification markings? What happens to the existing operating permit? For each frame option, identify the applicable dates, required records, competent authority, technical service, tests and registration procedure. |
 | Great Britain · [DVLA guidance on structural modifications](https://www.gov.uk/vehicle-registration/structurally-modified-vehicles) | How does DVLA classify a non-original replacement cell? What donor records, inspections, approval and registration steps apply if it cannot be treated as a modification? |
 
 For each case, ask who may determine identity, what manufacturer records
