@@ -42,12 +42,18 @@ Primary sources: [EOS Ti64 Grade 5](https://store.eos.info/de/products/eos-titan
 
 ## Readiness matrix
 
-| Case | Geometry | Material | Conditions | State |
-|---|---|---|---|---|
-| 993 valve, thermal | incomplete proxy | candidate | missing | blocked |
-| 993 valvetrain, dynamic | incomplete proxy | candidate | cam profile and spring missing | blocked |
-| 935 port, cold flow | two local domains | cylinder head unknown | port, lift and pressures missing | blocked |
-| 917 external cooling | mesh failing `checkMesh` | components unknown | flow rate and heat load missing | blocked |
+The four cases in [#457](https://github.com/cluster2600/porscheparts/issues/457)
+remain blocked. The [input and owner ledger](../../docs/research/engine-simulation-input-ledger-20261107.md)
+covers all 33 missing inputs in these [load cases](load-cases-f1.json). The
+project owner must select each variant, obtain reuse rights and appoint an
+external data custodian and an independent reviewer before solver admission.
+
+| Case | Geometry | Material | Next action for the owner |
+|---|---|---|---|
+| 993 valve, thermal | incomplete proxy | candidate | Obtain measured seat and guide geometry, operating temperatures and heat-transfer data for the selected valve. |
+| 993 valvetrain, dynamic | incomplete proxy | candidate | Obtain the cam lift law, spring curve, moving masses and hot clearances for one assembly. |
+| 935 port, cold flow | two unidentified domains | head alloy unknown | Establish port identity and scale, then obtain measured sections, valve lifts and bench pressures. The [later port audit](../935-cylinder-head-cad-twin/params/port-cfd.json) still lacks observed bend and bowl surfaces. |
+| 917 external cooling | failed `checkMesh` | components unknown | Recover the historical `polyMesh` and reconstruction inputs for review of the [confirmed surface crossing](../../docs/research/engine-simulation-input-ledger-20261107.md#independent-crossing-witness). The failed mesh is for regression only. A new case also needs measured flow and heat loads. |
 
 ```mermaid
 flowchart LR

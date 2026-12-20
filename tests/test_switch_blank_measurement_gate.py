@@ -7,6 +7,8 @@ exist for the part.
 """
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -81,6 +83,73 @@ class SwitchBlankMeasurementGateTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as raised:
                 check_fit.load_readings(path)
             self.assertIn("declared values do not feed a fit check", str(raised.exception.code))
+
+    def test_synthetic_pilot_capture_supplies_the_master_but_not_the_host(self) -> None:
+        fixture = ROOT / "tests" / "fixtures" / "dt01-switch-fit" / "corner-pass-measurements.json"
+        record = json.loads(fixture.read_text(encoding="utf-8"))
+        record["readings"] = []  # Reuse the synthetic instruments, never the fit readings.
+        expected = {"D01": 44, "D02": 28, "D03": 2, "D04": 3, "D05": 10, "D06": 1, "D07": 24}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "synthetic.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            for key, value in expected.items():
+                gauge = key == "D04"
+                samples = f"{value},{value},{value}" if gauge else f"{value - 0.01},{value},{value + 0.01}"
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "scripts" / "capture_caliper.py"), "--record", str(path),
+                     "--dimension", key, "--description", switch_blank.NEEDED[key],
+                     "--instrument", "SYN-RG" if gauge else "SYN-CAL",
+                     "--method", "gauge" if gauge else "direct", "--values", samples],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+            values, _ = switch_blank.load_dimensions(path)
+            self.assertEqual(values, expected)
+            for reading in json.loads(path.read_text(encoding="utf-8"))["readings"]:
+                self.assertEqual(len(reading["samples"]), 3)
+                self.assertEqual(reading["capture_mode"], "manual_entry")
+            with self.assertRaisesRegex(SystemExit, r"(?s)missing measurements:.*D08.*D10.*H01.*H05"):
+                check_fit.load_readings(path)
+
+            captured = path.read_text(encoding="utf-8")
+            for key, change, reason in [
+                ("D01", {"instrument_id": "absent"}, "no instrument"),
+                ("D01", {"samples": [44]}, "three samples"),
+                ("D01", {"method": "scan"}, "direct"),
+                ("D01", {"value": float("nan")}, "finite"),
+                ("D04", {"instrument_id": "SYN-CAL"}, "instrument type"),
+                ("D04", {"value": -1, "samples": [-1] * 3}, "radius"),
+                ("D04", {"value": 14, "samples": [14] * 3}, "radius"),
+                ("D05", {"uncertainty": 10}, "positive"),
+                ("D06", {"value": -1, "samples": [-1] * 3}, "positive"),
+                ("D07", {"value": 0, "samples": [0] * 3}, "positive"),
+                ("D07", {"value": 0.5, "samples": [0.5] * 3}, "overlap"),
+                ("D07", {"value": 44, "samples": [44] * 3}, "exceeds D01"),
+            ]:
+                with self.subTest(key=key, change=change):
+                    record = json.loads(captured)
+                    reading = next(item for item in record["readings"] if item["dimension_id"] == key)
+                    reading.update(change)
+                    path.write_text(json.dumps(record), encoding="utf-8")
+                    with self.assertRaisesRegex(SystemExit, reason):
+                        switch_blank.load_dimensions(path)
+
+            record = json.loads(captured)
+            record["instruments"][0]["type"] = "micrometer"
+            record["instruments"][1]["type"] = "gauge_pin"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(switch_blank.load_dimensions(path)[0], expected)
+
+            record["instruments"][0]["type"] = "camera"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "instrument type"):
+                switch_blank.load_dimensions(path)
+
+            record = json.loads(captured)
+            record["subject"]["part_id"] = "993-INT-DOOR-PULL-0001"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "subject.part_id"):
+                switch_blank.load_dimensions(path)
 
     def test_default_input_is_not_shadowed_by_a_declared_record(self) -> None:
         default = switch_blank.DEFAULT_MEASUREMENTS

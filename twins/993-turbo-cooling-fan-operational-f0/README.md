@@ -199,7 +199,48 @@ declared values exercised on synthetic data. Nothing here shows that a real
 acquisition chain on a 993 delivers samples at that cadence, within that
 latency or with that skew; that needs blockers 1, 5, 7 and 9 below.
 
+## State updates and rollback on synthetic observations
+
+[Issue #514](https://github.com/cluster2600/porscheparts/issues/514) is blocked
+on physical correlation and independent review. The [offline policy](../../scripts/replay_operational_updates.py)
+exercises the synthetic case only. Reproduce its receipt from the repository
+root, using a fresh output path each time.
+
+```sh
+mkdir -p work
+python3 -m scripts.replay_operational_updates work/fan-updates-0001.json
+python3 -m unittest discover -s tests -p 'test_993_operational*.py'
+```
+
+The policy pins the run document, replays its five inputs and checks the
+result against the committed report before writing anything. The receipt
+binds the policy and report by SHA-256. Each `state_frame` indexes the
+unchanged report from zero, retaining that frame's six channels, three
+predictions, uncertainties and residuals. A null index means no prior state.
+Only an advance supplies a current observation. Retained states are historical.
+
+| Decision | Rule at each one-second evaluation | Frames |
+|---|---|---:|
+| Advance | All three outputs are consistent in a declared steady window. | 82 |
+| Hold | An output is indeterminate or unavailable, including stale data, invalid calibration and sensor faults. Keep the previous index. | 43 |
+| Roll back | At the first discrepant output, restore the state from before the current window. Preserve earlier events. | 1 |
+| Quarantine | Freeze the index for the rest of this run, even if a later frame looks consistent. | 45 |
+
+The flagged tachometer samples cause holds at 90 and 91 s. At 125 s the
+fan-speed residual triggers rollback to frame 110. In that final window the
+mean residual is −15.57 rad/s and 44 of 46 comparisons are discrepant. The
+fixture injected slip. With an unknown cause, the residual alone cannot
+distinguish sensor bias, belt behaviour and model drift.
+
+All parameter changes are forbidden in this policy. There is no actuation
+or live connection. A new model requires separate versioned inputs, a
+[held-out comparison and independent decision](external-campaign.md#review-and-intake).
+No physical sequence or approval exists.
+
 ## What still blocks physical synchronisation
+
+The [external campaign plan and blocked intake](external-campaign.md) cover
+issue #512. The points below remain prerequisites.
 
 Under the [project charter](../../docs/PROJECT_CHARTER.md) nothing is measured
 in-house, so each of these needs an outside contributor or a sourced document.

@@ -120,6 +120,54 @@ are recorded without statistical testing or automatic qualification. Even a
 successful numerical comparison needs review of evidence, uncertainties, model
 relevance and criteria to establish physical correlation.
 
+## External campaign status on 20 December 2026
+
+**Blocked before preregistration** for [#534](https://github.com/cluster2600/porscheparts/issues/534).
+At `fc1453a6` the physical template has no specimen and all 19 parameter
+values are null. Replaying it gives zero predictions across the six groups
+and `blocked_no_holdout` for the [empty CSV](holdout-observations.template.csv).
+The [December drive review](../935-horizontal-fan-cad-twin/ROTOR_DRIVE_REVIEW.md)
+leaves the shaft roles open. The [interface contract](interface-contract.json)
+still has no donor variant, measured datum or verified interface out of 17.
+The declared scan scale does not establish the station frames.
+
+The [bench protocol](../../docs/research/935-horizontal-cooling/BENCH_PROTOCOL.md)
+covers the measurement methods. All 15 [channel families](measurement-contract.json)
+lack sensor ID, measured position and frame, calibration reference, sampling
+rate and uncertainty. These are the additional decisions needed to compare
+readings from one identified installation.
+
+| Channels | Units | Station or comparison still to settle |
+|---|---|---|
+| `engine_speed`, `input_speed`, `rotor_speed` | rpm | Bind crank, input shaft and rotor axes and signs. Engine speed drives the case. Reserve independent input and rotor readings for the two speed predictions. |
+| `fan_shaft_torque`, `crank_accessory_torque` | N*m | Identify the rotor shaft and crank accessory boundary. Compare steady rotor torque separately. The drive model reports input-shaft torque and excludes the alternator, so crank torque has no direct match. |
+| `fan_inlet_total_pressure`, `fan_outlet_total_pressure` | Pa | Match the two map stations. Compare outlet minus inlet with `airflow.total_pressure_rise_pa` and retain the uncertainty of the difference. |
+| `actual_volume_flow` | m3/s | Identify the flow section and actual density at the map speed. Exclude standardised flow. |
+| `branch_mass_flow` | kg/s | Bind each cooled passage and leak to its branch ID and model index. The model gives volumetric flow per branch. Conversion needs a justified density and its uncertainty. |
+| `branch_inlet_air_temperature`, `branch_outlet_air_temperature`, `metal_temperature` | degC | Match both air stations and the metal location to one cooled zone and time step. Check the model's shared inlet assumption before comparing outlet or solid temperature. |
+| `support_acceleration` | m/s2 | Identify the support and axis. A predicted imbalance force cannot serve as an acceleration prediction. |
+| `oil_feed_pressure`, `oil_temperature` | Pa, degC | Identify the feed circuit, pressure reference and thermal station. Both channels lack a reduced-model prediction. |
+
+Before collection an independent engineer must review the exact configuration,
+speed and load envelope, stop limits and authority, clock alignment and drift,
+filtering, uncertainty budgets and per-channel acceptance or exclusion rules.
+None is approved. `physical_tests_authorised` remains false.
+
+Freeze whole session IDs, points, repeats, roles and tolerances before collection.
+Only calibration sessions may set ratios, maps, losses and thermal parameters.
+An independent custodian keeps separate holdout sessions sealed until the case,
+parameters, conversion rules and tolerances are frozen. Reject overlapping
+windows, reused evidence and missing required channels. Preserve rejected
+sessions and reasons.
+
+Apply [ADR 0019](../../docs/decisions/0019-accept-contributed-measurements.md)
+and the [capture protocol](../../docs/CAPTURE_PROTOCOL.md) to voluntary contributions.
+Keep the identity key, raw logs and certificates private. Verify the licence,
+anonymous specimen, channel coverage, timebase and SHA-256 of each source,
+case and tolerance record independently before using the comparator.
+Publish only sanitised hashes, gaps and review decisions. No acquisition
+or model calibration is authorised here.
+
 ## Reproducible execution
 
 ```sh

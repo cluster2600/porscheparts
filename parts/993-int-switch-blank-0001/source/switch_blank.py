@@ -16,10 +16,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from scripts.validate_measurements import validate_measurement  # noqa: E402
+
 PART_ID = "993-INT-SWITCH-BLANK-0001"
 DEFAULT_MEASUREMENTS = ROOT / "catalog" / "measurements" / "meas-993-int-switch-blank-0001.json"
 DEFAULT_OUT = ROOT / "parts" / "993-int-switch-blank-0001" / "derived"
@@ -36,6 +40,13 @@ NEEDED = {
 }
 
 
+def _finite_float(text: str) -> float:
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"expected a finite number, got {text}")
+    return value
+
+
 def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
     if not path.exists():
         raise SystemExit(
@@ -48,7 +59,13 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
             + "\n".join(f"  {key}  {label}" for key, label in NEEDED.items())
         )
 
-    record = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"), parse_float=_finite_float, parse_constant=_finite_float)
+    except ValueError as exc:
+        raise SystemExit(f"{path}: {exc}") from exc
+    if not isinstance(record, dict):
+        raise SystemExit(f"{path}: expected a measurement record object")
+
     # A documented specification carries declared values (manual, PET, data sheet,
     # forum post), not readings taken on a part. It never defines this geometry.
     kind = record.get("record_kind", "physical_measurement")
@@ -57,7 +74,13 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
             f"{path} is a {kind} record: declared values do not define this geometry.\n"
             "Only a physical measurement session, with instruments and readings, can."
         )
-    readings = {item["dimension_id"]: item for item in record.get("readings", [])}
+    errors = validate_measurement(record)
+    if errors:
+        raise SystemExit(f"{path}: " + "\n".join(errors))
+    if record["subject"].get("part_id") != PART_ID:
+        raise SystemExit(f"{path}: subject.part_id must be {PART_ID}")
+
+    readings = {item["dimension_id"]: item for item in record["readings"]}
     missing = [key for key in NEEDED if key not in readings]
     if missing:
         raise SystemExit(
@@ -69,7 +92,34 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
     if wrong_unit:
         raise SystemExit("these readings are not in mm: " + ", ".join(wrong_unit))
 
+    instruments = {item["instrument_id"]: item["type"] for item in record["instruments"]}
+    for key in NEEDED:
+        reading = readings[key]
+        method = "gauge" if key == "D04" else "direct"
+        if reading["method"] != method:
+            raise SystemExit(f"{key}: the measurement plan requires method {method}")
+        allowed = {"gauge_pin", "other"} if key == "D04" else {"caliper", "micrometer"}
+        if instruments[reading["instrument_id"]] not in allowed:
+            raise SystemExit(f"{key}: expected instrument type in {sorted(allowed)}")
+        if len(reading["samples"]) < 3:
+            raise SystemExit(f"{key}: the measurement plan requires at least three samples")
+        if key != "D04" and reading["value"] <= reading["uncertainty"]:
+            raise SystemExit(f"{key}: the lower bound of the length must be positive")
+
     values = {key: float(readings[key]["value"]) for key in NEEDED}
+    # Keep the master's 0.001 mm fillet allowance without silently truncating D04.
+    max_radius = max(0, min(values["D01"], values["D02"]) / 2 - 1e-3)
+    if not 0 <= values["D04"] <= max_radius:
+        raise SystemExit(f"D04: the master requires a corner radius between 0 and {max_radius} mm")
+    tab_spacing, tab_thickness, width = values["D07"], values["D06"], values["D01"]
+    if tab_spacing <= tab_thickness:
+        raise SystemExit("D07 must exceed D06 so the clip tabs do not touch or overlap")
+    if tab_spacing + tab_thickness > width:
+        raise SystemExit(
+            f"D07 ({tab_spacing}) plus D06 ({tab_thickness}) exceeds D01 ({width}): "
+            "the clip tabs do not fit inside the face. Re-check the measurements."
+        )
+
     worst_uncertainty = max(float(readings[key]["uncertainty"]) for key in NEEDED)
     return values, worst_uncertainty
 
@@ -92,12 +142,6 @@ def build(dimensions: dict[str, float]):
     tab_length, tab_thickness = dimensions["D05"], dimensions["D06"]
     tab_spacing = dimensions["D07"]
 
-    if tab_spacing + tab_thickness > width:
-        raise SystemExit(
-            f"D07 ({tab_spacing}) plus D06 ({tab_thickness}) exceeds D01 ({width}): "
-            "the clip tabs do not fit inside the face. Re-check the measurements."
-        )
-
     with BuildPart() as part:
         Box(width, height, face_thickness, align=(Align.CENTER, Align.CENTER, Align.MIN))
         if corner_radius > 0:
@@ -106,7 +150,7 @@ def build(dimensions: dict[str, float]):
                 if abs(edge.length - face_thickness) < 1e-6
             ]
             if vertical:
-                fillet(vertical, radius=min(corner_radius, min(width, height) / 2 - 1e-3))
+                fillet(vertical, radius=corner_radius)
         for side in (-1, 1):
             with BuildPart(Location((side * tab_spacing / 2, 0, face_thickness))) as tab:
                 Box(

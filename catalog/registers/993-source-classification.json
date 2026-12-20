@@ -3,7 +3,7 @@
   "schema_version": "1.0.0",
   "register_id": "REG-993-SOURCE-CLASSIFICATION",
   "generation": "993",
-  "updated_on": "2026-11-07",
+  "updated_on": "2026-12-20",
   "rules": [
     "Model years are recorded only from text already present in the source record (title, coverage.variants or notes), quoted verbatim; nothing is inferred from the generation alone.",
     "Every availability observation is dated and names the channel it was observed on. It describes that channel on that day, not the market.",
@@ -350,6 +350,196 @@
     }
   ],
   "sources": [
+    {
+      "source_id": "SRC-PORSCHE-PET-993-CENTRE-CONSOLE-SWITCH-903-05",
+      "model_years": {
+        "from": 1994,
+        "to": 1998,
+        "stated_in": "notes",
+        "quote": "model 911 94, model life 1994>>1998",
+        "note": "Kat 017 catalogue scope only. The Model column for position 8 is empty, so the plate does not establish individual model-year fitment."
+      }
+    },
+    {
+      "source_id": "SRC-DENK3D-964-993-SWITCH-BEZEL-REPAIRS",
+      "availability": [
+        {
+          "observed_on": "2026-08-29",
+          "status": "listed_for_sale",
+          "item": "964/993 centre and upper switch panel repair kits",
+          "channel_url": "https://denk3d.com/",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Le fabricant allemand propose deux kits pour réparer les attaches cassées des platines d'interrupteurs centrales et supérieures 964/993",
+          "note": "The offer covers physical kits only. The files are neither sold nor licensed. Stock is unknown."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-HUMFWORKS-993-PARTS",
+      "availability": [
+        {
+          "observed_on": "2026-08-30",
+          "status": "listed_for_sale",
+          "item": "993 and late 964 phone clip",
+          "channel_url": "https://humfworks.com/products/993-late-964-phone-clip?variant=56966466142534",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "La boutique du fabricant britannique liste un clip de telephone pour 993 et 964 tardive, avec deux variantes pour tableau de bord plastique standard ou habillage cuir",
+          "note": "The shop lists plastic and leather dashboard options. Neither stock nor independent fit verification is recorded."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-TTH-993-K24-750-TURBO-PROCESSING",
+      "availability": [
+        {
+          "observed_on": "2026-08-30",
+          "status": "listed_for_sale",
+          "item": "K24 turbocharger rework service",
+          "channel_url": "https://www.turbo-technik-hamburg.de/shop/porsche/911/993/436/porsche-911-993-gt2-wls-i-ii-turbo-s-3-6-t-k24-750ps",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Cette offre concerne K24 et non le K16 stock.",
+          "note": "The customer must supply working turbochargers. The listing establishes neither the availability of replacement units nor the advertised performance."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-MEZGER-DE-TURBOZENTRUM-993-53249887003-STAGE2",
+      "availability": [
+        {
+          "observed_on": "2026-10-03",
+          "status": "listed_for_sale",
+          "item": "TurboZentrum upgrades for K24 donor 5324-988-7003",
+          "channel_url": "https://www.turbozentrum.de/Porsche-911-993-36-Turbo-Upgrade-Turbo-53249887003",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Stage 3 appears as generic explanatory text but only Stage 1 and Stage 2 are offered in this product selector.",
+          "note": "The selector covers two stages for the named donor. Stock is unknown."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-FVD-993-FRONT-IMPACT-TUBE-DIMENSIONS",
+      "availability": [
+        {
+          "observed_on": "2026-08-30",
+          "status": "channel_unavailable",
+          "item": "FVD50501700 front impact tube",
+          "channel_url": "https://www.fvd.net/de-ch/shop/prallrohr-993-vorne-alu-1stk-ca-145-gr-fvd50501700~p237473",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "La page directe renvoie 403 pendant cette passe",
+          "note": "The direct product page refused access. Listing and stock status remain unknown."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-993-RESEARCH-PORSCHE-993-TURBOS-BROCHURE-LEAD",
+      "availability": [
+        {
+          "observed_on": "2026-10-02",
+          "status": "channel_unavailable",
+          "item": "993 Turbo S brochure on the QSM archive",
+          "channel_url": "https://www.qsm.com.au/q/993TTS/PORSCHE_993_TURBO_S_BROCHURE.pdf",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Archival Turbo S brochure lead indexed but HTTP 503 on direct request",
+          "note": "The index entry alone does not verify the contents of the brochure."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-FIA-HISTORIC-DATABASE-993-LEAD",
+      "availability": [
+        {
+          "observed_on": "2026-10-02",
+          "status": "channel_unavailable",
+          "item": "FIA Historic Database index for the GT2 search",
+          "channel_url": "https://historicdb.fia.com/",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Research request returned HTTP 403.",
+          "note": "The refusal concerns the index request only. Individual homologation files have separate records."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-PORSCHE-UK-993-TURBO-BROCHURE-1995",
+      "availability": [
+        {
+          "observed_on": "2026-10-02",
+          "status": "channel_unavailable",
+          "item": "Porsche UK Turbo brochure, former anstack link",
+          "channel_url": "https://anstack.github.io/porsche/pdfs/993/993-turbo.pdf",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "The former anstack URL returned HTTP 404",
+          "note": "The URL is entry engine:L05 in catalog/reference/993-turbo-research-20261002/source-crosswalk.json. The source record names a different archive copy that was readable."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-M64-DEEP-O-CAM-DIAL",
+      "availability": [
+        {
+          "observed_on": "2026-10-24",
+          "status": "channel_unavailable",
+          "item": "M64/60 dial-gauge procedure, original page images",
+          "channel_url": "https://workshop-manuals.com/porsche/911_turbo_awd/f6-3600cc_3.6l_sohc_twin_turbo/engine_cooling_and_exhaust/engine/camshaft_lifters_and_push_rods/camshaft_engine/component_information/adjustments/camshaft_timing_adjustment_using_locking_devices/page_654/",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Original page images could not be inspected: raw HTTP 403 was respected",
+          "note": "Only direct image access failed. Reader text for pages 654–659 was available. The host's 1997 heading cannot establish the procedure's model years."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-M64-DEEP-O-CAM-SPECS",
+      "availability": [
+        {
+          "observed_on": "2026-10-24",
+          "status": "channel_unavailable",
+          "item": "Camshaft timing table image Page-182001.png",
+          "channel_url": "https://workshop-manuals.com/porsche/911_turbo_awd/f6-3600cc_3.6l_sohc_twin_turbo/Page-182001.png",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "The image link Page-182001.png returned only a placeholder in the adapter and direct HTTP 403",
+          "note": "The direct image URL is recorded in catalog/reference/m64-dimensions-deep-20261024/research-gaps.json. The surrounding text remained readable."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-M64-MEAS-FIA-GT2-004",
+      "availability": [
+        {
+          "observed_on": "2026-10-24",
+          "status": "channel_unreadable",
+          "item": "FIA GT2-004 homologation form, page images in the reader",
+          "channel_url": "https://historicdb.fia.com/sites/default/files/car_attachment/1601073601/homologation_form_number_4_group_gt2.pdf",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Screenshot calls returned only text markers, and no actual page image was viewed.",
+          "note": "The limitation concerns the page-image reader. The receipt supplies no visual confirmation or accepted dimensions."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-M64-PREC-METELLI-ENGINE-2025",
+      "availability": [
+        {
+          "observed_on": "2026-10-25",
+          "status": "channel_unavailable",
+          "item": "Metelli Engine Parts catalogue, superseded download 1",
+          "channel_url": "https://www.metelligroup.it/en/support/getcatalogue/1",
+          "basis": "record_text",
+          "stated_in": "notes",
+          "quote": "Superseded download1 returned404.",
+          "note": "The former URL is in catalog/reference/m64-precision-20261025/research-gaps.json. Download 46 supplied the April 2025 catalogue."
+        }
+      ]
+    },
     {
       "source_id": "SRC-PORSCHE-993-WHEEL-CERTIFICATE-62-20",
       "model_years": {
