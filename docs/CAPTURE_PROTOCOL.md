@@ -17,7 +17,10 @@ How to read this page:
 
 **Working frame.** The repository buys no part and measures none (project
 owner, 2026-09-14; [PROJECT_CHARTER.md](PROJECT_CHARTER.md)). Sections 2 to 6
-are a handover to an external contributor and have never been exercised.
+cover physical work by an external contributor. No pilot capture has been
+received. [Decision 0019](decisions/0019-accept-contributed-measurements.md)
+allows contributions with an explicit licence, an anonymous specimen ID,
+private storage of raw material and independent review.
 Section 7, scan against reference, was run end to end on 2026-11-05 on an
 admitted scan with thresholds committed first
 ([trial](research/capture-protocol-scan-trial-20261105/README.md)). Section 8,
@@ -116,6 +119,12 @@ typed by hand stays `manual_entry`; the value is computed from its samples.
   `instrument_resolution` otherwise.
 - Use `combined` only with a written budget (temperature, jaw force,
   calibration), and never `estimated` for a critical dimension.
+
+The current [capture tool](../scripts/capture_caliper.py) calculates the
+larger of **half** the range and **half** the resolution for mm readings.
+It labels the result `combined` when both terms are positive. This automatic
+estimate supplies neither a written uncertainty budget nor evidence that P1
+or P2 was met.
 
 ## 5. Datums and scale markers
 
@@ -251,8 +260,9 @@ This is how a declared value enters the catalogue. It runs today.
    `validation.known_limits`. Both values are kept; none is averaged or chosen
    for convenience. Two level-C sources that agree do not raise the level, and
    sources that copy each other are not two confirmations.
-7. **A missing dimension** is written as unsourced or candidate in
-   `known_limits`. Nobody is sent to measure it.
+7. **A missing dimension** stays unsourced or candidate in `known_limits`.
+   Outside contributors can supply readings through the
+   [measurement campaign](MEASUREMENT_CAMPAIGN.md).
 8. **Part numbers** enter `porsche_part_numbers` only from a registered PET
    source with an illustration or plate and a position. Otherwise the number is
    a candidate in `known_limits`, with its source.
@@ -260,16 +270,48 @@ This is how a declared value enters the catalogue. It runs today.
 
 ## 9. Desk test on the first pilot
 
-Applied to `993-INT-SWITCH-BLANK-0001` on 2026-10-15, documentary intake only.
-Result, detailed in [decision 0013](decisions/0013-pilots-advance-on-documentary-evidence.md):
-two declared records, three contradictions, and one finding: the fit-test kit
-brackets 19 × 31 mm, a figure its source gives for the passage under the
-covering, while the faceplate opening (thread 1202129) and the console switch
-opening (thread 750484) both give about 17 × 28 mm.
-The measured-input gate stayed closed, and
-`tests/test_switch_blank_measurement_gate.py` keeps it closed.
+Run the [issue #4](https://github.com/cluster2600/porscheparts/issues/4)
+checks for `993-INT-SWITCH-BLANK-0001` from the repository root. No part or
+instrument is needed.
 
-Sections 2 to 6 are untested: no contributor, part or instrument exists yet.
+```sh
+python3 scripts/validate_measurements.py catalog/measurements/MEAS-DECLARED-993-INT-SWITCH-BLANK-0001-*.json
+python3 -m unittest discover -s tests -p test_switch_blank_measurement_gate.py -v
+```
+
+- **Documentary intake.** Both [declared records](decisions/0013-pilots-advance-on-documentary-evidence.md)
+  should validate. Both the CAD master and the fit checker must reject them,
+  even with readings injected. The [revised kit](decisions/0016-organic-pilot-swap-and-switch-kit-bracket.md)
+  brackets both reported openings. Neither establishes the dashboard location.
+  [PET 903-05, position 8](../catalog/sources/src-porsche-pet-993-centre-console-switch-903-05.json)
+  lists 993 613 523 00 for the centre console. Its use in the dashboard
+  remains unconfirmed.
+- **Synthetic capture.** The [test](../tests/test_switch_blank_measurement_gate.py)
+  runs the capture tool in a temporary directory with three samples per
+  [part dimension D01–D07](../parts/993-int-switch-blank-0001/evidence/measurement-plan.md).
+  D04 uses a radius gauge on the visible face. The other six use a caliper.
+  The master should read all seven means and each entry should stay
+  `manual_entry`. It rejects a different part ID, missing repeats, non-finite
+  values and incompatible methods or instruments. Every length must remain
+  positive after subtracting its uncertainty. The two tabs must be separate
+  and fit within the face width. Positive D04 radii must leave the master's
+  0.001 mm fillet allowance below half the shorter side.
+- **Fit check.** The checker must still report missing
+  [D08–D09 and H01–H05](../twins/993-cabin-dashboard-switch-0001/evidence/measurement-plan.md)
+  and [D10 on the insertion body](../twins/993-cabin-dashboard-switch-0001/measurement-plan-addendum.md).
+  D04 cannot supply D10.
+
+The CAD reader accepts `caliper` or `micrometer` for direct readings and
+`gauge_pin` or `other` for D04, following section 2. The schema has no specific
+radius gauge type. Review the instrument model and photographs. The
+measurement schema has no synthetic flag, so keep the test data outside the
+catalogue and never run `--update-record` on them.
+
+The dry run creates no catalogue evidence. Sections 2–6 still need an external
+session. [Issue #506](https://github.com/cluster2600/porscheparts/issues/506)
+remains blocked on independently reviewed readings and photos of the blank
+and its empty opening from the same identified dashboard. The part stays at
+`concept`.
 
 ## 9b. Scan-against-reference trial
 

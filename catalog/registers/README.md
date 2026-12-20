@@ -38,6 +38,24 @@ could never be filled for them. A register keyed by `source_id` classifies
 pinned and unpinned records alike, leaves every existing record valid, and
 keeps one place to read.
 
+## Classification coverage on 2026-12-20
+
+For [issue #2](https://github.com/cluster2600/porscheparts/issues/2), 155 records
+have `coverage.generation` set to `993` and `source_type` set to `official` or
+`manufacturer`. The register classifies 71 of those records by model year,
+dated availability or both. One additional entry, `SRC-PORSCHE-SHOP-TECHLIT`,
+covers the wider Porsche range. The other 84 records in the 993 set remain
+unclassified.
+
+A readable document alone gives no stock information. Publication dates, approval
+dates and vehicle headings on third-party mirrors do not establish model years.
+For example, the 2025 Wössner catalogue search lacks a recorded channel URL.
+The URL in `SRC-M64-MEAS-WOSSNER-2013-2014` points to a different edition.
+
+All ten assembly families have a qualifying source. For controls and pedals
+(`7xx`), the official records cover part identity and service settings. Official
+geometry remains missing.
+
 ## Rules
 
 - **"Qualified" is a classification by source type and evidence level, not a

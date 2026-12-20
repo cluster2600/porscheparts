@@ -25,7 +25,11 @@ class RegisterValidationTests(unittest.TestCase):
 
     def classify(self, payload: dict) -> list[str]:
         return validate_classification(
-            payload, self.sources, self.manual, self.skeleton, today=date(2026, 11, 5)
+            payload,
+            self.sources,
+            self.manual,
+            self.skeleton,
+            today=date.fromisoformat(self.classification["updated_on"]),
         )
 
     def test_shipped_registers_are_valid(self) -> None:

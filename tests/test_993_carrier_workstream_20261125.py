@@ -1,5 +1,5 @@
 """Carrier workstream of 2026-11-25 (issues #751-#756, #758): each evidence JSON regenerates byte for byte
-from its script, the part stays concept and safety_critical, and decision 0025 stays proposed."""
+from its script, the part stays concept and safety_critical, and decision 0025 sets conditions for future review."""
 from __future__ import annotations
 
 import json
@@ -45,6 +45,7 @@ class WorkstreamEvidence(unittest.TestCase):
         record = json.loads((ROOT / "catalog/parts/993-eng-carrier-0001.json").read_text(encoding="utf-8"))
         self.assertEqual(record["validation"]["status"], "concept")
         self.assertEqual(record["classification"]["safety_class"], "safety_critical")
+        self.assertEqual(record["manufacturing"]["preferred_process"], "undecided")
 
     def test_loads_follow_the_turbo_mass_bound(self):
         loads = json.loads((EVIDENCE / "load-case-derivation.json").read_text(encoding="utf-8"))
@@ -57,11 +58,12 @@ class WorkstreamEvidence(unittest.TestCase):
         planned = next(c for c in plan["analysis_cases"] if c["name"] == "static_vertical_bad_road")
         self.assertEqual(planned["loads"][0]["nominal_n"], vertical["load_n_nominal"])
 
-    def test_decision_0025_is_proposed_only(self):
+    def test_decision_0025_accepts_conditions_for_future_review(self):
         text = DECISION.read_text(encoding="utf-8")
         status = text.split("## Status", 1)[1].split("##", 1)[0]
-        self.assertIn("**Proposed**", status)
-        self.assertNotIn("Accepted", status)
+        self.assertIn("**Accepted**", status)
+        self.assertIn("future review", status)
+        self.assertEqual(re.findall(r"^(\d+)\. \*\*", text, re.MULTILINE), list("12345678"))
         self.assertFalse(list((ROOT / "docs/decisions").glob("0024-engine-carrier-additive*")))
 
     def test_no_host_paths_or_crawler_addresses(self):

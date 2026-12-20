@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -47,8 +47,11 @@ def _strings(value: Any) -> bool:
 def _url(value: Any) -> bool:
     if not isinstance(value, str):
         return False
-    parsed = urlparse(value)
-    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    try:
+        parsed = urlparse(value)
+        return parsed.scheme in {"http", "https"} and bool(parsed.hostname) and parsed.port != 0
+    except ValueError:
+        return False
 
 
 def _date(value: Any) -> bool:
@@ -65,7 +68,7 @@ def _date(value: Any) -> bool:
 
 RIGHTS_KEYS = {"license", "redistribution", "attribution", "archive_capture", "primary_read"}
 ARCHIVE_CAPTURE_KEYS = {"status", "capture_url", "capture_timestamp", "read_on", "license_as_read", "author"}
-WAYBACK_CAPTURE = re.compile(r"^https://web\.archive\.org/web/(\d{14})/\S+$")
+WAYBACK_CAPTURE = re.compile(r"^https://web\.archive\.org/web/([0-9]{14})/(\S+)$")
 
 
 def _archive_capture_errors(rights: dict[str, Any]) -> list[str]:
@@ -105,11 +108,22 @@ def _archive_capture_errors(rights: dict[str, Any]) -> list[str]:
         errors.append(f"rights.archive_capture: expected exactly {sorted(ARCHIVE_CAPTURE_KEYS)}")
     if capture.get("status") != "archive_verified":
         errors.append("rights.archive_capture.status: expected archive_verified")
-    match = WAYBACK_CAPTURE.fullmatch(capture.get("capture_url") or "")
-    if not match:
+    url = capture.get("capture_url")
+    match = WAYBACK_CAPTURE.fullmatch(url) if isinstance(url, str) else None
+    if not match or not _url(match.group(2)):
         errors.append("rights.archive_capture.capture_url: expected https://web.archive.org/web/<14 digits>/<url>")
     elif match.group(1) != capture.get("capture_timestamp"):
         errors.append("rights.archive_capture.capture_timestamp: must match the capture URL")
+    else:
+        try:
+            captured = datetime.strptime(match.group(1), "%Y%m%d%H%M%S").date()
+        except ValueError:
+            errors.append("rights.archive_capture.capture_timestamp: invalid capture date or time")
+        else:
+            for field, entry in (("archive_capture", capture), ("primary_read", primary)):
+                read_on = entry.get("read_on") if isinstance(entry, dict) else None
+                if read_on and _date(read_on) and date.fromisoformat(read_on) < captured:
+                    errors.append(f"rights.{field}.read_on: cannot predate the archived publication")
     if not _text(capture.get("read_on")) or not _date(capture.get("read_on")):
         errors.append("rights.archive_capture.read_on: expected YYYY-MM-DD")
     for field in ("license_as_read", "author"):
@@ -205,6 +219,8 @@ def validate_source(record: Any) -> list[str]:
             errors.append(f"quality.dimensional_accuracy: expected one of {sorted(DIMENSIONAL_ACCURACY)}")
         if not _strings(quality.get("verified_against")):
             errors.append("quality.verified_against: expected a string array")
+        elif any(ref.strip().upper() == record.get("source_id") for ref in quality["verified_against"]):
+            errors.append("quality.verified_against: a source cannot verify itself")
 
     return errors
 

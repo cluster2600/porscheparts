@@ -93,6 +93,7 @@ class SourceValidationTests(unittest.TestCase):
             ("url", "not-a-url"),
             ("read_on", None),
             ("read_on", "invalid"),
+            ("read_on", "2017-04-23"),  # older than the 2017-04-24 capture
             ("license", "CC0-1.0"),
         ):
             with self.subTest(field=field, value=value):
@@ -112,8 +113,26 @@ class SourceValidationTests(unittest.TestCase):
 
     def test_capture_must_be_a_wayback_url(self) -> None:
         record = self._archive_verified()
-        record["rights"]["archive_capture"]["capture_url"] = "https://www.thingiverse.com/thing:2006970"
-        self.assertTrue(any(e.startswith("rights.archive_capture.capture_url") for e in validate_source(record)))
+        prefix = "https://web.archive.org/web/20170424143508/"
+        for url in ("https://www.thingiverse.com/thing:2006970", 123, prefix + "garbage",
+                    prefix + "https:///missing-host", prefix + "https://[invalid"):
+            with self.subTest(url=url):
+                record["rights"]["archive_capture"]["capture_url"] = url
+                self.assertTrue(any(e.startswith("rights.archive_capture.capture_url") for e in validate_source(record)))
+
+    def test_capture_must_exist_by_the_read_date(self) -> None:
+        for stamp in ("20170230143508", "20170424253508", "20261106143508"):
+            with self.subTest(stamp=stamp):
+                record = self._archive_verified()
+                capture = record["rights"]["archive_capture"]
+                capture["capture_url"] = capture["capture_url"].replace(capture["capture_timestamp"], stamp)
+                capture["capture_timestamp"] = stamp
+                self.assertTrue(any(e.startswith("rights.archive_capture") for e in validate_source(record)))
+
+    def test_source_cannot_verify_itself(self) -> None:
+        record = deepcopy(self.template)
+        record["quality"]["verified_against"] = ["SRC-OTHER", " " + record["source_id"] + " "]
+        self.assertTrue(any(e.startswith("quality.verified_against") for e in validate_source(record)))
 
     def test_template_file_loads_and_validates(self) -> None:
         self.assertEqual(load_and_validate(self.path), [])

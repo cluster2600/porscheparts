@@ -29,9 +29,19 @@ OUTPUT_UNITS = {
 
 def compare(predictions, rows):
     results = []
+    seen = set()
     for row in rows:
         if row['dataset_role'] != 'holdout':
             raise ValueError('Calibration rows cannot establish holdout correlation')
+        sample = (row.get('sample_id') or '').strip()
+        observation = (sample, row['quantity_path'])
+        if not sample or observation in seen:
+            raise ValueError('Each sample needs an ID and at most one observation per quantity')
+        seen.add(observation)
+        if predictions['purpose'] == 'specimen_model':
+            specimen = predictions.get('specimen_id')
+            if not isinstance(specimen, str) or not specimen.strip() or row.get('specimen_id') != specimen:
+                raise ValueError('Holdout must name the same specimen as the model case')
         if row['model_case_sha256'] != predictions['case_sha256']:
             raise ValueError('Observation refers to another model case')
         for key in ('measurement_sha256', 'predeclared_tolerance_sha256'):
@@ -39,9 +49,13 @@ def compare(predictions, rows):
                 raise ValueError('Pinned measurement and predeclared tolerance required')
         if row['measurement_sha256'] in predictions['input_evidence_sha256']:
             raise ValueError('Holdout artifact was already used as a model input')
-        keys = row['quantity_path'].split('.')
+        keys = (row['quantity_path'] or '').split('.')
+        if len(keys) < 2 or not all(keys):
+            raise ValueError('Expected a model and a quantity in the observation path')
+        if keys[-1].isdigit() and not re.fullmatch(r'0|[1-9][0-9]*', keys[-1]):
+            raise ValueError('Branch indices must use decimal digits without leading zeros')
         metric = keys[-2] if keys[-1].isdigit() else keys[-1]
-        if row['unit'] != OUTPUT_UNITS[metric]:
+        if metric not in OUTPUT_UNITS or row['unit'] != OUTPUT_UNITS[metric]:
             raise ValueError('Observation unit differs from prediction unit')
         value = predictions['models'][keys[0]]['values']
         if value is None:
@@ -55,11 +69,12 @@ def compare(predictions, rows):
         u_model = nonnegative(float(row['prediction_standard_uncertainty']))
         tolerance = nonnegative(float(row['acceptance_absolute_error']))
         residual = value - observed
-        results.append({'sample_id': row['sample_id'], 'quantity_path': row['quantity_path'],
+        results.append({'sample_id': sample, 'quantity_path': row['quantity_path'],
                         'predicted': value, 'observed': observed, 'residual': residual,
                         'observed_standard_uncertainty': u_obs, 'prediction_standard_uncertainty': u_model,
                         'absolute_error_within_declared_tolerance': abs(residual) <= tolerance})
     return {'status': 'numerical_comparison_only' if results else 'blocked_no_holdout',
+            'purpose': predictions['purpose'],
             'samples': results, 'all_declared_tolerances_met': all(r['absolute_error_within_declared_tolerance'] for r in results) if results else False,
             'threshold_order_and_artifact_contents_independently_reviewed': False,
             'physical_correlation_approved': False, 'digital_twin_validated': False,

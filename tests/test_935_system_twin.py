@@ -85,6 +85,28 @@ class CoolingSystemTwinTests(unittest.TestCase):
         self.case['air_topology_confirmed'] = False
         self.assertIsNone(calculate(self.case)['models']['airflow']['values'])
 
+    def test_airflow_needs_two_distinct_named_stations(self):
+        for stations in ('AB', {'A': 1, 'B': 2}, ['A', ' '], ['A', ' A ']):
+            with self.subTest(stations=stations):
+                self.case['pressure_stations'] = stations
+                models = calculate(self.case)['models']
+                self.assertIsNotNone(models['speeds']['values'])
+                for group in ('airflow', 'steady_drive_budget', 'thermal'):
+                    self.assertIsNone(models[group]['values'])
+
+    def test_each_physical_input_must_match_the_case_specimen(self):
+        self.case.update(purpose='specimen_model', specimen_id='fixture-A')
+        evidence = self.case['evidence'][0]
+        evidence.update(kind='independent_measurement', sha256='d' * 64)
+        self.assertIsNone(calculate(self.case)['models']['speeds']['values'])
+        evidence['specimen_id'] = 'fixture-B'
+        with self.assertRaisesRegex(ValueError, 'specimen'):
+            calculate(self.case)
+        evidence['specimen_id'] = 'fixture-A'
+        self.assertEqual(calculate(self.case)['models']['speeds']['status'], 'conditional_prediction')
+        self.case['specimen_id'] = evidence['specimen_id'] = ' '
+        self.assertIsNone(calculate(self.case)['models']['speeds']['values'])
+
     def test_bad_units_uncertainty_and_numbers_rejected(self):
         for key, value in [('unit', 'rad/s'), ('value', float('nan')), ('value', True), ('uncertainty', -1)]:
             case = copy.deepcopy(self.case)
@@ -148,10 +170,33 @@ class CoolingSystemTwinTests(unittest.TestCase):
     def test_holdout_does_not_promote_a_physical_twin(self):
         data, row = self.holdout()
         result = compare(data, [row])
+        self.assertEqual(result['purpose'], 'synthetic_verification')
         self.assertTrue(result['all_declared_tolerances_met'])
         self.assertFalse(result['digital_twin_validated'])
         row['observed'] = '1100'
         self.assertFalse(compare(data, [row])['all_declared_tolerances_met'])
+
+    def test_holdout_identifies_each_sample_and_quantity_once(self):
+        data, row = self.holdout()
+        for rows in ([dict(row, sample_id=' ')], [row, row]):
+            with self.assertRaises(ValueError):
+                compare(data, rows)
+        other = dict(row, quantity_path='speeds.input_rpm', observed='2000')
+        self.assertTrue(compare(data, [row, other])['all_declared_tolerances_met'])
+        branch = dict(row, quantity_path='airflow.branch_volume_flow_m3_s.0', unit='m3/s')
+        with self.assertRaises(ValueError):
+            compare(data, [branch, dict(branch, quantity_path='airflow.branch_volume_flow_m3_s.00')])
+
+    def test_physical_holdout_must_name_the_prediction_specimen(self):
+        self.case.update(purpose='specimen_model', specimen_id='fixture-A')
+        self.case['evidence'][0].update(kind='independent_measurement', sha256='d' * 64, specimen_id='fixture-A')
+        data, row = self.holdout()
+        for bad in (row, dict(row, specimen_id='fixture-B')):
+            with self.assertRaisesRegex(ValueError, 'specimen'):
+                compare(data, [bad])
+        result = compare(data, [dict(row, specimen_id='fixture-A')])
+        self.assertTrue(result['all_declared_tolerances_met'])
+        self.assertFalse(result['physical_correlation_approved'])
 
     def test_empty_calibration_reused_or_mismatched_holdout_rejected(self):
         data, row = self.holdout()
