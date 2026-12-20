@@ -1,0 +1,84 @@
+Check mesh...
+
+Time = constant
+
+Mesh stats
+    points:           304910
+    faces:            873842
+    internal faces:   833814
+    cells:            285236
+    faces per cell:   5.986817933
+    boundary patches: 8
+    point zones:      1
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     274225
+    prisms:        7033
+    wedges:        0
+    pyramids:      0
+    tet wedges:    54
+    tetrahedra:    0
+    polyhedra:     3924
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   1065
+            5   875
+            6   504
+            7   54
+            8   2
+            9   924
+           11   14
+           12   296
+           15   190
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology
+                   walls    33042    34817  ok (non-closed singly connected)
+                   inlet     5558     5896  ok (non-closed singly connected)
+                   left1      238      250  ok (non-closed singly connected)
+                   left2      238      250  ok (non-closed singly connected)
+                   left3      238      250  ok (non-closed singly connected)
+                  right1      238      250  ok (non-closed singly connected)
+                  right2      238      250  ok (non-closed singly connected)
+                  right3      238      250  ok (non-closed singly connected)
+                    ".*"    40028    41236      ok (closed singly connected)
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+               PointZone  PointsBoundingBox
+            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking geometry...
+    Overall domain bounding box (-0.2549999952 -0.1921269129 0.01999999955) (0.2549999952 0.3000805048 0.3059999357)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-3.156619216e-16 -5.880221013e-16 -9.050567402e-15) OK.
+    Max cell openness = 2.74123423e-16 OK.
+    Max aspect ratio = 4.811811678 OK.
+    Minimum face area = 4.505786662e-07. Maximum face area = 4.681894104e-05.  Face area magnitudes OK.
+    Min volume = 2.40344216e-09. Max volume = 1.761396733e-07.  Total volume = 0.03199036437.  Cell volumes OK.
+    Mesh non-orthogonality Max: 49.12800783 average: 3.694621202
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 2.331923199 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+End

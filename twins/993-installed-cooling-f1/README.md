@@ -116,7 +116,7 @@ standard and extended mesh checks, mass balance, flow-history stability, residua
 mesh refinement and experimental correlation. Failed meshes never start a solver.
 No tolerance is relaxed to produce a successful-looking result.
 
-Six meshing attempts completed. The retained 5 mm reference case fails one extended check
+The original six mesh attempts predate R2. The retained 5 mm reference fails one extended check
 with three concave cells; no flow solver was started. The failure is retained,
 not reclassified as convergence. Fixing those cells, then demonstrating mesh
 independence, is the next numerical gate. The full rotating, thermal assembly
@@ -372,6 +372,31 @@ over 30° were on port rims or the rear cylinder edge. The largest model
 residual was 0.75 mm. The 2,082 rim samples changed by at most 5.69 × 10⁻¹⁴ mm.
 This unmeasured layout qualifies for [one mesh trial](results/cfd/r2e-admission-20261220/MESH.md).
 Physical fit and cooling performance remain unknown.
+
+### R2e volume meshes (2026-12-20, #452)
+
+Both trials ran offline with the same OpenCFD 2406 arm64 tools. Each
+had one region and all eight patches. Every command exited zero. The
+extended checks still **rejected both meshes**. No flow solver ran.
+
+| Trial | Cells | Standard | Extended | Concave cells | Concave-angle faces | Warped faces |
+|---|---:|---|---|---:|---:|---:|
+| [5 mm](results/cfd/r2e-admission-20261220/mesh-1.json) | 255,137 | [pass](results/cfd/r2e-admission-20261220/mesh-1-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-1-extended.txt) | 13 | 32 | 10 |
+| [Inlet refinement](results/cfd/r2e-admission-20261220/mesh-2.json) | 285,236 | [pass](results/cfd/r2e-admission-20261220/mesh-2-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-2-extended.txt) | 1,313 | 170 | 10 |
+
+The first 13 cells all lie near the inlet. Their bounding boxes stay
+at least 184 mm from the two corner centres. The owner then authorised
+[one local refinement](results/cfd/r2e-admission-20261220/INLET.md),
+fixed at `de0c908c`. The log confirms level 1 inside `inletBand`.
+The saved mesh has 33,624 level 1 cells. Of the 1,313 concave cells,
+1,302 are coarse cells sharing an internal face with a fine cell, two
+are other coarse wall cells and nine are fine cells touching the inlet.
+This grouping uses `owner`, `neighbour` and `cellLevel` on the saved
+`concaveCells` set. The association does not establish a cause.
+
+Keep #452 open. Neither mesh qualifies for a flow or independence study.
+Before any future solver work, review the inherited patch types as well.
+The inlet and six outlets currently have `type wall` in both meshes.
 
 Next, after the baseline is admissible: vary duct turns and branch sections;
 then clearance, section twist, sweep and a matched stator as separate factors.

@@ -92,3 +92,44 @@ class InstalledCoolingR2eTests(unittest.TestCase):
         self.assertTrue(audit["verdict"]["input_admissible_for_settings_sweep"])
         self.assertFalse(audit["verdict"]["mesh_admitted"])
         self.assertFalse(audit["verdict"]["flow_solver_started"])
+
+    def test_both_mesh_trials_fail_extended_checks_even_with_zero_exits(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        base = AUDIT["R2"].load_base()
+        digest = AUDIT["sha256"]
+        expected_ports = set(json.loads((folder / "preparation-r2e.json").read_text())["patch_triangles"])
+        first, second = [json.loads((folder / f"mesh-{i}.json").read_text()) for i in (1, 2)]
+        self.assertEqual(first["changed_input_sha256"], {})
+        self.assertEqual(second["changed_input_sha256"], {
+            "system/snappyHexMeshDict": digest((folder / "inlet-snappyHexMeshDict").read_bytes())})
+        self.assertEqual(first["tools_sha256"], second["tools_sha256"])
+        for i, trial in enumerate((first, second), 1):
+            self.assertEqual(trial["input_manifest_sha256"], digest((folder / "preparation-r2e.json").read_bytes()))
+            self.assertEqual(trial["surface_audit_sha256"], digest((folder / "audit-r2e.json").read_bytes()))
+            self.assertEqual(trial["exit_codes"], dict(block=0, snappy=0, standard=0, extended=0))
+            self.assertEqual(set(trial["patch_faces"]), expected_ports)
+            self.assertGreater(min(trial["patch_faces"].values()), 0)
+            for mode, verdict in (("standard", "Mesh OK."), ("extended", "Failed 1 mesh checks.")):
+                log = folder / f"mesh-{i}-{mode}.txt"
+                self.assertEqual(trial["checks"][mode], dict(verdict=verdict, excerpt_sha256=digest(log.read_bytes())))
+                text = log.read_text()
+                self.assertTrue(text.rstrip().endswith(verdict + "\n\nEnd"))
+                self.assertIn("Number of regions: 1 (OK).", text)
+                metrics = base.parse_check_log(text)
+                self.assertEqual(metrics["cells"], trial["extended"]["cells"])
+                if mode == "extended":
+                    self.assertIn("Enabling all geometry checks.", text)
+                    self.assertIn("Enabling all (cell, face, edge, point) topology checks.", text)
+                    self.assertEqual(metrics["failed_checks"], 1)
+                    for key, value in metrics.items():
+                        if key != "build":  # Log excerpts omit the runtime header.
+                            self.assertEqual(value, trial["extended"][key])
+            self.assertFalse(trial["mesh_admitted"])
+            self.assertFalse(trial["flow_solver_started"])
+            self.assertFalse(trial["mesh_independence_demonstrated"])
+        self.assertEqual(len(first["concave_cells"]), first["extended"]["concave_cells"])
+        self.assertGreater(min(c["corner_distance_lower_bound_mm"] for c in first["concave_cells"]), 184)
+        groups = second["concave_cell_groups"]
+        self.assertEqual(sum(second["cells_per_level"]), second["extended"]["cells"])
+        self.assertEqual(sum(g["cells"] for g in groups), second["extended"]["concave_cells"])
+        self.assertEqual(sum(g["cells"] for g in groups if g["adjacent_to_level_change"]), 1302)
