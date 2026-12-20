@@ -1,0 +1,126 @@
+{
+  "issue": 452,
+  "status": "r2e_surface_audit_admissible",
+  "study": {
+    "path": "study-r2e.json",
+    "sha256": "b94ed9e63a2a986c34a1acded64fc514b219f76950bd1bc8883f3bcc24e37523"
+  },
+  "auditor_sha256": "a3e1277b1f57dd502d0d4804e673d482d59d1bd3fd9d0a865dce153197326940",
+  "criteria": {
+    "pinned_auditor": "6bbaaffb9ad5854359938e61f153fae1d29d368cef6c59457aee72e0c58c5156",
+    "pinned_r2_auditor": "5b27fd93b1415153619f8acdfe79d8e331b512cb6718f45dec0b6aa730ee991c",
+    "pinned_r2c_auditor": "c7aefcb433147ca88a48ed2921822d1efceff5541eb4ba2e7a4ea0948b4e1d06",
+    "pinned_r2d_auditor": "8dad0a7247e2b79595daef70daa2c95e2a4e4d7a002aeb751758ea72f61d0330",
+    "sharp_deg": 30.0,
+    "surface_tol_mm": 3.0,
+    "hard_re_entrant_kinds": [
+      "fan_cylinder_plenum_hard_union_seam",
+      "alternator_rear_rim_hard_subtraction",
+      "alternator_hard_subtraction_edge"
+    ]
+  },
+  "generator": {
+    "program_sha256": "7ee42519ddc576e2d6f3209ef8ece2ce3104fc64f72d456ad80b8fc5b608f5d8",
+    "local_corner_blend_mm": 18,
+    "side_positions": 24
+  },
+  "native_surface_sha256": "e67282f17b7ebff08f2f686be8b0c8a8e8890daf130acad5ff7885de6ca47762",
+  "preparation": {
+    "preparer_sha256": "da6fc366c28be1958f0179aa3c0425cd106a9b48d2a490e4a9d3dc78b52273b9",
+    "rims_under_r2e_model": {
+      "max_mm": 5.684341886080802e-14,
+      "points": 2082
+    }
+  },
+  "analysis_surface": {
+    "sha256": "5f04b0597d0b429b84c602f3b8dfd36b5a51d9e1dd66d2821a7838fd33462e47",
+    "triangles": 918848,
+    "vertices_after_exact_merge": 459424,
+    "closed_single_outward_body": true,
+    "volume_mm3": 32004672.0,
+    "constructive_model_residual_mm": {
+      "meaning": "|fluid SDF of the Program.cs re-implementation| at analysis-surface vertices",
+      "p50": 0.002,
+      "p95": 0.017,
+      "p99": 0.033,
+      "max": 0.75
+    },
+    "edge_length_mm": {
+      "min": 0.204,
+      "p05": 0.916,
+      "median": 1.5,
+      "p95": 2.122,
+      "max": 2.68
+    },
+    "triangles_with_min_angle_below_5_deg": 0,
+    "normal_angle_histogram_deg": {
+      "30-45": 2568,
+      "45-60": 1018,
+      "60-90": 198,
+      "90-120": 0,
+      "120-180": 0
+    },
+    "sharp_edges_over_30_deg": 3784,
+    "sharp_edges_by_construction": {
+      "fan_cylinder_rear_edge": {
+        "edges": 482,
+        "length_mm": 603.8,
+        "re_entrant_edges": 34,
+        "re_entrant_length_mm": 54.2,
+        "salient_edges": 448,
+        "max_normal_angle_deg": 58.63
+      },
+      "inlet_inner_rim_plane_cut": {
+        "edges": 602,
+        "length_mm": 868.0,
+        "re_entrant_edges": 52,
+        "re_entrant_length_mm": 103.7,
+        "salient_edges": 550,
+        "max_normal_angle_deg": 52.52
+      },
+      "inlet_outer_rim_plane_cut": {
+        "edges": 1002,
+        "length_mm": 1416.5,
+        "re_entrant_edges": 80,
+        "re_entrant_length_mm": 161.1,
+        "salient_edges": 922,
+        "max_normal_angle_deg": 54.71
+      },
+      "outlet_rim_plane_cut": {
+        "edges": 1698,
+        "length_mm": 2107.5,
+        "re_entrant_edges": 138,
+        "re_entrant_length_mm": 227.3,
+        "salient_edges": 1560,
+        "max_normal_angle_deg": 67.36
+      }
+    },
+    "regions": [
+      "walls",
+      "inlet",
+      "left1",
+      "left2",
+      "left3",
+      "right1",
+      "right2",
+      "right3"
+    ],
+    "sharp_edges_on_region_boundaries": 2144
+  },
+  "counted_edges": {
+    "count": 0,
+    "listed": []
+  },
+  "verdict": {
+    "input_admissible_for_settings_sweep": true,
+    "mesh_admitted": false,
+    "flow_solver_started": false,
+    "hard_re_entrant_length_mm": {},
+    "creases_off_constructive_junctions": {
+      "edges": 0,
+      "length_mm": 0.0
+    }
+  },
+  "manufacturing_authorized": false,
+  "physical_validation": false
+}

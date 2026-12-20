@@ -66,3 +66,29 @@ class InstalledCoolingR2eTests(unittest.TestCase):
         self.assertFalse(verdict)
         self.assertEqual(hard, record["verdict"]["hard_re_entrant_length_mm"])
         self.assertEqual(creases, record["verdict"]["creases_off_constructive_junctions"])
+
+    def test_recorded_control_and_surface_admission(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        control = json.loads((folder / "generation-r2d.json").read_text())
+        previous = json.loads((folder.parent / "r2d-admission-20261118/generation-r2d.json").read_text())
+        self.assertEqual(control["outputs"], previous["outputs"])
+        generation = json.loads((folder / "generation-r2e.json").read_text())
+        prep = json.loads((folder / "preparation-r2e.json").read_text())
+        audit = json.loads((folder / "audit-r2e.json").read_text())
+        for record in (generation, prep, audit):
+            self.assertEqual(record["study"]["sha256"], AUDIT["CARD_SHA256"])
+        self.assertEqual(generation["generated_sources"]["Program.cs"], AUDIT["PROGRAM_SHA256"])
+        self.assertEqual(generation["program_sha256"], audit["generator"]["program_sha256"])
+        self.assertEqual(generation["program_sha256"], AUDIT["PROGRAM_SHA256"])
+        self.assertEqual(prep["native_surface_sha256"], generation["outputs"]["delivery-fluid-domain.stl"])
+        self.assertEqual(audit["native_surface_sha256"], prep["native_surface_sha256"])
+        self.assertEqual(audit["auditor_sha256"], AUDIT["sha256"](Path(AUDIT["__file__"]).read_bytes()))
+        self.assertEqual(prep["source_sha256"], AUDIT["PREPARER_SHA256"])
+        surface = audit["analysis_surface"]
+        self.assertEqual(surface["sha256"], prep["files"]["constant/triSurface/duct.stl"])
+        self.assertEqual(surface["triangles"], 918848)
+        self.assertEqual(surface["triangles_with_min_angle_below_5_deg"], 0)
+        self.assertTrue(AUDIT["R2"].admission(self.model, surface)[0])
+        self.assertTrue(audit["verdict"]["input_admissible_for_settings_sweep"])
+        self.assertFalse(audit["verdict"]["mesh_admitted"])
+        self.assertFalse(audit["verdict"]["flow_solver_started"])
