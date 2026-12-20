@@ -40,17 +40,23 @@ Additional research: [German-language batch of twenty candidates](research/phase
 
 - [x] Survey official catalogues, legally accessible manuals and measurements
 - [x] Survey 3D models with a verifiable licence
-- [ ] Classify references by variant, year and availability — partial: every
-  assembly-skeleton family has at least one official or manufacturer source
-  rated A or B (a classification by type and level, not a check of the copy or
-  the pages), and model years and dated availability are recorded only where
-  stated, in [catalog/registers/](../catalog/registers/README.md)
+- [ ] Classify individual references by variant, year and availability where
+  documented. [Per-source classification](../catalog/registers/README.md)
+  remains partial.
 - [x] Identify missing or hard-to-obtain parts
 - [x] Assess each source: provenance, licence, accuracy, reuse
 
+On 2026-12-20 the owner accepted the documentary coverage for
+[issue #2](https://github.com/cluster2600/porscheparts/issues/2). All ten
+[assembly families](../catalog/registers/993-source-classification.json)
+have an official or manufacturer source rated A or B by type and evidence
+level. The [contradiction register](../catalog/registers/contradictions.json)
+flags unresolved discrepancies.
+
 Exit criterion: twenty documented candidates, without importing unauthorised
-content. Progress: 545 valid source records in `catalog/sources/` on 2026-10-15;
-acquiring direct measurements remains to be done.
+content. On 2026-12-20 the catalogue had 645 valid source records. The
+[ten-candidate review](research/993-public-asset-candidates-20261220.md)
+counts original publications once. Direct measurements remain outstanding.
 
 ## Phase 2 — Physical inventory and twin assembly
 

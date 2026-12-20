@@ -222,9 +222,13 @@ reads the pinned linux/arm64 runtime statically: the image digest and the five
 pinned executables match, the reader parses through binary128, and the
 geometry code contains fused multiply-adds. Two independent readers then agree
 on every conversion and bound. `VSMALL` itself does not survive a
-writePrecision 16 write and read. **The pinned binary was not executed and no
-native input exists**, so gate G04 is investigated, not passed. The scope
-stays provisional and synthetic.
+writePrecision 16 write and read.
+
+The [20 December native probe](native-probe-20261220/README.md) then ran
+the pinned binary on five frozen synthetic meshes. The 28 readable scalar
+controls matched at all three conversion stages. G04 remains investigated.
+Compiler settings, geometry intermediates, the native cosine threshold,
+conditioning and admission of an actual turbo input remain open.
 
 ## Next step: digital twin
 

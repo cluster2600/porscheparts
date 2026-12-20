@@ -10,10 +10,13 @@ Amended by [decision 0016](0016-organic-pilot-swap-and-switch-kit-bracket.md)
 (2026-11-05): a sourced `non_critical` candidate for pilot 2, a fit kit that
 brackets both declared openings, and the scan-vs-reference trial.
 
-The owner confirmed the three pilots on 2026-12-20 under
+On 2026-12-20 the owner accepted the three pilots and the maintainer as
+their documentary evidence owner for
+[issue #3](https://github.com/cluster2600/porscheparts/issues/3) under
 [decision 0016, option (c)](0016-organic-pilot-swap-and-switch-kit-bracket.md).
-The original selection dates to 2026-08-28. The physical capture work for
-issue #4 remains open.
+The [switch-blank desk test](../CAPTURE_PROTOCOL.md#9-desk-test-on-the-first-pilot)
+satisfied [issue #4](https://github.com/cluster2600/porscheparts/issues/4).
+Physical capture remains unassigned.
 
 ## Context
 
@@ -171,9 +174,8 @@ declared record with injected readings.
 
 - The owner retained the three pilots in issue #3. Pilot 2 remains
   `functional` and physical capture remains unassigned.
-- Issue #4: one protocol, [CAPTURE_PROTOCOL.md](../CAPTURE_PROTOCOL.md), with
-  per-method targets and thresholds proposed before any acquisition. Its
-  documentary intake was desk-tested on pilot 1; its physical sections have never
-  been exercised, and cannot be until a contributor comes forward.
+- The switch-blank tests cover documentary intake and synthetic readings.
+  Physical capture and fit checks still require independently reviewed
+  contributor evidence under [decision 0019](0019-accept-contributed-measurements.md).
 - Unchanged: every status (`concept`), every geometry and print file, and the
   pinned plans.

@@ -185,6 +185,48 @@ class DashboardIntakeTests(unittest.TestCase):
         problems = intake.check_packet(path, intake.ROOT)
         self.assertTrue(any("selected option label must be redacted" in problem for problem in problems), problems)
 
+    def test_measurement_variant_must_match_dashboard_target(self) -> None:
+        packet = self._submission()
+        self._add_asset(packet, "A-HOST", "host.bin", "host", redacted=True, kind="host_scan", publication=True)
+        self._add_asset(packet, "A-CAL", "cal.bin", "not_applicable", redacted=True, kind="instrument_calibration")
+        record = json.loads((intake.ROOT / "catalog/templates/measurement-record.json").read_text())
+        record["instruments"][0]["calibration"].update(status="calibrated", checked_on="2026-08-28")
+        record["readings"][0]["dimension_id"] = "BP_H01"
+        record["evidence"].update(level="A", files=["host.bin"])
+        path = self.root / "private-packet.json"
+        for variant in ("M564-LHD", "M002-LHD", "M564-RHD", "unknown_pending_verification"):
+            with self.subTest(variant=variant):
+                record["subject"]["variant"] = variant
+                self.assertEqual(intake.validate_measurement(record), [])
+                raw = json.dumps(record).encode()
+                (self.root / "host.json").write_bytes(raw)
+                packet["measurement_records"] = [{
+                    "record_id": record["measurement_id"], "specimen_id": packet["specimen_id"],
+                    "capture_state": "host", "relative_path": "host.json",
+                    "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                    "dimension_ids": [], "interface_measurand_ids": ["BP_H01"], "calibration_asset_ids": ["A-CAL"],
+                }]
+                path.write_text(json.dumps(packet))
+                problems = intake.check_packet(path, intake.ROOT)
+                self.assertEqual(any("measurement_records[0]" in error and "subject.variant" in error
+                                     for error in problems), variant != "M564-LHD", problems)
+
+    def test_copying_a_scan_does_not_supply_an_independent_capture_state(self) -> None:
+        packet = self._submission()
+        for state in ("fitted", "removed", "host"):
+            self._add_asset(packet, f"A-{state.upper()}", f"{state}.bin", state, redacted=True,
+                            kind=f"{state}_scan", publication=True)
+        path = self.root / "private-packet.json"
+        path.write_text(json.dumps(packet))
+        self.assertFalse(any("same capture bytes" in error for error in intake.check_packet(path, intake.ROOT)))
+        fitted, removed, host = packet["assets"]
+        for copy_asset in (removed, host):
+            shutil.copyfile(self.root / fitted["relative_path"], self.root / copy_asset["relative_path"])
+            copy_asset.update(sha256=fitted["sha256"], bytes=fitted["bytes"])
+        path.write_text(json.dumps(packet))
+        problems = intake.check_packet(path, intake.ROOT)
+        self.assertEqual(sum("same capture bytes" in error for error in problems), 2, problems)
+
     def test_host_measurement_cannot_cite_fitted_asset(self) -> None:
         packet = self._submission()
         self._add_asset(packet, "A-FITTED", "fitted.jpg", "fitted", redacted=True)
