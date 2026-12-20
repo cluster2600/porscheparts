@@ -15,10 +15,11 @@ def audit(case):
     end = log.rfind("\nEnd\n")
     if end < 0 or "FOAM FATAL" in log:
         raise ValueError("Missing normal solver completion")
-    if re.search(r"^Time = ", log[end:], re.M):
+    header = r"^(?:Create time|Starting time loop)[ \t]*$"
+    if re.search(header + r"|^Time = ", log[end:], re.M):
         raise ValueError("Solver iterations continue after the last normal completion")
     # Appended logs can contain earlier solves of the same iteration numbers.
-    log = log[:end].rsplit("\nEnd\n", 1)[-1]
+    log = re.split(header + r"|^End$", log[:end], flags=re.M)[-1]
     tables = []
     for name in ["inletFlow", "outletFlow", "rotorForces"]:
         folder = max((case / "postProcessing" / name).iterdir(), key=lambda p: float(p.name))

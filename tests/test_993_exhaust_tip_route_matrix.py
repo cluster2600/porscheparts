@@ -66,7 +66,7 @@ def review_rows(text: str) -> list[list[str]]:
     for line in lines:
         if not line.startswith("|"):
             break
-        rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        rows.append([cell.strip() for cell in line.strip().removeprefix("|").removesuffix("|").split("|")])
     return rows
 
 
@@ -301,7 +301,8 @@ class ExhaustTipRouteMatrixTests(unittest.TestCase):
         # A quote in the instructions must not turn an unsigned review into a draft.
         self.assertTrue(review_state_errors(reviewed + f'\nFormer wording was "{DRAFT_MARKER}".\n'))
         self.assertTrue(review_state_errors("Status: reviewed\n" + request))
-        for row in ("| Test | engineer | 2026-11-01 |", "| Test | engineer | 2026-02-30 | accepted |",
+        for row in ("|| Test | engineer | 2026-11-01 | accepted |",
+                    "| Test | engineer | 2026-11-01 |", "| Test | engineer | 2026-02-30 | accepted |",
                     "| Test | engineer | 2026-11-01 | accepted | extra |"):
             with self.subTest(row=row):
                 self.assertTrue(review_state_errors(reviewed.replace("| | | | |", row, 1)))

@@ -111,15 +111,19 @@ class StackRebuildTests(unittest.TestCase):
             # An in-progress attempt may acquire its exit code after the first refresh.
             first = folder / "fixture.first"
             exit_code = first / "build-exit-code.txt"
-            exit_code.write_text("1")
+            exit_code.write_text("0")
+            image = first / "image.txt"
+            image.touch()  # The shell creates this before docker inspect writes the ID.
+            subprocess.run(command, check=True, capture_output=True)
+            image.write_text(f"sha256:{'a' * 64} linux/amd64 100")
             subprocess.run(command, check=True, capture_output=True)
             summaries = [root / name for name in ("build-results.json", "inventory.json")]
             original = [p.read_bytes() for p in summaries]
-            self.assertEqual(json.loads(original[0])["images"][0]["attempts"][0]["build_exit"], 1)
+            self.assertEqual(json.loads(original[0])["images"][0]["attempts"][0]["build_exit"], 0)
             for fault in ("changed_exit", "missing_exit", "missing_attempt"):
                 with self.subTest(fault=fault):
                     if fault == "changed_exit":
-                        exit_code.write_text("0")
+                        exit_code.write_text("1")
                     elif fault == "missing_exit":
                         exit_code.rename(root / "withheld-exit")
                     else:

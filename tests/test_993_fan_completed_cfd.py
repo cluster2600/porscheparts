@@ -34,7 +34,8 @@ class CompletedFanAuditTests(unittest.TestCase):
             table.write_text("\n".join(rows[-200:]) + "\n")
         text = self.log.read_text()
         restart = text.index("Time = 1802s")
-        for prefix in ("", text[:restart] + "\nEnd\n"):
+        for prefix in ("", text[:restart] + "\nEnd\n",
+                       text[:restart] + "\nCreate time\nCreate mesh for time = 1801\nStarting time loop\n"):
             with self.subTest(previous_run=bool(prefix)):
                 self.log.write_text(prefix + text[restart:])
                 with self.assertRaisesRegex(ValueError, "windows"):
@@ -46,9 +47,12 @@ class CompletedFanAuditTests(unittest.TestCase):
         self.assertEqual(audit(self.case)["last_iteration"], 2000)
 
     def test_unfinished_restart_cannot_borrow_a_previous_exit(self):
-        self.log.write_text(self.log.read_text() + "\nTime = 2001s\n")
-        with self.assertRaisesRegex(ValueError, "after the last normal completion"):
-            audit(self.case)
+        text = self.log.read_text()
+        for tail in ("Time = 2001s", "Create time", "Starting time loop"):
+            with self.subTest(tail=tail):
+                self.log.write_text(text + "\n" + tail + "\n")
+                with self.assertRaisesRegex(ValueError, "after the last normal completion"):
+                    audit(self.case)
 
     def test_integral_tables_cannot_lag_the_log(self):
         text = self.log.read_text()

@@ -67,7 +67,7 @@ if results_path.exists():
         for old in row["attempts"]:
             # A running build can add fields, but cannot lose or change recorded evidence.
             current = supplied.get(old["receipt"])
-            if current is None or any(current.get(k) != v for k, v in old.items() if v is not None):
+            if current is None or any(current.get(k) != v for k, v in old.items() if v not in (None, "")):
                 parser.error("incomplete or changed receipt history; existing summaries unchanged")
 inventory_path = root / "inventory.json"
 inventory = json.loads(inventory_path.read_text())
