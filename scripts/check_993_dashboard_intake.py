@@ -426,9 +426,17 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
     if selected_e5 is None or selected_e5.get("publication_permission") is not True:
         errors.append("identity_evidence.E5_rights_manifest_asset_id: written publication permission missing")
     image_kinds = {"option_label_redacted", "passenger_reverse", "trim_label", "fitted_scan", "removed_scan", "reverse_support_scan", "host_scan", "interface_photo"}
+    capture_states: dict[str, str] = {}
     for asset_id, asset in assets.items():
-        if asset.get("kind") in image_kinds and asset.get("publication_permission") is not True:
+        if asset.get("kind") not in image_kinds:
+            continue
+        if asset.get("publication_permission") is not True:
             errors.append(f"assets[{asset_id}]: image publication permission missing")
+        digest, state = asset.get("sha256"), asset.get("capture_state")
+        if isinstance(digest, str) and state in CAPTURE_STATES:
+            previous = capture_states.setdefault(digest, state)
+            if previous != state:
+                errors.append(f"assets[{asset_id}]: same capture bytes used for {previous} and {state}")
     marks = identity.get("E4_linking_marks")
     if not isinstance(marks, list) or len(marks) < 2:
         errors.append("identity_evidence.E4_linking_marks: at least two fitted/removed marks required")
@@ -508,6 +516,9 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             continue
         for problem in validate_measurement(record):
             errors.append(f"{label}: {problem}")
+        subject = record.get("subject")
+        if isinstance(subject, dict) and subject.get("variant") != "M564-LHD":
+            errors.append(f"{label}: subject.variant must match the M564-LHD contract target")
         if record.get("measurement_id") != item["record_id"] or record.get("record_kind", "physical_measurement") != "physical_measurement":
             errors.append(f"{label}: record ID or physical kind mismatch")
         declared = item["dimension_ids"]

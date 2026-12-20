@@ -146,6 +146,24 @@ the current terms on its [Omniverse licence page](https://docs.omniverse.nvidia.
 The intermediate archive requires a disk with enough space; `/tmp`
 on Kali2 is a 7.7 GB tmpfs and is not suitable for this export.
 
+## Offline worker check
+
+Before renting, check the assembled station or hotfix image locally from
+the repository root. The [runtime repair](../../../twins/picogk-station-demo/qualification/runtime/ovrtx-gpu3/runtime-permissions-fix.json)
+and [persistent hotfix receipt](../../../twins/picogk-station-demo/qualification/runtime/image-hotfix-persistent/cpu-config-smoke.log)
+cover the earlier station. The Kit-only image does not contain this renderer.
+
+```sh
+docker run --rm -i --pull=never --network=none --user station-worker \
+  --entrypoint /usr/bin/python3 picogk-station:qualified -I -B - \
+  < deploy/vast/station/worker_smoke.py
+```
+
+The check creates, writes and removes a temporary file in each of the two
+OVRTX caches under UID 10002. The parent `mdl` and `library` directories
+must remain root-owned and protected from worker writes. A failure requires
+an image fix before rental. This check exercises no GPU or streaming code.
+
 ## Qualification order
 
 1. Verify access to the fixed model, its size and the image's public digest.

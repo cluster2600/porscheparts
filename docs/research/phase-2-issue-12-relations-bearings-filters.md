@@ -38,6 +38,23 @@ plus a cited 993 fitment.
 Result: no bearing or filter is admitted. Wheel bearings are also suspension
 parts, so they would stay inventory only under `SAFETY.md` even once admitted.
 
+### Engine air filters checked on 2026-12-20
+
+Both manufacturers cross-reference Porsche 993 110 327 00 and 993 110 327 01.
+[Porsche Kat 017](https://files.porsche.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=86)
+(24 July 2017, illustration 106-00, PDF page 86) lists both at position 2,
+one element per air cleaner. The engine and year distinctions at position 1
+refer to the air cleaner assembly.
+
+| Candidate | Manufacturer evidence | Missing for admission |
+|---|---|---|
+| [K&N 33-2731](https://www.knfilters.com/33-2731-replacement-air-filter) | Oiled cotton gauze, 327 × 238 × 29 mm. The [1996 911 3.6 L H6 listing](https://www.knfilters.com/air-filters/porsche/911/3.6l-h6-gas/1996) covers all models without identifying a trim or engine code. | K&N gives 0.5 kg under “Weight” without saying whether it excludes the box and the included 1 oz of sealing grease. Net filter mass and exact variant remain unconfirmed. |
+| [BMC FB136/04](https://www.bmcairfilters.com/en/products/engine-filter/car/panel/fb136-04) | Oiled cotton gauze, 325 × 240 mm. BMC lists the 1996–97 993 Carrera 3.6 H6, 286 hp. | The 0.64 kg gross mass and 46 mm height describe the package. The filter's net mass and height remain unknown. |
+
+These pages are references only. Neither candidate contributes to assembly
+mass. Positioning would also require the airbox seating plane, locating
+features and their measured transform and uncertainty in the vehicle frame.
+
 ## Exit criteria
 
 - A filter or bearing becomes a component when a manufacturer page or PDF

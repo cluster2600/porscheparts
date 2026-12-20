@@ -1,5 +1,9 @@
 # Public 3D asset licence audit, 2026-10-15
 
+The [20 December follow-up](993-public-asset-candidates-20261220.md)
+reconciles ten candidates with the November primary-page checks. The access
+findings below describe the October pass.
+
 This pass answers issue #1 ("audit the public 3D models and scans of the Porsche
 993") on the two points the owner left open on 2026-08-29:
 

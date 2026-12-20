@@ -23,8 +23,8 @@ in-house purchases and measurement.
 
 ## Context
 
-The owner declined to close #3 and #4 and asked for a way to make them work.
-Two points were open:
+The owner initially deferred closing #3 and #4. The 5 November proposal
+addressed two open points.
 
 1. Pilot 2, the organic-shape pilot, is the door pull, classed `functional`.
    Decision 0013 found no `non_critical` organic part to swap in, because none
@@ -116,8 +116,8 @@ the run.
 
 - Option (c) settles the organic pilot choice in #3. It leaves the switch
   blank's location and the seat rail cover's symmetry unconfirmed.
-- Issue #4: the scan-vs-reference part of the protocol has been executed, with
-  recorded pass, fail and not-observable outcomes. The physical capture
-  sections (2 to 6) remain unexercised under the owner's constraint.
+- The owner accepted the [switch-blank desk test](../CAPTURE_PROTOCOL.md#9-desk-test-on-the-first-pilot)
+  for #4 on 2026-12-20. The 935 scan trial above is separate. Sections 2 to 6
+  still require physical capture by an external contributor.
 - Unchanged: every status (`concept`), the pinned measurement plans, the door
   pull record, and the measured-input gate of `switch_blank.py`.
