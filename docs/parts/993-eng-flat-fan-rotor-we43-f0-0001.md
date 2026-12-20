@@ -78,6 +78,10 @@ Catalogue record: [`catalog/parts/993-eng-flat-fan-rotor-we43-f0-0001.json`](../
 
 ## Images
 
+![flat-fan-trade](../../parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/flat-fan-trade.png)
+
+*`parts/993-eng-flat-fan-rotor-we43-f0-0001/evidence/flat-fan-trade.png` — a screening output, not a validation.*
+
 ![preview](../../parts/993-eng-flat-fan-rotor-we43-f0-0001/media/preview.png)
 
 *`parts/993-eng-flat-fan-rotor-we43-f0-0001/media/preview.png` — concept CAD block, **not** the original part, not a print file.*
@@ -124,6 +128,7 @@ Catalogue record: [`catalog/parts/993-eng-flat-fan-rotor-we43-f0-0001.json`](../
 ## Design dossiers
 
 - [993_FLAT_FAN_ROTOR_F0](../../docs/993/993_FLAT_FAN_ROTOR_F0.md)
+- [993_FLAT_FAN_TRADE](../../docs/993/993_FLAT_FAN_TRADE.md)
 
 ---
 

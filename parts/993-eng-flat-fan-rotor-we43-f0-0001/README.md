@@ -91,19 +91,26 @@ flowchart LR
 
 *Orthographic views of the same concept CAD, with its bounding dimensions — not drawings of the original part.*
 
+## Screens and evidence images
+
+![flat-fan-trade](evidence/flat-fan-trade.png)
+
+*`evidence/flat-fan-trade.png` — a screening output, not a validation.*
+
 ## What's in this folder
 
 | folder | what it holds | files |
 |---|---|---|
-| `evidence/` | screens, reports and manifests — **pinned by SHA-256, never edited by hand** | [`evidence/cad-summary.json`](evidence/cad-summary.json), [`evidence/flat-fan-993-f0.json`](evidence/flat-fan-993-f0.json), [`evidence/public-hub-fe-trial-20261124.json`](evidence/public-hub-fe-trial-20261124.json) |
+| `evidence/` | screens, reports and manifests — **pinned by SHA-256, never edited by hand** | [`evidence/cad-summary.json`](evidence/cad-summary.json), [`evidence/flat-fan-993-f0.json`](evidence/flat-fan-993-f0.json), [`evidence/flat-fan-trade.json`](evidence/flat-fan-trade.json), [`evidence/flat-fan-trade.png`](evidence/flat-fan-trade.png), [`evidence/public-hub-fe-trial-20261124.json`](evidence/public-hub-fe-trial-20261124.json) |
 | `media/` | concept-model views rendered from the CAD by `scripts/render_part_previews.py` — not pictures of the original | [`media/preview.json`](media/preview.json), [`media/preview.png`](media/preview.png), [`media/views.png`](media/views.png) |
-| `source/` | parametric source — the editable master that generates the geometry | [`source/build_flat_fan_993.py`](source/build_flat_fan_993.py), [`source/flat_fan_993_f0.py`](source/flat_fan_993_f0.py) |
+| `source/` | parametric source — the editable master that generates the geometry | [`source/build_flat_fan_993.py`](source/build_flat_fan_993.py), [`source/flat_fan_993_f0.py`](source/flat_fan_993_f0.py), [`source/flat_fan_trade.py`](source/flat_fan_trade.py), [`source/plot_flat_trade.py`](source/plot_flat_trade.py) |
 
 ## Read more
 
 - **Full description page**, with sources and evidence: [docs/parts/993-eng-flat-fan-rotor-we43-f0-0001.md](../../docs/parts/993-eng-flat-fan-rotor-we43-f0-0001.md)
 - **Catalogue record** (source of truth): [`catalog/parts/993-eng-flat-fan-rotor-we43-f0-0001.json`](../../catalog/parts/993-eng-flat-fan-rotor-we43-f0-0001.json)
 - **Design dossier**: [993_FLAT_FAN_ROTOR_F0](../../docs/993/993_FLAT_FAN_ROTOR_F0.md)
+- **Design dossier**: [993_FLAT_FAN_TRADE](../../docs/993/993_FLAT_FAN_TRADE.md)
 - **Safety rules**: [SAFETY.md](../../docs/SAFETY.md)
 
 ---
