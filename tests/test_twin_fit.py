@@ -86,6 +86,24 @@ class LinearMarginTests(unittest.TestCase):
         self.assertFalse(metric["passed"])
         self.assertFalse(report["passed"])
 
+    def test_decimal_clip_reach_at_zero_is_not_a_pass(self) -> None:
+        # 3.2 - 3.0 - (0.1 + 0.1) is zero in the measurement record.
+        report = check_fit.calculate(base_values(D05=reading(3.2), H03=reading(3.0)))
+        metric = report["metrics"]["clip_reach"]
+        self.assertEqual(metric["worst_case_margin_mm"], 0)
+        self.assertFalse(metric["passed"])
+        self.assertFalse(report["passed"])
+
+    def test_decimal_insertion_bounds_touch_along_a_side(self) -> None:
+        report = check_fit.calculate(base_values(
+            D08=reading(27.06, 0.02), H01=reading(27.10, 0.02), H04=reading(1.0, 0.25),
+        ))
+        for name in ("horizontal_clearance", "corner_insertion_clearance"):
+            with self.subTest(name=name):
+                self.assertEqual(report["metrics"][name]["worst_case_margin_mm"], 0)
+                self.assertFalse(report["metrics"][name]["passed"])
+        self.assertFalse(report["passed"])
+
 
 class CornerRuleTests(unittest.TestCase):
     def test_closed_form_matches_independent_distance_sampling(self) -> None:
@@ -133,6 +151,18 @@ class CornerRuleTests(unittest.TestCase):
             metric = report["metrics"]["corner_insertion_clearance"]
             self.assertEqual(metric["worst_case_governed_by"], "corner")
             self.assertEqual(metric["passed"], expected, offset)
+            self.assertEqual(metric["worst_case_margin_mm"] > 0, expected, offset)
+
+    def test_decimal_corner_tangency_is_not_a_pass(self) -> None:
+        # At the worst bounds delta = 0.5 and hypot(0.3, 0.4) = 0.5.
+        report = check_fit.calculate(base_values(
+            H01=reading(27.41, 0.01), H02=reading(17.27, 0.01), H04=reading(1.25, 0.25),
+            D08=reading(26.99, 0.01), D09=reading(17.05, 0.01), D10=reading(1.25, 0.25),
+        ))
+        metric = report["metrics"]["corner_insertion_clearance"]
+        self.assertEqual(metric["worst_case_governed_by"], "corner")
+        self.assertEqual(metric["worst_case_margin_mm"], 0)
+        self.assertFalse(report["passed"])
 
     def test_uncertainty_alone_can_fail_the_corner(self) -> None:
         values = base_values(
@@ -271,6 +301,45 @@ class FailClosedRecordTests(unittest.TestCase):
 
     def test_undeclared_instrument_is_refused(self) -> None:
         self.assertRecordRefused(self.edit("H04", instrument_id="NOT-DECLARED"), "validate_measurements")
+
+    def test_incompatible_or_unresolved_instrument_is_refused(self) -> None:
+        for instrument in (0, 1):
+            for change in ({"type": "camera"}, {"resolution_mm": None}):
+                with self.subTest(instrument=instrument, change=change):
+                    record = fixture_record()
+                    record["instruments"][instrument].update(change)
+                    self.assertRecordRefused(record, "instrument")
+        self.assertRecordRefused(self.edit("H04", instrument_id="SYN-CAL"), "instrument")
+
+    def test_depth_gauge_is_supported_for_free_depth(self) -> None:
+        record = self.edit("H05", instrument_id="DEPTH")
+        instrument = dict(record["instruments"][0], instrument_id="DEPTH", type="other", model="test depth gauge")
+        record["instruments"].append(instrument)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(check_fit.load_readings(path)["H05"]["instrument_id"], "DEPTH")
+
+    def test_nonphysical_samples_cannot_hide_behind_a_valid_mean(self) -> None:
+        for key, samples in (("H03", [0, 3.75, 3.75]), ("H04", [-0.5, 4.5, 5.0])):
+            with self.subTest(dimension=key):
+                self.assertRecordRefused(self.edit(key, samples=samples), f"{key}.samples")
+
+    def test_oversized_radius_samples_cannot_hide_behind_a_valid_mean(self) -> None:
+        for key, samples in (("D10", [0.25] * 6 + [12.5]), ("H04", [0.25] * 4 + [14.0])):
+            with self.subTest(dimension=key):
+                self.assertRecordRefused(self.edit(key, samples=samples), f"{key}.samples")
+
+    def test_radius_sample_can_touch_half_the_largest_possible_side(self) -> None:
+        # At the most permissive bounds, 11.76 - 0.25 == (23.0 + 0.02) / 2.
+        record = self.edit("D10", value=11.5, samples=[11.24, 11.5, 11.76])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(check_fit.load_readings(path)["D10"]["value"], 11.5)
+        self.assertRecordRefused(
+            self.edit("D10", value=11.5, samples=[11.23, 11.5, 11.77]), "D10.samples"
+        )
 
     def test_record_for_another_part_is_refused(self) -> None:
         record = fixture_record()

@@ -80,6 +80,42 @@ python3 twins/993-cabin-dashboard-switch-0001/source/check_fit.py \
   --out twins/993-cabin-dashboard-switch-0001/derived/fit-report.json
 ```
 
+### Proposed vehicle registration study (#508)
+
+The proposed search target is a 1995 993 Carrera 2 coupé, left-hand drive,
+non-RS, M564. Limit the study to the passive blank and its local aperture
+surround. Both the selection and the existence of this pairing on that
+variant remain unconfirmed. The [DT-01 intake](../twins/993-cabin-dashboard-switch-0001/README.md)
+needs an identified opening and independent evidence for each component.
+The centre-console catalogue entry does not locate a dashboard blank.
+
+| Frame (mm) | Missing observations |
+|---|---|
+| V, body | [VEH-993, VF-H01 to VF-H04](../twins/993-dashboard-f0/interface-contracts.json). Survey both A-pillar faces, windscreen base flange and tunnel centreline. Establish the origin on the tunnel axis at the transverse pillar station, X forward, Y left and Z up. Check orientation against the flange |
+| H, empty opening | Locate SW-H02 on the seating plane. Record the horizontal and vertical edge directions, clip seats, panel thickness and rear volume independently of the blank |
+| P, blank | Locate the visible face centre and edge directions, contact shoulders and clip axes on the same specimen. Identify how the shoulders and clips transfer load into the panel |
+
+Use column vectors and right-handed frames. For H and P take X toward vehicle
+left along the horizontal edge and Y up in the face plane, with Z = X × Y.
+Verify the sign against the measured cabin direction first. Resolve any
+conflict with DT-01's local axis labels explicitly before using a transform.
+Never infer the missing orientation by mirroring a model.
+
+Before the survey, freeze the tolerable displacement and rotation residuals
+and the independent check points, including points off the seating plane.
+Compare `T(V←H) T(H←P)` with a separate observation of `T(V←P)`. Report
+the residuals and conservative bounds from each measured frame, including
+shared datum error. A chain checked against its own inverse gives no evidence.
+Rebuild both parts from editable sources and cross-check the limiting gap
+and collisions on independent geometry throughout those bounds.
+
+For each part obtain separately sourced material, mass in g and local
+centre of gravity in mm, all with bounds. Sum disjoint masses and divide
+the sum of mass times the transformed centre by that total. Propagate
+mass, centre and pose bounds through the ratio and compare independently
+against the assembly. Phase 2 remains blocked. Transforms, margins and
+assembly mass properties are unknown. Physical fit needs its own trial.
+
 ## First geometric integration — wheels and hubs
 
 The register now holds a second active zone:
