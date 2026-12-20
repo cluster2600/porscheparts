@@ -80,14 +80,15 @@ python3 twins/993-cabin-dashboard-switch-0001/source/check_fit.py \
   --out twins/993-cabin-dashboard-switch-0001/derived/fit-report.json
 ```
 
-### Proposed vehicle registration study (#508)
+### Vehicle registration study (#508)
 
-The proposed search target is a 1995 993 Carrera 2 coupé, left-hand drive,
-non-RS, M564. Limit the study to the passive blank and its local aperture
-surround. Both the selection and the existence of this pairing on that
-variant remain unconfirmed. The [DT-01 intake](../twins/993-cabin-dashboard-switch-0001/README.md)
-needs an identified opening and independent evidence for each component.
-The centre-console catalogue entry does not locate a dashboard blank.
+The owner selected the passive dashboard switch blank and its local opening
+on a 1995 993 Carrera 2 coupé, left-hand drive, non-RS, M564 **for evidence
+search only**. Whether that pairing exists on this variant remains unknown.
+The [M564-LHD catalogue review](../parts/993-int-dashboard-trim-0001/evidence/pet-identity.json)
+leaves the trim unidentified. The centre-console catalogue entry cannot
+locate a dashboard blank. The [DT-01 intake](../twins/993-cabin-dashboard-switch-0001/README.md)
+still needs an identified opening and independent evidence for each component.
 
 | Frame (mm) | Missing observations |
 |---|---|
@@ -97,8 +98,13 @@ The centre-console catalogue entry does not locate a dashboard blank.
 
 Use column vectors and right-handed frames. For H and P take X toward vehicle
 left along the horizontal edge and Y up in the face plane, with Z = X × Y.
-Verify the sign against the measured cabin direction first. Resolve any
-conflict with DT-01's local axis labels explicitly before using a transform.
+For an upright transverse face, left × up points forward in V. The
+[blank measurement plan](../parts/993-int-switch-blank-0001/evidence/measurement-plan.md)
+labels positive Z toward the cabin. Before assigning a pose, mark left,
+up and the cabin side on the same survey and check the cross product
+against an independent point on the cabin side. Document the signed axis
+mapping separately from the rigid pose. Require an orthonormal rotation
+with determinant +1. If signs remain ambiguous, leave the pose unset.
 Never infer the missing orientation by mirroring a model.
 
 Before the survey, freeze the tolerable displacement and rotation residuals

@@ -124,7 +124,7 @@ def measurement_values() -> dict[str, dict[str, dict]]:
 
 @lru_cache(maxsize=1)
 def twin_interfaces() -> dict[str, dict[str, dict]]:
-    """Map each twin record id to its interfaces, by id, with their kind and the geometry files of their components."""
+    """Index twin interfaces by id, including their status, kind and component geometry."""
     registry: dict[str, dict[str, dict]] = {}
     for record in _load_json_records(TWINS):
         identifier = record.get("twin_id")
@@ -139,6 +139,7 @@ def twin_interfaces() -> dict[str, dict[str, dict]]:
         registry[identifier] = {
             interface["interface_id"]: {
                 "kind": interface.get("kind"),
+                "status": interface.get("status"),
                 "geometry_files": {
                     files[member]
                     for member in interface.get("components") or []
@@ -319,6 +320,8 @@ def _validate_relations(
     source_ids: set[str],
     measurements: dict[str, dict[str, dict]],
     twins: dict[str, dict[str, dict]],
+    *,
+    interface_checked: bool,
 ) -> list[str]:
     """Check sourced fastening relations against the records they cite."""
     if not isinstance(relations, list):
@@ -404,6 +407,11 @@ def _validate_relations(
                 if interface is None:
                     errors.append(f"{label}.counterpart.twin_interfaces: {interface_id} is not an interface of {twin_id}")
                     continue
+                if interface_checked and interface.get("status") not in ("passed", "failed"):
+                    errors.append(
+                        f"{label}.counterpart.twin_interfaces: interface_checked requires a verdict on "
+                        f"{interface_id}, found {interface.get('status')}"
+                    )
                 # A mounting relation is a fastening: the linked interface must be one, and it must
                 # involve the geometry of every member, which carries its axle and size.
                 if interface.get("kind") != "fastener":
@@ -581,6 +589,7 @@ def validate_assembly(
         errors.append("instances: expected at least two instances")
         instances = []
     by_id: dict[str, dict] = {}
+    placements = set()
     for index, instance in enumerate(instances):
         label = f"instances[{index}]"
         if not isinstance(instance, dict):
@@ -612,11 +621,17 @@ def validate_assembly(
         if _key(instance.get("relationship_source_id")) not in source_ids:
             errors.append(f"{label}.relationship_source_id: unknown source")
         transform = instance.get("transform")
-        errors.extend(transform_errors(transform, f"{label}.transform"))
+        invalid_transform = transform_errors(transform, f"{label}.transform")
+        errors.extend(invalid_transform)
         frame = instance.get("frame")
         if not _text(frame) or frame != frame.strip() or (transform is not None and frame.endswith("_unpositioned")):
             errors.append(f"{label}.frame: expected a named frame consistent with placement")
         if transform is not None:
+            if component is not None and _text(frame) and not invalid_transform:
+                placement = (instance["component_id"], frame, tuple(transform))
+                if placement in placements:
+                    errors.append(f"{label}.transform: duplicate placement of the same component in {frame}")
+                placements.add(placement)
             if instance.get("quantity") != 1:
                 errors.append(f"{label}.quantity: one transform positions one instance")
             if _key(instance.get("transform_source_id")) not in source_ids:
@@ -638,7 +653,8 @@ def validate_assembly(
     if "mounting_relations" in record:
         errors.extend(
             _validate_relations(
-                record["mounting_relations"], by_id, known_components, source_ids, measurement_registry, twin_registry
+                record["mounting_relations"], by_id, known_components, source_ids, measurement_registry, twin_registry,
+                interface_checked=status == "interface_checked",
             )
         )
     return errors

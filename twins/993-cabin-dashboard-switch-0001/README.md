@@ -7,6 +7,14 @@ identifies a centre-console item. Dashboard applicability remains unknown.
 No specimen, reviewed measurements, frozen predictions or independent trial
 are available. This draft awaits independent review.
 
+For [#508](../../docs/DIGITAL_TWIN.md#vehicle-registration-study-508), the
+owner selected the passive blank and its local opening on a
+1995 993 Carrera 2 coupé, left-hand drive, non-RS, M564 as the
+**evidence search target only**.
+The blank's identity, exact opening and vehicle transform remain unknown.
+Resolve the signed local axes against the observed cabin side before assigning
+a pose.
+
 ## [#506](https://github.com/cluster2600/porscheparts/issues/506) · Contribution record
 
 Under [ADR 0019](../../docs/decisions/0019-accept-contributed-measurements.md)

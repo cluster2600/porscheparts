@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from scripts.validate_components import ROOT, validate_assembly, validate_component
+from scripts.validate_components import ROOT, twin_interfaces, validate_assembly, validate_component
 
 
 def _load(*parts: str) -> dict:
@@ -98,7 +98,7 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertTrue(any("frame" in e for e in errors))
         self.assertTrue(any("transform_source_id" in e for e in errors))
 
-    def test_positioning_with_individual_frames_and_a_sourced_rigid_transform(self):
+    def _positioned_fixture(self):
         assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
         # Synthetic values exercise the contract. No actual component is promoted.
         known = {c["component_id"]: deepcopy(c) for c in (self.front, self.rear)}
@@ -112,6 +112,12 @@ class ComponentValidationTests(unittest.TestCase):
                        transform=[0, -1, 0, 8, 1, 0, 0, i, 0, 0, 1, 2, 0, 0, 0, 1])
             known[row["component_id"]]["eligibility"]["spatial_check"] = True
             known[row["component_id"]]["geometry"]["interface_accuracy_mm"] = 0.1
+        return assembly, known
+
+    def test_positioning_with_individual_frames_and_a_sourced_rigid_transform(self):
+        assembly, known = self._positioned_fixture()
+        sources = assembly["relationship_sources"]
+        row = assembly["instances"][-1]
         self.assertEqual(validate_assembly(assembly, known), [])
         for extra in ({"source_id": "INCOMPLETE"}, dict(sources[-1], url="https://example.org/alternate")):
             with self.subTest(extra=extra):
@@ -125,6 +131,35 @@ class ComponentValidationTests(unittest.TestCase):
         row["transform"][1] = -1
         row["transform_source_id"] = "MISSING"
         self.assertTrue(any("transform_source_id" in e for e in validate_assembly(assembly, known)))
+
+    def test_two_copies_cannot_occupy_one_placement_in_the_same_frame(self):
+        assembly, known = self._positioned_fixture()
+        other = deepcopy(assembly["instances"][0])
+        other["instance_id"] = "OTHER_FRONT_WHEEL"
+        assembly["instances"].append(other)
+        assembly["physical_summary"]["mass_g"] += known[other["component_id"]]["physical"]["mass"]["value_g"]
+        self.assertTrue(any("duplicate placement" in e for e in validate_assembly(assembly, known)))
+        other["frame"] = "other_axle_frame"
+        self.assertEqual(validate_assembly(assembly, known), [])
+        other["frame"] = assembly["instances"][0]["frame"]
+        other["transform"][3] += 1
+        self.assertEqual(validate_assembly(assembly, known), [])
+
+    def test_interface_checked_requires_a_verdict_on_each_linked_interface(self):
+        assembly, known = self._positioned_fixture()
+        assembly["status"] = "interface_checked"
+        errors = validate_assembly(assembly, known)
+        for name in ("IF_FRONT_17_HUB", "IF_REAR_17_HUB"):
+            self.assertTrue(any(name in e and "missing_data" in e for e in errors))
+        twins = deepcopy(twin_interfaces())
+        hub = twins["TWIN-993-WHEEL-HUB-INTERFACES-0001"]
+        hub["IF_FRONT_17_HUB"]["status"] = "passed"
+        for status in ("ready", "partially_satisfied"):
+            hub["IF_REAR_17_HUB"]["status"] = status
+            self.assertTrue(validate_assembly(assembly, known, twins=twins))
+        # A negative result still records an executed check.
+        hub["IF_REAR_17_HUB"]["status"] = "failed"
+        self.assertEqual(validate_assembly(assembly, known, twins=twins), [])
 
     def test_quantity_and_total_cannot_bypass_the_mass_sum(self):
         known = {c["component_id"]: c for c in (self.front, self.rear)}
