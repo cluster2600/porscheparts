@@ -215,6 +215,12 @@ only for online build steps such as apt; runtime smokes remain network-disabled.
 Every attempt gets a fresh receipt directory: recipe hash, base identity when
 overridden, build log/exit code, image ID/architecture/size, bounded offline
 smoke output/exit code, and start/end times. Build failures are not overwritten.
+On refresh, `image-id.txt` from the build must match the image ID in
+`image.txt` from inspection of the tag. Missing or different IDs leave the
+attempt unqualified even with two successful exits. Older summaries do not
+contain the separate build ID. Use the original receipts for a refresh.
+This comparison cannot detect a tag change after inspection.
+
 No image is pushed or promoted by this runner. Do not use host-mounted Python
 packages or install dependencies during a smoke run.
 

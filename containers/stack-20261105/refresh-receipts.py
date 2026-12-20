@@ -31,7 +31,8 @@ for recipe in sorted(root.glob("*.Dockerfile")):
                           ("smoke_exit", "smoke-exit-code.txt")):
             path = directory / name
             item[key] = int(path.read_text()) if path.exists() else None
-        for key, name in (("image", "image.txt"), ("recipe_sha256", "recipe.sha256"),
+        for key, name in (("image", "image.txt"), ("image_id", "image-id.txt"),
+                          ("recipe_sha256", "recipe.sha256"),
                           ("started", "started.txt"), ("finished", "finished.txt")):
             path = directory / name
             if path.exists():
@@ -51,7 +52,8 @@ for recipe in sorted(root.glob("*.Dockerfile")):
                   and latest["build_exit"] == 0 and latest["smoke_exit"] == 0
                   and valid_timestamp(latest.get("finished", ""))
                   and latest["finished"] >= latest["started"]
-                  and re.fullmatch(r"sha256:[0-9a-f]{64} linux/amd64 [1-9][0-9]*", latest.get("image", "")))
+                  and re.fullmatch(r"sha256:[0-9a-f]{64} linux/amd64 [1-9][0-9]*", latest.get("image", ""))
+                  and latest.get("image_id") == latest["image"].split()[0])
     results.append({"name": recipe.stem,
                     "recipe": "containers/stack-20261105/" + recipe.name,
                     "current_recipe_sha256": digest,
