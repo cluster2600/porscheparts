@@ -190,7 +190,7 @@ never been chosen, it was the only grade documented in the repository. See
 [decision 0005](../decisions/0005-alsi10mg-is-not-a-choice.md) and
 [decision 0006](../decisions/0006-turned-6063-t6-ring.md).
 
-The part is now **turned in EN AW-6063 T6**, bright anodised. Its
+The proposed route is **turning in EN AW-6063 T6** with bright anodising. Its
 `preferred_process` is `CNC`. LPBF steps 02, 03 and 04 stay published: they
 state what an additive screening can and cannot say, and they served to find
 the layer thickness inconsistency.
@@ -208,3 +208,28 @@ make turning-trim-ring
 make turning-trim-ring-check
 python3 -m unittest tests.test_993_switch_trim_ring_turning_f1
 ```
+
+## Profile and host evidence required (#480)
+
+The [EQ850101 listing](../../catalog/sources/src-oldtimer-ersatzteile24-993-switch-ring-dimensions.json)
+gives only the four sales dimensions. The [turning route](../../twins/993-switch-trim-ring-f1/evidence/turning-f1/993-int-switch-trim-ring-f1-0001-turning-route-card.json)
+remains preferred. No identified ring and matching 993 opening have been
+measured. The three trial diameters above remain proposals.
+
+1. Bind an authorised ring specimen and a separately observed empty opening
+   to one model year, trim and switch position. Keep the seller reference
+   distinct from any verified part marking. Do not transfer DT-01 dimensions.
+2. Record the front face as axial zero and report how the outer cylinder axis
+   was fitted. Survey inner and outer profiles at both ends, intermediate
+   stations and every change of slope at multiple azimuths. Record station
+   coordinates, visible edge radii, chamfers, seating shoulder and depth in mm.
+   Compare residuals against the straight cone before changing the master.
+3. Independently survey the host seat, opening profile through its depth,
+   switch envelope and available clearance. Keep finish state explicit and
+   separate any pre- and post-anodising readings. Record repeated samples,
+   instrument resolution and calibration, provenance and uncertainty under
+   the [capture protocol](../CAPTURE_PROTOCOL.md).
+4. Require independent review of the datums, tolerance sources and worst-case
+   gaps before updating the drawing or inspection limits. One specimen
+   cannot establish production tolerances. Until then the CAD and previews
+   stay at F1 and the manufacturing and fitting gates remain closed.

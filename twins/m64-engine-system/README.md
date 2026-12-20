@@ -11,6 +11,8 @@ The [twin register](../../catalog/twins/twin-993-m64-engine-system-0001.json)
 marks all five interfaces `missing_data`. The crank axis and flywheel plane
 are provisional. No zone can progress beyond F1 until the common engine
 frame is measured ([#526](https://github.com/cluster2600/porscheparts/issues/526)).
+The [common-frame measurement request](metrology/common-frame.md) links the
+five interfaces to the mount, intercooler bracket and piston gallery studies.
 Each claimed zone needs its own admitted F2 interfaces and independently
 reviewed F4 numerical case before an F6 comparison.
 

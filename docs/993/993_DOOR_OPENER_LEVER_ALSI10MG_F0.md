@@ -92,6 +92,8 @@ Evidence: [`route-f0/`](../../twins/993-door-opener-lever-alsi10mg-f0/evidence/r
 
 ## Why no print is authorised
 
+See the [door opener measurement request and travel checks](interface-intake-v1.md#door-opener) for #527.
+
 - no measurement of the OEM lever, pins, bearing faces, fixings, stops or
   clearances;
 - no geometry or stiffness of the lock, linkage, trim or door;
