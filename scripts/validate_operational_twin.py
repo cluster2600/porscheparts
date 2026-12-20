@@ -453,6 +453,16 @@ def check_parameters(parameter_set: dict, model_card: dict) -> list[str]:
     units = {p["name"]: p["unit"] for p in parameter_set["parameters"]}
     if units != QS0D_PARAMETER_UNITS:
         errors.append("PARAMETER_SET: parameter names and units must match the MDL-993T-FAN-QS0D calculation")
+    for parameter in parameter_set["parameters"]:
+        name, value = parameter["name"], parameter["value"]
+        if name == "s_belt":
+            valid = 0 <= value < 1
+        elif name == "eta_fan":
+            valid = 0 < value <= 1
+        else:
+            valid = value > 0
+        if not valid:
+            errors.append(f"PARAMETER_SET: {name} is outside the MDL-993T-FAN-QS0D calculation domain")
     if parameter_set["data_class"] == "synthetic" and "synthetic" not in parameter_set["statement"].lower():
         errors.append("SYNTHETIC_LABEL: a synthetic parameter set must say so in its statement")
     return errors

@@ -67,6 +67,14 @@ class FanCampaignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid observation"):
             self.check()
 
+    def test_zero_reference_pressure_invalidates_even_matching_sessions(self):
+        for session in self.sessions:
+            parameters = session["parameter_set"]["parameters"]
+            next(p for p in parameters if p["name"] == "dp_ref")["value"] = 0
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, "invalid observation"):
+            self.check()
+
     def test_cannot_reassign_or_reuse_a_session(self):
         self.plan["validation"], self.plan["calibration"] = self.plan["calibration"], self.plan["validation"]
         with self.assertRaisesRegex(ValueError, "digest"):
