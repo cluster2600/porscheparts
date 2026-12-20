@@ -10,17 +10,19 @@ Amended by [decision 0016](0016-organic-pilot-swap-and-switch-kit-bracket.md)
 (2026-11-05): a sourced `non_critical` candidate for pilot 2, a fit kit that
 brackets both declared openings, and the scan-vs-reference trial.
 
-Status: proposed for issues #3 and #4. It records a selection made on
-2026-08-28 and a constraint stated by the project owner on 2026-09-14. One
-choice, pilot 2 below, is left open for the owner.
+The owner confirmed the three pilots on 2026-12-20 under
+[decision 0016, option (c)](0016-organic-pilot-swap-and-switch-kit-bracket.md).
+The original selection dates to 2026-08-28. The physical capture work for
+issue #4 remains open.
 
 ## Context
 
-Issue #3 asks for three non-critical pilots: a simple measurable part, an
-organic shape that needs a scan or photogrammetry, and a missing part rebuilt
-from its surroundings or its symmetry. Braking, steering, suspension, restraint,
-fuel and highly loaded engine parts are excluded. The issue is done with three
-concept records, their sources and a measurement owner.
+Issue #3 originally called for three non-critical pilots. The categories were
+a simple measurable part, an organic shape needing a scan or photogrammetry,
+and a missing part rebuilt from its surroundings or its symmetry. Braking,
+steering, suspension, restraint, fuel and highly loaded engine parts are
+excluded. The issue calls for three concept records, their sources and a
+measurement owner.
 
 The three pilots were chosen on 2026-08-28 (commit `774242da`, PR #8). They are
 named in [ROADMAP.md](../ROADMAP.md) ("Physical prototypes — suspended"), in
@@ -70,21 +72,14 @@ The seat rail cover sits on the seat rail, which belongs to seat retention. A
 design that uses a seat mounting fastener, or alters the rail or the adjuster
 travel, leaves the record's `non_critical` class.
 
-### 3. Pilot 2 is `functional`: the choice is open
+### 3. The door pull remains the functional pilot
 
-The door pull takes a repeated hand load and the record classes it `functional`:
-its failure in the hand can injure. Issue #3 asks for non-critical pilots, and
-ROADMAP.md says "three non-critical parts". For pilot 2 that is not accurate.
-
-| | Keep the door pull | Swap it for a `non_critical` organic part |
-|---|---|---|
-| For | the organic category needs an organic part, and the catalogue has no `non_critical` organic record today (the `non_critical` records are the switch blank, the seat rail cover, the F1 trim ring and two PET identity sets); no pilot can leave `concept` under the constraint above, and the class binds at publication, where it requires documented functional testing | meets issue #3 as written; no pilot whose eventual print could injure |
-| Against | the pilot set is not "three non-critical parts" | needs a new record, chosen from the PET listing with `select_candidates.py` and sourced; no candidate is named here because none is sourced |
-
-**Proposal**, for the owner to accept or reject: keep the door pull for method
-development only. Publish no print file for it, of any kind, before the owner
-decides. Swap it before any physical capture if the owner wants three literally
-non-critical pilots. This decision does not make that choice.
+The door pull takes a repeated hand load. Its freeform grip makes it useful
+for method development, but the risk of failure in the hand keeps its
+`functional` classification. The owner relaxed the selection requirement for
+[issue #3](https://github.com/cluster2600/porscheparts/issues/3) under
+[decision 0016, option (c)](0016-organic-pilot-swap-and-switch-kit-bracket.md).
+The [publication requirements](../SAFETY.md) still apply.
 
 ### 4. Evidence owner
 
@@ -174,8 +169,8 @@ declared record with injected readings.
 
 ## Consequences
 
-- Issue #3: three pilots, their reasons, sources and evidence owner are
-  recorded; pilot 2's class is an open owner choice.
+- The owner retained the three pilots in issue #3. Pilot 2 remains
+  `functional` and physical capture remains unassigned.
 - Issue #4: one protocol, [CAPTURE_PROTOCOL.md](../CAPTURE_PROTOCOL.md), with
   per-method targets and thresholds proposed before any acquisition. Its
   documentary intake was desk-tested on pilot 1; its physical sections have never

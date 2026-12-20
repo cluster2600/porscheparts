@@ -330,7 +330,18 @@ def check(contract: dict, hypotheses: dict, twin_dir: Path, contract_sha256: str
     errors = validate(contract, hypotheses, params)
     if errors:
         raise ContractError("\n".join(errors))
-    open_pre = frozenset(p.get("id") for p in contract.get("preconditions", []) if p.get("state") != "closed")
+    # Omitting either prerequisite cannot establish the specimen's identity or scale.
+    states = {}
+    preconditions = contract.get("preconditions", [])
+    if not isinstance(preconditions, list):
+        raise ContractError("preconditions must be a list")
+    for precondition in preconditions:
+        code = precondition.get("id") if isinstance(precondition, dict) else None
+        if not isinstance(code, str) or not code.strip() or code in states:
+            raise ContractError(f"precondition id {code!r} missing or repeated")
+        states[code] = precondition.get("state")
+    gates = states.keys() | {"#692-identity", "#693-scale"}
+    open_pre = frozenset(code for code in gates if states.get(code) != "closed")
     scale_open = "#693-scale" in open_pre
     rows, per_iface = [], {}
     for iface, q in quantities(contract):

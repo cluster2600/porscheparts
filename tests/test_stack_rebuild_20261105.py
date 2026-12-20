@@ -25,28 +25,70 @@ class StackRebuildTests(unittest.TestCase):
                     self.assertEqual((receipt["build_exit"], receipt["smoke_exit"]), (0, 0))
                     self.assertEqual(receipt["recipe_sha256"].split()[0], digest)
 
-    def test_refresh_rejects_failed_stale_or_missing_smoke_receipts(self):
-        for failure in ("build", "smoke", "missing_smoke", "stale_recipe"):
-            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+    def test_refresh_requires_complete_matching_cpu_receipts(self):
+        image = "sha256:" + "a" * 64 + " linux/amd64 123"
+        for failure, changes in {
+            "success": {},
+            "build": {"build-exit-code.txt": "1"},
+            "smoke": {"smoke-exit-code.txt": "1"},
+            "missing_smoke": {"smoke-exit-code.txt": None},
+            "stale_recipe": {},
+            "missing_image": {"image.txt": None},
+            "bad_digest": {"image.txt": "sha256:abc linux/amd64 123"},
+            "wrong_platform": {"image.txt": image.replace("amd64", "arm64")},
+            "empty_image": {"image.txt": image.replace("123", "0")},
+            "missing_start": {"started.txt": None},
+            "missing_finish": {"finished.txt": None},
+            "invalid_date": {"finished.txt": "2026-11-31T00:00:00Z"},
+            "reversed_times": {"finished.txt": "2026-11-05T00:00:01Z"},
+        }.items():
+            with self.subTest(case=failure), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 shutil.copyfile(STACK / "refresh-receipts.py", root / "refresh-receipts.py")
                 (root / "fixture.Dockerfile").write_text("FROM scratch\n")
                 digest = hashlib.sha256((root / "fixture.Dockerfile").read_bytes()).hexdigest()
-                (root / "inventory.json").write_text('{"recipes":[],"recipe_count":0}')
+                (root / "inventory.json").write_text(
+                    '{"recipes":[{"original_recipe":"fixture.Dockerfile"}],"recipe_count":1}')
                 for number in (1, 2):
                     receipt = root / "receipts" / f"fixture.{number}"
                     receipt.mkdir(parents=True)
-                    (receipt / "started.txt").write_text(str(number))
-                    (receipt / "recipe.sha256").write_text(
-                        ("0" * 64 if failure == "stale_recipe" else digest) + " fixture.Dockerfile")
-                    (receipt / "build-exit-code.txt").write_text("1" if number == 2 and failure == "build" else "0")
-                    if not (number == 2 and failure == "missing_smoke"):
-                        (receipt / "smoke-exit-code.txt").write_text("1" if number == 2 and failure == "smoke" else "0")
+                    files = {
+                        "started.txt": f"2026-11-05T00:00:0{number}Z",
+                        "finished.txt": f"2026-11-05T00:00:0{number + 1}Z",
+                        "recipe.sha256": ("0" * 64 if failure == "stale_recipe" else digest) + " fixture.Dockerfile",
+                        "image.txt": image,
+                        "build-exit-code.txt": "0",
+                        "smoke-exit-code.txt": "0",
+                    }
+                    if number == 2:
+                        files.update(changes)
+                    for name, value in files.items():
+                        if value is not None:
+                            (receipt / name).write_text(value)
                 subprocess.run([sys.executable, str(root / "refresh-receipts.py"), str(root / "receipts")],
                                check=True, capture_output=True, text=True)
                 row = json.loads((root / "build-results.json").read_text())["images"][0]
-                self.assertFalse(row["passed"])
+                self.assertEqual(row["passed"], failure == "success")
                 self.assertEqual(len(row["attempts"]), 2)
+                updated = json.loads((root / "inventory.json").read_text())["recipes"][0]
+                self.assertEqual(updated["status"], "built_cpu_smoke_passed" if row["passed"] else "prepared_not_passed")
+
+    def test_refresh_preserves_evidence_without_receipts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / "refresh-receipts.py"
+            shutil.copyfile(STACK / script.name, script)
+            (root / "fixture.Dockerfile").write_text("FROM scratch\n")
+            originals = {"inventory.json": '{"recipes":[],"recipe_count":0}', "build-results.json": '{"images":[]}'}
+            for name, content in originals.items():
+                (root / name).write_text(content)
+            (root / "empty").mkdir()
+            for path in (root / "missing", root / "empty"):
+                with self.subTest(path=path.name):
+                    result = subprocess.run([sys.executable, str(script), str(path)], capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    for name, content in originals.items():
+                        self.assertEqual((root / name).read_text(), content)
 
     def test_original_recipe_hashes_remain_unchanged(self):
         inventory = json.loads((STACK / "inventory.json").read_text())

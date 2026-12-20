@@ -357,6 +357,42 @@ identified in section 2.
 **Sequencing point:** the homologation study is cheap and can kill the
 programme. It therefore comes before detailed design, not after.
 
+### M0 questions for counsel, 20 December 2026
+
+[Issue #439](https://github.com/cluster2600/porscheparts/issues/439) remains
+open. No target market, donor, ruling or legal opinion is recorded here.
+France, Germany and Great Britain are examples for review. The owner must
+name the country of registration and intended use before seeking an opinion.
+
+Assess one existing 964 or 993 at a time. Specify model year, body style,
+drivetrain, original registration and modifications in a private brief.
+The proposal replaces the load-bearing steel passenger cell with a carbon
+cell, including sills, floor and bulkheads, with interfaces to separate
+front and rear structures. Compare retention of the original steel windscreen
+frame with complete replacement. Neither case assumes continuity of identity.
+Use the [cell review](../twins/964-chassis/monocoque/shape-review-20261029/README.md)
+to distinguish this proposal from exterior panels. The joint design and
+restraint loads are unresolved.
+
+| Jurisdiction and official starting point checked on 20 December | Questions for qualified local counsel |
+|---|---|
+| France · [Ministry guidance on vehicle approval](https://www.ecologie.gouv.fr/politiques-publiques/homologation-vehicules) | Can DREAL or DRIEAT consider either configuration as a transformed vehicle under individual approval? Who must authorise the shell change, what evidence will the service require and how is identity recorded? |
+| Germany · [StVZO §19](https://www.gesetze-im-internet.de/stvzo_2012/__19.html) and [§21](https://www.gesetze-im-internet.de/stvzo_2012/__21.html) | What happens to the existing approval in each case? Can a recognised expert or technical service assess the complete vehicle, which rules apply by date and which authority can approve it? |
+| Great Britain · [DVLA guidance on structural modifications](https://www.gov.uk/vehicle-registration/structurally-modified-vehicles) | How does DVLA classify a non-original replacement cell? What donor records, inspections, approval and registration steps apply if it cannot be treated as a modification? |
+
+For each case, ask who may determine identity, what manufacturer records
+and component traceability are required, and which impact, roof, seat, belt
+and airbag tests apply. Name the witnessing authority, accepted laboratory
+and required engineering signatures in the [crash plan](MONOCOQUE_CRASH_VALIDATION_PLAN_STUB.md).
+For track use, ask the organiser and governing body separately about class
+eligibility, technical inspection and driver protection.
+
+Record a dated, publishable summary of the qualified opinion, jurisdiction,
+configuration, evidence gaps and owner decision in #439. Keep correspondence
+and identifiers private. Until a route is documented or the owner stops the
+programme, M0 remains open and tooling stays on hold. M1–M7 retain their
+own checks.
+
 ## 8. Safety gates — what stays closed
 
 `SAFETY.md` presumes occupant restraint, suspension, jacking points and primary

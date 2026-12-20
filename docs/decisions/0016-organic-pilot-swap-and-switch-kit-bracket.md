@@ -1,11 +1,25 @@
-# 0016 — Organic pilot replacement and a fit kit that brackets both openings
+# 0016 — Retain the door pull and bracket both switch openings
 
 Date: 2026-11-05
 
-Status: proposed for issues #3 and #4. It amends
+**Pilot selection decided on 2026-12-20.** The owner chose option (c) for
+[issue #3](https://github.com/cluster2600/porscheparts/issues/3). The switch
+blank, door pull and seat rail cover remain the three pilots. The selection
+no longer requires all three to be `non_critical`. The door pull remains
+`functional` and the heater-control knob stays outside the pilot set.
+
+This decision supersedes the pending choice in the
+[door pull record](../../catalog/parts/993-int-door-pull-0001.json).
+All three records remain at `concept`. The [safety policy](../SAFETY.md)
+still requires documented functional testing before publication of the door
+pull. [Decision 0019](0019-accept-contributed-measurements.md) still requires
+independent review of outside measurements. No purchase, fabrication or
+release is authorised.
+
+The original proposal for issues #3 and #4 amended
 [decision 0013](0013-pilots-advance-on-documentary-evidence.md), sections 3
-and 7. The owner's constraint stands: no part is bought and nothing is
-measured ([PROJECT_CHARTER.md](../PROJECT_CHARTER.md)).
+and 7. The [project charter](../PROJECT_CHARTER.md) still excludes
+in-house purchases and measurement.
 
 ## Context
 
@@ -42,10 +56,10 @@ committed but their source records.
 | [`SRC-PRINTABLES-993-OUTER-DOOR-LOCK-CAP`](../../catalog/sources/src-printables-993-outer-door-lock-cap.json) | outer door lock cap, SKU 993 537 613 00 (candidate) | CC BY-NC-SA | Ø 16 mm flat disc with a rounded edge, on a tongue | no |
 | [`SRC-PRINTABLES-993-DOOR-PANEL-LINING-TRIM`](../../catalog/sources/src-printables-993-door-panel-lining-trim.json) | door panel lining trim, 993 555 697 00 (author's reference) | CC BY | 59.2 × 29.5 × 11.3, flat plate with holes | no |
 
-### 2. Proposed replacement: the heater-control knob
+### 2. The heater-control knob was considered as an alternative
 
-**Proposal**, for the owner to accept or reject: replace the door pull as
-pilot 2 by the heater-control knob, reference 944 653 205 00, listed by
+The proposed alternative for pilot 2 was the heater-control knob,
+reference 944 653 205 00, listed by
 `SRC-LT3D-993-HEATER-KNOB` (retailer, level B) for 944, 964, 968 and 993.
 
 | Criterion | Heater-control knob |
@@ -61,16 +75,13 @@ prismatic, and the GT2 scan is unscaled, whole-car and behind an account. The
 knob is the only `non_critical` candidate whose shape is published under a
 verified open licence by someone who copied an original part.
 
-What this does **not** do: it creates no catalogue record and no geometry. A
-record needs the owner's choice first; once accepted, it is created with its
-status card, preview and the two sources above, at `concept`. The door pull
-keeps its record, its `functional` class and its role as method development,
-as decision 0013 proposed.
+The owner considered three options.
 
-**The owner chooses one of:** (a) swap the door pull for the knob; (b) keep
-the door pull and add the knob as a fourth, non-critical pilot; (c) keep the
-door pull alone and drop the literal "three non-critical" wording from issue
-#3.
+- (a) Replace the door pull with the knob.
+- (b) Add the knob as a fourth pilot.
+- **(c) Selected.** Keep the door pull as the sole organic pilot for method
+  development. Its freeform grip requires photogrammetry or a scan.
+  No knob record or geometry is needed.
 
 ### 3. The switch-blank kit now brackets both sourced openings
 
@@ -103,9 +114,8 @@ the run.
 
 ## Consequences
 
-- Issue #3: a sourced `non_critical` candidate exists for the organic pilot,
-  with its limits stated; the choice is the owner's. The switch-blank kit
-  finding is fixed.
+- Option (c) settles the organic pilot choice in #3. It leaves the switch
+  blank's location and the seat rail cover's symmetry unconfirmed.
 - Issue #4: the scan-vs-reference part of the protocol has been executed, with
   recorded pass, fail and not-observable outcomes. The physical capture
   sections (2 to 6) remain unexercised under the owner's constraint.

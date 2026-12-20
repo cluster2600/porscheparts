@@ -42,9 +42,9 @@ keeps one place to read.
 
 For [issue #2](https://github.com/cluster2600/porscheparts/issues/2), 155 records
 have `coverage.generation` set to `993` and `source_type` set to `official` or
-`manufacturer`. The register classifies 68 of those records by model year,
+`manufacturer`. The register classifies 71 of those records by model year,
 dated availability or both. One additional entry, `SRC-PORSCHE-SHOP-TECHLIT`,
-covers the wider Porsche range. The other 87 records in the 993 set remain
+covers the wider Porsche range. The other 84 records in the 993 set remain
 unclassified.
 
 A readable document alone gives no stock information. Publication dates, approval

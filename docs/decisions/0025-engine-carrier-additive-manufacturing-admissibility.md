@@ -2,12 +2,12 @@
 
 ## Status
 
-**Proposed** on 2026-11-25, for
-[issue #758](https://github.com/cluster2600/porscheparts/issues/758). Not
-accepted. Until the project owner records a decision on that issue, the rules
-in [SAFETY.md](../SAFETY.md), [QUALITY_GATES.md](../QUALITY_GATES.md) and
-[TITANIUM.md](../TITANIUM.md) apply unchanged, and nothing in the repository
-may rely on this record.
+**Accepted** by the project owner on 2026-12-20 for future review of the
+993 Turbo engine carrier ([issue #758](https://github.com/cluster2600/porscheparts/issues/758)).
+The owner adopted all eight conditions proposed on 2026-11-25. The carrier
+remains a `safety_critical` concept with no approved manufacturing process.
+[SAFETY.md](../SAFETY.md), [QUALITY_GATES.md](../QUALITY_GATES.md) and
+[TITANIUM.md](../TITANIUM.md) apply unchanged.
 
 The draft was written under the number 0024. That number belongs to the
 accepted [decision 0024](0024-engine-carrier-interfaces-from-a-scan.md) on the
@@ -60,10 +60,10 @@ to be admissible at all.
 | TITANIUM.md | Titanium is not relevant for a "simple plate, shaft, spacer or bracket that is easy to machine" or a "part whose bending must stay identical to that of a steel part". | Titanium is not a candidate for this part under the current guideline. |
 | load-cases.md section 6 | LPBF unsuited: part larger than common beds, fatigue-critical, as-built surfaces, cost above the original. | An aluminium LPBF carrier is disfavoured for the same reasons. |
 
-## Proposed decision
+## Decision
 
-If the owner wishes to admit an additively manufactured carrier, all of the
-following would have to be evidenced before it could leave `concept`:
+An additively manufactured replacement for 993 115 021 53 must meet all
+eight conditions below before it can leave `concept`.
 
 1. **Interfaces of a specimen admitted.** D01 to D09 of the
    [measurement plan](../../parts/993-eng-carrier-0001/evidence/measurement-plan.md),
@@ -105,9 +105,9 @@ following would have to be evidenced before it could leave `concept`:
    (supplier quotes stay outside the repository), and validated strength. They
    are design goals, not reasons to skip the conditions above.
 
-## Consequences if accepted
+## Consequences
 
-- The catalogue record may then name an aluminium LPBF alloy and machine, but
+- The catalogue record may name an aluminium LPBF alloy and machine, but
   only after conditions 1 to 8 are evidenced, and in a new generation of the
   record if its file is still pinned (decision 0021).
 - Status changes follow QUALITY_GATES.md and decision 0024 as they stand; this
@@ -117,14 +117,15 @@ following would have to be evidenced before it could leave `concept`:
 - Until every condition is met, the carrier stays `concept` and
   `safety_critical`, and nothing may be printed to carry load, fitted or released.
 
-## Consequences if not accepted (the current state)
+## Current screening
 
 - The carrier stays `concept`; the preferred process stays undecided, with
   machined steel leading the screening.
 - Titanium stays outside TITANIUM.md's candidates for this part, and metal LPBF
   stays disfavoured; the owner-authorised bionic studies continue as concepts.
-- Issues #751 to #756 remain the sequence; their evidence is listed in the
-  [workstream summary](../../parts/993-eng-carrier-0001/evidence/workstream-summary.md).
+- The [workstream summary](../../parts/993-eng-carrier-0001/evidence/workstream-summary.md)
+  records the results of #751 to #756 as of 2026-11-25. References there to
+  the proposed decision predate this acceptance.
 - No computation, on CPU or GPU, changes any of this: a green solver run
   validates the software chain, never the part.
 
@@ -133,15 +134,15 @@ following would have to be evidenced before it could leave `concept`:
 - It does not approve an aluminium LPBF carrier, or any carrier.
 - It does not waive the `safety_critical` review.
 - It does not permit manufacture from estimated geometry.
-- It does not amend SAFETY.md, QUALITY_GATES.md or TITANIUM.md. If accepted, it
-  adds conditions for this part only; changes to those documents need their
+- It does not amend SAFETY.md, QUALITY_GATES.md or TITANIUM.md. The additional
+  conditions apply to this part only. Changes to those documents need their
   own decisions.
 
 ## Links
 
 - [#757](https://github.com/cluster2600/porscheparts/issues/757) carrier
   programme meta-issue;
-  [#758](https://github.com/cluster2600/porscheparts/issues/758) this proposal
+  [#758](https://github.com/cluster2600/porscheparts/issues/758) owner decision
 - Evidence for #751 to #756:
   [workstream summary](../../parts/993-eng-carrier-0001/evidence/workstream-summary.md),
   [engineering review pathway](../../parts/993-eng-carrier-0001/evidence/engineering-review-pathway.md)

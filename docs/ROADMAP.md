@@ -92,15 +92,18 @@ relationships for each component.
 > ([decision 0011](decisions/0011-printable-display-mockups-of-prohibited-parts.md)).
 > Every other part stays unprinted.
 
-Three non-critical parts selected, records created at status `concept`:
+The owner confirmed the three pilots on 2026-12-20 under
+[decision 0016, option (c)](decisions/0016-organic-pilot-swap-and-switch-kit-bracket.md).
+All three records remain at `concept`. The door pull carries a repeated hand
+load and requires documented functional testing before publication.
 
-| Category | Part | Record |
-|---|---|---|
-| Simple geometry, caliper | Switch blank cover | `993-INT-SWITCH-BLANK-0001` |
-| Organic, photogrammetry | Door pull handle | `993-INT-DOOR-PULL-0001` |
-| Symmetric or missing | Seat rail cover | `993-INT-SEAT-RAIL-COVER-0001` |
+| Category | Part | Record | Safety class |
+|---|---|---|---|
+| Simple geometry, caliper | Switch blank cover | [`993-INT-SWITCH-BLANK-0001`](../catalog/parts/993-int-switch-blank-0001.json) | `non_critical` |
+| Organic, photogrammetry | Door pull handle | [`993-INT-DOOR-PULL-0001`](../catalog/parts/993-int-door-pull-0001.json) | `functional` |
+| Symmetric or missing | Seat rail cover | [`993-INT-SEAT-RAIL-COVER-0001`](../catalog/parts/993-int-seat-rail-cover-0001.json) | `non_critical` |
 
-- [x] Select three non-critical parts
+- [x] Select one pilot for each of the three acquisition methods
 - [x] Write a measurement plan per part
 - [x] Write the measurement-driven master geometry (part 1)
 - [x] Resume only after an explicit decision to leave digital-only mode: [decision 0019](decisions/0019-accept-contributed-measurements.md) (2026-11-06) accepts contributed measurements; nothing is bought or measured in-house

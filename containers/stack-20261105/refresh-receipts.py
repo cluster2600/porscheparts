@@ -1,8 +1,19 @@
 """Summarize local build receipts without copying logs or host-specific paths."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
+import re
+
+
+def valid_timestamp(value):
+    stamp = "%Y-%m-%dT%H:%M:%SZ"  # build-one.sh writes UTC to the second.
+    try:
+        return datetime.strptime(value, stamp).strftime(stamp) == value
+    except ValueError:
+        return False
+
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("receipts", type=Path)
@@ -29,13 +40,20 @@ for recipe in sorted(root.glob("*.Dockerfile")):
     attempts.sort(key=lambda item: (item.get("started", ""), item["receipt"]))
     matching = [item for item in attempts
                 if item.get("recipe_sha256", "").split()[0:1] == [digest]]
-    latest = matching[-1] if matching else None
-    passed = bool(latest and latest["build_exit"] == 0 and latest["smoke_exit"] == 0)
+    # An undated attempt could be newer than a previous success.
+    ordered = all(valid_timestamp(item.get("started", "")) for item in matching)
+    latest = matching[-1] if matching and ordered else None
+    passed = bool(latest and latest["build_exit"] == 0 and latest["smoke_exit"] == 0
+                  and valid_timestamp(latest.get("finished", ""))
+                  and latest["finished"] >= latest["started"]
+                  and re.fullmatch(r"sha256:[0-9a-f]{64} linux/amd64 [1-9][0-9]*", latest.get("image", "")))
     results.append({"name": recipe.stem,
                     "recipe": "containers/stack-20261105/" + recipe.name,
                     "current_recipe_sha256": digest,
                     "attempts": attempts, "passed": passed,
                     "current_receipt": latest["receipt"] if latest else None})
+if not any(result["attempts"] for result in results):
+    parser.error("no build receipts found for these recipes; existing summaries unchanged")
 (root / "build-results.json").write_text(json.dumps({
     "scope": "Linux amd64 CPU checks only; no GPU acceptance",
     "images": results}, indent=2) + "\n")

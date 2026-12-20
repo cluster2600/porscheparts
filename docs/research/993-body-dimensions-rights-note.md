@@ -1,8 +1,36 @@
 # 993 body dimensions: sources, rights and open decisions
 
-Status on 2026-10-15, for issue #10 ("obtain the 993 body repair dimensions
-legally"). Nothing here is legal advice: it records what the project assumes,
-what it has checked and what only the owner can decide.
+## Follow-up on 2026-12-20
+
+[Issue #10](https://github.com/cluster2600/porscheparts/issues/10) remains
+open. The fixture reference is confirmed. An authorised 993 body-dimension
+source with documented reuse terms is still missing.
+
+- **Workshop manual.** [Porsche Kat 090](https://files.porsche.com/f/332100/09266a1d57/kat090-e-lit-11-katalog.pdf#page=13),
+  dated 24 July 2017, illustration 011-05, PDF page 13, identifies the
+  993 manuals WKD 483 110 (German), 120 and 121 (English), 130 (French),
+  140 (Italian) and 150 (Spanish). These entries distinguish languages.
+  None identifies a separately sold volume V.
+- **Celette.** [Sheets 425-D-4K and 425-D-4L](https://store.celette.com/media/image/document/64/a5/64a5ca2ec35175f471860df12342aa8a562c5a4a.pdf)
+  confirm 564.307 as the 993 supplement to 564.320. The
+  [30 October inspection](../../twins/964-chassis/body-reference-research-20261030/README.md)
+  and [manifest](../../twins/964-chassis/body-reference-research-20261030/manifest.json)
+  document the setup drawings. They supply no vehicle XYZ table. The rental
+  listing's 564.330 remains unresolved under
+  [CTR-0017](../../catalog/registers/contradictions.json).
+- **993 dimensions.** The [floor table](../../catalog/measurements/MEAS-MANUAL-993-FLOOR-CONTROL-20261104.json)
+  and [drawing distances](../../catalog/measurements/MEAS-MANUAL-993-BODY-DRAWING-20261104.json)
+  entered the catalogue on 4 November as documentary transcriptions from a
+  [third-party preview](../../catalog/sources/src-porsche-993-body-dimensions-preview.json).
+  The original revision and exact vehicle variant remain unconfirmed.
+  The source record prohibits redistribution. No donor coordinates or
+  permission to republish the drawings follow from these readings.
+- **Car-O-Data.** The [manufacturer’s service page](https://car-o-liner.com/en-us/product/car-o-data/)
+  describes an annual subscription. It does not identify a 993 sheet or terms
+  for publishing its dimensions.
+
+The following sections preserve the 15 October assessment. The updates above
+supersede its fixture and catalogue findings.
 
 ## What the project assumes
 

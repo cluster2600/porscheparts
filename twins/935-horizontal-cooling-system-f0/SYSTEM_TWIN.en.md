@@ -35,6 +35,13 @@ library. It reads a case, checks units, finite values, uncertainties and evidenc
 references, then produces report, HTML review and `system-logical.usda`.
 Outputs stay private and are not overwritten.
 
+For a `specimen_model`, use the same anonymous `specimen_id` on the case,
+each referenced evidence record and every holdout row. Supply
+`pressure_stations` as a list of two distinct, nonblank station names.
+Each `sample_id` can cover several quantities, with one observation per
+`quantity_path`. Comparison reports retain the model purpose so synthetic
+checks and hypothesis screens remain identifiable.
+
 The `hypothesis_screen` mode accepts exploratory `assumption` inputs with a
 documented rejection test. The first
 [27-case kinematic campaign](../../docs/research/935-horizontal-cooling/HYPOTHESES.md)

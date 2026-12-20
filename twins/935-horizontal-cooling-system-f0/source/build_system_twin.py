@@ -75,10 +75,15 @@ class Inputs:
                 if item["kind"] != "assumption" or not item.get("rejection_test"):
                     raise ValueError("Hypothesis inputs require an assumption and rejection test")
             else:
-                if not self.case.get("specimen_id"):
+                specimen = self.case.get("specimen_id")
+                if not isinstance(specimen, str) or not specimen.strip():
                     raise MissingData("Exact specimen identity is missing")
                 if item["kind"] not in ("independent_measurement", "qualified_solver_result"):
                     raise ValueError("Synthetic or scan-derived evidence cannot qualify specimen inputs")
+                if not item.get("specimen_id"):
+                    raise MissingData("Evidence specimen identity is missing")
+                if item["specimen_id"] != specimen:
+                    raise ValueError("Evidence refers to another specimen")
                 if not re.fullmatch(r"[0-9a-f]{64}", item.get("sha256") or ""):
                     raise ValueError("Pinned evidence SHA-256 required")
 
@@ -224,7 +229,9 @@ def calculate(case):
         if case["pressure_basis"] != "total_to_total":
             raise ValueError("Only consistently defined total-to-total pressure is implemented")
         stations = case.get("pressure_stations")
-        if not stations or len(stations) != 2 or not all(isinstance(s, str) and s for s in stations) or stations[0] == stations[1]:
+        if (not isinstance(stations, list) or len(stations) != 2
+                or not all(isinstance(s, str) and s.strip() for s in stations)
+                or stations[0].strip() == stations[1].strip()):
             raise MissingData("Distinct matched fan/network pressure stations are missing")
         if case["air_topology_confirmed"] is not True:
             raise MissingData("Actual air-network topology is unconfirmed")
@@ -273,6 +280,7 @@ def calculate(case):
                             ("airflow", airflow), ("steady_drive_budget", drive), ("thermal", thermal)):
         run(name, operation)
     return {"case_id": case["id"], "purpose": case["purpose"], "models": models,
+            "specimen_id": case.get("specimen_id") if case["purpose"] == "specimen_model" else None,
             "predictions_are_specimen_characteristics": False,
             "evidence_artifact_contents_independently_reviewed": False,
             "input_uncertainty_propagation_implemented": False,

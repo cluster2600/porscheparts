@@ -289,6 +289,26 @@ class SyntheticCheckTests(unittest.TestCase):
         self.assertEqual((rows["identity"]["status"], rows["scaled"]["status"]), ("pass", "pass"))
         self.assertNotIn("caveat", rows["scaled"])
 
+    def test_missing_preconditions_do_not_establish_identity_or_scale(self):
+        q = synthetic_q("d", "diameter", ["bore"], 10.0, 0.02, 0.2)
+        q["blocker"].update(requires=["#692-identity"], compare_requires=["#693-scale"])
+        contract = synthetic_contract([q])
+        for missing, closed in (("#692-identity", "#693-scale"), ("#693-scale", "#692-identity")):
+            with self.subTest(missing=missing):
+                contract["preconditions"] = [{"id": closed, "state": "closed"}]
+                result = ck.check(contract, self.hyp, self.twin)
+                self.assertEqual(result["rows"][0]["status"], "not_checkable")
+                self.assertIn(missing, result["rows"][0]["reason"])
+                if missing == "#693-scale":
+                    self.assertTrue(result["scale"].startswith("open"))
+
+    def test_duplicate_or_malformed_preconditions_are_refused(self):
+        contract = synthetic_contract([synthetic_q("d", "diameter", ["bore"])])
+        contract["preconditions"].append({"id": "#693-scale", "state": "closed"})
+        for entries in (contract["preconditions"], None, [{"state": "closed"}]):
+            with self.subTest(entries=entries), self.assertRaisesRegex(ck.ContractError, "precondition"):
+                ck.check(contract | {"preconditions": entries}, self.hyp, self.twin)
+
     def test_not_checkable_for_each_missing_piece(self):
         rows = self.rows([
             synthetic_q("null", "diameter", ["bore"]),
