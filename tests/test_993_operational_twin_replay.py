@@ -182,6 +182,50 @@ class ReplayTests(unittest.TestCase):
         case.run["inputs"]["model_card"]["revision"] = "1.0.1"
         self.assertRejected(case, "INPUT_ID_MISMATCH")
 
+    def test_rebound_model_must_match_the_implemented_equations(self) -> None:
+        case = Case()
+        case.docs["model_card"]["equations"][0]["text"] = "omega_fan = 0"
+        self.assertRejected(case.rebind(), "CONTRACT_INVALID", "MODEL_NOT_IMPLEMENTED")
+        case = Case()
+        case.docs["model_card"]["outputs"][0]["equation"] = "E_RHO"
+        self.assertRejected(case.rebind(), "CONTRACT_INVALID", "MODEL_NOT_IMPLEMENTED")
+
+    def test_rejects_unsupported_model_revision_even_when_fully_rebound(self) -> None:
+        case = Case()
+        case.run["inputs"]["model_card"]["revision"] = "1.0.1"
+        for record in (case.docs["model_card"], case.docs["parameter_set"],
+                       case.docs["observation_set"]["model_binding"]):
+            record["model_revision"] = "1.0.1"
+        self.assertRejected(case.rebind(), "CONTRACT_INVALID", "MODEL_NOT_IMPLEMENTED")
+
+    def test_rebound_parameters_must_use_the_predictor_units(self) -> None:
+        for name, unit in (("dp_ref", "kPa"), ("omega_ref", "rpm")):
+            with self.subTest(parameter=name):
+                case = Case()
+                parameters = case.docs["parameter_set"]["parameters"]
+                next(p for p in parameters if p["name"] == name)["unit"] = unit
+                self.assertRejected(case.rebind(), "CONTRACT_INVALID", "PARAMETER_SET")
+
+    def test_rebound_parameters_must_be_in_the_predictor_domain(self) -> None:
+        for name, value in (("i_drive", 0), ("omega_ref", 0), ("dp_ref", 0), ("rho_ref", 0),
+                            ("cp_air", 0), ("r_air", 0), ("eta_fan", 0), ("eta_fan", 1.01),
+                            ("s_belt", -0.01), ("s_belt", 1)):
+            with self.subTest(parameter=name, value=value):
+                case = Case()
+                parameters = case.docs["parameter_set"]["parameters"]
+                next(p for p in parameters if p["name"] == name)["value"] = value
+                self.assertRejected(case.rebind(), "CONTRACT_INVALID", "PARAMETER_SET")
+
+    def test_rebound_notes_and_parameter_values_can_change(self) -> None:
+        case = Case()
+        case.docs["model_card"]["implementation"] += " Synthetic test only."
+        parameters = {p["name"]: p for p in case.docs["parameter_set"]["parameters"]}
+        parameters["i_drive"]["value"] = 1.7
+        parameters["s_belt"]["value"] = 0
+        parameters["eta_fan"]["value"] = 1
+        report = case.rebind().execute()
+        self.assertNotEqual(report["frames"], self.report["frames"])
+
     def test_rejects_edited_observations_and_frames(self) -> None:
         case = Case()
         case.channel("T_IN")["samples"][5][3] += 0.01

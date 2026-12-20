@@ -12,6 +12,7 @@ RESULTS = STUDY / "results/cfd/r2e-admission-20261220"
 RECEIPTS = {
     1: "6512978be9b07b9adc533a329b4c8856427b11f86cd4d80b84031a425025f5cf",
     2: "5efb90e1dc6d854b8384ec90681a3dc66af3e3aa7a1d80b98c3c607932c40e86",
+    3: "f1386f2fec491f64e57d3ed4978d99b6f6e113029539867bc45d9899fa3ee098",
 }
 
 
@@ -88,6 +89,6 @@ def audit(mesh, trial):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="Retained directory containing mesh-1 and mesh-2")
+    parser.add_argument("root", type=Path, help="Retained directory containing mesh-1, mesh-2 and mesh-3")
     args = parser.parse_args()
     print(json.dumps({i: audit(args.root / f"mesh-{i}/after/constant/polyMesh", i) for i in RECEIPTS}, indent=2))

@@ -40,6 +40,14 @@ BUNDLE = {
 }
 INVALID_FIXTURES = TWIN_DIR / "fixtures" / "invalid"
 
+# replay_operational_twin.predict implements one fixed calculation. Pin its
+# computational fields independently of the submitted observation bindings.
+QS0D_CALCULATION_SHA256 = "3c4da3f289959157b5417bde08189b36a16a83d226e24427a6bbf91d9647da89"
+QS0D_PARAMETER_UNITS = {
+    "i_drive": "1", "s_belt": "1", "omega_ref": "rad/s", "dp_ref": "Pa",
+    "rho_ref": "kg/m3", "eta_fan": "1", "cp_air": "J/(kg K)", "r_air": "J/(kg K)",
+}
+
 # Physical conversion factors the contract must reproduce exactly. A contract
 # that edits one of them is wrong, not a new convention.
 KNOWN_CONVERSIONS = {
@@ -428,6 +436,10 @@ def check_model(model_card: dict, slice_contract: dict) -> list[str]:
             errors.append(f"MODEL_IO_MISMATCH: output {item['output_id']} must be in the canonical unit")
         if item["equation"] not in equations:
             errors.append(f"MODEL_IO_MISMATCH: output {item['output_id']} names an undefined equation")
+    calculation = {key: model_card[key] for key in ("inputs", "outputs", "equations", "uncertainty_method")}
+    if not errors and ((model_card["model_id"], model_card["model_revision"]) != ("MDL-993T-FAN-QS0D", "1.0.0")
+                       or canonical_sha256(calculation) != QS0D_CALCULATION_SHA256):
+        errors.append("MODEL_NOT_IMPLEMENTED: replay supports only the MDL-993T-FAN-QS0D 1.0.0 calculation")
     return errors
 
 
@@ -438,6 +450,19 @@ def check_parameters(parameter_set: dict, model_card: dict) -> list[str]:
     names = [p["name"] for p in parameter_set["parameters"]]
     if len(names) != len(set(names)) or set(names) != set(model_card["parameters_required"]):
         errors.append("PARAMETER_SET: parameters must match parameters_required exactly once each")
+    units = {p["name"]: p["unit"] for p in parameter_set["parameters"]}
+    if units != QS0D_PARAMETER_UNITS:
+        errors.append("PARAMETER_SET: parameter names and units must match the MDL-993T-FAN-QS0D calculation")
+    for parameter in parameter_set["parameters"]:
+        name, value = parameter["name"], parameter["value"]
+        if name == "s_belt":
+            valid = 0 <= value < 1
+        elif name == "eta_fan":
+            valid = 0 < value <= 1
+        else:
+            valid = value > 0
+        if not valid:
+            errors.append(f"PARAMETER_SET: {name} is outside the MDL-993T-FAN-QS0D calculation domain")
     if parameter_set["data_class"] == "synthetic" and "synthetic" not in parameter_set["statement"].lower():
         errors.append("SYNTHETIC_LABEL: a synthetic parameter set must say so in its statement")
     return errors

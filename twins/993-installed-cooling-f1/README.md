@@ -375,14 +375,15 @@ Physical fit and cooling performance remain unknown.
 
 ### R2e volume meshes (2026-12-20, #452)
 
-Both trials ran offline with the same OpenCFD 2406 arm64 tools. Each
+All three trials ran offline with the same OpenCFD 2406 arm64 tools. Each
 had one region and all eight patches. Every command exited zero. The
-extended checks still **rejected both meshes**. No flow solver ran.
+extended checks still **rejected all three meshes**. No flow solver ran.
 
 | Trial | Cells | Standard | Extended | Concave cells | Concave-angle faces | Warped faces |
 |---|---:|---|---|---:|---:|---:|
 | [5 mm](results/cfd/r2e-admission-20261220/mesh-1.json) | 255,137 | [pass](results/cfd/r2e-admission-20261220/mesh-1-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-1-extended.txt) | 13 | 32 | 10 |
 | [Inlet refinement](results/cfd/r2e-admission-20261220/mesh-2.json) | 285,236 | [pass](results/cfd/r2e-admission-20261220/mesh-2-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-2-extended.txt) | 1,313 | 170 | 10 |
+| [Aligned grid](results/cfd/r2e-admission-20261220/mesh-3.json) | 255,264 | [pass](results/cfd/r2e-admission-20261220/mesh-3-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-3-extended.txt) | 3 | 19 | 1 |
 
 The first 13 cells all lie near the inlet. Their bounding boxes stay
 at least 184 mm from the two corner centres. The owner then authorised
@@ -403,6 +404,7 @@ the inner rim. The other ten touch the outer rim.
 |---|---:|---:|---:|
 | [Mesh 1](results/cfd/r2e-admission-20261220/mesh-1.json) | 3 | 10 | 0 |
 | [Mesh 2](results/cfd/r2e-admission-20261220/mesh-2.json) | 3 | 6 | 1,304 |
+| [Mesh 3](results/cfd/r2e-admission-20261220/mesh-3.json) | 1 | 0 | 2 |
 
 The audit verifies each receipt and the eight mesh files it reads. An edge
 must occur on both an inlet and a wall face. A single shared vertex does
@@ -416,20 +418,29 @@ mesh are 113 and zero. Run from the repository root with the saved cases.
 python3 -B twins/993-installed-cooling-f1/source/audit_inlet_rims_r2e.py work/cooling-20261220/r2e-1
 ```
 
-Both meshes already used explicit rim snapping. Across **all** shared-edge
+All three meshes used explicit rim snapping. Across **all** shared-edge
 vertices the maximum distance to the nearer ideal inlet circle was 2.299 mm
-in mesh 1 and 2.079 mm in mesh 2. The audit combines the radial offset
+in mesh 1, 2.079 mm in mesh 2 and 1.648 mm in mesh 3. The audit combines the radial offset
 from 70 or 126 mm with the axial offset from Y = −192 mm by Euclidean
 distance. This checks mesh placement against the study geometry only.
 
-In the original 5 mm background grid starting at Y = −210 mm, the nearest
-plane is at −190 mm. Aligning it with the inlet would test sensitivity to
-grid placement without adding refinement transitions. The offsets alone
-do not establish causation or authorise a new trial.
+The owner authorised one [grid alignment trial](results/cfd/r2e-admission-20261220/ALIGNMENT.md),
+fixed at `f4c12ca4`. The surface audit reproduced byte for byte. Of 15
+prepared inputs, only the background grid dictionary changed. Translating
+the grid by −2 mm in Y moved the nearest plane from −190 to −192 mm at
+the inlet. Mesh 3 used the original 5 mm spacing without local refinement.
 
-Keep #452 open. Neither mesh qualifies for a flow or independence study.
-Before any future solver work, review the inherited patch types as well.
-The inlet and six outlets currently have `type wall` in both meshes.
+The independent check of the saved mesh located cell `96497` on the inner
+rim. It touches the only warped face (`775385`). Two other cells, `21517`
+and `21544`, touch only walls and share no inlet rim edge. Their vertex
+means in mm are (−67.642, −5.222, 77.291) and (67.658, −5.224, 77.272).
+These are location markers. Both cells are over 145 mm from the two
+changed rear corners. Moving the whole grid changed the distribution of
+failures. The smaller count does not establish a cause or clear the gate.
+
+Keep #452 open. No mesh qualifies for a flow or independence study.
+The inlet and six outlets still have `type wall` in every trial. Review
+the patch types before any future solver work.
 
 Next, after the baseline is admissible: vary duct turns and branch sections;
 then clearance, section twist, sweep and a matched stator as separate factors.
