@@ -1,5 +1,18 @@
 # Catalogue schema changes
 
+## Placement checks — 2026-12-20 (#12, #508)
+
+An assembly instance with a transform now requires quantity one and
+`transform_source_id` naming a listed relationship source. The validator
+also checks frame names, eligibility, finite masses and the component sum.
+All existing 1.0.0 assemblies are logical and need no migration.
+
+Assembly and twin transforms use 16 finite row-major values, translation in
+mm, last row `[0, 0, 0, 1]`, orthonormal columns and determinant +1. The
+absolute tolerance of 0.000002 on column dot products and determinant allows
+the 964 reference rotation rounded to six places. This numerical check
+provides no measurement accuracy. Unknown transforms remain null.
+
 ## Twin record — `twin.schema.json`
 
 ### 1.1.0 — 2026-11-06 (issue #509)

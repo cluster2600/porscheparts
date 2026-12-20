@@ -62,6 +62,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import textwrap
 from pathlib import Path
 
@@ -119,9 +120,16 @@ def manual_value(value_id: str) -> dict:
     raise ValueError(f"{value_id} is missing from {MANUAL_RECORD.name}")
 
 
+def _positive_mass(value: object) -> bool:
+    return type(value) in (int, float) and 0 < value <= sys.float_info.max
+
+
 def manual_mass_kg(value_id: str) -> float:
     """Read a mass in kg from the manual's measurement record; fail closed otherwise."""
-    return float(manual_value(value_id)["numeric_values"][0])
+    values = manual_value(value_id).get("numeric_values")
+    if not isinstance(values, list) or not values or not _positive_mass(values[0]):
+        raise ValueError(f"{value_id}: expected a finite positive mass")
+    return float(values[0])
 
 
 def load_entries() -> list[dict]:
@@ -216,11 +224,11 @@ def main(argv: list[str] | None = None) -> int:
                 "transmission and is the default for the manual-transmission Carrera only; pass --kerb-weight"
             )
         args.kerb_weight = manual_mass_kg(CARRERA_CURB_WEIGHT)
-    if args.kerb_weight <= 0:
+    if not _positive_mass(args.kerb_weight):
         parser.error("--kerb-weight must be positive")
 
     entries = load_entries()
-    counted: list[tuple[str, float, int, float, bool]] = []
+    counted: dict[str, tuple[str, float, int, float, bool]] = {}
     excluded: list[tuple[str, float, list[str]]] = []
     for entry in entries:
         mass = entry.get("mass_kg")
@@ -229,25 +237,38 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if entry.get("generation") not in {"993", "generic"}:
             continue
+        if not _positive_mass(mass) or type(quantity) is not int or not _positive_mass(quantity) or not _positive_mass(mass * quantity):
+            raise ValueError(f"{entry['entry_id']}: invalid mass or quantity")
         if not applies_to(entry, args.variant):
             excluded.append((entry["name"], mass * quantity, entry["variants"]))
             continue
-        counted.append((entry["name"], mass, quantity, mass * quantity, "caveat" in entry))
+        if entry["entry_id"] in counted:
+            raise ValueError(f"{entry['entry_id']}: duplicate mass for {args.variant}")
+        counted[entry["entry_id"]] = (entry["name"], mass, quantity, mass * quantity, "caveat" in entry)
 
-    parts_total = sum(row[3] for row in counted)
+    # SRC-FEDERLEICHTE-ELFER-993-WEIGHTS includes glazing in the dressed door.
+    doors = counted.get("993-DOOR-COMPLETE")
+    glass = counted.pop("993-DOOR-GLASS", None) if doors else None
+    if glass and glass[2] != doors[2]:
+        raise ValueError("993-DOOR-GLASS: quantity does not match complete doors")
+    parts_total = sum(row[3] for row in counted.values())
     engine, engine_citation = engine_mass(args.variant, args.transmission)
     documented = parts_total + engine
+    if documented > sys.float_info.max:
+        raise ValueError("Mass total exceeds numeric range")
 
     print(f"Digital twin, mass coverage — variant {args.variant}, {args.transmission} transmission")
     print(f"Reference curb weight: {args.kerb_weight:.0f} kg\n")
     print(f"{'part':38s} {'unit':>8} {'x':>3} {'total':>8}")
-    for name, mass, quantity, total, flagged in sorted(counted, key=lambda r: -r[3]):
+    for name, mass, quantity, total, flagged in sorted(counted.values(), key=lambda r: -r[3]):
         mark = " !" if flagged else ""
         print(f"{name[:38]:38s} {mass:8.2f} {quantity:3d} {total:8.2f}{mark}")
     print(f"{'-' * 60}")
     print(f"{'Subtotal, documented parts':38s} {'':8s} {'':3s} {parts_total:8.2f}")
     print(f"{'Complete engine':38s} {'':8s} {'':3s} {engine:8.2f}")
     print(f"{'DOCUMENTED TOTAL':38s} {'':8s} {'':3s} {documented:8.2f}")
+    if glass:
+        print(f"Already included in complete doors: {glass[3]:.2f} kg of door glass")
     print(f"Engine: {engine_citation}")
     for line in engine_scope_note(args.variant, args.transmission, engine, args.kerb_weight):
         print(line)

@@ -10,6 +10,7 @@ import numpy as np
 STUDY = Path(__file__).resolve().parents[1] / "twins/993-installed-cooling-f1"
 AUDIT = runpy.run_path(str(STUDY / "source/audit_mesh_admission_r2e.py"))
 CARD = STUDY / "study-r2e.json"
+RIMS = runpy.run_path(str(STUDY / "source/audit_inlet_rims_r2e.py"))
 
 
 class InstalledCoolingR2eTests(unittest.TestCase):
@@ -104,6 +105,7 @@ class InstalledCoolingR2eTests(unittest.TestCase):
             "system/snappyHexMeshDict": digest((folder / "inlet-snappyHexMeshDict").read_bytes())})
         self.assertEqual(first["tools_sha256"], second["tools_sha256"])
         for i, trial in enumerate((first, second), 1):
+            self.assertEqual(digest((folder / f"mesh-{i}.json").read_bytes()), RIMS["RECEIPTS"][i])
             self.assertEqual(trial["input_manifest_sha256"], digest((folder / "preparation-r2e.json").read_bytes()))
             self.assertEqual(trial["surface_audit_sha256"], digest((folder / "audit-r2e.json").read_bytes()))
             self.assertEqual(trial["exit_codes"], dict(block=0, snappy=0, standard=0, extended=0))
@@ -133,3 +135,18 @@ class InstalledCoolingR2eTests(unittest.TestCase):
         self.assertEqual(sum(second["cells_per_level"]), second["extended"]["cells"])
         self.assertEqual(sum(g["cells"] for g in groups), second["extended"]["concave_cells"])
         self.assertEqual(sum(g["cells"] for g in groups if g["adjacent_to_level_change"]), 1302)
+
+    def test_rim_contact_needs_a_shared_edge_even_for_neighbour_cells(self):
+        # The internal face closes on the inner rim. Cell 3 shares just a point.
+        faces = [[0, 5, 1], [0, 1, 4], [2, 3, 5], [1, 6, 7], [1, 0, 8], [3, 2, 9]]
+        points = [(70, -192, 180), (0, -192, 250), (129, -188, 180), (0, -192, 306)]
+        result = RIMS["classify"](faces, points, {"walls": range(1, 4), "inlet": range(4, 6)},
+                                  [0, 0, 2, 3, 4, 2], [1], {0, 1, 2, 3}, self.g)
+        self.assertEqual(result, {"inner": [0, 1], "outer": [2], "off_rim_count": 1, "max_rim_error_mm": 5})
+
+    def test_substituted_mesh_is_refused_before_parsing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mesh = Path(folder)
+            (mesh / "boundary").write_text("wrong mesh")
+            with self.assertRaisesRegex(ValueError, "boundary"):
+                RIMS["audit"](mesh, 1)

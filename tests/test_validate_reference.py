@@ -52,13 +52,13 @@ class ReferenceValidationTests(unittest.TestCase):
             if "TURBO" in entry["entry_id"] and "variants" in entry:
                 self.assertEqual(entry["variants"], ["Turbo"], entry["entry_id"])
 
-    def test_negative_mass_is_rejected(self) -> None:
+    def test_invalid_mass_is_rejected(self) -> None:
         payload = deepcopy(self.payload)
-        payload["entries"][0]["mass_kg"] = -1
-
-        errors = validate_file(payload, self.sources)
-
-        self.assertTrue(any("expected a positive number" in error for error in errors))
+        for mass in (-1, True, float("nan"), float("inf"), 10**400):
+            with self.subTest(mass=mass):
+                payload["entries"][0]["mass_kg"] = mass
+                errors = validate_file(payload, self.sources)
+                self.assertTrue(any("mass_kg" in error for error in errors))
 
     def test_additional_declared_dimensions_require_positive_values(self) -> None:
         payload = deepcopy(self.payload)

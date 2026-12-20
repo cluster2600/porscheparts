@@ -17,14 +17,21 @@ A complete component can join a `logical` assembly even if its 3D transforms are
 unknown. It can take part in a spatial check only if its interfaces and their
 accuracy are known.
 
+Each positioned instance needs a unique placement, a named frame, known
+interface accuracy, spatial eligibility and a `transform_source_id` in the
+assembly's sources. Split grouped quantities before assigning transforms.
+A cited pairing alone supplies no coordinates. Keep transforms null until
+the cited measurements support them. The [mass budget](ROADMAP.md) counts
+the glass only once when a complete door includes it.
+
 ## Admitted components
 
 | Component | Size | Mass | Material | Geometry | Assembly |
 |---|---|---:|---|---|---|
 | `COMP-FUCHS-37024.013` | 7J x 17 ET55, 5x130, bore 71.58 mm | 7.50 kg | forged aluminium | interface proxy | front axle, quantity 2 |
-| `COMP-FUCHS-37026.013` | 9J x 17 ET55, 5x130, bore 71.5 mm | 7.95 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
-| `COMP-FUCHS-37027.011` | 8J x 18 ET52, 5x130, bore 71.5 mm | 8.20 kg | forged aluminium | interface proxy | front axle, quantity 2 |
-| `COMP-FUCHS-37028.011` | 10J x 18 ET65, 5x130, bore 71.5 mm | 8.80 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
+| `COMP-FUCHS-37026.013` | 9J x 17 ET55, 5x130, bore 71.58 mm | 7.95 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
+| `COMP-FUCHS-37027.011` | 8J x 18 ET52, 5x130, bore 71.58 mm | 8.20 kg | forged aluminium | interface proxy | front axle, quantity 2 |
+| `COMP-FUCHS-37028.011` | 10J x 18 ET65, 5x130, bore 71.58 mm | 8.80 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
 | `COMP-PAUTER-993-230-580-1270F` | 127.0 mm centre to centre, bores 58.01 / 23.01 mm | 0.535 kg | 4340 steel, shot-peened; forming route not declared | none, inventory only | engine, quantity 6 |
 
 Primary sources: for the wheels, public documentation from the manufacturer
@@ -39,9 +46,9 @@ a 3.21 kg logical set of six Pauter rods, recorded for inventory only. The Turbo
 wheel fitments with spacers remain separate and incomplete.
 
 The KBA ECE R124 approvals of the four wheels give a 71.58 mm wheel centre bore
-and list the vehicle hub as 5/130/71.5. Three records above still carry 71.5 mm
-for the wheel; the correction is pending and recorded in the assemblies' known
-limits. The approvals also restrict the scope: the 17-inch pair is listed for the
+and list the vehicle hub as 5/130/71.5. [CTR-0012](../catalog/registers/contradictions.json)
+distinguishes these nominal values. Neither supplies a tolerance or establishes
+clearance. The approvals also restrict the scope: the 17-inch pair is listed for the
 Carrera only with the widened Turbo-Look body, and the 18-inch pair needs the
 25 mm rear spacer on the Turbo-Look and Turbo.
 
@@ -52,6 +59,35 @@ produced. Pauter declares its size, its 535 g mass, 4340 steel and the 993 and
 declared for this product, and that gap is a recorded limitation. Its logical
 set of six weighs 3.21 kg and must not be added to an engine mass that already
 contains the rods.
+
+## Wheel and hub evidence still missing (#485)
+
+Match each [interface](../catalog/twins/twin-993-wheel-hub-interfaces-0001.json)
+by vehicle year, body, axle, side, brake package and wheel marking. Keep
+the [17-inch](../catalog/assemblies/asm-993-fuchs-17-wheel-set.json) and
+[18-inch](../catalog/assemblies/asm-993-fuchs-18-wheel-set.json) cases separate.
+
+| Interface | Fuchs type | Scope of the proposed comparison |
+|---|---|---|
+| `IF_FRONT_17_HUB` | 37024.013 | Widened Carrera (E42). Narrow body application unresolved |
+| `IF_REAR_17_HUB` | 37026.013 | Same E42 car, paired with 37024 on the front axle |
+| `IF_FRONT_18_HUB` | 37027.011 | Carrera. Record any Turbo or Turbo-Look case separately |
+| `IF_REAR_18_HUB` | 37028.011 | Carrera. A 25 mm rear spacer on Turbo or Turbo-Look adds two interfaces |
+
+All four rows lack independent wheel and host evidence for `HUB_PCD` (hole
+and stud positions), `HUB_CENTERING_DIAMETER` (both diameters and limits),
+`HUB_BOLT_SEAT_GEOMETRY` (seat profiles and available engagement),
+`HUB_CONTACT_FACE` (planes and offset) and `BRAKE_CLEARANCE_ENVELOPE`
+(caliper and swept inner rim and spoke surfaces). The STEP cylinders omit
+the surfaces needed to bound interference. Keep these checks at `missing_data`.
+
+For each side, request authorised drawings or repeat measurements in mm,
+with datum definitions, instrument and calibration, uncertainty, applicable
+tolerances, source revision and independent review. The outboard axis
+reverses across the car. Resolve handedness before registration. A reflection
+is invalid as a rigid transform. Require a positive margin after uncertainty
+and an approved validation plan and professional [safety review](SAFETY.md)
+before any fit claim.
 
 ## Mounting relations
 

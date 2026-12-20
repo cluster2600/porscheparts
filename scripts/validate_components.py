@@ -13,6 +13,10 @@ from typing import Any
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.validate_twins import finite_number, transform_errors  # noqa: E402
+
 COMPONENTS = ROOT / "catalog" / "components"
 ASSEMBLIES = ROOT / "catalog" / "assemblies"
 SOURCES = ROOT / "catalog" / "sources"
@@ -39,6 +43,16 @@ TORQUE_KEYS = {"value", "unit", "source_id", "measurement_refs", "corroborated_b
 ADMISSIBLE_EXTRACTION = {"structured_derived", "manually_checked"}
 
 
+def _application(record: dict) -> list[str]:
+    vehicle = record.get("vehicle")
+    if not isinstance(vehicle, dict) or vehicle.get("generation") != "993":
+        return ["vehicle.generation: expected 993"]
+    variants = vehicle.get("variants")
+    if not isinstance(variants, list) or not variants or not all(map(_text, variants)):
+        return ["vehicle.variants: expected named variants"]
+    return []
+
+
 def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -51,7 +65,10 @@ def _key(value: Any) -> str | None:
 def _url(value: Any) -> bool:
     if not isinstance(value, str):
         return False
-    parsed = urlparse(value)
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
@@ -198,6 +215,17 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     if _key(record.get("kind")) not in {"oem", "aftermarket", "standard", "measured_original"}:
         errors.append("kind: unknown")
 
+    errors.extend(_application(record))
+    vehicle = record.get("vehicle")
+    if isinstance(vehicle, dict):
+        positions = vehicle.get("positions")
+        if not isinstance(positions, list) or not positions or not all(map(_text, positions)):
+            errors.append("vehicle.positions: expected named positions")
+        years = vehicle.get("model_years")
+        if (not isinstance(years, dict) or type(years.get("from")) is not int
+                or type(years.get("to")) is not int or years["from"] > years["to"]):
+            errors.append("vehicle.model_years: expected ordered integer endpoints")
+
     sources = record.get("sources")
     source_ids: set[str] = set()
     if not isinstance(sources, list) or not sources:
@@ -235,15 +263,21 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
         errors.append("physical.size_parameters: expected at least one parameter")
         sizes = []
     for index, parameter in enumerate(sizes):
-        if not isinstance(parameter, dict) or not isinstance(parameter.get("value"), (int, float)):
+        if not isinstance(parameter, dict) or not finite_number(parameter.get("value")):
             errors.append(f"physical.size_parameters[{index}]: invalid")
         elif _key(parameter.get("source_id")) not in source_ids:
             errors.append(f"physical.size_parameters[{index}].source_id: unknown source")
     mass = physical.get("mass")
-    if not isinstance(mass, dict) or not isinstance(mass.get("value_g"), (int, float)) or mass.get("value_g", 0) <= 0:
+    if not isinstance(mass, dict) or not finite_number(mass.get("value_g")) or mass.get("value_g", 0) <= 0:
         errors.append("physical.mass.value_g: expected a positive number")
     elif _key(mass.get("source_id")) not in source_ids:
         errors.append("physical.mass.source_id: unknown source")
+    if isinstance(mass, dict):
+        if mass.get("basis") not in ("manufacturer", "measured", "official_document"):
+            errors.append("physical.mass.basis: expected manufacturer, measured or official_document")
+        tolerance = mass.get("tolerance_g")
+        if "tolerance_g" not in mass or (tolerance is not None and (not finite_number(tolerance) or tolerance < 0)):
+            errors.append("physical.mass.tolerance_g: expected null or a nonnegative finite number")
     material = physical.get("material")
     if not isinstance(material, dict) or not _text(material.get("family")) or not _text(material.get("process")):
         errors.append("physical.material: family and process are required")
@@ -264,14 +298,17 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     if not isinstance(geometry.get("limitations"), list) or not geometry.get("limitations"):
         errors.append("geometry.limitations: expected at least one limitation")
 
+    accuracy = geometry.get("interface_accuracy_mm")
+    if accuracy is not None and (not finite_number(accuracy) or accuracy <= 0):
+        errors.append("geometry.interface_accuracy_mm: expected a positive number or null")
     eligibility = record.get("eligibility")
     if not isinstance(eligibility, dict):
         errors.append("eligibility: expected an object")
-    elif eligibility.get("complete_physical_record") is True:
-        if errors:
-            errors.append("eligibility.complete_physical_record: cannot be true while the record is invalid")
-        if eligibility.get("spatial_check") is True and geometry.get("interface_accuracy_mm") is None:
+    else:
+        if eligibility.get("spatial_check") is True and accuracy is None:
             errors.append("eligibility.spatial_check: requires known interface accuracy")
+        if eligibility.get("complete_physical_record") is True and errors:
+            errors.append("eligibility.complete_physical_record: cannot be true while the record is invalid")
     return errors
 
 
@@ -515,25 +552,29 @@ def validate_assembly(
     identifier = record.get("assembly_id")
     if not isinstance(identifier, str) or not ASSEMBLY_ID.fullmatch(identifier):
         errors.append("assembly_id: invalid")
+    errors.extend(_application(record))
     status = record.get("status")
     if _key(status) not in {"logical", "positioned", "interface_checked"}:
         errors.append("status: unknown")
     relationship_sources = record.get("relationship_sources")
-    if not isinstance(relationship_sources, list):
-        relationship_sources = []
-    source_ids = {
-        source["source_id"]
-        for source in relationship_sources
-        if isinstance(source, dict) and isinstance(source.get("source_id"), str)
-    }
-    if not relationship_sources:
+    source_ids: set[str] = set()
+    if not isinstance(relationship_sources, list) or not relationship_sources:
         errors.append("relationship_sources: expected at least one source")
+        relationship_sources = []
     for index, source in enumerate(relationship_sources):
-        if isinstance(source, dict):
-            errors.extend(
-                _registry_errors(f"relationship_sources[{index}].source_id", source.get("source_id"), source.get("url"), registry)
-            )
-            errors.extend(_registry_link_errors(f"relationship_sources[{index}]", source, registry))
+        label = f"relationship_sources[{index}]"
+        if not isinstance(source, dict):
+            errors.append(f"{label}: expected a source")
+            continue
+        source_id = source.get("source_id")
+        if not _text(source_id) or source_id in source_ids:
+            errors.append(f"{label}.source_id: expected a unique source")
+        else:
+            source_ids.add(source_id)
+        if not _url(source.get("url")) or not _date(source.get("accessed_on")) or not _text(source.get("claim")):
+            errors.append(f"{label}: expected a URL, access date and claim")
+        errors.extend(_registry_errors(f"{label}.source_id", source_id, source.get("url"), registry))
+        errors.extend(_registry_link_errors(label, source, registry))
     instances = record.get("instances")
     calculated_mass = 0.0
     if not isinstance(instances, list) or len(instances) < 2:
@@ -557,21 +598,37 @@ def validate_assembly(
             errors.append(f"{label}.component_id: unknown component")
         else:
             quantity = instance.get("quantity")
-            if not isinstance(quantity, int) or quantity < 1:
+            eligibility = component["eligibility"]
+            if eligibility.get("complete_physical_record") is not True or eligibility.get("logical_assembly") is not True:
+                errors.append(f"{label}.component_id: ineligible for assembly")
+            if type(quantity) is not int or quantity < 1:
                 errors.append(f"{label}.quantity: expected a positive integer")
             else:
-                calculated_mass += component["physical"]["mass"]["value_g"] * quantity
+                mass_g = component["physical"]["mass"]["value_g"]
+                if not finite_number(mass_g) or mass_g <= 0 or not finite_number(quantity):
+                    errors.append(f"{label}: expected finite quantity and positive component mass")
+                else:
+                    calculated_mass += float(mass_g) * quantity
         if _key(instance.get("relationship_source_id")) not in source_ids:
             errors.append(f"{label}.relationship_source_id: unknown source")
         transform = instance.get("transform")
-        if transform is not None and (not isinstance(transform, list) or len(transform) != 16):
-            errors.append(f"{label}.transform: expected null or 16 values")
+        errors.extend(transform_errors(transform, f"{label}.transform"))
+        frame = instance.get("frame")
+        if not _text(frame) or frame != frame.strip() or (transform is not None and frame.endswith("_unpositioned")):
+            errors.append(f"{label}.frame: expected a named frame consistent with placement")
+        if transform is not None:
+            if instance.get("quantity") != 1:
+                errors.append(f"{label}.quantity: one transform positions one instance")
+            if _key(instance.get("transform_source_id")) not in source_ids:
+                errors.append(f"{label}.transform_source_id: expected a listed source for placement")
+            if component is not None and component["eligibility"].get("spatial_check") is not True:
+                errors.append(f"{label}.transform: component lacks spatial_check eligibility")
         if _key(status) in {"positioned", "interface_checked"} and transform is None:
             errors.append(f"{label}.transform: required for {status}")
     summary = record.get("physical_summary")
-    if not isinstance(summary, dict) or not isinstance(summary.get("mass_g"), (int, float)):
-        errors.append("physical_summary.mass_g: expected a number")
-    elif abs(float(summary["mass_g"]) - calculated_mass) > 0.001:
+    if not isinstance(summary, dict) or not finite_number(summary.get("mass_g")) or summary["mass_g"] <= 0:
+        errors.append("physical_summary.mass_g: expected a positive finite number")
+    elif not finite_number(calculated_mass) or abs(summary["mass_g"] - calculated_mass) > 0.001:
         errors.append(
             f"physical_summary.mass_g: {summary['mass_g']} does not match component sum {calculated_mass}"
         )

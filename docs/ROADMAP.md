@@ -10,7 +10,7 @@ flowchart LR
     P3["Phase 3 — Titanium<br/>engineering twin<br/>no manufacturing; all items open"]:::open
     P4["Phase 4 — Public catalogue<br/>2 of 4 items done"]:::open
     P0 --> P1 --> P2 --> P3 --> P4
-    COV["Cross-cutting: twin coverage<br/>share of curb weight, via make twin<br/>32.5% counted for the Carrera,<br/>gearbox excluded from the engine;<br/>target 100%"]:::open
+    COV["Cross-cutting: twin coverage<br/>share of curb weight, via make twin<br/>32.2% counted for the Carrera,<br/>gearbox excluded from the engine;<br/>target 100%"]:::open
     OUT["Initially out of scope<br/>selling parts, road homologation,<br/>replacing the load-bearing structure"]:::stop
     classDef stop fill:#fde2e1,stroke:#c0392b,color:#1a1a1a;
     classDef ok fill:#e3f1e6,stroke:#2e7d32,color:#1a1a1a;
@@ -71,7 +71,7 @@ recorded separately from spatial transforms.
 - [x] Create the physical component and assembly registries
 - [x] Admit the first size + material + mass batch: 17-inch Fuchs wheels
 - [x] Logically assemble the documented front and rear pairs
-- [x] Add the 18-inch Fuchs wheels and their 5x130 / 71.5 mm interface
+- [x] Add the 18-inch Fuchs wheels and their 5x130 pattern and 71.58 mm wheel bore
 - [x] Complete the 17-inch Fuchs wheel interface from the KBA type approvals
 - [x] Document the block on Michelin PS2 N3 tyres for lack of consistent manufacturer material and mass
 - [x] Qualify the Carrera Brembo/ATE discs and document their block for lack of net mass and full grade
@@ -209,12 +209,13 @@ sourced parts, via `make twin`.
 | First survey | 30.5% | reached on August 28, 2026, 417.5 kg of 1,370 kg, with a 186.9 kg engine from an unregistered community weighing |
 | Engine mass from the workshop manual | 34.7% | October 15, 2026, 476.0 kg of 1,370 kg; engine scope open and Turbo-only parts included, see below |
 | Coverage per variant | 32.5% | November 5, 2026, 445.7 kg of 1,370 kg for the manual-transmission Carrera; Turbo and RS parts excluded, see below |
+| Door glass counted once | 32.2% | December 20, 2026, 440.66 kg of 1,370 kg for the manual-transmission Carrera |
 | Complete body and trim | ~45% | in progress |
 | Detailed powertrain | ~60% | overall engine known, parts to be detailed |
 | Running gear and brakes | ~75% | not started |
 | Remainder | 100% | not started |
 
-How to read the 32.5%:
+How to read the current 32.2%
 
 - **The engine figure is dry, ready for fitting, and excludes the gearbox; its
   list of ancillaries is open.** The workshop manual's p. 15 technical-data
@@ -244,7 +245,7 @@ How to read the 32.5%:
   historical
   [engine-carrier load cases](../parts/993-eng-carrier-0001/evidence/load-cases.md)
   are not promoted by this source recovery.
-  With the weighing, the coverage would read 29.2%.
+  With the weighing, the coverage would read 28.9%.
 - **Each counted part names its variants.** Entries in
   `catalog/reference/993-declared-part-data.json` that carry a mass and a
   quantity per car now carry `variants`, and `make twin` counts an entry only
@@ -252,9 +253,14 @@ How to read the 32.5%:
   (`unspecified`). For the Carrera this excludes 15.3 kg of Turbo parts (the K16
   turbochargers, 11.36 kg; the Turbo engine carrier, 1.96 kg; the charge-air
   duct, hoses, sensor and turbo heat shield, 1.99 kg) and the 15.0 kg pair of
-  RS door panels: 34.7% becomes 32.5%. The 19 `unspecified` entries are body,
-  glass and trim from a source that names no variant; they are still counted for
-  every variant.
+  RS door panels. These exclusions took the estimate from 34.7% to 32.5%.
+- **Complete doors already include the glass.** Of the 19 `unspecified` entries
+  applicable to both variants, 18 contribute separately. The [source
+  record](../catalog/reference/993-declared-part-data.json) describes
+  `993-DOOR-COMPLETE` as including glazing and mechanism. Counting the two
+  32 kg doors also covers both 2.5 kg windows (`993-DOOR-GLASS`). Removing
+  the duplicate 5 kg leaves 208.66 kg of parts plus the 232 kg engine.
+  Inclusion of mirrors and trim strips in the doors remains unconfirmed.
 - **The Turbo has no engine mass.** No registered source gives the M64/60
   engine mass: the manual has no Turbo volume, and the Porsche UK Turbo
   brochure of February 1995 (`SRC-PORSCHE-993-TURBO-BROCHURE-UK-1995-PUBSTACK`,
@@ -286,7 +292,7 @@ The factory parts catalogue provided the framework: ten systems, 239 illustratio
 
 Two coverages coexist, and they do not say the same thing: **0.18% of
 references** carry a documented mass, but those few parts, with the manual's
-engine figure, account for **32.5% of the Carrera's curb weight**, with the caveats above.
+engine figure, account for **32.2% of the Carrera's curb weight**, with the caveats above.
 The twin fills up by mass before it fills up by count.
 
 ### Position — started with a reference envelope

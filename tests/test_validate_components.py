@@ -53,6 +53,93 @@ class ComponentValidationTests(unittest.TestCase):
         known = {self.front["component_id"]: self.front, self.rear["component_id"]: self.rear}
         self.assertTrue(any("required for positioned" in error for error in validate_assembly(assembly, known)))
 
+    def test_invalid_component_physical_values_cannot_reach_an_assembly(self):
+        for bad in (True, float("nan"), float("inf"), -1, 0):
+            with self.subTest(value=bad):
+                record = deepcopy(self.front)
+                record["physical"]["mass"]["value_g"] = bad
+                record["geometry"]["interface_accuracy_mm"] = bad
+                record["eligibility"]["spatial_check"] = True
+                errors = validate_component(record)
+                self.assertTrue(any("mass.value_g" in e for e in errors))
+                self.assertTrue(any("accuracy" in e for e in errors))
+
+    def test_mass_needs_a_net_basis_and_valid_tolerance(self):
+        for field, value in (("basis", "shipping_weight"), ("basis", None),
+                             ("tolerance_g", -1), ("tolerance_g", float("nan"))):
+            with self.subTest(field=field, value=value):
+                record = deepcopy(self.front)
+                record["physical"]["mass"][field] = value
+                self.assertTrue(any(field in e for e in validate_component(record)))
+
+    def test_component_needs_application_and_eligibility(self):
+        for key, value in (("generation", "964"), ("variants", []), ("positions", [" "])):
+            with self.subTest(key=key):
+                record = deepcopy(self.front)
+                record["vehicle"][key] = value
+                self.assertTrue(any("vehicle" in e for e in validate_component(record)))
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        for flag in ("complete_physical_record", "logical_assembly"):
+            with self.subTest(flag=flag):
+                front = deepcopy(self.front)
+                front["eligibility"][flag] = False
+                known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
+                self.assertTrue(any("eligib" in e for e in validate_assembly(assembly, known)))
+
+    def test_a_transform_cannot_position_a_pair_of_inventory_proxies(self):
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        known = {c["component_id"]: c for c in (self.front, self.rear)}
+        assembly["status"] = "positioned"
+        for instance in assembly["instances"]:
+            instance["transform"] = [1, 0, 0, 8, 0, 1, 0, 4, 0, 0, 1, 2, 0, 0, 0, 1]
+        errors = validate_assembly(assembly, known)
+        self.assertTrue(any("quantity" in e for e in errors))
+        self.assertTrue(any("spatial_check" in e for e in errors))
+        self.assertTrue(any("frame" in e for e in errors))
+        self.assertTrue(any("transform_source_id" in e for e in errors))
+
+    def test_positioning_with_individual_frames_and_a_sourced_rigid_transform(self):
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        # Synthetic values exercise the contract. No actual component is promoted.
+        known = {c["component_id"]: deepcopy(c) for c in (self.front, self.rear)}
+        assembly["status"] = "positioned"
+        assembly["physical_summary"]["mass_g"] /= 2
+        sources = assembly["relationship_sources"]
+        sources.append({"source_id": "PLACEMENT", "url": "https://example.org/fixture",
+                        "accessed_on": "2026-12-20", "claim": "synthetic fixture positions"})
+        for i, row in enumerate(assembly["instances"]):
+            row.update(quantity=1, frame=f"fixture_{i}", transform_source_id="PLACEMENT",
+                       transform=[0, -1, 0, 8, 1, 0, 0, i, 0, 0, 1, 2, 0, 0, 0, 1])
+            known[row["component_id"]]["eligibility"]["spatial_check"] = True
+            known[row["component_id"]]["geometry"]["interface_accuracy_mm"] = 0.1
+        self.assertEqual(validate_assembly(assembly, known), [])
+        for extra in ({"source_id": "INCOMPLETE"}, dict(sources[-1], url="https://example.org/alternate")):
+            with self.subTest(extra=extra):
+                self.assertTrue(validate_assembly(dict(assembly, relationship_sources=sources + [extra]), known))
+        frame = row["frame"]
+        row["frame"] = "fixture_unpositioned "
+        self.assertTrue(any("frame" in e for e in validate_assembly(assembly, known)))
+        row["frame"] = frame
+        row["transform"][1] = 1
+        self.assertTrue(any("determinant" in e for e in validate_assembly(assembly, known)))
+        row["transform"][1] = -1
+        row["transform_source_id"] = "MISSING"
+        self.assertTrue(any("transform_source_id" in e for e in validate_assembly(assembly, known)))
+
+    def test_quantity_and_total_cannot_bypass_the_mass_sum(self):
+        known = {c["component_id"]: c for c in (self.front, self.rear)}
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        broken = deepcopy(known)
+        broken[self.front["component_id"]]["physical"]["mass"]["value_g"] = float("nan")
+        self.assertTrue(validate_assembly(assembly, broken))
+        assembly["physical_summary"]["mass_g"] = float("nan")
+        self.assertTrue(any("mass_g" in e for e in validate_assembly(assembly, known)))
+        assembly["physical_summary"]["mass_g"] = 23400
+        assembly["instances"][0]["quantity"] = 10**308
+        self.assertTrue(validate_assembly(assembly, known))
+        assembly["instances"][0]["quantity"] = True
+        self.assertTrue(any("quantity" in e for e in validate_assembly(assembly, known)))
+
     def test_assembly_mass_must_match_component_sum(self) -> None:
         assembly = json.loads(
             (ROOT / "catalog" / "assemblies" / "asm-993-fuchs-17-wheel-set.json").read_text(encoding="utf-8")

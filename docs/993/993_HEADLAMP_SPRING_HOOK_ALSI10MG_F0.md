@@ -65,6 +65,8 @@ design to investigate, never a proof of failure or of integrity.
 
 ## What blocks printing
 
+See the [headlamp socket, spring and retention checks](interface-intake-v1.md#headlamp-spring-hook) for #528.
+
 - scan or metrology of the broken hook, the seat and the spring;
 - force, direction, travel, contact and number of cycles of the spring;
 - temperature, radiation and vibration spectrum measured in the headlamp;

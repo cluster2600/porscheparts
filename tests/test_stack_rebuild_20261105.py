@@ -36,6 +36,10 @@ class StackRebuildTests(unittest.TestCase):
             "ambiguous_latest": {"started.txt": "2026-11-05T00:00:01Z"},
             "stale_recipe": {},
             "missing_image": {"image.txt": None},
+            "missing_iid": {"image-id.txt": None},
+            "empty_iid": {"image-id.txt": ""},
+            "malformed_iid": {"image-id.txt": image},
+            "different_image": {"image-id.txt": "sha256:" + "b" * 64},
             "bad_digest": {"image.txt": "sha256:abc linux/amd64 123"},
             "wrong_platform": {"image.txt": image.replace("amd64", "arm64")},
             "empty_image": {"image.txt": image.replace("123", "0")},
@@ -61,6 +65,7 @@ class StackRebuildTests(unittest.TestCase):
                         "finished.txt": f"2026-11-05T00:00:0{number + 1}Z",
                         "recipe.sha256": ("0" * 64 if failure == "stale_recipe" else digest) + " fixture.Dockerfile",
                         "image.txt": image,
+                        "image-id.txt": image.split()[0],
                         "build-exit-code.txt": "0",
                         "smoke-exit-code.txt": "0",
                     }

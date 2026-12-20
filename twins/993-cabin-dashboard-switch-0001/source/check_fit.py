@@ -21,6 +21,7 @@ import hashlib
 import importlib.util
 import json
 import math
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -178,6 +179,7 @@ def load_readings(path: Path) -> dict[str, dict]:
             _fail(f"{identifier}: contradictory duplicate readings")
         readings[identifier] = item
     check_values(readings)
+    instruments = {item["instrument_id"]: item for item in record["instruments"]}
     for identifier in REQUIRED:
         reading = readings[identifier]
         method = reading.get("method")
@@ -185,12 +187,31 @@ def load_readings(path: Path) -> dict[str, dict]:
             _fail(f"{identifier}: host readings must be taken on the empty opening, not derived from the part")
         if method not in METHODS[identifier]:
             _fail(f"{identifier}: method {method!r} is not supported, expected one of {sorted(METHODS[identifier])}")
+        instrument = instruments[reading["instrument_id"]]
+        allowed = {"gauge_pin", "other"} if method == "gauge" else {"caliper", "micrometer"}
+        if identifier == "H05":
+            allowed.add("other")  # The capture protocol records a depth gauge or rule as other.
+        if instrument["type"] not in allowed or instrument.get("resolution_mm") is None:
+            _fail(f"{identifier}: expected instrument type in {sorted(allowed)} with a declared resolution")
         samples = reading.get("samples")
         if not isinstance(samples, list) or len(samples) < MIN_SAMPLES:
             _fail(f"{identifier}: the measurement plan requires at least {MIN_SAMPLES} samples")
         if not all(_finite_number(sample) for sample in samples):
             _fail(f"{identifier}.samples: expected finite numbers")
+        if any(sample < 0 or (sample == 0 and identifier not in RADII) for sample in samples):
+            _fail(f"{identifier}.samples: expected positive lengths or nonnegative radii")
+        if identifier in RADII:
+            # Reject only a sample impossible even at the most permissive bounds.
+            side_max = min(_bound(readings[side], 1) for side in RADII[identifier])
+            radius_min = Decimal(str(max(samples))) - Decimal(str(reading["uncertainty"]))
+            if 2 * radius_min > Decimal(str(side_max)):
+                _fail(f"{identifier}.samples: corner radius exceeds half the smaller side even with uncertainty")
     return readings
+
+
+def _bound(reading: dict, sign: int) -> float:
+    """Compute decimal endpoints before comparison so touching intervals have zero gap."""
+    return float(Decimal(str(reading["value"])) + sign * Decimal(str(reading["uncertainty"])))
 
 
 def rounded_rectangle_margin(container: tuple[float, float, float], contained: tuple[float, float, float]) -> tuple[float, str]:
@@ -200,25 +221,25 @@ def rounded_rectangle_margin(container: tuple[float, float, float], contained: t
     uniform offset of the contained section that stays inside the container,
     so it is negative on interference, with the feature that governs it.
     """
-    width, height, radius = container
-    inner_width, inner_height, inner_radius = contained
     for name, (w, h, r) in (("container", container), ("contained", contained)):
         if not (0 <= r <= min(w, h) / 2):
             raise ValueError(f"{name}: corner radius {r} outside [0, {min(w, h) / 2}]")
+    # Keep decimal dimensions through the curved tangency check as well.
+    width, height, radius = (Decimal(str(x)) for x in container)
+    inner_width, inner_height, inner_radius = (Decimal(str(x)) for x in contained)
     c_x = (width - inner_width) / 2
     c_y = (height - inner_height) / 2
     delta = radius - inner_radius
     alpha = c_x - delta
     beta = c_y - delta
     if alpha < 0 and beta < 0:
-        return delta - math.hypot(alpha, beta), "corner"
-    return min(c_x, c_y), "side"
+        return float(delta - (alpha * alpha + beta * beta).sqrt()), "corner"
+    return float(min(c_x, c_y)), "side"
 
 
 def corner_metric(readings: dict[str, dict]) -> dict:
     ids = CORNER_INPUTS
     value = {key: float(readings[key]["value"]) for key in REQUIRED}
-    spread = {key: float(readings[key]["uncertainty"]) for key in REQUIRED}
     outer, inner = ids["container"], ids["contained"]
 
     def section(group: dict[str, str], source: dict[str, float]) -> tuple[float, float, float]:
@@ -229,18 +250,18 @@ def corner_metric(readings: dict[str, dict]) -> dict:
     # Monotone in every input: the worst corner of the uncertainty box is the
     # exact worst case. Physical bounds cap the radii, and capping is recorded.
     worst = {
-        outer["width"]: value[outer["width"]] - spread[outer["width"]],
-        outer["height"]: value[outer["height"]] - spread[outer["height"]],
-        inner["width"]: value[inner["width"]] + spread[inner["width"]],
-        inner["height"]: value[inner["height"]] + spread[inner["height"]],
+        outer["width"]: _bound(readings[outer["width"]], -1),
+        outer["height"]: _bound(readings[outer["height"]], -1),
+        inner["width"]: _bound(readings[inner["width"]], 1),
+        inner["height"]: _bound(readings[inner["height"]], 1),
     }
     bounds_applied = []
-    container_radius = value[outer["corner_radius"]] + spread[outer["corner_radius"]]
+    container_radius = _bound(readings[outer["corner_radius"]], 1)
     cap = min(worst[outer["width"]], worst[outer["height"]]) / 2
     if container_radius > cap:
         container_radius = cap
         bounds_applied.append(f"{outer['corner_radius']} capped at half the smaller worst-case opening side")
-    contained_radius = value[inner["corner_radius"]] - spread[inner["corner_radius"]]
+    contained_radius = _bound(readings[inner["corner_radius"]], -1)
     if contained_radius < 0:
         contained_radius = 0.0
         bounds_applied.append(f"{inner['corner_radius']} floored at zero, a sharp corner")
@@ -257,7 +278,7 @@ def corner_metric(readings: dict[str, dict]) -> dict:
         "worst_case_inputs_mm": {key: round(worst[key], 6) for key in sorted(worst)},
         "bounds_applied": bounds_applied,
         "uncertainty_effect_mm": round(nominal - worst_case, 6),
-        "worst_case_margin_mm": round(worst_case, 6),
+        "worst_case_margin_mm": round(worst_case, 6) or worst_case,
         "worst_case_governed_by": worst_governs,
         "passed": worst_case > 0,
         "limitations": list(METRIC_LIMITATIONS[CORNER_METRIC]),
@@ -272,7 +293,7 @@ def calculate(readings: dict[str, dict], inputs: dict | None = None) -> dict:
         negative = readings[negative_id]
         nominal = float(positive["value"]) - float(negative["value"])
         combined_uncertainty = float(positive["uncertainty"]) + float(negative["uncertainty"])
-        worst_case = nominal - combined_uncertainty
+        worst_case = _bound(positive, -1) - _bound(negative, 1)
         metrics[name] = {
             "rule": "linear_difference",
             "basis": "total_across_both_sides",
@@ -280,7 +301,7 @@ def calculate(readings: dict[str, dict], inputs: dict | None = None) -> dict:
             "negative_dimension": negative_id,
             "nominal_margin_mm": round(nominal, 6),
             "combined_uncertainty_mm": round(combined_uncertainty, 6),
-            "worst_case_margin_mm": round(worst_case, 6),
+            "worst_case_margin_mm": round(worst_case, 6) or worst_case,
             "passed": worst_case > 0,
             "limitations": list(METRIC_LIMITATIONS[name]),
         }

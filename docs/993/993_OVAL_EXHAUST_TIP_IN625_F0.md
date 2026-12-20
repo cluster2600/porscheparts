@@ -132,6 +132,8 @@ complete process, installation or endurance.
 
 ## Next gates
 
+See the [inlet, bumper and thermal measurement request](interface-intake-v1.md#oval-exhaust-tip) for #530.
+
 1. Virtually define a conservative interface envelope for slip fit, length,
    angle, clamp and clearance with the rear valance.
 2. Bracket flow, temperature, pressure and pulsation spectrum with explicitly

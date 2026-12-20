@@ -13,6 +13,16 @@ SPEC.loader.exec_module(wheel_proxy)
 
 
 class WheelProxyTests(unittest.TestCase):
+    def test_all_four_inventory_bores_match_the_wheel_approval(self) -> None:
+        inventory = (ROOT / "docs/COMPONENT_INVENTORY.md").read_text().splitlines()
+        for wheel in ("37024.013", "37026.013", "37027.011", "37028.011"):
+            with self.subTest(wheel=wheel):
+                record = json.loads((ROOT / f"catalog/components/comp-fuchs-{wheel}.json").read_text())
+                _, _, bore = wheel_proxy.parameters(record)
+                self.assertEqual(bore, 71.58)
+                row, = (line for line in inventory if line.startswith(f"| `COMP-FUCHS-{wheel}`"))
+                self.assertIn(f"bore {bore} mm", row)
+
     def test_18_inch_record_exposes_nominal_interface(self) -> None:
         record = json.loads(
             (ROOT / "catalog" / "components" / "comp-fuchs-37027.011.json").read_text(encoding="utf-8")

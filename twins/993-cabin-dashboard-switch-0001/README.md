@@ -1,0 +1,85 @@
+# DT-01 dashboard switch blank
+
+**Blocked, 20 December 2026.** The [twin](../../catalog/twins/twin-993-cabin-dashboard-switch-0001.json)
+is at `F0_reference` with four missing interfaces. The [part record](../../catalog/parts/993-int-switch-blank-0001.json)
+has two documentary size reports. [PET 903-05, position 8](../../catalog/sources/src-porsche-pet-993-centre-console-switch-903-05.json)
+identifies a centre-console item. Dashboard applicability remains unknown.
+No specimen, reviewed measurements, frozen predictions or independent trial
+are available. This draft awaits independent review.
+
+## [#506](https://github.com/cluster2600/porscheparts/issues/506) · Contribution record
+
+Under [ADR 0019](../../docs/decisions/0019-accept-contributed-measurements.md)
+only an outside contributor can supply this evidence. Record the licence and
+permitted uses in a source record. Bind its ID to one anonymous part and host
+pair, the exact dashboard opening, part reference, variant, equipment and model
+year. Keep the identity mapping, raw photos and correspondence private. Use
+hashes and anonymous IDs in the review record. Exclude VINs and personal data.
+
+| Required inputs | Current value | Missing evidence |
+|---|---|---|
+| [D01–D07](../../parts/993-int-switch-blank-0001/evidence/measurement-plan.md) | `null` | Visible face and clip dimensions of the identified blank |
+| [D08–D09](evidence/measurement-plan.md) | `null` | Insertion body width and height excluding clips |
+| [H01–H03, H05](evidence/measurement-plan.md) | `null` | Independent opening width, height, panel thickness and free depth on the empty host |
+| [D10 and H04](measurement-plan-addendum.md) | `null` | Smallest body and largest opening corner radii, with gauge contact photos at all eight corners |
+
+Keep missing values in this ledger. The [measurement schema](../../catalog/schemas/measurement.schema.json)
+requires actual readings. For all 15 dimensions the [capture record](../../catalog/templates/measurement-record.json)
+needs at least three readings in mm, a mean, uncertainty and basis, method,
+instrument model, resolution, zero reference and calibration record. Link
+scaled front and back views and annotated axes and feature IDs. The reviewer
+checks the pair, rights, photos, common sections and circular tangent corners
+against the [capture protocol](../../docs/CAPTURE_PROTOCOL.md) and the
+[interface contract](interface-contract.json). D04 describes the visible face.
+Only D10 describes the body corner.
+
+For the two depth comparisons, identify the mating seating planes on the
+blank and empty panel independently. Measure along the common Z direction
+from those planes to the tab tip (D05), the back of the panel at the clip
+(H03) and the first rear obstruction (H05). H05 includes the panel thickness.
+If the seating planes cannot be matched or only a depth from the back of
+the panel is available, keep the comparison blocked.
+
+After schema validation and independent input review, run from the repository
+root with a fresh report path.
+
+```sh
+python3 scripts/validate_measurements.py "$RECORD" &&
+python3 twins/993-cabin-dashboard-switch-0001/source/check_fit.py --measurements "$RECORD" --out "$REPORT"
+```
+
+The [checker](source/check_fit.py) consumes 11 of the 15 dimensions. Preserve
+any failed report. A reviewer must decide each interface separately against
+its sources before any move to `F2_interface`.
+
+## [#507](https://github.com/cluster2600/porscheparts/issues/507) · Proposed comparison
+
+Before seeing outcomes, an independent reviewer must confirm measured F2
+interfaces and sign a dated version binding the same pair and location to the
+measurement, photo manifest, contract, checker revision and report SHA-256
+digests. Freeze each nominal prediction `p`, its uncertainty and worst case,
+the observation method, datum, repeat count, uncertainty budget and allowed
+absolute deviation `T` in mm. All seven limits are currently `null`. Each
+needs a documented rationale including prediction uncertainty. The corner
+report gives a lower bound only. No trial is authorised here.
+
+| Prediction | Independent trial observable in the same frame |
+|---|---|
+| Horizontal and vertical clearance | Sum of opposed straight-side gaps on each axis |
+| Horizontal and vertical overlap | Sum of opposed visible-face overhangs on each axis |
+| Clip reach | Signed projection of the tab beyond the panel at the clip datum |
+| Rear clearance | Signed remaining depth to the same rear limit used for H05 |
+| Corner insertion clearance | Minimum all-round gap of the centred body at the agreed sections without tilt |
+
+Keep observations separate from the prediction inputs. Stop for a missing
+limit, changed specimen or setup, nonpositive predicted worst case, loss of
+datum or calibration, interference or damage. Preserve every attempt and
+deviation. An unobservable margin stays blocked. Never reconstruct it from
+the original D/H readings.
+
+For each repeat record observed `o`, bounding uncertainty `u`, signed residual
+`o − p` and whether both `o − u > 0` and `|o − p| + u ≤ T` hold. A versioned
+comparison must include setup, hashes of the frozen plan and independent
+observations, failures and reviewer verdict. Only a complete accepted trial
+and independent review can support [physical correlation](../../docs/DIGITAL_TWIN.md).
+Clip force, durability, safety and manufacturing release remain outside scope.
