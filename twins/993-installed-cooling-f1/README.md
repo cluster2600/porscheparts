@@ -116,7 +116,7 @@ standard and extended mesh checks, mass balance, flow-history stability, residua
 mesh refinement and experimental correlation. Failed meshes never start a solver.
 No tolerance is relaxed to produce a successful-looking result.
 
-Six meshing attempts completed. The retained 5 mm reference case fails one extended check
+The original six mesh attempts predate R2. The retained 5 mm reference fails one extended check
 with three concave cells; no flow solver was started. The failure is retained,
 not reclassified as convergence. Fixing those cells, then demonstrating mesh
 independence, is the next numerical gate. The full rotating, thermal assembly
@@ -355,6 +355,49 @@ corner. Both surfaces are closed, consistently wound single bodies.
 **Verdict:** R2d is not admissible under the unchanged rule. No mesh trial,
 mesh-independence study or flow solver was run.
 
+### R2e local rear corner study (2026-12-20, #452)
+
+The owner chose a local change at the two rear alternator corners. The
+[plan](source-r2e/PLAN.md) fixed the 18 mm half-width and transition before
+generation in commit `a0c5fe71`. The rest retains the 12 mm blend, rear
+plane and 1.5 mm voxel. The [R2d control](results/cfd/r2e-admission-20261220/generation-r2d.json)
+reproduced the November STL and audit byte for byte despite the change of
+SDK. Both builds used PicoGK 26.2.0 with .NET SDK 9.0.317.
+
+The [R2e export](results/cfd/r2e-admission-20261220/generation-r2e.json)
+passed the unchanged [surface audit](results/cfd/r2e-admission-20261220/audit-r2e.json).
+Of 918,848 triangles, none had a minimum angle below 5°. No hard junction
+had any re-entrant length and no crease was unexplained. All 3,784 edges
+over 30° were on port rims or the rear cylinder edge. The largest model
+residual was 0.75 mm. The 2,082 rim samples changed by at most 5.69 × 10⁻¹⁴ mm.
+This unmeasured layout qualifies for [one mesh trial](results/cfd/r2e-admission-20261220/MESH.md).
+Physical fit and cooling performance remain unknown.
+
+### R2e volume meshes (2026-12-20, #452)
+
+Both trials ran offline with the same OpenCFD 2406 arm64 tools. Each
+had one region and all eight patches. Every command exited zero. The
+extended checks still **rejected both meshes**. No flow solver ran.
+
+| Trial | Cells | Standard | Extended | Concave cells | Concave-angle faces | Warped faces |
+|---|---:|---|---|---:|---:|---:|
+| [5 mm](results/cfd/r2e-admission-20261220/mesh-1.json) | 255,137 | [pass](results/cfd/r2e-admission-20261220/mesh-1-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-1-extended.txt) | 13 | 32 | 10 |
+| [Inlet refinement](results/cfd/r2e-admission-20261220/mesh-2.json) | 285,236 | [pass](results/cfd/r2e-admission-20261220/mesh-2-standard.txt) | [fail](results/cfd/r2e-admission-20261220/mesh-2-extended.txt) | 1,313 | 170 | 10 |
+
+The first 13 cells all lie near the inlet. Their bounding boxes stay
+at least 184 mm from the two corner centres. The owner then authorised
+[one local refinement](results/cfd/r2e-admission-20261220/INLET.md),
+fixed at `de0c908c`. The log confirms level 1 inside `inletBand`.
+The saved mesh has 33,624 level 1 cells. Of the 1,313 concave cells,
+1,302 are coarse cells sharing an internal face with a fine cell, two
+are other coarse wall cells and nine are fine cells touching the inlet.
+This grouping uses `owner`, `neighbour` and `cellLevel` on the saved
+`concaveCells` set. The association does not establish a cause.
+
+Keep #452 open. Neither mesh qualifies for a flow or independence study.
+Before any future solver work, review the inherited patch types as well.
+The inlet and six outlets currently have `type wall` in both meshes.
+
 Next, after the baseline is admissible: vary duct turns and branch sections;
 then clearance, section twist, sweep and a matched stator as separate factors.
 Use equal shaft power, minimum branch mass flow, distribution, core pressure
@@ -440,6 +483,15 @@ python3 twins/993-installed-cooling-f1/source/audit_mesh_admission_r2c.py \
 
 R2d runs the same three steps with `source-r2d/generate.py`,
 `study-r2d.json` and `source/audit_mesh_admission_r2d.py`.
+
+For R2e use the following generation command. Then use the R2c preparation
+and audit commands above with `r2c` replaced by `r2e` throughout.
+
+```sh
+python3 twins/993-installed-cooling-f1/source-r2e/generate.py \
+  /path/to/PicoGK.dll /path/to/native-libraries \
+  work/cooling-r2e/bin work/cooling-r2e/native
+```
 
 Python geometry/review uses the already installed NumPy, trimesh, PyVista and
 matplotlib. The resistance screen and its analytical checks use the standard

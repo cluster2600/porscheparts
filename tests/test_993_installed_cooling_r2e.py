@@ -1,0 +1,135 @@
+"""Offline checks for the fixed #452 R2e hypothesis. No native build or mesh."""
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+import numpy as np
+
+STUDY = Path(__file__).resolve().parents[1] / "twins/993-installed-cooling-f1"
+AUDIT = runpy.run_path(str(STUDY / "source/audit_mesh_admission_r2e.py"))
+CARD = STUDY / "study-r2e.json"
+
+
+class InstalledCoolingR2eTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.g = json.loads(CARD.read_text())["geometry"]
+        cls.model = AUDIT["bind_r2e_model"](cls.g)
+
+    def test_only_local_blend_added_to_frozen_geometry(self):
+        old = json.loads((STUDY / "study-r2d.json").read_text())
+        self.assertEqual(self.g, {**old["geometry"], "local_corner_blend_mm": 18})
+        self.assertEqual(json.loads(CARD.read_text())["parent_revision"], old["revision"])
+        self.assertEqual(AUDIT["sha256"](CARD.read_bytes()), AUDIT["CARD_SHA256"])
+        program = runpy.run_path(str(AUDIT["GENERATOR"]))["program"]()
+        self.assertEqual(AUDIT["sha256"](program.encode()), AUDIT["PROGRAM_SHA256"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            with self.assertRaisesRegex(ValueError, "fixed R2e"):
+                AUDIT["run"](path, path / "unused.stl", STUDY / "study-r2d.json", path / "report.json")
+
+    def test_cubic_transition_between_separate_midpoint_means(self):
+        distance = np.array([0., 12., 18., 24., 30., 36., 40.])
+        u, box, side = (np.full_like(distance, x) for x in (-3, 2, -6))
+        means = []
+        for width in (12, 18):
+            offsets = (np.arange(24) + 0.5) * (2 * width / 24) - width
+            means.append(np.mean([AUDIT["R2C"].plane_mean(u, box, side + t, width)
+                                  for t in offsets], axis=0))
+        low, high = means
+        self.assertNotAlmostEqual(low[0], high[0])
+        weights = np.array([1., 1., 27/32, 1/2, 5/32, 0., 0.])
+        np.testing.assert_allclose(AUDIT["local_mean"](u, box, side, distance),
+                                   (1 - weights) * low + weights * high, atol=1e-12, rtol=0)
+
+    def test_both_corners_change_but_outside_and_rims_match(self):
+        x = np.sqrt(70**2 - 45**2)
+        points = np.array([[sign * (x - dx), -5 + dy, 225 + dz] for sign in (-1, 1)
+                           for dx, dy, dz in [(6, 0, 0), (24, 0, 0), (0, 18, 24), (36, 0, 0), (0, 0, 44)]])
+        values = self.model.constituents(points, self.g)[0]
+        np.testing.assert_allclose(values["corner_distance"], [6, 24, 30, 36, 44] * 2)
+        old = AUDIT["R2D"].bind_r2d_model(AUDIT["R2C"], AUDIT["R2"], AUDIT["R2"].load_base(), self.g)
+        previous = old.fluid_sdf(old.constituents(points, self.g)[0]).reshape(2, -1)
+        current = self.model.fluid_sdf(values).reshape(2, -1)
+        np.testing.assert_allclose(current[0], current[1], atol=1e-12)
+        self.assertTrue(np.all(np.abs(current[:, :2] - previous[:, :2]) > 1e-6))
+        np.testing.assert_array_equal(current[:, 3:], previous[:, 3:])
+        rims = AUDIT["check_rims"](self.model, self.g)
+        self.assertEqual(rims["points"], 2082)
+        self.assertLessEqual(rims["max_mm"], 1e-6)
+
+    def test_retained_r2d_surface_still_fails_the_same_rule(self):
+        record = json.loads((STUDY / "results/cfd/r2d-admission-20261118/audit-r2d.json").read_text())
+        verdict, hard, creases = AUDIT["R2"].admission(self.model, record["analysis_surface"])
+        self.assertFalse(verdict)
+        self.assertEqual(hard, record["verdict"]["hard_re_entrant_length_mm"])
+        self.assertEqual(creases, record["verdict"]["creases_off_constructive_junctions"])
+
+    def test_recorded_control_and_surface_admission(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        control = json.loads((folder / "generation-r2d.json").read_text())
+        previous = json.loads((folder.parent / "r2d-admission-20261118/generation-r2d.json").read_text())
+        self.assertEqual(control["outputs"], previous["outputs"])
+        generation = json.loads((folder / "generation-r2e.json").read_text())
+        prep = json.loads((folder / "preparation-r2e.json").read_text())
+        audit = json.loads((folder / "audit-r2e.json").read_text())
+        for record in (generation, prep, audit):
+            self.assertEqual(record["study"]["sha256"], AUDIT["CARD_SHA256"])
+        self.assertEqual(generation["generated_sources"]["Program.cs"], AUDIT["PROGRAM_SHA256"])
+        self.assertEqual(generation["program_sha256"], audit["generator"]["program_sha256"])
+        self.assertEqual(generation["program_sha256"], AUDIT["PROGRAM_SHA256"])
+        self.assertEqual(prep["native_surface_sha256"], generation["outputs"]["delivery-fluid-domain.stl"])
+        self.assertEqual(audit["native_surface_sha256"], prep["native_surface_sha256"])
+        self.assertEqual(audit["auditor_sha256"], AUDIT["sha256"](Path(AUDIT["__file__"]).read_bytes()))
+        self.assertEqual(prep["source_sha256"], AUDIT["PREPARER_SHA256"])
+        surface = audit["analysis_surface"]
+        self.assertEqual(surface["sha256"], prep["files"]["constant/triSurface/duct.stl"])
+        self.assertEqual(surface["triangles"], 918848)
+        self.assertEqual(surface["triangles_with_min_angle_below_5_deg"], 0)
+        self.assertTrue(AUDIT["R2"].admission(self.model, surface)[0])
+        self.assertTrue(audit["verdict"]["input_admissible_for_settings_sweep"])
+        self.assertFalse(audit["verdict"]["mesh_admitted"])
+        self.assertFalse(audit["verdict"]["flow_solver_started"])
+
+    def test_both_mesh_trials_fail_extended_checks_even_with_zero_exits(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        base = AUDIT["R2"].load_base()
+        digest = AUDIT["sha256"]
+        expected_ports = set(json.loads((folder / "preparation-r2e.json").read_text())["patch_triangles"])
+        first, second = [json.loads((folder / f"mesh-{i}.json").read_text()) for i in (1, 2)]
+        self.assertEqual(first["changed_input_sha256"], {})
+        self.assertEqual(second["changed_input_sha256"], {
+            "system/snappyHexMeshDict": digest((folder / "inlet-snappyHexMeshDict").read_bytes())})
+        self.assertEqual(first["tools_sha256"], second["tools_sha256"])
+        for i, trial in enumerate((first, second), 1):
+            self.assertEqual(trial["input_manifest_sha256"], digest((folder / "preparation-r2e.json").read_bytes()))
+            self.assertEqual(trial["surface_audit_sha256"], digest((folder / "audit-r2e.json").read_bytes()))
+            self.assertEqual(trial["exit_codes"], dict(block=0, snappy=0, standard=0, extended=0))
+            self.assertEqual(set(trial["patch_faces"]), expected_ports)
+            self.assertGreater(min(trial["patch_faces"].values()), 0)
+            for mode, verdict in (("standard", "Mesh OK."), ("extended", "Failed 1 mesh checks.")):
+                log = folder / f"mesh-{i}-{mode}.txt"
+                self.assertEqual(trial["checks"][mode], dict(verdict=verdict, excerpt_sha256=digest(log.read_bytes())))
+                text = log.read_text()
+                self.assertTrue(text.rstrip().endswith(verdict + "\n\nEnd"))
+                self.assertIn("Number of regions: 1 (OK).", text)
+                metrics = base.parse_check_log(text)
+                self.assertEqual(metrics["cells"], trial["extended"]["cells"])
+                if mode == "extended":
+                    self.assertIn("Enabling all geometry checks.", text)
+                    self.assertIn("Enabling all (cell, face, edge, point) topology checks.", text)
+                    self.assertEqual(metrics["failed_checks"], 1)
+                    for key, value in metrics.items():
+                        if key != "build":  # Log excerpts omit the runtime header.
+                            self.assertEqual(value, trial["extended"][key])
+            self.assertFalse(trial["mesh_admitted"])
+            self.assertFalse(trial["flow_solver_started"])
+            self.assertFalse(trial["mesh_independence_demonstrated"])
+        self.assertEqual(len(first["concave_cells"]), first["extended"]["concave_cells"])
+        self.assertGreater(min(c["corner_distance_lower_bound_mm"] for c in first["concave_cells"]), 184)
+        groups = second["concave_cell_groups"]
+        self.assertEqual(sum(second["cells_per_level"]), second["extended"]["cells"])
+        self.assertEqual(sum(g["cells"] for g in groups), second["extended"]["concave_cells"])
+        self.assertEqual(sum(g["cells"] for g in groups if g["adjacent_to_level_change"]), 1302)
