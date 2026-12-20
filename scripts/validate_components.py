@@ -328,6 +328,7 @@ def _validate_relations(
         return ["mounting_relations: expected an array"]
     errors: list[str] = []
     seen: set[str] = set()
+    uncovered = set(instances)
     for index, relation in enumerate(relations):
         label = f"mounting_relations[{index}]"
         if not isinstance(relation, dict):
@@ -397,6 +398,9 @@ def _validate_relations(
             if not isinstance(links, list):
                 errors.append(f"{label}.counterpart.twin_interfaces: expected an array")
                 links = []
+            if interface_checked and not links:
+                errors.append(f"{label}.counterpart.twin_interfaces: interface_checked requires a linked interface")
+            uncovered.difference_update(listed)
             for link in links:
                 twin_id = _key(link.get("twin_id")) if isinstance(link, dict) else None
                 if twin_id not in twins:
@@ -511,6 +515,8 @@ def _validate_relations(
                     stated = (entry.get("details") or {}).get("thread")
                     if thread is not None and stated and _thread_key(stated) != _thread_key(thread):
                         errors.append(f"{ref_label}: the cited value is for thread {stated}, not {thread}")
+    if interface_checked and uncovered:
+        errors.append(f"mounting_relations: interface_checked requires coverage of {', '.join(sorted(uncovered))}")
     return errors
 
 
@@ -650,13 +656,12 @@ def validate_assembly(
     if isinstance(summary, dict) and summary.get("basis") != "sum_of_component_records":
         errors.append("physical_summary.basis: expected sum_of_component_records")
     errors.extend(_component_source_errors(relationship_sources, by_id, known_components))
-    if "mounting_relations" in record:
-        errors.extend(
-            _validate_relations(
-                record["mounting_relations"], by_id, known_components, source_ids, measurement_registry, twin_registry,
-                interface_checked=status == "interface_checked",
-            )
+    errors.extend(
+        _validate_relations(
+            record.get("mounting_relations", []), by_id, known_components, source_ids, measurement_registry, twin_registry,
+            interface_checked=status == "interface_checked",
         )
+    )
     return errors
 
 

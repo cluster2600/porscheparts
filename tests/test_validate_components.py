@@ -161,6 +161,25 @@ class ComponentValidationTests(unittest.TestCase):
         hub["IF_REAR_17_HUB"]["status"] = "failed"
         self.assertEqual(validate_assembly(assembly, known, twins=twins), [])
 
+    def test_interface_checked_cannot_omit_interface_evidence(self):
+        assembly, known = self._positioned_fixture()
+        twins = deepcopy(twin_interfaces())
+        for interface in twins["TWIN-993-WHEEL-HUB-INTERFACES-0001"].values():
+            interface["status"] = "passed"
+        front, rear = assembly.pop("mounting_relations")
+        unlinked = deepcopy(rear)
+        del unlinked["counterpart"]["twin_interfaces"]
+        empty = deepcopy(rear)
+        empty["counterpart"]["twin_interfaces"] = []
+        for relations in (None, [], [front], [front, unlinked], [front, empty]):
+            record = dict(assembly)
+            if relations is not None:
+                record["mounting_relations"] = relations
+            self.assertEqual(validate_assembly(record, known, twins=twins), [])
+            record["status"] = "interface_checked"
+            errors = validate_assembly(record, known, twins=twins)
+            self.assertTrue(any("interface_checked" in e for e in errors))
+
     def test_quantity_and_total_cannot_bypass_the_mass_sum(self):
         known = {c["component_id"]: c for c in (self.front, self.rear)}
         assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
