@@ -297,8 +297,8 @@ class ExhaustTipRouteMatrixTests(unittest.TestCase):
     def test_review_requires_an_unambiguous_status_and_four_complete_cells(self) -> None:
         request = REQUEST.read_text(encoding="utf-8")
         reviewed = request.replace(DRAFT_MARKER, "Status: reviewed, see the review table", 1)
-        # Draft wording also occurs in the instructions below the status line.
-        self.assertTrue(review_state_errors(reviewed))
+        # A quote in the instructions must not turn an unsigned review into a draft.
+        self.assertTrue(review_state_errors(reviewed + f'\nFormer wording was "{DRAFT_MARKER}".\n'))
         self.assertTrue(review_state_errors("Status: reviewed\n" + request))
         for row in ("| Test | engineer | 2026-11-01 |", "| Test | engineer | 2026-02-30 | accepted |",
                     "| Test | engineer | 2026-11-01 | accepted | extra |"):

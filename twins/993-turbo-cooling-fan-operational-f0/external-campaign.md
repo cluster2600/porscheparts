@@ -4,7 +4,10 @@
 the repository has one [synthetic specimen](contract/slice.json), no verified
 physical assembly, no contributed session and no independent approval. There
 is no calibration or holdout result for [#513](https://github.com/cluster2600/porscheparts/issues/513).
-This intake plan authorises no testing, purchase or commission.
+The owner accepted this documented block and the verified session checks as
+the scope of campaign preparation. A physical campaign still needs the
+identity, review and approval below. No testing, purchase or commission is
+authorised.
 
 ## Before any collection
 
