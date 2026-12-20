@@ -24,7 +24,7 @@ for recipe in sorted(root.glob("*.Dockerfile")):
     digest = hashlib.sha256(recipe.read_bytes()).hexdigest()
     attempts = []
     for directory in args.receipts.glob(recipe.stem + ".*"):
-        if not (directory / "build-exit-code.txt").exists():
+        if not (directory / "build-exit-code.txt").exists() and not (directory / "started.txt").exists():
             continue
         item = {"receipt": directory.name}
         for key, name in (("build_exit", "build-exit-code.txt"),
@@ -38,12 +38,17 @@ for recipe in sorted(root.glob("*.Dockerfile")):
                 item[key] = path.read_text().strip()
         attempts.append(item)
     attempts.sort(key=lambda item: (item.get("started", ""), item["receipt"]))
+    # Only a known different recipe can be excluded from the ordering.
     matching = [item for item in attempts
-                if item.get("recipe_sha256", "").split()[0:1] == [digest]]
+                if not re.match(r"[0-9a-f]{64}(?:\s|$)", item.get("recipe_sha256", ""))
+                or item["recipe_sha256"].split()[0] == digest]
     # An undated attempt could be newer than a previous success.
     ordered = all(valid_timestamp(item.get("started", "")) for item in matching)
-    latest = matching[-1] if matching and ordered else None
-    passed = bool(latest and latest["build_exit"] == 0 and latest["smoke_exit"] == 0
+    # Receipts have random suffixes, so name order cannot settle a tie.
+    tied = len(matching) > 1 and matching[-1].get("started") == matching[-2].get("started")
+    latest = matching[-1] if matching and ordered and not tied else None
+    passed = bool(latest and latest.get("recipe_sha256", "").split()[:1] == [digest]
+                  and latest["build_exit"] == 0 and latest["smoke_exit"] == 0
                   and valid_timestamp(latest.get("finished", ""))
                   and latest["finished"] >= latest["started"]
                   and re.fullmatch(r"sha256:[0-9a-f]{64} linux/amd64 [1-9][0-9]*", latest.get("image", "")))
@@ -54,9 +59,12 @@ for recipe in sorted(root.glob("*.Dockerfile")):
                     "current_receipt": latest["receipt"] if latest else None})
 if not any(result["attempts"] for result in results):
     parser.error("no build receipts found for these recipes; existing summaries unchanged")
-(root / "build-results.json").write_text(json.dumps({
-    "scope": "Linux amd64 CPU checks only; no GPU acceptance",
-    "images": results}, indent=2) + "\n")
+results_path = root / "build-results.json"
+if results_path.exists():
+    previous = json.loads(results_path.read_text())["images"]
+    supplied = {item["receipt"] for row in results for item in row["attempts"]}
+    if any(item["receipt"] not in supplied for row in previous for item in row["attempts"]):
+        parser.error("incomplete receipt history; existing summaries unchanged")
 inventory_path = root / "inventory.json"
 inventory = json.loads(inventory_path.read_text())
 by_name = {item["name"]: item for item in results}
@@ -69,6 +77,9 @@ for row in inventory["recipes"]:
         row["candidate_recipe"] = result["recipe"]
         row["status"] = "built_cpu_smoke_passed" if result["passed"] else "prepared_not_passed"
         row["build_receipt"] = result["current_receipt"]
+results_path.write_text(json.dumps({
+    "scope": "Linux amd64 CPU checks only; no GPU acceptance",
+    "images": results}, indent=2) + "\n")
 inventory_path.write_text(json.dumps(inventory, indent=2) + "\n")
 print(json.dumps({"passing_current_recipes": sum(item["passed"] for item in results),
                   "prepared": len(results), "inventory": inventory["recipe_count"]}))

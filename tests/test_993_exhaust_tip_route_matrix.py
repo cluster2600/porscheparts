@@ -7,6 +7,7 @@ rule fails closed: an unknown or synthetic temperature never opens a route.
 """
 from __future__ import annotations
 
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -71,13 +72,18 @@ def review_rows(text: str) -> list[list[str]]:
 
 def review_state_errors(text: str) -> list[str]:
     """A draft keeps an empty review table; leaving draft requires a filled one."""
-    if not re.search(r"(?m)^Status: \S", text):
+    statuses = [line for line in text.splitlines() if line.startswith("Status:")]
+    if not statuses:
         return ["the request has no status line"]
+    if len(statuses) != 1 or not statuses[0].removeprefix("Status:").strip():
+        return ["the request needs exactly one nonempty status line"]
+    if text.count(REVIEW_HEADER) != 1:
+        return ["the request needs exactly one review table"]
     rows = review_rows(text)
     if not rows:
         return ["the review table has no row"]
     filled = [cells for cells in rows if any(cells)]
-    if DRAFT_MARKER in text:
+    if statuses[0] == DRAFT_MARKER:
         errors = []
         if filled:
             errors.append("a draft request keeps its review table empty")
@@ -86,8 +92,13 @@ def review_state_errors(text: str) -> list[str]:
         return errors
     if not filled:
         return ["a request that leaves draft status names its reviewers"]
-    if any(not all(cells) for cells in filled):
-        return ["a review row names reviewer, role, date and decision"]
+    for cells in filled:
+        if len(cells) != 4 or not all(cells):
+            return ["a review row names reviewer, role, date and decision"]
+        try:
+            date.fromisoformat(cells[2])
+        except ValueError:
+            return ["a review row needs a valid date"]
     return []
 
 
@@ -282,6 +293,19 @@ class ExhaustTipRouteMatrixTests(unittest.TestCase):
         )
         self.assertEqual(review_state_errors(partial), ["a review row names reviewer, role, date and decision"])
         self.assertEqual(review_state_errors(request.replace(DRAFT_MARKER, "")), ["the request has no status line"])
+
+    def test_review_requires_an_unambiguous_status_and_four_complete_cells(self) -> None:
+        request = REQUEST.read_text(encoding="utf-8")
+        reviewed = request.replace(DRAFT_MARKER, "Status: reviewed, see the review table", 1)
+        # Draft wording also occurs in the instructions below the status line.
+        self.assertTrue(review_state_errors(reviewed))
+        self.assertTrue(review_state_errors("Status: reviewed\n" + request))
+        for row in ("| Test | engineer | 2026-11-01 |", "| Test | engineer | 2026-02-30 | accepted |",
+                    "| Test | engineer | 2026-11-01 | accepted | extra |"):
+            with self.subTest(row=row):
+                self.assertTrue(review_state_errors(reviewed.replace("| | | | |", row, 1)))
+        signed = reviewed.replace("| | | | |", "| Test | engineer | 2026-11-01 | revisions required |", 1)
+        self.assertEqual(review_state_errors(signed), [])
 
     def test_the_source_search_admits_nothing_unquoted(self) -> None:
         search = self.matrix["temperature_source_search"]

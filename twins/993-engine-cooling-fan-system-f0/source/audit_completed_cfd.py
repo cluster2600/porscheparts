@@ -12,7 +12,8 @@ import statistics
 def audit(case):
     expected = json.loads((case / "flow-summary.json").read_text())
     log = (case / "log.foamRun").read_text()
-    if "\nEnd\n" not in log or "FOAM FATAL" in log:
+    end = log.rfind("\nEnd\n")
+    if end < 0 or "FOAM FATAL" in log:
         raise ValueError("Missing normal solver completion")
     tables = []
     for name in ["inletFlow", "outletFlow", "rotorForces"]:
@@ -46,15 +47,23 @@ def audit(case):
         "relative_torque_peak_to_peak_last_window": (max(recent_torque) - min(recent_torque)) / abs(torque),
     }
     for name, value in recomputed.items():
-        if abs(value - expected[name]) > 1e-10 * max(1, abs(value)):
+        reported = expected.get(name)
+        if (type(reported) not in (int, float) or not math.isfinite(reported)
+                or abs(value - reported) > 1e-10 * max(1, abs(value))):
             raise ValueError(f"Summary disagrees with native table: {name}")
     last = int(outlet[-1][0])
+    if expected.get("last_iteration") != last or expected.get("normal_solver_exit") is not True:
+        raise ValueError("Summary disagrees with final solver iteration or exit")
     starts = list(re.finditer(r"^Time = ([0-9.]+)s?\s*$", log, re.M))
+    # A function object can write the restart state before the first solve.
+    if (len(starts) < 200 or starts[-1].start() > end
+            or [float(s[1]) for s in starts[-200:]] != [row[0] for row in outlet[-200:]]):
+        raise ValueError("Final two integral windows do not match the solver log")
     maxima = {"U": 0., "p": 0., "k": 0., "omega": 0.}
     seen = set()
     for i, start in enumerate(starts):
         iteration = float(start[1])
-        if not last - 99 <= iteration <= last:
+        if not last - 199 <= iteration <= last:
             continue
         if iteration in seen:
             raise ValueError("Repeated residual iteration")
@@ -65,11 +74,12 @@ def audit(case):
             if not math.isfinite(float(value)) or float(value) < 0:
                 raise ValueError("Invalid residual")
             fields.add(name)
-            key = "U" if name.startswith("U") else name
-            maxima[key] = max(maxima[key], float(value))
+            if iteration >= last - 99:
+                key = "U" if name.startswith("U") else name
+                maxima[key] = max(maxima[key], float(value))
         if fields != {"Ux", "Uy", "Uz", "p", "k", "omega"}:
             raise ValueError("Incomplete residual iteration")
-    if seen != set(range(last - 99, last + 1)) or maxima != expected["maximum_initial_residual_last_window"]:
+    if seen != set(range(last - 199, last + 1)) or maxima != expected["maximum_initial_residual_last_window"]:
         raise ValueError("Residual summary disagrees with complete native window")
     integral_pass = (recomputed["maximum_relative_mass_imbalance"] < .001
                      and recomputed["relative_mean_change_between_windows"] < .001

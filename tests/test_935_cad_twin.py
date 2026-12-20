@@ -277,16 +277,39 @@ class PortAuditTests(unittest.TestCase):
 
         built = {"items": [{"id": "H05-valve-seats-guides", "status": "modelled_from_specification"}]}
         self.assertEqual(audit_port_domain.audit(self.FIT, built)["verdict"], "admissible")
-        missing = {"items": [{"id": "H05-valve-seats-guides", "status": "not_modelled_in_v0"}]}
-        self.assertEqual(audit_port_domain.audit(self.FIT, missing)["verdict"], "not_admissible")
+        for status in ("not_modelled_in_v0", "unknown", None):
+            with self.subTest(status=status):
+                missing = {"items": [{"id": "H05-valve-seats-guides", "status": status}]}
+                self.assertEqual(audit_port_domain.audit(self.FIT, missing)["verdict"], "not_admissible")
         import copy
 
-        for key, value in (("closed_stations", 8), ("wall_points_observed_share", 0.90)):
+        for key, value in (("closed_stations", 8), ("loft_length_mm", 27.0), ("loft_station_range", [0, 10]),
+                           ("wall_points_observed_share", 0.90), ("wall_points_observed_share", 1.01),
+                           ("wall_points_observed_share", True)):
             fit = copy.deepcopy(self.FIT)
             fit["ports"][0][key] = value
             res = audit_port_domain.audit(fit, built)
             self.assertEqual(res["verdict"], "not_admissible")
             self.assertEqual(sum(res["ports"][0]["gates"].values()), 2)
+
+    @unittest.skipUnless(has("numpy"), "numpy required for wall masks")
+    def test_gate_two_uses_unrounded_wall_coverage(self):
+        import numpy as np
+
+        sys.path.insert(0, str(SOURCE))
+        import audit_port_domain
+
+        built = {"items": [{"id": "H05-valve-seats-guides", "status": "modelled_from_specification"}]}
+        # At 48 rays per station, 1413/1488 falls short despite rounding to 0.950.
+        for n, observed, verdict in ((31, 1413, "not_admissible"), (31, 1414, "admissible"),
+                                     (30, 1368, "admissible")):
+            with self.subTest(stations=n, observed=observed):
+                mask = np.arange(n * 48).reshape(n, 48) < observed
+                share = audit_port_domain.wall_share(mask)
+                self.assertEqual(share, observed / (n * 48))
+                port = dict(self.FIT["ports"][0], stations=n, closed_stations=n, loft_length_mm=3.0 * (n - 1),
+                            loft_station_range=[0, n], wall_points_observed_share=share)
+                self.assertEqual(audit_port_domain.audit(dict(self.FIT, ports=[port]), built)["verdict"], verdict)
 
     def test_the_committed_audit_matches_the_register(self):
         sys.path.insert(0, str(SOURCE))

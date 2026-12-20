@@ -28,26 +28,37 @@ FAILING_MEANS = {
 }
 
 
+def wall_share(observed):
+    """Keep the full fraction for gate 2. Rounding to three places can promote a share below 95%."""
+    return float(observed.mean())
+
+
 def audit(fit, hypotheses):
-    h05 = next(i for i in hypotheses["items"] if i["id"].startswith("H05"))
-    valve_modelled = h05["status"] not in ("not_modelled", "not_modelled_in_v0")
+    h05, = (i for i in hypotheses["items"] if i["id"] == "H05-valve-seats-guides")
+    valve_modelled = h05["status"] in (
+        "modelled_from_specification", "modelled_from_published_values_and_declared_assumptions", "retired"
+    )
     step = fit["method"]["station_step_mm"]
     ports = []
     for p in fit["ports"]:
-        closed_all = p["closed_stations"] == p["stations"]
+        # fit_ports can truncate the loft at a recentering jump even when every section is closed.
+        length = (p["stations"] - 1) * step
+        closed_all = (p["closed_stations"] == p["stations"] and p["loft_length_mm"] == round(length, 1)
+                      and ("loft_station_range" not in p or p["loft_station_range"] == [0, p["stations"]]))
+        share = p["wall_points_observed_share"]
         gates = {
             "closed_sections_along_whole_centreline": closed_all,
-            "wall_observed_share_at_least_min": p["wall_points_observed_share"] >= WALL_OBSERVED_MIN,
+            "wall_observed_share_at_least_min": type(share) in (int, float) and WALL_OBSERVED_MIN <= share <= 1,
             "valve_seat_guide_modelled": valve_modelled,
         }
         ports.append({
             "name": p["name"],
-            "centreline_length_mm": round((p["stations"] - 1) * step, 1),
+            "centreline_length_mm": round(length, 1),
             "stations": p["stations"],
             "closed_stations": p["closed_stations"],
             "lofted_length_mm": p["loft_length_mm"],
-            "lofted_share_of_centreline": round(p["loft_length_mm"] / ((p["stations"] - 1) * step), 3),
-            "wall_points_observed_share_on_loft": p["wall_points_observed_share"],
+            "lofted_share_of_centreline": round(p["loft_length_mm"] / length, 3),
+            "wall_points_observed_share_on_loft": share,
             "gates": gates,
             "admissible": all(gates.values()),
         })

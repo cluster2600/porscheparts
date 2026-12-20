@@ -46,7 +46,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from audit_port_domain import audit  # noqa: E402
+from audit_port_domain import audit, wall_share  # noqa: E402
 
 RULE = "H17-port-continuation-declared"
 PORT_VALVE = {"port_y_minus": "valve_y_minus", "port_y_plus": "valve_y_plus"}
@@ -236,7 +236,7 @@ def build_port(name, sections, fits, step, obs_mm, rays, tree):
     df = np.asarray(mesh.tri_verts, dtype=np.int64)
 
     def share(obs_list):
-        return round(float(np.mean(np.concatenate(obs_list))), 3) if obs_list else None
+        return wall_share(np.concatenate(obs_list)) if obs_list else None
 
     all_obs = loft_obs + bowl_obs + thr_obs
     record = {

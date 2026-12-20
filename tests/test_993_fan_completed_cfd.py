@@ -1,0 +1,62 @@
+"""Replay the two retained Foundation 14 cases without running OpenFOAM."""
+import json
+from pathlib import Path
+import runpy
+import tarfile
+import tempfile
+import unittest
+
+FAN = Path(__file__).resolve().parents[1] / "twins/993-engine-cooling-fan-system-f0"
+CFD = FAN / "results/program-20261003/cfd"
+audit = runpy.run_path(str(FAN / "source/audit_completed_cfd.py"))["audit"]
+
+
+class CompletedFanAuditTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        with tarfile.open(CFD / "native-receipts.tar.gz") as archive:
+            archive.extractall(self.root, filter="data")
+        self.case = self.root / "control-full-frame-flow"
+        self.log = self.case / "log.foamRun"
+
+    def test_both_rejected_cases_replay_exactly(self):
+        for name in ("control", "pitch42"):
+            with self.subTest(case=name):
+                expected = json.loads((CFD / f"{name}-audit.json").read_text())
+                self.assertEqual(audit(self.root / f"{name}-full-frame-flow"), expected)
+
+    def test_restart_state_cannot_supply_the_missing_iteration(self):
+        # A restart at 1801 writes that initial state plus 199 solved iterations.
+        for table in (self.case / "postProcessing").glob("*/*/*.dat"):
+            rows = table.read_text().splitlines()
+            table.write_text("\n".join(rows[-200:]) + "\n")
+        text = self.log.read_text()
+        self.log.write_text(text[text.index("Time = 1802s"):])
+        with self.assertRaisesRegex(ValueError, "windows"):
+            audit(self.case)
+
+    def test_integral_tables_cannot_lag_the_log(self):
+        text = self.log.read_text()
+        self.log.write_text(text.replace("\nEnd\n", "\nTime = 2001s\nEnd\n"))
+        with self.assertRaisesRegex(ValueError, "windows"):
+            audit(self.case)
+
+    def test_incomplete_first_window_is_rejected(self):
+        text = self.log.read_text()
+        before, after = text.split("Time = 1801s")
+        after = after.replace("Solving for Ux,", "Missing Ux,", 1)
+        self.log.write_text(before + "Time = 1801s" + after)
+        with self.assertRaisesRegex(ValueError, "Incomplete residual iteration"):
+            audit(self.case)
+
+    def test_summary_must_describe_the_final_completed_run(self):
+        path = self.case / "flow-summary.json"
+        summary = json.loads(path.read_text())
+        for key, value in (("last_iteration", 1999), ("normal_solver_exit", False),
+                           ("mean_outlet_m3_s", float("nan"))):
+            with self.subTest(field=key):
+                path.write_text(json.dumps({**summary, key: value}))
+                with self.assertRaises(ValueError):
+                    audit(self.case)

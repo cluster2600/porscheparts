@@ -70,12 +70,18 @@ python3 twins/993-engine-cooling-fan-system-f0/source/audit_completed_cfd.py \
   work/fan-final-audit-new/pitch42-full-frame-flow work/fan-final-audit-new/pitch42-audit.json
 ```
 
-Exit code zero means the receipt matches native data. Both flags
-`integral_checks_passed` and `nonlinear_residual_checks_passed` remain false.
-To rerun CFD, follow #105 commands and safeguards. This package holds final
-evidence and conditions, not complete volume fields/meshes. Recovery from
-campaign archives and a sufficiently sized runtime are still needed.
-No threshold may be relaxed.
+The auditor matches both 100-iteration windows to the end of the solver log.
+A restart's initial state cannot count as a solved iteration. Every iteration
+needs all six residual fields. The #105 maxima still use the final 100 only.
+
+Both [retained cases](EXECUTION_20261003.md) end at iteration 2000. Each
+audit reproduces its saved receipt with `integral_checks_passed` and
+`nonlinear_residual_checks_passed` both false. The control's
+[recovered fields and wall diagnostic](../../../docs/reports/fan-final-field-recovery-20261107/README.md)
+and its [163-iteration restart](../../../docs/reports/fan-relaxation-terminal-20261107/README.md)
+are separate results. The candidate's final fields remain missing from that
+backup. Keep the #105 limits and verify available fields and resources
+before any rerun.
 
 ## Reproduce the modal calculation
 

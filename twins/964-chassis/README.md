@@ -1,5 +1,9 @@
 # Digital twin of the Porsche 911 (964) chassis
 
+**20 December 2026 · [Reference body intake](reference-body-intake.md).**
+M1 has no accepted body contacts. M2 lacks a documented 964 torsion test
+and a measured baseline. Both remain blocked at the source review.
+
 **16 December 2026 · [F3 central cell](cell-f3-20261216/README.md).**
 Compare the C2 and C4 tunnel layouts, inspect the flat base and test tool
 withdrawal. [Registration](cell-f3-20261216/interfaces.md) remains open.
