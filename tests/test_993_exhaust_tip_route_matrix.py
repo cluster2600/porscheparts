@@ -72,7 +72,7 @@ def review_rows(text: str) -> list[list[str]]:
 
 def review_state_errors(text: str) -> list[str]:
     """A draft keeps an empty review table; leaving draft requires a filled one."""
-    statuses = [line for line in text.splitlines() if line.startswith("Status:")]
+    statuses = [line.strip() for line in text.splitlines() if line.lstrip().startswith("Status:")]
     if not statuses:
         return ["the request has no status line"]
     if len(statuses) != 1 or not statuses[0].removeprefix("Status:").strip():
@@ -96,7 +96,8 @@ def review_state_errors(text: str) -> list[str]:
         if len(cells) != 4 or not all(cells):
             return ["a review row names reviewer, role, date and decision"]
         try:
-            date.fromisoformat(cells[2])
+            if date.fromisoformat(cells[2]).isoformat() != cells[2]:
+                return ["a review date uses YYYY-MM-DD"]
         except ValueError:
             return ["a review row needs a valid date"]
     return []
@@ -306,6 +307,11 @@ class ExhaustTipRouteMatrixTests(unittest.TestCase):
                 self.assertTrue(review_state_errors(reviewed.replace("| | | | |", row, 1)))
         signed = reviewed.replace("| | | | |", "| Test | engineer | 2026-11-01 | revisions required |", 1)
         self.assertEqual(review_state_errors(signed), [])
+        for day in ("20261101", "2026-W44-7"):
+            with self.subTest(day=day):
+                self.assertTrue(review_state_errors(signed.replace("2026-11-01", day)))
+        padded = signed.replace("Status: reviewed, see the review table", DRAFT_MARKER + "  ")
+        self.assertIn("a draft request keeps its review table empty", review_state_errors(padded))
 
     def test_the_source_search_admits_nothing_unquoted(self) -> None:
         search = self.matrix["temperature_source_search"]

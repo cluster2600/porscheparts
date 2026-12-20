@@ -292,6 +292,17 @@ class PortAuditTests(unittest.TestCase):
             self.assertEqual(res["verdict"], "not_admissible")
             self.assertEqual(sum(res["ports"][0]["gates"].values()), 2)
 
+    def test_only_flange_ports_count_as_ducts(self):
+        sys.path.insert(0, str(SOURCE))
+        import audit_port_domain
+
+        built = {"items": [{"id": "H05-valve-seats-guides", "status": "modelled_from_specification"}]}
+        cavity = dict(self.FIT["ports"][0], name="cavity_3", cavity={"port": False}, flange_y_mm=None)
+        with self.assertRaisesRegex(ValueError, "no fitted port"):
+            audit_port_domain.audit(dict(self.FIT, ports=[cavity]), built)
+        mixed = dict(self.FIT, ports=[*self.FIT["ports"], dict(cavity, wall_points_observed_share=0.0)])
+        self.assertEqual(audit_port_domain.audit(mixed, built), audit_port_domain.audit(self.FIT, built))
+
     @unittest.skipUnless(has("numpy"), "numpy required for wall masks")
     def test_gate_two_uses_unrounded_wall_coverage(self):
         import numpy as np

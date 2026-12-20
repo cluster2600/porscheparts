@@ -105,15 +105,28 @@ class StackRebuildTests(unittest.TestCase):
             for name in ("first", "second"):
                 receipt = folder / f"fixture.{name}"
                 receipt.mkdir(parents=True)
-                (receipt / "build-exit-code.txt").write_text("1")
+                (receipt / "started.txt").write_text("2026-11-05T00:00:00Z")
             command = [sys.executable, str(script), str(folder)]
+            subprocess.run(command, check=True, capture_output=True)
+            # An in-progress attempt may acquire its exit code after the first refresh.
+            first = folder / "fixture.first"
+            exit_code = first / "build-exit-code.txt"
+            exit_code.write_text("1")
             subprocess.run(command, check=True, capture_output=True)
             summaries = [root / name for name in ("build-results.json", "inventory.json")]
             original = [p.read_bytes() for p in summaries]
-            (folder / "fixture.first").rename(root / "withheld")
-            result = subprocess.run(command, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertEqual([p.read_bytes() for p in summaries], original)
+            self.assertEqual(json.loads(original[0])["images"][0]["attempts"][0]["build_exit"], 1)
+            for fault in ("changed_exit", "missing_exit", "missing_attempt"):
+                with self.subTest(fault=fault):
+                    if fault == "changed_exit":
+                        exit_code.write_text("0")
+                    elif fault == "missing_exit":
+                        exit_code.rename(root / "withheld-exit")
+                    else:
+                        first.rename(root / "withheld")
+                    result = subprocess.run(command, capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual([p.read_bytes() for p in summaries], original)
 
     def test_original_recipe_hashes_remain_unchanged(self):
         inventory = json.loads((STACK / "inventory.json").read_text())

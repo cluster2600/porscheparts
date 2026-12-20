@@ -77,12 +77,22 @@ class FanCampaignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected"):
             self.check()
 
+    def test_newline_cannot_make_a_second_session_id(self):
+        alias = self.plan["calibration"][0] + "\n"
+        self.plan["validation"] = [alias]
+        self.sessions[1]["observation_set"]["observation_set_id"] = alias
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, "planned session"):
+            self.check()
+
     def test_relabelled_channel_rejected(self):
         refs = [s["observation_set"]["channels"][0]["samples_ref"] for s in self.sessions]
-        refs[2]["sha256"] = refs[0]["sha256"]
-        self.freeze()
-        with self.assertRaisesRegex(ValueError, "reused"):
-            self.check()
+        for suffix in ("", "\n"):
+            with self.subTest(suffix=suffix):
+                refs[2]["sha256"] = refs[0]["sha256"] + suffix
+                self.freeze()
+                with self.assertRaisesRegex(ValueError, "reused"):
+                    self.check()
 
     def test_sessions_share_an_endpoint(self):
         self.sessions[1]["observation_set"]["timebase"]["epoch_utc"] = "2026-08-01T00:02:50Z"
@@ -92,6 +102,15 @@ class FanCampaignTests(unittest.TestCase):
 
     def test_synthetic_identity_cannot_be_relabelled_as_measurement(self):
         self.sessions[0]["slice_contract"]["specimen"]["identity_class"] = "synthetic_placeholder"
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, "specimen"):
+            self.check()
+
+    def test_newline_cannot_hide_the_placeholder_specimen(self):
+        placeholder = contract.load_json(contract.BUNDLE["slice_contract"])["specimen"]["specimen_id"]
+        for bundle in self.sessions:
+            bundle["slice_contract"]["specimen"]["specimen_id"] = placeholder + "\n"
+            bundle["observation_set"]["specimen_id"] = placeholder + "\n"
         self.freeze()
         with self.assertRaisesRegex(ValueError, "specimen"):
             self.check()

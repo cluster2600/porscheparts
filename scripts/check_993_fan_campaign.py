@@ -19,7 +19,8 @@ def check(plan, digest, acquisition_log, bundles):
         if not isinstance(plan[role], list) or not plan[role]:
             raise ValueError("missing campaign group")
         for name in plan[role]:
-            if not isinstance(name, str) or name in pending:
+            # The schema's $ anchor can match before a final newline in an ID or digest.
+            if not isinstance(name, str) or name != name.strip() or name in pending:
                 raise ValueError("invalid or duplicate planned session")
             pending.add(name)
 
@@ -37,7 +38,9 @@ def check(plan, digest, acquisition_log, bundles):
             raise ValueError("invalid observation contract or session metadata")
         obs = bundle["observation_set"]
         specimen = bundle["slice_contract"]["specimen"]
-        if (specimen["identity_class"] != "anonymous_physical_specimen" or specimen["specimen_id"] == placeholder
+        specimen_id = specimen["specimen_id"]
+        if (specimen["identity_class"] != "anonymous_physical_specimen"
+                or specimen_id != specimen_id.strip() or specimen_id == placeholder
                 or obs["provenance"]["data_class"] != "measured" or obs["provenance"]["generator"] is not None):
             raise ValueError("expected a physical specimen and measured observations")
         if obs["observation_set_id"] not in pending:
@@ -55,8 +58,8 @@ def check(plan, digest, acquisition_log, bundles):
                     or (utc(instrument["valid_until_utc"]) - start).total_seconds() < duration):
                 raise ValueError("certificate does not cover the session")
             ref = channel["samples_ref"]
-            if not ref["count"] or ref["sha256"] in hashes:
-                raise ValueError("empty or reused channel data")
+            if not ref["count"] or len(ref["sha256"]) != 64 or ref["sha256"] in hashes:
+                raise ValueError("empty, invalid or reused channel data")
             hashes.add(ref["sha256"])
     if pending:
         raise ValueError("missing planned session")

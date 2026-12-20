@@ -15,6 +15,10 @@ def audit(case):
     end = log.rfind("\nEnd\n")
     if end < 0 or "FOAM FATAL" in log:
         raise ValueError("Missing normal solver completion")
+    if re.search(r"^Time = ", log[end:], re.M):
+        raise ValueError("Solver iterations continue after the last normal completion")
+    # Appended logs can contain earlier solves of the same iteration numbers.
+    log = log[:end].rsplit("\nEnd\n", 1)[-1]
     tables = []
     for name in ["inletFlow", "outletFlow", "rotorForces"]:
         folder = max((case / "postProcessing" / name).iterdir(), key=lambda p: float(p.name))
@@ -56,8 +60,7 @@ def audit(case):
         raise ValueError("Summary disagrees with final solver iteration or exit")
     starts = list(re.finditer(r"^Time = ([0-9.]+)s?\s*$", log, re.M))
     # A function object can write the restart state before the first solve.
-    if (len(starts) < 200 or starts[-1].start() > end
-            or [float(s[1]) for s in starts[-200:]] != [row[0] for row in outlet[-200:]]):
+    if len(starts) < 200 or [float(s[1]) for s in starts[-200:]] != [row[0] for row in outlet[-200:]]:
         raise ValueError("Final two integral windows do not match the solver log")
     maxima = {"U": 0., "p": 0., "k": 0., "omega": 0.}
     seen = set()

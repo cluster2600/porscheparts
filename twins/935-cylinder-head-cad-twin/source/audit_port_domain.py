@@ -41,6 +41,9 @@ def audit(fit, hypotheses):
     step = fit["method"]["station_step_mm"]
     ports = []
     for p in fit["ports"]:
+        # fit_ports also records lofted cavities that never reach a flange.
+        if "cavity" in p and p["cavity"]["port"] is False:
+            continue
         # fit_ports can truncate the loft at a recentering jump even when every section is closed.
         length = (p["stations"] - 1) * step
         closed_all = (p["closed_stations"] == p["stations"] and p["loft_length_mm"] == round(length, 1)
@@ -62,6 +65,8 @@ def audit(fit, hypotheses):
             "gates": gates,
             "admissible": all(gates.values()),
         })
+    if not ports:
+        raise ValueError("no fitted port to audit")
     failing = [g for g in ports[0]["gates"] if any(not p["gates"][g] for p in ports)]
     return {
         "schema": "935-cad-twin-port-cfd-audit/1",
