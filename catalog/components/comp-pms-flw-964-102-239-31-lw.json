@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-PMS-FLW-964-102-239-31-LW",
+  "name": "Patrick Motorsports Euro RS single-mass flywheel (aftermarket, inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["Carrera", "Turbo"],
+    "model_years": { "from": 1994, "to": 1998 },
+    "positions": ["flywheel"]
+  },
+  "identifiers": [
+    { "system": "Patrick Motorsports USA", "value": "FLW 964 102 239 31 LW PMS" }
+  ],
+  "physical": {
+    "size_parameters": [
+      { "parameter_id": "FRICTION_TRACK_WIDTH", "name": "nominal width of the friction surface", "value": 41, "unit": "mm", "source_id": "SRC-PMS-FLW-964-102-239-31-LW" }
+    ],
+    "mass": {
+      "value_g": 4989.51607,
+      "tolerance_g": null,
+      "basis": "manufacturer",
+      "source_id": "SRC-PMS-FLW-964-102-239-31-LW"
+    },
+    "material": {
+      "family": "steel",
+      "grade": null,
+      "process": "machined from billet",
+      "source_id": "SRC-PMS-FLW-964-102-239-31-LW"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": [
+      "Inventory only. The 993 catalogue years bound the generation. The manufacturer lists Carrera and Turbo conversions without individual year or gearbox confirmation. No original Porsche part identity or direct replacement is established.",
+      "The 240 mm clutch disc reference supplies no flywheel diameter. Crank flange, fastener axes, pilot seat, axial offset, ring gear and clutch clearances lack independent evidence. No mounting relation or transform.",
+      "The nominal 11 lb product mass converts at 453.59237 g/lb. The decimal places reflect conversion only. The package listing groups a pilot bearing with its flywheel. Bare rotor mass and bearing contribution are unresolved. Exclude from the vehicle total.",
+      "No geometry, manufacture, installation or operating limit. Professional review and an approved validation plan are required before any release."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-PMS-FLW-964-102-239-31-LW",
+      "title": "Patrick Motorsports Euro RS flywheel FLW 964 102 239 31 LW PMS",
+      "url": "https://patrickmotorsports.com/products/flw96410223931lwpms",
+      "accessed_on": "2026-12-20",
+      "license": "manufacturer-copyright-reference-only",
+      "supports": ["993 Carrera and Turbo conversion application", "41 mm friction width", "11 lb product mass", "machined steel billet", "conversion hardware required"]
+    },
+    {
+      "source_id": "PMS-CONVERSION-KIT",
+      "title": "Patrick Motorsports conversion kit CLU 964 100 SMFC PMS",
+      "url": "https://patrickmotorsports.com/products/clu964100smfcpms",
+      "accessed_on": "2026-12-20",
+      "license": "manufacturer-copyright-reference-only",
+      "supports": ["conversion kit cross-reference to FLW 964 102 239 31 LW PMS"]
+    },
+    {
+      "source_id": "PMS-CLUBSPORT-PACKAGE",
+      "title": "Patrick Motorsports conversion package PKG 964 993 RS LWCK PMS",
+      "url": "https://patrickmotorsports.com/products/pkg964993rslwckpms",
+      "accessed_on": "2026-12-20",
+      "license": "manufacturer-copyright-reference-only",
+      "supports": ["scope caution only, the package lists an 11 lb flywheel with a pilot bearing"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PET-993",
+      "title": "Porsche Classic parts catalogue, type 993, Kat 017",
+      "url": "https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf",
+      "accessed_on": "2026-12-20",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["1994 to 1998 model range on the title page only"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Only the aftermarket product is documented. The installed conversion and its interfaces are unverified."
+  }
+}
