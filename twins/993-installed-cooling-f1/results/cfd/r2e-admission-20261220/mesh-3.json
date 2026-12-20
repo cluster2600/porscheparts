@@ -1,0 +1,132 @@
+{
+  "issue": 452,
+  "attempt": 3,
+  "plan_revision": "f4c12ca448b7640dcd1ad529c927e707e47ab8dc",
+  "surface_audit_sha256": "d5f21f56d870a977be3ebf639dc7ac3c10fd8216cf2ad620c57504de9a9398cf",
+  "input_manifest_sha256": "b6168765ba34d3f6bd6a0d07856b8d9cf15a2d098424022c7791d69b994e96bc",
+  "changed_input_sha256": {
+    "system/blockMeshDict": "0ddc90decb30ec943b1eac30790e61ea3bebf6c3af154d800aefabf39520004d"
+  },
+  "image": "opencfd/openfoam-run@sha256:1db0df068a490178efda0e30831a34f8ebdfa9ba06c7413f4063a46dc0887532",
+  "platform": "linux/arm64",
+  "openfoam_package": "2406.0-1",
+  "tools_sha256": {
+    "blockMesh": "70acbec5399aad67c3ca5cb2ad91f480cc95fe4eabf871eec6494fa1573815dd",
+    "snappyHexMesh": "fdf8086f6ffbd2bd99864567121efb90e02f042af59cbeb785b542306238ed1d",
+    "checkMesh": "469fa2e3ca84b5858c3da7998536630c2ab8988efb4f8a9329a850944b4e1b33"
+  },
+  "exit_codes": {
+    "block": 0,
+    "snappy": 0,
+    "standard": 0,
+    "extended": 0
+  },
+  "log_sha256": {
+    "block": "35f43a326452f704b41d34c3a81d7c7ad0490fb9218ecbb52ee56f31c6c22879",
+    "snappy": "d907884be75dcd17a85eadb6f0788ffd088de366835429040bd2454c37e40b4b",
+    "standard": "73969da7a386ea3f91ee6725c8c546da6f030378afc6b6a0d84d5a0dcbdead9e",
+    "extended": "4bcc9146c4e908cb44bd17d4d662960d909ffd79ada9d39be83baff9c0611ca0"
+  },
+  "warnings": 11,
+  "mesh_sha256": {
+    "boundary": "0a6350418c990870e0026f36b5dad843b0456391bb31e936c7dca38a520c05e8",
+    "cellLevel": "0fc8ba9ba3785a657ad32ba90942348246c23531bb89ebfb1c155b2382116927",
+    "cellZones": "900030ea3304574fc8e94872da292b7c26d44d7c5b8f3fd9d63b5d4ff888378f",
+    "faceZones": "06073d721171d2b0bfcfa686c20e74f0efd0f16fb6ddb255b4a5f69ed076624e",
+    "faces": "7c989f24f36f421baf32b2f165ec7d24df88209012480fc3631db34a0fb7cd91",
+    "level0Edge": "72cb790d8bf71f1236a8f26fcba20eaa84cc16121a1d9e2b4ea2006a1506719c",
+    "neighbour": "436f625020e6e3bbfde15523e6a97589317f3696bb558bd824de20d01a5e47dc",
+    "owner": "f01d34c714fa6a9f296f2c4233a8e677acd01892d606e31ad9e141836ebb654f",
+    "pointLevel": "b03061d56e9070b19535e03578d00d92226d17b94c433cae69afa32503945bde",
+    "pointZones": "889e1254b5a76f99c3da684298c1d0b398a30939332e88e2f60a2b1197f4d394",
+    "points": "a9537994d526076dbbfebdcab143aba0e061adf45380b8a46c8554e0d14369e3",
+    "sets/concaveCells": "634619abc6dbe92c55e0a226af4feedce459897648d190130bd61ec500f1efe7",
+    "sets/concaveFaces": "fcf8a7fd6dbae6daff0f407111a59fb3df787c518b686f5a2e1ebb0807ff6142",
+    "sets/warpedFaces": "716211321184812c7412d109bb0dd1d09f9a1730782e23833c64b811f48d3ee5",
+    "surfaceIndex": "80027ce8a24a5d300627246ed7a1954338690f967897496fe9a0e9005aa94b2c"
+  },
+  "regions": 1,
+  "patch_faces": {
+    "walls": 29780,
+    "inlet": 1376,
+    "left1": 241,
+    "left2": 241,
+    "left3": 241,
+    "right1": 241,
+    "right2": 241,
+    "right3": 241
+  },
+  "checks": {
+    "standard": {
+      "verdict": "Mesh OK.",
+      "excerpt_sha256": "83245d431a9b0d062af581506f9f8b40d1ae72b8419098b8af04a33eaa420595"
+    },
+    "extended": {
+      "verdict": "Failed 1 mesh checks.",
+      "excerpt_sha256": "cbec8214fa07688ddb4cc790944712793865bef2cd9b4f276311fe1a58e84048"
+    }
+  },
+  "extended": {
+    "build": "_be01ca78-20240625 OPENFOAM=2406",
+    "cells": 255264,
+    "faces": 777742,
+    "points": 268426,
+    "concave_angle_faces": 19,
+    "max_concave_angle_deg": 65.10133169,
+    "concave_cells": 3,
+    "failed_checks": 1,
+    "min_determinant": 0.02982435745,
+    "max_non_orthogonality_deg": 44.30691306,
+    "warped_faces": 1
+  },
+  "concave_cells": [
+    {
+      "cell": 21517,
+      "vertex_mean_mm": [
+        -67.642,
+        -5.222,
+        77.291
+      ],
+      "patches": [
+        "walls"
+      ],
+      "corner_distance_lower_bound_mm": 145.29
+    },
+    {
+      "cell": 21544,
+      "vertex_mean_mm": [
+        67.658,
+        -5.224,
+        77.272
+      ],
+      "patches": [
+        "walls"
+      ],
+      "corner_distance_lower_bound_mm": 145.28
+    },
+    {
+      "cell": 96497,
+      "vertex_mean_mm": [
+        52.672,
+        -189.195,
+        132.35
+      ],
+      "patches": [
+        "walls",
+        "inlet"
+      ],
+      "corner_distance_lower_bound_mm": 203.09
+    }
+  ],
+  "mesh_admitted": false,
+  "flow_solver_started": false,
+  "mesh_independence_demonstrated": false,
+  "inlet_rims": {
+    "inner": [
+      96497
+    ],
+    "outer": [],
+    "off_rim_count": 2,
+    "max_rim_error_mm": 1.6477766279492254
+  }
+}
