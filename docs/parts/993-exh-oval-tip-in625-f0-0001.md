@@ -130,6 +130,7 @@ Catalogue record: [`catalog/parts/993-exh-oval-tip-in625-f0-0001.json`](../../ca
 
 - [993_OVAL_EXHAUST_TIP_IN625_F0](../../docs/993/993_OVAL_EXHAUST_TIP_IN625_F0.md)
 - [993_TITANIUM_EXHAUST_TIP_F1](../../docs/993/993_TITANIUM_EXHAUST_TIP_F1.md)
+- [interface-intake-v1](../../docs/993/interface-intake-v1.md)
 
 ---
 

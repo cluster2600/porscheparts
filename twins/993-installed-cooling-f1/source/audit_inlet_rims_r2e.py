@@ -25,12 +25,17 @@ def classify(faces, points_mm, patches, owner, neighbour, failed, geometry):
 
     # Connectivity decides contact. Radius only distinguishes the two loops.
     rim = patch_edges("inlet") & patch_edges("walls")
-    split = (geometry["alternator_radius_mm"] + geometry["fan_radius_mm"] + geometry["tip_gap_mm"]) / 2
+    inner = geometry["alternator_radius_mm"]
+    outer = geometry["fan_radius_mm"] + geometry["tip_gap_mm"]
+    max_error = 0.0
     labels = {}
     for edge in rim:
         for point in edge:
-            x, _, z = points_mm[point]
-            name = "inner" if math.hypot(x, z - geometry["fan_centre_z_mm"]) < split else "outer"
+            x, y, z = points_mm[point]
+            radius = math.hypot(x, z - geometry["fan_centre_z_mm"])
+            name = "inner" if radius < (inner + outer) / 2 else "outer"
+            offset = radius - (inner if name == "inner" else outer)
+            max_error = max(max_error, math.hypot(offset, y - geometry["fan_rear_y_mm"]))
             if labels.setdefault(edge, name) != name:
                 raise ValueError("Rim edge crosses between loops")
     if set(labels.values()) != {"inner", "outer"}:
@@ -43,7 +48,8 @@ def classify(faces, points_mm, patches, owner, neighbour, failed, geometry):
                 for edge in edges(faces[index]) & rim:
                     hits[labels[edge]].add(cell)
     return {"inner": sorted(hits["inner"]), "outer": sorted(hits["outer"]),
-            "off_rim_count": len(failed - hits["inner"] - hits["outer"])}
+            "off_rim_count": len(failed - hits["inner"] - hits["outer"]),
+            "max_rim_error_mm": max_error}
 
 
 def audit(mesh, trial):

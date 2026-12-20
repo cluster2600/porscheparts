@@ -416,9 +416,16 @@ mesh are 113 and zero. Run from the repository root with the saved cases.
 python3 -B twins/993-installed-cooling-f1/source/audit_inlet_rims_r2e.py work/cooling-20261220/r2e-1
 ```
 
-The next question is whether constraining the mesh edges to both existing
-inlet circles can avoid concavity without introducing a refinement transition.
-This diagnosis authorises no geometry change or additional trial.
+Both meshes already used explicit rim snapping. Across **all** shared-edge
+vertices the maximum distance to the nearer ideal inlet circle was 2.299 mm
+in mesh 1 and 2.079 mm in mesh 2. The audit combines the radial offset
+from 70 or 126 mm with the axial offset from Y = −192 mm by Euclidean
+distance. This checks mesh placement against the study geometry only.
+
+In the original 5 mm background grid starting at Y = −210 mm, the nearest
+plane is at −190 mm. Aligning it with the inlet would test sensitivity to
+grid placement without adding refinement transitions. The offsets alone
+do not establish causation or authorise a new trial.
 
 Keep #452 open. Neither mesh qualifies for a flow or independence study.
 Before any future solver work, review the inherited patch types as well.

@@ -139,10 +139,10 @@ class InstalledCoolingR2eTests(unittest.TestCase):
     def test_rim_contact_needs_a_shared_edge_even_for_neighbour_cells(self):
         # The internal face closes on the inner rim. Cell 3 shares just a point.
         faces = [[0, 5, 1], [0, 1, 4], [2, 3, 5], [1, 6, 7], [1, 0, 8], [3, 2, 9]]
-        points = [(70, 0, 180), (0, 0, 250), (126, 0, 180), (0, 0, 306)]
+        points = [(70, -192, 180), (0, -192, 250), (129, -188, 180), (0, -192, 306)]
         result = RIMS["classify"](faces, points, {"walls": range(1, 4), "inlet": range(4, 6)},
                                   [0, 0, 2, 3, 4, 2], [1], {0, 1, 2, 3}, self.g)
-        self.assertEqual(result, {"inner": [0, 1], "outer": [2], "off_rim_count": 1})
+        self.assertEqual(result, {"inner": [0, 1], "outer": [2], "off_rim_count": 1, "max_rim_error_mm": 5})
 
     def test_substituted_mesh_is_refused_before_parsing(self):
         with tempfile.TemporaryDirectory() as folder:

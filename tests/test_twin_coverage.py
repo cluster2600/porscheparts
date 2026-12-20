@@ -19,8 +19,9 @@ def _run(*argv: str) -> str:
 
 def _documented_parts_kg(variant: str = "Carrera") -> float:
     """Sum the counted part entries of one variant straight from catalog/reference."""
-    # The two complete doors include the two 2.5 kg windows in this dataset.
-    total = -5.0
+    total = 0.0
+    glass = 0.0
+    complete_doors = False
     for path in sorted((twin_coverage.ROOT / "catalog" / "reference").glob("*.json")):
         for entry in json.loads(path.read_text(encoding="utf-8")).get("entries", []):
             if entry.get("mass_kg") is None or entry.get("quantity_per_car") is None:
@@ -28,8 +29,13 @@ def _documented_parts_kg(variant: str = "Carrera") -> float:
             if entry.get("generation") not in {"993", "generic"}:
                 continue
             if variant in entry["variants"] or "unspecified" in entry["variants"]:
-                total += entry["mass_kg"] * entry["quantity_per_car"]
-    return total
+                mass = entry["mass_kg"] * entry["quantity_per_car"]
+                if entry["entry_id"] == "993-DOOR-GLASS":
+                    glass = mass
+                else:
+                    total += mass
+                    complete_doors |= entry["entry_id"] == "993-DOOR-COMPLETE"
+    return total if complete_doors else total + glass
 
 
 def _manual_value(value_id: str) -> dict:

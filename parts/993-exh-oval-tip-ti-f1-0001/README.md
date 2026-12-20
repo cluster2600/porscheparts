@@ -115,6 +115,7 @@ flowchart LR
 - **Design dossier**: [993-exh-oval-tip-ti-f1-0001-manufacturing-request](../../docs/993/993-exh-oval-tip-ti-f1-0001-manufacturing-request.md)
 - **Design dossier**: [993_EXHAUST_TIP_PHASE3_REPORT](../../docs/993/993_EXHAUST_TIP_PHASE3_REPORT.md)
 - **Design dossier**: [993_TITANIUM_EXHAUST_TIP_F1](../../docs/993/993_TITANIUM_EXHAUST_TIP_F1.md)
+- **Design dossier**: [interface-intake-v1](../../docs/993/interface-intake-v1.md)
 - **Safety rules**: [SAFETY.md](../../docs/SAFETY.md)
 
 ---

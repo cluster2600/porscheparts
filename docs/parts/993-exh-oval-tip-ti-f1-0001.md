@@ -138,6 +138,7 @@ Catalogue record: [`catalog/parts/993-exh-oval-tip-ti-f1-0001.json`](../../catal
 - [993-exh-oval-tip-ti-f1-0001-manufacturing-request](../../docs/993/993-exh-oval-tip-ti-f1-0001-manufacturing-request.md)
 - [993_EXHAUST_TIP_PHASE3_REPORT](../../docs/993/993_EXHAUST_TIP_PHASE3_REPORT.md)
 - [993_TITANIUM_EXHAUST_TIP_F1](../../docs/993/993_TITANIUM_EXHAUST_TIP_F1.md)
+- [interface-intake-v1](../../docs/993/interface-intake-v1.md)
 
 ---
 
