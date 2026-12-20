@@ -394,6 +394,32 @@ are other coarse wall cells and nine are fine cells touching the inlet.
 This grouping uses `owner`, `neighbour` and `cellLevel` on the saved
 `concaveCells` set. The association does not establish a cause.
 
+The [rim audit](source/audit_inlet_rims_r2e.py) found that **all 13 original
+failures share an inlet rim edge**. The three cells with only wall faces
+(`119312`, `134429`, `241706`) share edges with neighbouring inlet faces on
+the inner rim. The other ten touch the outer rim.
+
+| Pinned receipt | Inner rim | Outer rim | Neither rim |
+|---|---:|---:|---:|
+| [Mesh 1](results/cfd/r2e-admission-20261220/mesh-1.json) | 3 | 10 | 0 |
+| [Mesh 2](results/cfd/r2e-admission-20261220/mesh-2.json) | 3 | 6 | 1,304 |
+
+The audit verifies each receipt and the eight mesh files it reads. An edge
+must occur on both an inlet and a wall face. A single shared vertex does
+not count. The audit checks every owner and neighbour face of each failed
+cell. Distance from the fan axis distinguishes the 70 and 126 mm rims.
+None of the first 13 cells contains a face in `concaveFaces`, and four
+contain a face in `warpedFaces`. The corresponding counts for the second
+mesh are 113 and zero. Run from the repository root with the saved cases.
+
+```sh
+python3 -B twins/993-installed-cooling-f1/source/audit_inlet_rims_r2e.py work/cooling-20261220/r2e-1
+```
+
+The next question is whether constraining the mesh edges to both existing
+inlet circles can avoid concavity without introducing a refinement transition.
+This diagnosis authorises no geometry change or additional trial.
+
 Keep #452 open. Neither mesh qualifies for a flow or independence study.
 Before any future solver work, review the inherited patch types as well.
 The inlet and six outlets currently have `type wall` in both meshes.
