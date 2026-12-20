@@ -19,7 +19,8 @@ def _run(*argv: str) -> str:
 
 def _documented_parts_kg(variant: str = "Carrera") -> float:
     """Sum the counted part entries of one variant straight from catalog/reference."""
-    total = 0.0
+    # The two complete doors include the two 2.5 kg windows in this dataset.
+    total = -5.0
     for path in sorted((twin_coverage.ROOT / "catalog" / "reference").glob("*.json")):
         for entry in json.loads(path.read_text(encoding="utf-8")).get("entries", []):
             if entry.get("mass_kg") is None or entry.get("quantity_per_car") is None:
@@ -149,6 +150,44 @@ class TwinCoverageTests(unittest.TestCase):
             self.assertIn(f"  {name}", carrera.split("Excluded, other variants")[1])
             self.assertNotIn(f"\n{name}", carrera)
             self.assertIn(f"\n{name}", turbo)
+
+    def test_door_glass_is_counted_once_for_the_requested_variant(self):
+        door = {"entry_id": "993-DOOR-COMPLETE", "name": "Doors", "generation": "993",
+                "quantity_per_car": 2, "mass_kg": 32, "variants": ["Turbo"]}
+        glass = dict(door, entry_id="993-DOOR-GLASS", name="Windows", mass_kg=2.5, variants=["unspecified"])
+        for entries in ([door, glass], [glass, door], [glass], [door]):
+            with self.subTest(entries=entries), mock.patch.object(twin_coverage, "load_entries", return_value=entries):
+                output = _run("--variant", "Turbo", "--kerb-weight", "1500")
+                self.assertIn("Coverage: 64.0 kg" if door in entries else "Coverage: 5.0 kg", output)
+                self.assertEqual("Already included in complete doors" in output, len(entries) == 2)
+                if glass in entries:
+                    self.assertIn("\nWindows ", _run())
+
+        with mock.patch.object(twin_coverage, "load_entries", return_value=[door, dict(glass, quantity_per_car=1)]):
+            with self.assertRaisesRegex(ValueError, "quantity"):
+                _run("--variant", "Turbo", "--kerb-weight", "1500")
+
+    def test_duplicate_references_cannot_double_count_mass_across_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            entry = {"entry_id": "TEST", "name": "Fixture", "generation": "993", "variants": ["Carrera"],
+                     "quantity_per_car": 1, "mass_kg": 1}
+            for filename in ("one.json", "two.json"):
+                (folder / filename).write_text(json.dumps({"entries": [entry]}))
+            with mock.patch.object(twin_coverage, "REFERENCE", folder), self.assertRaisesRegex(ValueError, "TEST"):
+                _run()
+
+    def test_invalid_mass_cannot_support_coverage(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            _run("--kerb-weight", "nan")
+        for mass in (True, -1, 10**400, float("nan"), float("inf")):
+            with self.subTest(mass=mass), mock.patch.object(twin_coverage, "manual_value", return_value={"numeric_values": [mass]}):
+                self.assertEqual(twin_coverage.engine_mass("Carrera", "manual")[0], 0)
+            entry = {"entry_id": "TEST", "name": "Fixture", "generation": "993", "variants": ["Carrera"],
+                     "quantity_per_car": 1, "mass_kg": mass}
+            with self.subTest(mass=mass), mock.patch.object(twin_coverage, "load_entries", return_value=[entry]):
+                with self.assertRaisesRegex(ValueError, "TEST"):
+                    _run()
 
     def test_counted_entry_without_variants_fails_closed(self) -> None:
         with self.assertRaisesRegex(ValueError, "carries no variants"):

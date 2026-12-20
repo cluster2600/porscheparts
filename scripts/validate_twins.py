@@ -6,7 +6,7 @@ schema itself, with a small stdlib evaluator for the JSON Schema keywords the
 schema uses, so the validator and the schema cannot drift apart: a keyword the
 evaluator does not implement makes the schema load fail instead of being
 skipped. On top of the schema it applies only the rules JSON Schema cannot
-express — cross-field ordering, identifier uniqueness and references, the
+express — rigid transforms, ordering, identifier uniqueness and references, the
 generation token in the twin id, and case-exact file resolution. Both layers
 are listed in `catalog/schemas/CHANGELOG.md`.
 """
@@ -22,6 +22,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.validate_operational_twin import rotation_errors  # noqa: E402
+
 REGISTRY = ROOT / "catalog" / "twins"
 SCHEMA_PATH = ROOT / "catalog" / "schemas" / "twin.schema.json"
 RETIRED_VERSIONS = {"1.0.0"}
@@ -86,6 +90,26 @@ def _equal(left: Any, right: Any) -> bool:
     return type(left) is type(right) and left == right
 
 
+def finite_number(value: Any) -> bool:
+    return type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max
+
+
+def transform_errors(matrix: Any, field: str) -> list[str]:
+    """A row-major local-to-parent rigid motion. This checks no physical datum."""
+    if matrix is None:
+        return []
+    if not isinstance(matrix, list) or len(matrix) != 16 or not all(map(finite_number, matrix)):
+        return [f"{field}: expected null or 16 finite numbers"]
+    if matrix[12:] != [0, 0, 0, 1]:
+        return [f"{field}: expected homogeneous last row [0, 0, 0, 1]"]
+    # The registered 964 frame stores the rotation to six decimal places.
+    rows = [matrix[i:i + 3] for i in (0, 4, 8)]
+    tolerance = 2e-6
+    if any(abs(value) > 1 + tolerance for row in rows for value in row):
+        return [f"{field}: rotation entry out of range"]
+    return [f"{field}: {reason}" for reason in rotation_errors(rows, tolerance=tolerance)]
+
+
 def _is_type(value: Any, name: str) -> bool:
     if name == "null":
         return value is None
@@ -95,7 +119,7 @@ def _is_type(value: Any, name: str) -> bool:
         return (isinstance(value, int) and not isinstance(value, bool)) or (
             isinstance(value, float) and value.is_integer())
     if name == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+        return finite_number(value)
     return isinstance(value, {"string": str, "array": list, "object": dict}[name])
 
 
@@ -225,6 +249,8 @@ def semantic_errors(record: Any) -> list[str]:
     if not isinstance(record, dict):
         return []
     errors: list[str] = []
+    transform = _dict(record.get("coordinate_system")).get("vehicle_transform")
+    errors.extend(transform_errors(transform, "coordinate_system.vehicle_transform"))
     vehicle = _dict(record.get("vehicle"))
     years = _dict(vehicle.get("model_years"))
     start, end = years.get("from"), years.get("to")

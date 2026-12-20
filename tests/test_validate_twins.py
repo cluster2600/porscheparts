@@ -178,6 +178,15 @@ class TwinValidationTests(unittest.TestCase):
         self.assertEqual(validate_twin(checked_record()), [])
         self.assertEqual(validate_twin(upgraded_hub()), [])
 
+    def test_vehicle_placement_is_a_finite_proper_rigid_transform(self):
+        for index, value in ((0, -1), (0, 10**180), (1, 0.2), (5, 2), (11, float("nan")), (3, float("inf")), (12, 1), (15, 0)):
+            with self.subTest(index=index, value=value):
+                twin = checked_record()
+                matrix = list(IDENTITY)
+                matrix[index] = value
+                twin["coordinate_system"]["vehicle_transform"] = matrix
+                self.assertTrue(any("vehicle_transform" in e for e in validate_twin(twin)))
+
     def test_unknown_values_stay_unknown(self) -> None:
         record = deepcopy(self.template)
         for component in record["components"]:

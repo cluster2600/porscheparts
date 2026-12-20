@@ -87,7 +87,7 @@ def validate_entry(entry: Any, label: str, sources: set[str]) -> list[str]:
         errors.append(f"{label}.source_id: {source_id} is not a registered source")
 
     mass = entry.get("mass_kg")
-    if mass is not None and (not isinstance(mass, (int, float)) or isinstance(mass, bool) or mass <= 0):
+    if mass is not None and (type(mass) not in (int, float) or not 0 < mass <= sys.float_info.max):
         errors.append(f"{label}.mass_kg: expected a positive number")
 
     dims = entry.get("dimensions_mm")
