@@ -114,14 +114,14 @@ def assemble(raw, donor, report):
     return meshes
 
 
-def export(meshes,out,report):
+def export(meshes,out,report, *, description="Unmeasured packaging hypotheses. Drive intersects case. No functional connections."):
     glb=trimesh.Scene()
     path=out/"bay.usdc"
     stage=Usd.Stage.CreateNew(str(path))
     UsdGeom.SetStageMetersPerUnit(stage,1.)
     UsdGeom.SetStageUpAxis(stage,UsdGeom.Tokens.z)
     root=UsdGeom.Xform.Define(stage,"/Study").GetPrim()
-    root.SetDocumentation("Unmeasured packaging hypotheses. Drive intersects case. No functional connections.")
+    root.SetDocumentation(description)
     stage.SetDefaultPrim(root)
     glb.metadata["status"]=root.GetDocumentation()
     for name,m in meshes.items():

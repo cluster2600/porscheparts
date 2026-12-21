@@ -8,6 +8,9 @@ a separate comparison. The 935 scan supplies the conditional drive only.
 No exact 993 mounting frame, numbered cylinder map or measured bay interior
 was available. All six functional interfaces remain open.
 
+[Revision 2](../flat-fan-revision/README.md) tests a new drive, side intercoolers,
+axial intake and swept baffles against this baseline.
+
 ![Engine, shroud and cooler exploded assembly](geometry/packaging.png)
 
 ## Findings that change the design
