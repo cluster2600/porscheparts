@@ -1,0 +1,288 @@
+{
+  "status": "conditional_network_only",
+  "airflow_verified": false,
+  "inlet_sha256": "38b25e56ab5474d368b812d749dbdcaa84008d260108834a4760b431c0018106",
+  "openmdao": "3.45.1",
+  "trials": [
+    {
+      "layout": "split",
+      "window_k": 1,
+      "drawn": {
+        "area_m2": 0.08944400889738048,
+        "area_factor": 1,
+        "ratio": 0.9670936129215386,
+        "screen_pass": false,
+        "rejected_cases": [
+          "idle-20",
+          "idle-35",
+          "idle-45",
+          "traffic-20",
+          "traffic-35",
+          "traffic-45",
+          "cruise-20",
+          "cruise-35",
+          "cruise-45",
+          "performance-20",
+          "performance-35",
+          "performance-45",
+          "track-20",
+          "track-35",
+          "track-45"
+        ],
+        "over_budget": false,
+        "reasons": [
+          "outside_screened_flow_range",
+          "rotor_stall"
+        ],
+        "max_shaft_w": 5946.9588081513975,
+        "max_total_shaft_w": 14565.432004209846,
+        "track_45_window_pa": 242.7172823820413,
+        "track_45_fresh_kg_s": 2.0757744936866267,
+        "min_track_fin_kg_s": null
+      },
+      "double": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2,
+        "ratio": 0.9716869636716587,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808151395,
+        "max_total_shaft_w": 14565.093034024085,
+        "track_45_window_pa": 63.970053730694865,
+        "track_45_fresh_kg_s": 2.1313176143587658,
+        "min_track_fin_kg_s": 0.34514801323114225
+      },
+      "idle_threshold_m2": 0.1491342874710142,
+      "grid_feasible_factors": [
+        1.75,
+        1.875,
+        2.0
+      ],
+      "optimum": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2.0,
+        "ratio": 0.971686964451033,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958822600358,
+        "max_total_shaft_w": 14565.093047416027,
+        "track_45_window_pa": 63.970053830843185,
+        "track_45_fresh_kg_s": 2.131317616027108,
+        "min_track_fin_kg_s": 0.3451480135013154
+      },
+      "grid_best_kg_s": 0.34514801323114225
+    },
+    {
+      "layout": "split",
+      "window_k": 2,
+      "drawn": {
+        "area_m2": 0.08944400889738048,
+        "area_factor": 1,
+        "ratio": 0.9621230610566474,
+        "screen_pass": false,
+        "rejected_cases": [
+          "idle-20",
+          "idle-35",
+          "idle-45",
+          "traffic-20",
+          "traffic-35",
+          "traffic-45",
+          "cruise-20",
+          "cruise-35",
+          "cruise-45",
+          "performance-20",
+          "performance-35",
+          "performance-45",
+          "track-20",
+          "track-35",
+          "track-45"
+        ],
+        "over_budget": false,
+        "reasons": [
+          "outside_screened_flow_range",
+          "rotor_stall",
+          "stator_outside_model"
+        ],
+        "max_shaft_w": 5946.958808151396,
+        "max_total_shaft_w": 14565.757182524922,
+        "track_45_window_pa": 454.3995434745386,
+        "track_45_fresh_kg_s": 2.0083239441478247,
+        "min_track_fin_kg_s": null
+      },
+      "double": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2,
+        "ratio": 0.9700526447924126,
+        "screen_pass": false,
+        "rejected_cases": [
+          "idle-20",
+          "idle-35",
+          "idle-45",
+          "traffic-20",
+          "traffic-35",
+          "traffic-45"
+        ],
+        "over_budget": false,
+        "reasons": [
+          "outside_screened_flow_range"
+        ],
+        "max_shaft_w": 5946.958808151395,
+        "max_total_shaft_w": 14565.226681113618,
+        "track_45_window_pa": 125.66690427169598,
+        "track_45_fresh_kg_s": 2.112298433384019,
+        "min_track_fin_kg_s": null
+      },
+      "idle_threshold_m2": 0.21090773195632587,
+      "grid_feasible_factors": [],
+      "rejected_double_ratios": [
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.9400000000000001,
+        0.9500000000000001,
+        0.96,
+        0.97,
+        0.98,
+        0.99,
+        1.0,
+        1.01,
+        1.02
+      ],
+      "optimum": null
+    },
+    {
+      "layout": "tuned",
+      "window_k": 1,
+      "drawn": {
+        "area_m2": 0.08944400889738048,
+        "area_factor": 1,
+        "ratio": 0.976245223312566,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808151399,
+        "max_total_shaft_w": 14565.744717138974,
+        "track_45_window_pa": 267.89060517686187,
+        "track_45_fresh_kg_s": 2.1807634638590154,
+        "min_track_fin_kg_s": 0.3506609399496903
+      },
+      "double": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2,
+        "ratio": 0.9827467350211951,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808151392,
+        "max_total_shaft_w": 14565.242787437503,
+        "track_45_window_pa": 71.065014363619,
+        "track_45_fresh_kg_s": 2.2464033625620052,
+        "min_track_fin_kg_s": 0.3612156603303509
+      },
+      "idle_threshold_m2": 0.08944400889738048,
+      "grid_feasible_factors": [
+        1.0,
+        1.125,
+        1.25,
+        1.375,
+        1.5,
+        1.625,
+        1.75,
+        1.875,
+        2.0
+      ],
+      "optimum": {
+        "area_m2": 0.17888801779476093,
+        "area_factor": 1.9999999999999998,
+        "ratio": 0.9827467350212179,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808151811,
+        "max_total_shaft_w": 14565.242787437892,
+        "track_45_window_pa": 71.06501436362228,
+        "track_45_fresh_kg_s": 2.2464033625620567,
+        "min_track_fin_kg_s": 0.36121566033035907
+      },
+      "grid_best_kg_s": 0.3612156603303509
+    },
+    {
+      "layout": "tuned",
+      "window_k": 2,
+      "drawn": {
+        "area_m2": 0.08944400889738048,
+        "area_factor": 1,
+        "ratio": 0.9692720678952514,
+        "screen_pass": false,
+        "rejected_cases": [
+          "idle-20",
+          "idle-35",
+          "idle-45",
+          "traffic-20",
+          "traffic-35",
+          "traffic-45",
+          "cruise-20",
+          "cruise-35",
+          "cruise-45"
+        ],
+        "over_budget": false,
+        "reasons": [
+          "outside_screened_flow_range",
+          "rotor_stall"
+        ],
+        "max_shaft_w": 5946.958808151396,
+        "max_total_shaft_w": 14566.126495240995,
+        "track_45_window_pa": 498.00279641480415,
+        "track_45_fresh_kg_s": 2.102474386460208,
+        "min_track_fin_kg_s": null
+      },
+      "double": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2,
+        "ratio": 0.9804425595283434,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808151396,
+        "max_total_shaft_w": 14565.432164769538,
+        "track_45_window_pa": 139.28032990752004,
+        "track_45_fresh_kg_s": 2.2237692062618875,
+        "min_track_fin_kg_s": 0.3575761484554029
+      },
+      "idle_threshold_m2": 0.10078317362943359,
+      "grid_feasible_factors": [
+        1.25,
+        1.375,
+        1.5,
+        1.625,
+        1.75,
+        1.875,
+        2.0
+      ],
+      "optimum": {
+        "area_m2": 0.17888801779476096,
+        "area_factor": 2.0,
+        "ratio": 0.9804425595353563,
+        "screen_pass": true,
+        "rejected_cases": [],
+        "over_budget": false,
+        "reasons": [],
+        "max_shaft_w": 5946.958808280431,
+        "max_total_shaft_w": 14565.432164889142,
+        "track_45_window_pa": 139.28032990946573,
+        "track_45_fresh_kg_s": 2.22376920627742,
+        "min_track_fin_kg_s": 0.3575761484579006
+      },
+      "grid_best_kg_s": 0.3575761484554029
+    }
+  ]
+}
