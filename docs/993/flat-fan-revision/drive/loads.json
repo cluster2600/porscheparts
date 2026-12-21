@@ -1,0 +1,95 @@
+{
+  "status": "conditional_split_network_only",
+  "load_capacity_verified": false,
+  "geometry_sha256": "e7fcfbd7d881657f7c37a9b58e757e8ee9b2930c3713d80c81ab03e72c3f64cb",
+  "thermal_model_sha256": "171ca0b7e3919a55725f438b89fc12dda95c9523712e301581d032bb48919e08",
+  "assumed_efficiency_per_stage": 0.97,
+  "drive_budget_W": 5946.958808151394,
+  "trials": [
+    {
+      "ratio": 1.0,
+      "peak_fan_W": 6452.467695848889,
+      "peak_drive_W": 6857.761394249005,
+      "peak_combined_W": 15409.096328295334,
+      "within_assumed_budget": false
+    },
+    {
+      "ratio": 0.96875,
+      "peak_fan_W": 5860.785634883054,
+      "peak_drive_W": 6228.9144806919485,
+      "peak_combined_W": 14826.269140946795,
+      "within_assumed_budget": false
+    },
+    {
+      "ratio": 0.9375,
+      "peak_fan_W": 5306.263074780647,
+      "peak_drive_W": 5639.561138038736,
+      "peak_combined_W": 14280.04645490297,
+      "within_assumed_budget": true
+    },
+    {
+      "ratio": 0.90625,
+      "peak_fan_W": 4787.700856305844,
+      "peak_drive_W": 5088.426885222494,
+      "peak_combined_W": 13769.246798227356,
+      "within_assumed_budget": true
+    },
+    {
+      "ratio": 0.875,
+      "peak_fan_W": 4303.899472877546,
+      "peak_drive_W": 4574.236872013546,
+      "peak_combined_W": 13292.688380002233,
+      "within_assumed_budget": true
+    }
+  ],
+  "selected_ratio": 0.9375,
+  "required_efficiency": 0.8922649787833479,
+  "peak_torque_case": {
+    "ambient_C": 20,
+    "duty": "track",
+    "rpm": 6093.75,
+    "fan_Nm": 8.315254131173806,
+    "jack_Nm": 8.57242693935444,
+    "crank_Nm": 8.285206449118338,
+    "pulley_speed_m_s": 25.525440310417068,
+    "belt_length_mm": 477.52685148936246,
+    "tight_N": 307.15533674193045,
+    "slack_N": 92.84466325806952,
+    "wheel_force_N": [
+      692.9378442644838,
+      178.33851705229523,
+      178.33851705229523
+    ],
+    "pulley_force_N": [
+      -4.579287894954295,
+      0.0,
+      -399.9086753808891
+    ],
+    "jack": {
+      "locator_N": [
+        804.110248815306,
+        178.33851705229523,
+        109.30265164040992
+      ],
+      "floating_N": [
+        -106.5931166558679,
+        -0.0,
+        468.9445407927745
+      ],
+      "external_torque_Nm": -8.315254131173806
+    },
+    "vertical": {
+      "locator_N": [
+        -791.317908573639,
+        -190.4479225311548,
+        -178.33851705229523
+      ],
+      "floating_N": [
+        98.38006430915512,
+        12.109405478859557,
+        -0.0
+      ],
+      "external_torque_Nm": 8.315254131173806
+    }
+  }
+}
