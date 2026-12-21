@@ -79,7 +79,7 @@ by these results.
 Run the 6 mm duct again with the stage intersection estimated from the
 preceding demand. At 6,665 model rpm the swept case requests 2,308 Pa,
 0.40% below stage pressure. Its flow shift is 0.75%, pressure shift
-0.72% and imbalance 0.007% or less. No matched-power grid study was made.
+0.72% and imbalance 0.007% or less.
 
 | 6 mm run | Total L/s | L1 | L2 | L3 | R1 | R2 | R3 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -92,13 +92,41 @@ At this budget the final flux inside six projected Ø104 mm footprints
 falls from 1,445 to 1,415 L/s. Verify the actual fin passages, seals
 and usable pressure before selecting either variant.
 
+### Independent matches by grid
+
+[Grid check](grid.json) repeats the power match at each pitch, using
+the corresponding fixed-flow pressure demand to set the next inlet
+profile. Only the two 6 mm matches were already available.
+
+| Step mm | Plain minimum L/s | Guided minimum L/s | Change | Plain spread | Guided spread |
+|---|---:|---:|---:|---:|---:|
+| 10 | 361.31 | 364.55 | +0.90% | 7.63% | 3.86% |
+| 8 | 368.06 | 372.81 | +1.29% | 7.08% | 2.65% |
+| 6 | 369.12 | 370.38 | +0.34% | 6.45% | 2.37% |
+
+Every match has a pressure residual below 0.41%. The largest 8 to 6 mm
+port change is 0.96% plain and 1.18% guided. The corresponding pressure
+changes are 0.27% and 0.15%. The spread advantage survives refinement.
+The magnitude of the weakest-port benefit is unresolved.
+
+### Asymmetric loading
+
+Two more 6 mm cases use the original 2,366 L/s inlet volume. With 5°
+residual swirl, spread falls from 6.72% plain to 2.02% guided. With
+250 Pa added at the three left outlets it falls from 11.31% to 6.65%.
+The guided minima are 389.89 and 379.65 L/s respectively. Both cases
+pass the iteration and mass checks. Required pressure rises to 2,588
+and 2,692 Pa, above the 2,203 Pa stage point. The offsets test
+sensitivity to imbalance. Actual bank resistance can vary with flow.
+
 ## Replay on CPU
 
 Use the previous installation and split study environments from the
 repository root, .NET 9.0.319, PicoGK 2.3.0, Python 3.12, VTK, NumPy,
 SciPy, libigl, OpenUSD, trimesh and Matplotlib. Set AIR to the checked
 split-1/air-checked.stl and ASSEMBLY to the previous private directory
-containing bay.usdc. Keep the workspace private. Use assertions.
+containing bay.usdc. Set PLAIN to the absolute path of the previous
+plain shroud flow run. Keep the workspace private. Use assertions.
 
 ```sh
 set -eu
@@ -128,6 +156,25 @@ for layout in short medium reverse swept; do
       -c 'source /usr/lib/openfoam/openfoam2406/etc/bashrc; checkMesh >mesh.log 2>&1 && grep -q "Mesh OK" mesh.log && simpleFoam >run.log 2>&1'
   done
 done
+# PLAIN contains the previous split10, split8, split6 and split-matched6.
+plain="$R/run/plain"
+mkdir "$plain"
+for run in split10 split8 split6 split-matched6; do
+  ln -s "$PLAIN/$run" "$plain/$run"
+done
+for h in 10 8; do
+  python3 "$S/flow/prepare.py" "$AIR" split "$h" "$plain/split-matched$h" --trial matched
+  python3 "$B/duct.py" "$AIR" "$R/raw/swept" "$R/run/swept/split-matched$h" "$h" --matched
+done
+for mode in bank swirl; do
+  python3 "$B/duct.py" "$AIR" "$R/raw/swept" "$R/run/swept/split-${mode}6" 6 "--$mode"
+done
+for run in plain/split-matched10 plain/split-matched8 swept/split-matched10 swept/split-matched8 swept/split-bank6 swept/split-swirl6; do
+  caseDir="$R/run/$run"
+  docker run --rm --network none --memory=1600m --cpus=1 --entrypoint bash -v "$caseDir:/case" -w /case sha256:586639782387349737869b383c9f98ec03614221255a9609009c395279835e07 -c 'source /usr/lib/openfoam/openfoam2406/etc/bashrc; checkMesh >mesh.log 2>&1 && grep -q "Mesh OK" mesh.log && simpleFoam >run.log 2>&1'
+done
+python3 "$B/grid.py" "$plain" "$R/run/swept" > "$R/grid.json"
+diff -u "$B/grid.json" "$R/grid.json"
 python3 "$B/evaluate.py" "$R/run" > "$R/results.json"
 python3 "$B/fit.py" "$R" "$ASSEMBLY" > "$R/fit.json"
 diff -u "$B/fit.json" "$R/fit.json"

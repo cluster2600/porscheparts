@@ -45,6 +45,13 @@ assert not wedge["first"]["screen_pass"] and wedge["second"]["screen_pass"]
 guides=read("baffles/results.json")
 assert guides["selected"]=="swept" and guides["matched"]["match_pass"]
 assert round(guides["matched"]["spread_pct"],2)==2.37
+grid=read("baffles/grid.json")
+assert grid["guide_sha256"]==digest("baffles/results.json") and not grid["installed_verified"]
+for layout in ("plain","swept"):
+    assert grid[layout]["screen_pass"] and [v["h_mm"] for v in grid[layout]["cases"]]==[10,8,6]
+for plain,swept in zip(grid["plain"]["cases"],grid["swept"]["cases"],strict=True):
+    assert swept["spread_pct"]<plain["spread_pct"] and swept["flow"]<plain["flow"]
+assert set(grid["stresses"])=={"bank","swirl"}
 net=read("network.json")
 for path,expected in net["inputs"].items():
     assert digest(path)==expected, path
