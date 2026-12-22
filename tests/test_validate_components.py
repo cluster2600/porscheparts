@@ -23,6 +23,19 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertEqual(validate_component(self.front), [])
         self.assertEqual(validate_component(self.rear), [])
 
+    def test_conversion_flywheel_is_inventory_only(self) -> None:
+        product = _load("catalog", "components", "comp-pms-flw-964-102-239-31-lw.json")
+        self.assertEqual(validate_component(product), [])
+        physical = product["physical"]
+        self.assertAlmostEqual(physical["mass"]["value_g"], 11 * 453.59237)
+        self.assertIsNone(physical["mass"]["tolerance_g"])
+        self.assertEqual([(p["parameter_id"], p["value"], p["unit"]) for p in physical["size_parameters"]],
+                         [("FRICTION_TRACK_WIDTH", 41, "mm")])
+        self.assertFalse(product["eligibility"]["logical_assembly"])
+        self.assertFalse(product["eligibility"]["spatial_check"])
+        self.assertEqual(product["geometry"]["master_format"], "none")
+        self.assertEqual(product["geometry"]["derived_files"], [])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))

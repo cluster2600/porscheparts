@@ -33,6 +33,7 @@ the glass only once when a complete door includes it.
 | `COMP-FUCHS-37027.011` | 8J x 18 ET52, 5x130, bore 71.58 mm | 8.20 kg | forged aluminium | interface proxy | front axle, quantity 2 |
 | `COMP-FUCHS-37028.011` | 10J x 18 ET65, 5x130, bore 71.58 mm | 8.80 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
 | `COMP-PAUTER-993-230-580-1270F` | 127.0 mm centre to centre, bores 58.01 / 23.01 mm | 0.535 kg | 4340 steel, shot-peened; forming route not declared | none, inventory only | engine, quantity 6 |
+| [`COMP-PMS-FLW-964-102-239-31-LW`](../catalog/components/comp-pms-flw-964-102-239-31-lw.json) | 41 mm nominal friction width | 11 lb (about 4.99 kg) | machined steel billet, grade unknown | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -59,6 +60,16 @@ produced. Pauter declares its size, its 535 g mass, 4340 steel and the 993 and
 declared for this product, and that gap is a recorded limitation. Its logical
 set of six weighs 3.21 kg and must not be added to an engine mass that already
 contains the rods.
+
+The [Patrick Motorsports flywheel](https://patrickmotorsports.com/products/flw96410223931lwpms)
+is a single-mass conversion for the 993 Carrera and Turbo. The 240 mm
+dimension refers to a compatible disc. Flywheel diameter remains unknown.
+The [conversion kit](https://patrickmotorsports.com/products/clu964100smfcpms)
+names the same product. The [clutch package](https://patrickmotorsports.com/products/pkg964993rslwckpms)
+groups a pilot bearing with its 11 lb flywheel. Keep the declared product
+mass separate from any bare rotor, package or original vehicle mass.
+The crank flange, pilot seat, fastener pattern, stack height and ring gear
+still need independent measurements on the chosen gearbox configuration.
 
 ## Wheel and hub evidence still missing (#485)
 
