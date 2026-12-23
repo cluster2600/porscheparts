@@ -15,8 +15,8 @@ unchanged.
 | Input | Until now | From now on |
 |---|---|---|
 | Distance between the end tubes | 560 mm | **748 mm**; cover 740 to 760 |
-| Four M10 bolt holes | rectangle, 96 × 46 mm (V5) or 100 × 40 mm (V6f) | **open**; not a rectangle |
-| Bar seen from above | flat | **bowed**, amount open |
+| Four M10 bolt holes | rectangle, 96 × 46 mm (V5) or 100 × 40 mm (V6f) | **not a rectangle: 139.5 mm apart at the top, 136 mm at the bottom, rows 58.5 mm apart**; estimated from photographs |
+| Bar seen from above | flat | **bent: the middle stands 19 mm out of line with the end tubes**; estimated from photographs |
 | Upper end of each tube | one round bore, 13.5 mm | **opening with two flats**, size open |
 | Gravity | through the thickness of the pad | **in the plane of the pad** |
 | Crank torque | about the axis of the end tubes | **about the direction of the four bolts** |
@@ -37,7 +37,7 @@ directions and the reason for every open item.
 - **Shape.** The photographs of the FVD listing, linked in the
   [PET study](../pet-redo/README.md), show a folded sheet with a flange along both long
   edges. At each end a tube sits between the sheet and an inner plate, joined by seams
-  that look like welds. The bar is bowed, and the upper two bolt holes stand further
+  that look like welds. The bar is bent, and the upper two bolt holes stand further
   apart than the lower two.
 
 ## What this means for earlier results
@@ -50,15 +50,34 @@ directions and the reason for every open item.
 - Masses, deflections and stresses of the 560 mm studies stay as records of method. They
   do not describe this part.
 
-## Why the bolt pattern stays open
+## Bolt pattern and bend: estimates from photographs
 
-The PET study and issue #482 say not to scale the PET perspective or vendor photographs
-into dimensions, and to keep unmeasured values null. This folder follows that. The next
-study has to treat the pattern as a parameter, or wait for a contributed measurement or
-scan (decisions 0019 and 0024).
+Issue #482 and the PET study say not to scale the PET perspective or vendor photographs
+into dimensions. The owner made one exception on 23 December 2026, for these two groups of
+values and for concept studies only
+([decision 0026](../../../../docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md)).
 
-Also unknown: which way the open side faces, how far the bar is bowed, sheet thickness,
-tolerances, material grade and clearances.
+| Value | Estimate, mm | Margin (2 sigma) | A study starts from | and covers |
+|---|---:|---:|---:|---|
+| Upper pair of bolt holes, apart | 139.7 | 0.5 | 139.5 | 137.5 to 142.5 |
+| Lower pair of bolt holes, apart | 135.8 | 0.9 | 136 | 133 to 139 |
+| The two rows, apart | 58.5 | 0.9 | 58.5 | 56.5 to 60.5 |
+| Middle of the group above the middle of the end tubes | 3.1 | 1.7 | 3 | 1 to 5 |
+| Middle of the group sideways, away from the arm with the two small holes | 4.5 | 3.3 | 0 | 0 to 8 |
+| Central pad to the line between the end tubes | 19.0 | 2.3 | 19 | 16 to 22 |
+| Arms start to lean, from the centre | 130 | 12 | 130 | 116 to 145 |
+
+- **They are not measurements.** The photographs carry no scale. It comes from the 748 mm
+  between the end tubes, itself an assumption, and every value changes with it.
+- The end tubes stand on the flat side of the pad. The folded edges point the other way.
+- The bolt group seems to sit a little off centre, by about 1 to 8 mm. A study starts from
+  a centred group and covers the whole shift.
+- Where the lean starts was read from two small holes that only one arm has. The other
+  arm is assumed to be the same.
+- The first measurement or scan admitted under decision 0019 or 0024 replaces all of them.
+
+Still unknown: which way the open side faces on the car, sheet thickness, depth of the
+folded edges, tube sizes and openings, tolerances, material grade and clearances.
 
 ## Check
 
