@@ -1,0 +1,87 @@
+{
+  "schema": "993-eng-carrier-study-inputs/1",
+  "date": "2026-12-23",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "declared assumptions for concept studies; not measurements",
+  "fills_measurement_plan_dimensions": [],
+  "manufacturing_authorized": false,
+  "axes": {
+    "X": "along the bar, sideways on the car; 0 half-way between the end tubes",
+    "Y": "along the end tubes, vertical on the car; positive towards the engine mounts",
+    "Z": "normal to the central pad, front to back on the car",
+    "evidence": "PET 109-00 draws the mount stud pointing down into the end tube with its nut below, the carrier standing on edge, and the four M10 bolts entering it horizontally. Only the arrangement is read from the drawing, no size",
+    "not_established": "which way Z points on the car"
+  },
+  "span": {
+    "description": "distance between the two end tubes",
+    "study_value_mm": 748,
+    "study_range_mm": [740, 760],
+    "previous_mm": 560,
+    "source": "catalog/measurements/MEAS-MANUAL-993-BODY-DRAWING-20261104.json",
+    "value_id": "MNL-993BD-P16-SPAN",
+    "assumption": "The end tubes stand as far apart as the body's two engine support references (P16). That record gives no coordinates or axes, so this link is not verified.",
+    "cross_check": {
+      "what": "A carrier for 1965-89 cars is sold with a stated 755 mm between its bearings",
+      "url": "https://www.mhteile.com/porsche-911-motoraufhaengung",
+      "limits": "another part for older cars; vendor figure"
+    }
+  },
+  "open": [
+    {
+      "id": "bolt_pattern",
+      "description": "positions of the four M10 bolt holes",
+      "study_value_mm": null,
+      "previous_mm": {"V5": [96, 46], "V6f": [100, 40]},
+      "why": "The previous rectangles have no source; V6f's was set to match the F0 concept bracket. In the listing photographs the upper two holes stand further apart than the lower two, so the pattern is not a rectangle. Photographs are not scaled into coordinates (issue #482), so no value replaces them"
+    },
+    {
+      "id": "middle_set_back",
+      "description": "distance from the line between the tube axes to the central pad",
+      "study_value_mm": null,
+      "previous_mm": {"V5": 0, "V6f": 0},
+      "why": "The listing photographs show a bowed bar. The previous studies assume a flat one"
+    },
+    {
+      "id": "upper_tube_opening",
+      "description": "opening at the upper end of each tube, where the mount sits",
+      "study_value_mm": null,
+      "previous_mm": {"V5": 13.5, "V6f": 13.5},
+      "why": "The close-ups show an opening with two flats that run front to back, and a plain round hole at the lower end. The previous studies use one round bore"
+    }
+  ],
+  "construction": "The close-ups show a folded sheet with a flange along both long edges, and an end tube at each end, held between the sheet and an inner plate by seams that look like welds",
+  "photographs": {
+    "source": "FVD listing of 993 115 021 53; links in parts/993-eng-carrier-0001/source/pet-redo/requirements.json",
+    "use": "shape only; no length was taken from them",
+    "rights": "FVD copyright; not in the repository"
+  },
+  "loads": {
+    "previous_axes": "X spans the carrier; Y is the assumed end-eye axis; Z is normal to the central pad. No measured vehicle transform.",
+    "finding": "The previous studies put gravity along Z. On the car Y is vertical, so gravity acts in the plane of the pad.",
+    "rotation": [[1, 0, 0], [0, 0, 1], [0, -1, 0]],
+    "rotation_applies_to": "forces and moments; run the front-to-back and torque cases in both directions",
+    "cases": [
+      {"name": "gravity", "previous_force_N": [0, 0, -2000], "force_N": [0, -2000, 0], "previous_moment_Nmm": [0, 0, 0], "moment_Nmm": [0, 0, 0]},
+      {"name": "shock", "previous_force_N": [0, 0, -4000], "force_N": [0, -4000, 0], "previous_moment_Nmm": [0, 0, 0], "moment_Nmm": [0, 0, 0]},
+      {"name": "longitudinal", "previous_force_N": [0, 2000, 0], "force_N": [0, 0, -2000], "previous_moment_Nmm": [0, 0, 0], "moment_Nmm": [0, 0, 0]},
+      {"name": "lateral", "previous_force_N": [2000, 0, 0], "force_N": [2000, 0, 0], "previous_moment_Nmm": [0, 0, 0], "moment_Nmm": [0, 0, 0]},
+      {"name": "stock_torque_reference", "previous_force_N": [0, 0, 0], "force_N": [0, 0, 0], "previous_moment_Nmm": [0, 540000, 0], "moment_Nmm": [0, 0, -540000]},
+      {"name": "combined", "previous_force_N": [0, 0, -4000], "force_N": [0, -4000, 0], "previous_moment_Nmm": [0, 850000, 0], "moment_Nmm": [0, 0, -850000]}
+    ],
+    "same_result_under_another_name": {
+      "note": "In a linear study an old result stays usable under the right name, for the old width only.",
+      "vertical load": "longitudinal",
+      "front-to-back load": "gravity",
+      "crank torque": "yaw"
+    }
+  },
+  "previous_inputs": {
+    "V5": "parts/993-eng-carrier-0001/source/bionic-20261011/study-v5.json",
+    "V6f": "parts/993-eng-carrier-0001/source/bionic-20261011/correction-20261013/selected-study.json",
+    "current_candidate": "parts/993-eng-carrier-0001/source/design-20261016/bounded-webs.json",
+    "R2": "docs/reports/carrier-convergence-20261022/evidence/material-and-load-study.json"
+  }
+}

@@ -1,5 +1,11 @@
 # Étude sur données publiques — 993-ENG-CARRIER-0001
 
+> **Correction, 23 December 2026.** Two readings below are superseded. The listing's
+> close-ups do not show a one-piece part: at each end a tube is joined to a folded sheet
+> by seams that look like welds ([PET study](../source/pet-redo/README.md)). And 600 mm is
+> not its size: the factory body drawing points to about 748 mm between the end tubes
+> ([corrected study inputs](../source/web-geometry-20261223/README.md)). Nothing is measured.
+
 Contexte : ni la pièce ni les instruments de mesure ne sont disponibles. Tout
 doit venir de sources publiques.
 
