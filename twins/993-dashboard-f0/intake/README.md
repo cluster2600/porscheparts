@@ -20,9 +20,37 @@ Capture the dashboard **fitted**, then **removed**, including its reverse and or
 
 Use the existing [measurement record format](../../../catalog/templates/measurement-record.json), [capture protocol](../../../docs/CAPTURE_PROTOCOL.md) and [scan registry](../../../catalog/scans/README.md) for their own fields. Their schemas do not currently carry a same-specimen ID or per-file rights proof; the external packet manifest supplies those cross-file bindings. A `MEAS` or `SCAN` record must not acquire ad hoc fields that its validator rejects.
 
-Copy `packet-template.json` as `work/993-dashboard-intake/<specimen-id>/packet.json`, then fill only observed evidence. Every asset path is relative to that packet directory and has a byte count and SHA-256. The E4 JSON file has `specimen_id`, `capture_campaign_id`, `asset_ids`, `measurement_record_ids` and `linking_marks`; its arrays repeat the packet IDs exactly, including the E4 asset itself. Each `linking_marks` entry has a distinct opaque `mark_id`, a `fitted_asset_id` and a `removed_asset_id` for photographs of the **same** feature. A reading reference uses `MEAS-ID:DIMENSION_ID`, where the dimension ID is a `readings[].dimension_id` in that exact record. Contract datum `TB-P01` maps reversibly to MEAS dimension ID `TB_P01`; each of the 13 interfaces must reference every part and host datum in the contract through a reading from its correct capture state. The four vehicle-frame datums `VF-H01`–`VF-H04` belong in `vehicle_frame_reading_ids` and require host-only `MEAS` readings. A host reading's evidence files must be host captures, and the selected E1 option-label asset itself must be redacted. The [packet schema](packet.schema.json) describes structure; `python3 scripts/check_993_dashboard_intake.py --packet work/993-dashboard-intake/<specimen-id>/packet.json` also checks file bytes, same-specimen binding and declared reading references. With no argument, the command checks that the tracked public template remains empty and blocked. The command calls the [PET E1–E5 preflight](../../../scripts/check_993_dashboard_pet_identity.py), which can only refuse or hold. Its held reasons, including a contradiction from an observed trim number, are printed by the CLI. Physical continuity, rights and interface review remain independent.
+Copy `packet-template.json` as `work/993-dashboard-intake/<specimen-id>/packet.json`, then fill only observed evidence. Every asset path is relative to that packet directory and has a byte count and SHA-256. The E4 JSON file has `specimen_id`, `capture_campaign_id`, `asset_ids`, `measurement_record_ids` and `linking_marks`; its arrays repeat the packet IDs exactly, including the E4 asset itself. Each `linking_marks` entry has a distinct opaque `mark_id`, a `fitted_asset_id` and a `removed_asset_id` for photographs of the **same** feature. A reading reference uses `MEAS-ID:DIMENSION_ID`, where the dimension ID is a `readings[].dimension_id` in that exact record. Contract datum `TB-P01` maps reversibly to MEAS dimension ID `TB_P01`; each of the 13 interfaces must reference every part and host **length** through a reading from its correct capture state. Use millimetres for D01–D14 and all 51 length datums, including the four vehicle references. The four vehicle-frame datums `VF-H01`–`VF-H04` belong in `vehicle_frame_reading_ids` and require host-only `MEAS` readings. A host reading's evidence files must be host captures, and the selected E1 option-label asset itself must be redacted. The [packet schema](packet.schema.json) describes structure; `python3 scripts/check_993_dashboard_intake.py --packet work/993-dashboard-intake/<specimen-id>/packet.json` also checks file bytes, same-specimen binding and declared reading references. With no argument, the command checks that the tracked public template remains empty and blocked. The command calls the [PET E1–E5 preflight](../../../scripts/check_993_dashboard_pet_identity.py), which can only refuse or hold. Its held reasons, including a contradiction from an observed trim number, are printed by the CLI. Physical continuity, rights and interface review remain independent.
 
 Use the contract's target row ID `M564-LHD` in `subject.variant` on every fitted, removed and host measurement record. The checker rejects an unknown variant or a different row even when the packet header says M564. Photographs and scans from different capture states must have distinct file contents. Renaming a copy cannot establish an independent host or removed view.
+
+### Counts and photographic observations
+
+Packet version 2.0.0 requires the separate field below. For a version 1 draft,
+retain the original and start from the new template. Carry over verified
+lengths in mm. Revisit the source captures for counts and photographs.
+Changing the version alone cannot supply this evidence.
+
+Use each interface row's `observations` object for the nine contract datums
+with unit `1`. Keep their hyphenated IDs out of numeric MEAS records. Use
+`{}` for an interface with none. Each cited asset must belong to the same
+row's `asset_ids`, specimen and campaign. Supply at least three observations
+per datum, preserving all repeats even when they disagree.
+
+| Datum | Entry in the private packet | Evidence |
+| --- | --- | --- |
+| TB-P06, TB-H04 | An array of objects with `asset_id` and a nonnegative integer `count` | Removed trim holes and bare host receptacles respectively. Cite a photo or scan for each count. Any disagreement within or between counts blocks the row. |
+| AB-H01 | Photo asset IDs | Fitted, including the selected redacted E1 label. Redact every view. |
+| AB-H02, GB-H04 | Photo asset IDs | Removed, including the selected E2 passenger reverse inspection |
+| AB-H03 | Photo asset IDs | Fitted steering hub and column |
+| CP-H01, SW-H01 | Photo asset IDs | Fitted controls and switch bank or the exposed host |
+| KS-H03 | Photo asset IDs | Bare host at the knee-strip anchors |
+
+Use distinct photo contents within each photographic datum. Include the
+selected E1 or E2 asset once where required and use `interface_photo` assets
+for corroborating views. The same evidence can support different datums.
+Leave interpretation and resolution of conflicting views to the independent
+reviewers. Do not encode a photograph as a number or add free text.
 
 ## Admission and publication
 

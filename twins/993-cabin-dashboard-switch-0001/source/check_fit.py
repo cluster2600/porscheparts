@@ -113,11 +113,30 @@ def _load_measurement_validator():
 
 
 def _reject_constant(name: str) -> None:
-    _fail(f"non-finite number {name} in the measurement record")
+    _fail(f"non-finite number {name} in the record")
+
+
+def _parse_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value) or Decimal(token) != Decimal(str(value)):
+        _fail("number exceeds the supported precision")
+    return value
+
+
+def _unique_fields(pairs: list) -> dict:
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            _fail(f"duplicate JSON field: {key}")
+        record[key] = value
+    return record
 
 
 def _finite_number(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def check_values(readings: dict[str, dict]) -> None:
@@ -151,15 +170,26 @@ def check_values(readings: dict[str, dict]) -> None:
             )
 
 
-def load_readings(path: Path) -> dict[str, dict]:
+def read_record(path: Path) -> tuple[dict, str]:
     if not path.is_file():
-        _fail(f"measurement record not found: {path}")
+        _fail(f"record not found: {path}")
+    data = path.read_bytes()
     try:
-        record = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
-    except json.JSONDecodeError as exc:
+        record = json.loads(data.decode("utf-8"), parse_constant=_reject_constant,
+                            parse_float=_parse_float, object_pairs_hook=_unique_fields)
+    except ValueError as exc:
         _fail(f"{path}: invalid JSON: {exc}")
     if not isinstance(record, dict):
-        _fail(f"{path}: expected a measurement record object")
+        _fail(f"{path}: expected a record object")
+    return record, hashlib.sha256(data).hexdigest()
+
+
+def load_readings(path: Path) -> dict[str, dict]:
+    record, _ = read_record(path)
+    return _validated_readings(record, path)
+
+
+def _validated_readings(record: dict, path: Path) -> dict[str, dict]:
     # A documented specification carries declared values, not readings taken on
     # the car: it never feeds a fit check (decision 0013).
     kind = record.get("record_kind", "physical_measurement")
@@ -287,6 +317,12 @@ def corner_metric(readings: dict[str, dict]) -> dict:
 
 def calculate(readings: dict[str, dict], inputs: dict | None = None) -> dict:
     check_values(readings)
+    # A declared half-width cannot guarantee a margin if a repeat already lies outside it.
+    for identifier in REQUIRED:
+        reading = readings[identifier]
+        low, high = _bound(reading, -1), _bound(reading, 1)
+        if any(not low <= sample <= high for sample in reading.get("samples", [])):
+            _fail(f"{identifier}: observed sample outside the prediction bounds")
     metrics = {}
     for name, (positive_id, negative_id) in METRICS.items():
         positive = readings[positive_id]
@@ -329,25 +365,40 @@ def calculate(readings: dict[str, dict], inputs: dict | None = None) -> dict:
     return report
 
 
+def prediction(path: Path) -> dict:
+    record, digest = read_record(path)
+    readings = _validated_readings(record, path)
+    inputs = {
+        "measurement_id": record["measurement_id"],
+        "measurement_sha256": digest,
+        "evidence_level": record["evidence"]["level"],
+    }
+    return calculate(readings, inputs)
+
+
+def render(report: dict) -> str:
+    return json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+
+
+def write_report(path: Path, payload: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with path.open("x", encoding="utf-8") as output:
+            output.write(payload)
+    except FileExistsError:
+        _fail(f"report path already exists: {path}")
+    print(f"wrote {path}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--measurements", required=True, type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-
-    readings = load_readings(args.measurements)
-    record = json.loads(args.measurements.read_text(encoding="utf-8"))
-    inputs = {
-        "measurement_id": record["measurement_id"],
-        "measurement_sha256": hashlib.sha256(args.measurements.read_bytes()).hexdigest(),
-        "evidence_level": record["evidence"]["level"],
-    }
-    report = calculate(readings, inputs)
-    payload = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    report = prediction(args.measurements)
+    payload = render(report)
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(payload, encoding="utf-8")
-        print(f"wrote {args.out}")
+        write_report(args.out, payload)
     else:
         print(payload, end="")
     return 0 if report["passed"] else 2
