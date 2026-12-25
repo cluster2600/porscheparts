@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import re
-from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import check_fit
@@ -47,22 +47,24 @@ def compare(measurements, plan_path, plan_sha256, observations):
     report = {"schema_version": "1.0.0", "twin_id": prediction["twin_id"], "plan_sha256": digest,
               "observations_sha256": observed_digest, "prediction_sha256": plan["prediction_sha256"],
               "reviewer_verdict": None, "physical_fit_status": "not_established", "metrics": {}}
-    if trial["stopped"]:
-        return dict(report, result="stopped")
+    stopped = trial["stopped"]
     observed = trial["observations_mm"]
-    require(isinstance(observed, dict) and observed.keys() == metrics.keys(), "Missing or extra observables")
+    require(isinstance(observed, dict) and observed.keys() <= metrics.keys()
+            and (stopped or observed.keys() == metrics.keys()), "Missing or extra observables")
     passed = True
-    for name, metric in metrics.items():
-        samples = observed[name]
-        require(isinstance(samples, list) and len(samples) == limits[name]["repeats"],
+    for name, samples in observed.items():
+        metric = metrics[name]
+        count = limits[name]["repeats"]
+        require(isinstance(samples, list) and (len(samples) <= count if stopped else len(samples) == count),
                 f"{name}: repeat count differs from plan")
-        p = Decimal(str(metric["nominal_margin_mm"]))
-        tolerance = Decimal(str(limits[name]["tolerance_mm"]))
+        # Preserve even small positive uncertainties when a residual already equals the limit.
+        p = Fraction(str(metric["nominal_margin_mm"]))
+        tolerance = Fraction(str(limits[name]["tolerance_mm"]))
         rows = []
         for sample in samples:
             require(isinstance(sample, list) and len(sample) == 2 and all(map(check_fit._finite_number, sample))
                     and sample[1] > 0, f"{name}: expected [observation, positive uncertainty] in mm")
-            value, uncertainty = (Decimal(str(v)) for v in sample)
+            value, uncertainty = (Fraction(str(v)) for v in sample)
             residual = value - p
             ok = value > uncertainty and abs(residual) + uncertainty <= tolerance
             rows.append({"observed_mm": sample[0], "uncertainty_mm": sample[1],
@@ -70,6 +72,8 @@ def compare(measurements, plan_path, plan_sha256, observations):
             passed &= ok
         report["metrics"][name] = {"predicted_mm": metric["nominal_margin_mm"],
                                    "tolerance_mm": limits[name]["tolerance_mm"], "repeats": rows}
+    if stopped:
+        return dict(report, result="stopped")
     return dict(report, result="within_limits" if passed else "outside_limits")
 
 

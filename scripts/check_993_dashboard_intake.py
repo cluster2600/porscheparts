@@ -85,9 +85,15 @@ def measurand_to_contract_datum(measurand_id: str) -> str:
 
 
 def _read_json(path: Path, errors: list[str], label: str) -> Any:
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("duplicate JSON field")
+        return fields
+
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    except (OSError, ValueError) as exc:
         errors.append(f"{label}: cannot read JSON: {exc}")
         return None
 
@@ -497,7 +503,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
     selected_e5 = assets.get(rights_id) if isinstance(rights_id, str) else None
     if selected_e5 is None or selected_e5.get("publication_permission") is not True:
         errors.append("identity_evidence.E5_rights_manifest_asset_id: written publication permission missing")
-    image_kinds = {"option_label_redacted", "passenger_reverse", "trim_label", "fitted_scan", "removed_scan", "reverse_support_scan", "host_scan", "interface_photo"}
+    photo_kinds = {"option_label_redacted", "passenger_reverse", "trim_label", "interface_photo"}
+    image_kinds = photo_kinds | {"fitted_scan", "removed_scan", "reverse_support_scan", "host_scan"}
     capture_states: dict[str, str] = {}
     for asset_id, asset in assets.items():
         if asset.get("kind") not in image_kinds:
@@ -528,6 +535,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             asset = assets.get(asset_id) if isinstance(asset_id, str) else None
             if asset is None or asset.get("capture_state") != state:
                 errors.append(f"{label}.{side}: must reference a {state} capture of this specimen")
+            elif asset.get("kind") not in photo_kinds:
+                errors.append(f"{label}.{side}: expected photographic evidence")
         if mark.get("fitted_asset_id") == mark.get("removed_asset_id"):
             errors.append(f"{label}: fitted and removed captures must differ")
     continuity_id = identity.get("E4_continuity_manifest_asset_id")
@@ -608,6 +617,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             errors.append(f"{label}: manifest dimension IDs differ from record readings")
         if state == "host" and declared:
             errors.append(f"{label}: D01–D14 are part dimensions, not host measurements")
+        if declared and isinstance(subject, dict) and subject.get("part_id") not in (None, "993-INT-DASHBOARD-TRIM-0001"):
+            errors.append(f"{label}: subject.part_id conflicts with D01–D14 dashboard trim dimensions")
         dimensions[state].update(declared)
         evidence = record.get("evidence") if isinstance(record.get("evidence"), dict) else {}
         if evidence.get("level") != "A" or not evidence.get("files"):

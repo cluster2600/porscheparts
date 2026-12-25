@@ -82,6 +82,22 @@ class TrialComparisonTests(unittest.TestCase):
         self.trial.update(stopped=True, observations_mm={})
         self.assertEqual(self.compare(2)["result"], "stopped")
 
+    def test_stop_keeps_and_validates_partial_observations(self):
+        self.trial["stopped"] = True
+        for observations, reason in ((None, "observables"), ({"unknown": []}, "observables"),
+                                     ({"clip_reach": [[2, -0.2]]}, "positive uncertainty"),
+                                     ({"clip_reach": [[2, 0.2]] * 3}, "repeat count")):
+            self.trial["observations_mm"] = observations
+            self.compare(1, reason)
+        self.trial["observations_mm"] = {"clip_reach": [[2, 0.2]]}
+        report = self.compare(2)
+        self.assertEqual(report["result"], "stopped")
+        self.assertEqual(report["metrics"]["clip_reach"]["repeats"][0]["observed_mm"], 2)
+
+    def test_positive_uncertainty_cannot_vanish_at_the_tolerance_limit(self):
+        self.values["horizontal_clearance"][0] = [1.1, 1e-30]
+        self.assertEqual(self.compare(2)["result"], "outside_limits")
+
     def test_refuses_refrozen_limits_without_independent_digest(self):
         self.plan["limits"]["clip_reach"]["tolerance_mm"] = 99
         self.compare(1, "independent review digest")

@@ -219,6 +219,13 @@ class DashboardIntakeTests(unittest.TestCase):
                 self.assertEqual(any("measurement_records[0]" in error and "subject.variant" in error
                                      for error in problems), variant != "M564-LHD", problems)
 
+    def test_duplicate_json_fields_cannot_hide_conflicting_evidence(self) -> None:
+        path = self.root / "private-packet.json"
+        for raw in ('{"specimen_id":"SPEC-993-DASH-0022","specimen_id":"SPEC-993-DASH-0001"}',
+                    '{"samples":[{"count":1,"count":4}]}'):
+            path.write_text(raw)
+            self.assertTrue(any("duplicate JSON field" in error for error in intake.check_packet(path)))
+
     def test_trim_and_contract_lengths_require_millimetres(self) -> None:
         path = self.root / "private-packet.json"
         for state, ids in (("removed", ["D01", "D14", "TB_P01"]), ("host", ["BP_H01", "VF_H01"])):
@@ -230,8 +237,10 @@ class DashboardIntakeTests(unittest.TestCase):
             record["instruments"][0]["calibration"].update(status="calibrated", checked_on="2026-08-28")
             record["evidence"].update(level="A", files=["scan.bin"])
             sample = record["readings"][0]
-            for unit in ("mm", "kg", "deg"):
-                with self.subTest(state=state, unit=unit):
+            for unit, part in (("mm", None), ("kg", None), ("deg", None),
+                               ("mm", "993-INT-DASHBOARD-TRIM-0001"), ("mm", "993-ENG-CARRIER-0001")):
+                with self.subTest(state=state, unit=unit, part=part):
+                    record["subject"]["part_id"] = part
                     record["readings"] = [dict(sample, dimension_id=name, unit=unit) for name in ids]
                     self.assertEqual(intake.validate_measurement(record), [])
                     raw = json.dumps(record).encode()
@@ -246,6 +255,8 @@ class DashboardIntakeTests(unittest.TestCase):
                     }]
                     path.write_text(json.dumps(packet))
                     problems = intake.check_packet(path)
+                    self.assertEqual(any("subject.part_id" in error for error in problems),
+                                     state == "removed" and part == "993-ENG-CARRIER-0001")
                     for name in ids:
                         self.assertEqual(any(f"{name} requires mm" in error for error in problems), unit != "mm")
 
@@ -373,6 +384,20 @@ class DashboardIntakeTests(unittest.TestCase):
         self.assertTrue(any("mark_id: invalid or duplicate" in problem for problem in problems), problems)
         self.assertTrue(any("removed_asset_id: must reference a removed capture" in problem for problem in problems), problems)
         self.assertTrue(any("PET E1–E5 preflight refused: E4: fewer than two marks" in problem for problem in problems), problems)
+
+    def test_linking_marks_require_photos_even_when_capture_state_matches(self) -> None:
+        packet = self._submission()
+        self._add_asset(packet, "A-FITTED", "fit.bin", "fitted", redacted=True, kind="instrument_calibration")
+        self._add_asset(packet, "A-REMOVED", "removed.bin", "removed", redacted=True, kind="removed_scan")
+        packet["identity_evidence"]["E4_linking_marks"] = [
+            {"mark_id": mark, "fitted_asset_id": "A-FITTED", "removed_asset_id": "A-REMOVED"}
+            for mark in ("MARK-ONE", "MARK-TWO")
+        ]
+        path = self.root / "private-packet.json"
+        path.write_text(json.dumps(packet))
+        problems = intake.check_packet(path)
+        for state in ("fitted", "removed"):
+            self.assertTrue(any(f"{state}_asset_id: expected photographic evidence" in e for e in problems))
 
     def test_contract_datum_mapping_is_reversible_and_complete(self) -> None:
         contract = json.loads((intake.ROOT / intake.CONTRACT).read_text())
