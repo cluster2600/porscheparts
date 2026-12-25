@@ -36,6 +36,14 @@ class DashboardIntakeTests(unittest.TestCase):
 
     def test_empty_public_template_is_closed(self) -> None:
         self.assertEqual(intake.check_template(self.root), [])
+        packet = self._template()
+        schema = json.loads((self.template_path.parent / "packet.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(packet["schema_version"], schema["properties"]["schema_version"]["const"])
+        self._write_template(dict(packet, schema_version="1.0.0"))
+        self.assertTrue(any("schema_version" in e for e in intake.check_template(self.root)))
+        packet["interface_evidence"][0]["observations"] = {"AB-H01": []}
+        self._write_template(packet)
+        self.assertTrue(any("must remain empty" in error for error in intake.check_template(self.root)))
 
     def test_non_object_public_template_and_schema_fail_closed(self) -> None:
         schema_path = self.root / intake.INTAKE / "packet.schema.json"
@@ -211,6 +219,36 @@ class DashboardIntakeTests(unittest.TestCase):
                 self.assertEqual(any("measurement_records[0]" in error and "subject.variant" in error
                                      for error in problems), variant != "M564-LHD", problems)
 
+    def test_trim_and_contract_lengths_require_millimetres(self) -> None:
+        path = self.root / "private-packet.json"
+        for state, ids in (("removed", ["D01", "D14", "TB_P01"]), ("host", ["BP_H01", "VF_H01"])):
+            packet = self._submission()
+            self._add_asset(packet, "A-SCAN", "scan.bin", state, redacted=True, kind=f"{state}_scan", publication=True)
+            self._add_asset(packet, "A-CAL", "cal.bin", "not_applicable", redacted=True, kind="instrument_calibration")
+            record = json.loads((intake.ROOT / "catalog/templates/measurement-record.json").read_text())
+            record["subject"]["variant"] = "M564-LHD"
+            record["instruments"][0]["calibration"].update(status="calibrated", checked_on="2026-08-28")
+            record["evidence"].update(level="A", files=["scan.bin"])
+            sample = record["readings"][0]
+            for unit in ("mm", "kg", "deg"):
+                with self.subTest(state=state, unit=unit):
+                    record["readings"] = [dict(sample, dimension_id=name, unit=unit) for name in ids]
+                    self.assertEqual(intake.validate_measurement(record), [])
+                    raw = json.dumps(record).encode()
+                    (self.root / "measurement.json").write_bytes(raw)
+                    packet["measurement_records"] = [{
+                        "record_id": record["measurement_id"], "specimen_id": packet["specimen_id"],
+                        "capture_state": state, "relative_path": "measurement.json",
+                        "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                        "dimension_ids": [name for name in ids if name in intake.DIMENSIONS],
+                        "interface_measurand_ids": [name for name in ids if name not in intake.DIMENSIONS],
+                        "calibration_asset_ids": ["A-CAL"],
+                    }]
+                    path.write_text(json.dumps(packet))
+                    problems = intake.check_packet(path)
+                    for name in ids:
+                        self.assertEqual(any(f"{name} requires mm" in error for error in problems), unit != "mm")
+
     def test_copying_a_scan_does_not_supply_an_independent_capture_state(self) -> None:
         packet = self._submission()
         for state in ("fitted", "removed", "host"):
@@ -346,16 +384,78 @@ class DashboardIntakeTests(unittest.TestCase):
             self.assertEqual(intake.measurand_to_contract_datum(mapped), datum_id)
         for interface in contract["interfaces"]:
             row = {
-                "part_reading_ids": [f"MEAS-PART-0001:{intake.contract_datum_to_measurand(d['id'])}" for d in interface["part_datums"]],
-                "host_reading_ids": [f"MEAS-HOST-0001:{intake.contract_datum_to_measurand(d['id'])}" for d in interface["host_datums"]],
+                "part_reading_ids": [f"MEAS-PART-0001:{intake.contract_datum_to_measurand(d['id'])}" for d in interface["part_datums"] if d["unit"] == "mm"],
+                "host_reading_ids": [f"MEAS-HOST-0001:{intake.contract_datum_to_measurand(d['id'])}" for d in interface["host_datums"] if d["unit"] == "mm"],
             }
             problems: list[str] = []
             intake._check_contract_coverage(row, interface, problems, interface["interface_id"])
             self.assertEqual(problems, [])
+            for datum in interface["host_datums"]:
+                if datum["unit"] == "1":
+                    wrong = dict(row, host_reading_ids=[*row["host_reading_ids"], "MEAS-HOST-0001:" + datum["id"].replace("-", "_")])
+                    errors: list[str] = []
+                    intake._check_contract_coverage(wrong, interface, errors, interface["interface_id"])
+                    self.assertTrue(any("coverage differs" in error for error in errors))
             if row["host_reading_ids"]:
                 row["host_reading_ids"].pop()
                 intake._check_contract_coverage(row, interface, problems, interface["interface_id"])
                 self.assertTrue(any("coverage differs" in problem for problem in problems), problems)
+
+    def test_observations_bind_repeated_photos_and_counts_to_the_right_interface(self) -> None:
+        packet = self._submission()
+        views = {}
+        for state in ("fitted", "removed", "host"):
+            views[state] = [f"A-{state.upper()}{i}" for i in range(3)]
+            for name in views[state]:
+                self._add_asset(packet, name, name + ".jpg", state, redacted=True, kind="interface_photo", publication=True)
+        for idx, key, kind in ((0, "E1_option_label_asset_id", "option_label_redacted"),
+                               (3, "E2_passenger_reverse_asset_id", "passenger_reverse")):
+            packet["assets"][idx]["kind"] = kind
+            packet["identity_evidence"][key] = packet["assets"][idx]["asset_id"]
+        observations = {
+            "TB-P06": [{"asset_id": views["removed"][1], "count": 4} for _ in range(3)],
+            "TB-H04": [{"asset_id": name, "count": 4} for name in views["host"]],
+            "GB-H04": views["removed"], "CP-H01": views["fitted"][1:] + [views["host"][0]],
+            "SW-H01": views["fitted"][1:] + [views["host"][0]], "KS-H03": views["host"],
+            "AB-H01": views["fitted"], "AB-H02": views["removed"], "AB-H03": views["fitted"][1:] + ["A-HUB"],
+        }
+        self._add_asset(packet, "A-HUB", "hub.jpg", "fitted", redacted=True, kind="interface_photo", publication=True)
+        contract = json.loads((intake.ROOT / intake.CONTRACT).read_text())
+        rows = {row["interface_id"]: row for row in packet["interface_evidence"]}
+        for interface in contract["interfaces"]:
+            row = rows[interface["interface_id"]]
+            row["observations"] = {d["id"]: observations[d["id"]] for d in interface["part_datums"] + interface["host_datums"]
+                                   if d["unit"] == "1"}
+            row["asset_ids"] = [asset["asset_id"] for asset in packet["assets"]]
+        path = self.root / "private-packet.json"
+
+        def problems():
+            path.write_text(json.dumps(packet))
+            return [error for error in intake.check_packet(path) if "observations" in error]
+
+        self.assertEqual(problems(), [])
+        counts = observations["TB-P06"]
+        for value in (False, -1, 1.5, 3):
+            counts[0]["count"] = value
+            self.assertTrue(problems(), value)
+        for sample in counts:
+            sample["count"] = 3
+        self.assertTrue(problems())
+        for sample in counts:
+            sample["count"] = 4
+        airbag = rows["IF_AIRBAG_CONFIGURATION"]
+        for invalid in ([], views["removed"], ["A-HUB"] * 3, [1, 2, 3], views["fitted"][1:] + ["A-HUB"]):
+            airbag["observations"]["AB-H01"] = invalid
+            self.assertTrue(problems(), invalid)
+        airbag["observations"]["AB-H01"] = views["fitted"]
+        packet["assets"][1]["redacted"] = False
+        self.assertTrue(problems())
+        packet["assets"][1]["redacted"] = True
+        airbag["asset_ids"].remove("A-HUB")
+        self.assertTrue(problems())
+        airbag["asset_ids"].append("A-HUB")
+        del airbag["observations"]["AB-H03"]
+        self.assertTrue(problems())
 
     def test_submission_rejects_variant_conflict_and_release_claim(self) -> None:
         packet = self._submission()

@@ -58,7 +58,16 @@ MEAS_KEYS = {
     "record_id", "specimen_id", "capture_state", "relative_path", "sha256",
     "bytes", "dimension_ids", "interface_measurand_ids", "calibration_asset_ids",
 }
-INTERFACE_KEYS = {"interface_id", "part_reading_ids", "host_reading_ids", "asset_ids", "status"}
+INTERFACE_KEYS = {"interface_id", "part_reading_ids", "host_reading_ids", "asset_ids", "observations", "status"}
+OBSERVATION_STATES = {
+    "TB-P06": ("removed",), "TB-H04": ("host",), "KS-H03": ("host",),
+    "CP-H01": ("fitted", "host"), "SW-H01": ("fitted", "host"),
+    "AB-H01": ("fitted",), "AB-H02": ("removed",), "GB-H04": ("removed",), "AB-H03": ("fitted",),
+}
+IDENTITY_VIEWS = {
+    "AB-H01": "E1_option_label_asset_id",
+    "AB-H02": "E2_passenger_reverse_asset_id", "GB-H04": "E2_passenger_reverse_asset_id",
+}
 
 
 def contract_datum_to_measurand(datum_id: str) -> str:
@@ -149,8 +158,57 @@ def _safe_file(base: Path, relative: Any, digest: Any, size: Any, errors: list[s
     return target
 
 
-def _check_contract_coverage(row: dict, contract_row: dict, errors: list[str], label: str) -> None:
-    """Require every contract datum on the corresponding part/host side."""
+def _check_observations(row: dict, expected: dict, assets: dict, identity: dict, errors: list[str], label: str) -> None:
+    """Check the documentary links. Only the reviewer can interpret a photograph."""
+    label += ".observations"
+    observations = row.get("observations")
+    if not _keys(observations, set(expected), errors, label):
+        return
+    links = row.get("asset_ids")
+    counts = set()
+    for name, datum in expected.items():
+        samples = observations[name]
+        if not isinstance(samples, list) or len(samples) < datum["repetitions_min"]:
+            errors.append(f"{label}.{name}: insufficient repetitions")
+            continue
+        anchor = IDENTITY_VIEWS.get(name)
+        if anchor and identity.get(anchor) not in samples:
+            errors.append(f"{label}.{name}: missing selected {anchor}")
+        digests = set()
+        for sample in samples:
+            if datum["kind"] == "count":
+                if not _keys(sample, {"asset_id", "count"}, errors, f"{label}.{name}"):
+                    continue
+                if type(sample["count"]) is not int or sample["count"] < 0:
+                    errors.append(f"{label}.{name}: expected nonnegative integer count")
+                else:
+                    counts.add(sample["count"])
+                asset_id = sample["asset_id"]
+            else:
+                asset_id = sample
+            asset = assets.get(asset_id) if isinstance(asset_id, str) else None
+            if (not asset or not isinstance(links, list) or asset_id not in links
+                    or asset["capture_state"] not in OBSERVATION_STATES.get(name, ())):
+                errors.append(f"{label}.{name}: missing or wrong-state interface asset")
+                continue
+            if datum["kind"] == "count" and asset["kind"] in ("removed_scan", "reverse_support_scan", "host_scan"):
+                if asset["capture_state"] != REQUIRED_KINDS[asset["kind"]]:
+                    errors.append(f"{label}.{name}: scan kind contradicts capture state")
+            elif asset["kind"] != "interface_photo" and not (anchor and asset_id == identity.get(anchor)):
+                errors.append(f"{label}.{name}: expected photographic evidence")
+            if name == "AB-H01" and asset["redacted"] is not True:
+                errors.append(f"{label}.{name}: option label views must be redacted")
+            if datum["kind"] == "observation" and isinstance(asset["sha256"], str):
+                if asset["sha256"] in digests:
+                    errors.append(f"{label}.{name}: duplicate photograph")
+                digests.add(asset["sha256"])
+    if len(counts) > 1:
+        errors.append(f"{label}: contradictory hole or receptacle counts")
+
+
+def _check_contract_coverage(row: dict, contract_row: dict, errors: list[str], label: str) -> dict:
+    """Check length references and return the observations required on this row."""
+    observations = {}
     for field, contract_field in (("part_reading_ids", "part_datums"), ("host_reading_ids", "host_datums")):
         datums = contract_row.get(contract_field)
         if not isinstance(datums, list):
@@ -158,6 +216,16 @@ def _check_contract_coverage(row: dict, contract_row: dict, errors: list[str], l
             continue
         expected: set[str] = set()
         for datum in datums:
+            if isinstance(datum, dict) and datum.get("unit") == "1":
+                name = datum.get("id")
+                minimum = datum.get("repetitions_min")
+                if (not isinstance(name, str) or name not in OBSERVATION_STATES
+                        or datum.get("kind") not in ("count", "observation")
+                        or type(minimum) is not int or minimum < 3):
+                    errors.append(f"{label}: invalid observation contract")
+                else:
+                    observations[name] = datum
+                continue
             datum_id = datum.get("id") if isinstance(datum, dict) else None
             try:
                 expected.add(contract_datum_to_measurand(datum_id))
@@ -179,13 +247,14 @@ def _check_contract_coverage(row: dict, contract_row: dict, errors: list[str], l
         extra = observed - expected
         if missing or extra:
             errors.append(f"{label}.{field}: contract datum coverage differs; missing={sorted(missing)}, extra={sorted(extra)}")
+    return observations
 
 
 def _common(packet: Any, root: Path, errors: list[str]) -> set[str]:
     if not _keys(packet, ROOT_KEYS, errors, "packet", {"$comment"}):
         return set()
-    if packet["schema_version"] != "1.0.0":
-        errors.append("schema_version: expected 1.0.0")
+    if packet["schema_version"] != "2.0.0":
+        errors.append("schema_version: expected 2.0.0 with separate observations")
     if packet["required_capture_states"] != CAPTURE_STATES:
         errors.append("required_capture_states: must list fitted, removed and host")
     if packet["required_dimension_ids"] != DIMENSIONS:
@@ -267,7 +336,8 @@ def check_template(root: Path = ROOT) -> list[str]:
     if not isinstance(review, dict) or review.get("verdict") != "blocked_missing_external_evidence" or any(value is not None for key, value in review.items() if key != "verdict"):
         errors.append("template: no reviewer or verdict may be prefilled")
     for row in packet.get("interface_evidence", []):
-        if isinstance(row, dict) and (row.get("status") != "missing_data" or any(row.get(key) != [] for key in ("part_reading_ids", "host_reading_ids", "asset_ids"))):
+        if isinstance(row, dict) and (row.get("status") != "missing_data" or row.get("observations") != {}
+                                      or any(row.get(key) != [] for key in ("part_reading_ids", "host_reading_ids", "asset_ids"))):
             errors.append(f"template: {row.get('interface_id')} must remain empty")
     return errors
 
@@ -323,7 +393,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             for side in ("part_datums", "host_datums"):
                 for datum in interface.get(side, []) if isinstance(interface.get(side), list) else []:
                     try:
-                        contract_measurands.add(contract_datum_to_measurand(datum.get("id")))
+                        if datum.get("unit") == "mm":
+                            contract_measurands.add(contract_datum_to_measurand(datum.get("id")))
                     except (AttributeError, TypeError, ValueError):
                         errors.append(f"contract: unsupported {side} datum ID")
     frame_datums: set[str] = set()
@@ -340,6 +411,7 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         if len(frame_datums) != len(features) or len(frame_datums) != 4:
             errors.append("contract: expected four unique vehicle-frame host datums")
     contract_measurands.update(frame_datums)
+    length_ids = contract_measurands.union(DIMENSIONS)
     base = packet_path.parent
     assets: dict[str, dict] = {}
     paths: set[str] = set()
@@ -551,6 +623,9 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         for reading in record_readings:
             if not isinstance(reading, dict):
                 continue
+            dimension = reading.get("dimension_id")
+            if isinstance(dimension, str) and dimension in length_ids and reading.get("unit") != "mm":
+                errors.append(f"{label}: {dimension} requires mm")
             samples = reading.get("samples")
             if not isinstance(samples, list) or len(samples) < 3:
                 errors.append(f"{label}: {reading.get('dimension_id')} needs at least three samples")
@@ -609,7 +684,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         contract_rows = contract.get("interfaces") if isinstance(contract, dict) and isinstance(contract.get("interfaces"), list) else []
         contract_row = next((entry for entry in contract_rows if isinstance(entry, dict) and entry.get("interface_id") == row["interface_id"]), None)
         if isinstance(contract_row, dict):
-            _check_contract_coverage(row, contract_row, errors, label)
+            expected = _check_contract_coverage(row, contract_row, errors, label)
+            _check_observations(row, expected, assets, identity, errors, label)
         if not row.get("asset_ids"):
             errors.append(f"{label}: interface images/captures missing")
     unused = {reference for reference in readings if reference.rsplit(":", 1)[-1] in contract_measurands} - used_interface_readings
