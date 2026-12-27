@@ -36,6 +36,26 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertEqual(product["geometry"]["master_format"], "none")
         self.assertEqual(product["geometry"]["derived_files"], [])
 
+    def test_aasco_flywheel_keeps_insert_dimensions_and_nominal_mass_separate(self) -> None:
+        product = _load("catalog", "components", "comp-aasco-106413-11.json")
+        self.assertEqual(validate_component(product), [])
+        self.assertEqual(product["vehicle"]["variants"], ["Non-turbo 3.6 L M64, G50 six-speed, OBD II only"])
+        self.assertEqual(product["vehicle"]["model_years"], {"from": 1996, "to": 1998})
+        physical = product["physical"]
+        self.assertEqual(physical["mass"]["source_id"], "SRC-AASCO-106413-11")
+        self.assertAlmostEqual(physical["mass"]["value_g"], 14 * 453.59237)
+        self.assertIsNone(physical["mass"]["tolerance_g"])
+        self.assertIn("13.6 lb", " ".join(product["geometry"]["limitations"]))
+        self.assertCountEqual(
+            [(p["parameter_id"], p["value"], p["unit"], p["source_id"]) for p in physical["size_parameters"]],
+            [("INSERT_OD", 9.5, "in", "SRC-AASCO-HS9565"), ("INSERT_ID", 6.5, "in", "SRC-AASCO-HS9565"),
+             ("INSERT_HOLES", 12, "count", "SRC-AASCO-HS9565")],
+        )
+        self.assertFalse(product["eligibility"]["logical_assembly"])
+        self.assertFalse(product["eligibility"]["spatial_check"])
+        self.assertEqual(product["geometry"]["master_format"], "none")
+        self.assertIsNone(product["geometry"]["interface_accuracy_mm"])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))

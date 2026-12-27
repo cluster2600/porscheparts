@@ -286,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     print("equivalent replacement. The original mass itself remains valid.")
     print()
     print("Known limits: entries whose source names no variant are counted for every")
-    print("variant. Coverage excludes aftermarket wheels and the conversion flywheel.")
+    print("variant. Coverage excludes aftermarket wheels and flywheels.")
     print("Where available, the engine mass already includes the connecting rods.")
     print()
     print("What this coverage does not say: where the material is. A mass without a")
