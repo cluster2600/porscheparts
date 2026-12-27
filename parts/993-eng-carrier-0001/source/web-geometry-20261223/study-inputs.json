@@ -1,5 +1,5 @@
 {
-  "schema": "993-eng-carrier-study-inputs/1",
+  "schema": "993-eng-carrier-study-inputs/2",
   "date": "2026-12-23",
   "part_id": "993-ENG-CARRIER-0001",
   "part_number": "993 115 021 53",
@@ -29,21 +29,39 @@
       "limits": "another part for older cars; vendor figure"
     }
   },
-  "open": [
-    {
-      "id": "bolt_pattern",
-      "description": "positions of the four M10 bolt holes",
-      "study_value_mm": null,
+  "photo_estimates": {
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "status": "declared assumptions estimated from two photographs; not measurements; concept studies only",
+    "scale": "the photographs carry none; every value is proportional to the 748 mm of the span",
+    "method": "outlines of the bolt holes, the two large holes and the end tubes read as ellipses in both full-length listing photographs; one shape and two cameras fitted to all of them; remaining error 0.26 px",
+    "margin": "2 sigma of 40 repeats with noise on the readings, the image centre and the lens; covers neither a wrong span nor a part that differs from the one photographed",
+    "study": "the value a study starts from",
+    "cover": "the range a study has to cover: the estimate at both ends of the span range, plus and minus the margin, rounded outwards",
+    "replaced_by": "the first measurement or scan admitted under decision 0019 or 0024",
+    "bolt_pattern": {
+      "description": "centres of the four M10 holes; the upper pair is the one nearer the engine mounts",
       "previous_mm": {"V5": [96, 46], "V6f": [100, 40]},
-      "why": "The previous rectangles have no source; V6f's was set to match the F0 concept bracket. In the listing photographs the upper two holes stand further apart than the lower two, so the pattern is not a rectangle. Photographs are not scaled into coordinates (issue #482), so no value replaces them"
+      "why_not_the_previous": "The previous rectangles have no source; V6f's was set to match the F0 concept bracket",
+      "values_mm": {
+        "upper_pair_apart": {"estimate": 139.7, "margin": 0.5, "study": 139.5, "cover": [137.5, 142.5]},
+        "lower_pair_apart": {"estimate": 135.8, "margin": 0.9, "study": 136, "cover": [133, 139]},
+        "rows_apart": {"estimate": 58.5, "margin": 0.9, "study": 58.5, "cover": [56.5, 60.5]},
+        "group_above_tube_middle": {"estimate": 3.1, "margin": 1.7, "study": 3, "cover": [1, 5]},
+        "group_sideways": {"estimate": 4.5, "margin": 3.3, "study": 0, "cover": [0, 8]}
+      },
+      "not_settled": "group_sideways is measured away from the arm with the two small holes. Its margin leaves anything from about 1 to 8 mm, so a study starts from a centred group and covers the whole shift"
     },
-    {
-      "id": "middle_set_back",
-      "description": "distance from the line between the tube axes to the central pad",
-      "study_value_mm": null,
+    "bend": {
+      "description": "the end tubes stand on the flat side of the central pad; the folded edges point the other way",
       "previous_mm": {"V5": 0, "V6f": 0},
-      "why": "The listing photographs show a bowed bar. The previous studies assume a flat one"
-    },
+      "values_mm": {
+        "middle_to_tube_line": {"estimate": 19.0, "margin": 2.3, "study": 19, "cover": [16, 22]},
+        "arms_lean_from_centre": {"estimate": 130, "margin": 12, "study": 130, "cover": [116, 145]}
+      },
+      "not_settled": "Where the lean starts was read from two small holes that only one arm has; the other arm is assumed to be the same"
+    }
+  },
+  "open": [
     {
       "id": "upper_tube_opening",
       "description": "opening at the upper end of each tube, where the mount sits",
@@ -55,7 +73,7 @@
   "construction": "The close-ups show a folded sheet with a flange along both long edges, and an end tube at each end, held between the sheet and an inner plate by seams that look like welds",
   "photographs": {
     "source": "FVD listing of 993 115 021 53; links in parts/993-eng-carrier-0001/source/pet-redo/requirements.json",
-    "use": "shape only; no length was taken from them",
+    "use": "shape, and the two groups of lengths under photo_estimates; no other length was taken from them",
     "rights": "FVD copyright; not in the repository"
   },
   "loads": {

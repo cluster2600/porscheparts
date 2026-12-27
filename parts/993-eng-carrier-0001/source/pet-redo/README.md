@@ -44,6 +44,11 @@ Each numeric parameter needs a traceable measurement or dimensioned drawing
 and uncertainty. Keep unmeasured values null; do not scale the PET perspective
 or vendor photographs to fill them.
 
+> **Exception, 23 December 2026.** [Decision 0026](../../../../docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md)
+> lets concept studies start from two groups of values estimated from the FVD photographs:
+> the bolt pattern and the bend of the bar. They are assumptions, not measurements. The
+> rule above stands for everything else.
+
 The [Qwen correction and independent preflight](../qwen-concept-f1/README.md)
 address the original omission. A model response cannot serve as dimensional
 inspection evidence. Only after independent interface inspection can editable

@@ -1,5 +1,6 @@
 """Corrected study inputs of the 993 Turbo carrier (2026-12-23): the width is the recorded body dimension,
-unmeasured values stay null, and the loads are the old ones turned onto the car."""
+photo estimates are marked and bounded (decision 0026), every other unmeasured value stays null, and the loads
+are the old ones turned onto the car."""
 from __future__ import annotations
 
 import json
@@ -35,8 +36,27 @@ class CorrectedStudyInputs(unittest.TestCase):
         low, high = span["study_range_mm"]
         self.assertTrue(low < span["study_value_mm"] < high)
 
+    def test_photo_estimates_are_marked_bounded_and_limited_to_the_decision(self):
+        photo = INPUTS["photo_estimates"]
+        self.assertIn("not measurements", photo["status"])
+        decision = (ROOT / photo["decision"]).read_text(encoding="utf-8")
+        self.assertIn("**Accepted** by the project owner", decision)
+        self.assertIn("`photo_estimates`", decision)
+        groups = {name: group for name, group in photo.items() if isinstance(group, dict)}
+        self.assertEqual(set(groups), {"bolt_pattern", "bend"}, "the decision admits no other group")
+        low, high = (value / INPUTS["span"]["study_value_mm"] for value in INPUTS["span"]["study_range_mm"])
+        for group in groups.values():
+            for name, value in group["values_mm"].items():
+                with self.subTest(value=name):
+                    start, end = value["cover"]
+                    self.assertGreater(value["margin"], 0)
+                    self.assertLessEqual(start, value["estimate"] * low - value["margin"])
+                    self.assertGreaterEqual(end, value["estimate"] * high + value["margin"])
+                    self.assertTrue(start <= value["study"] <= end)
+
     def test_previous_values_are_quoted_from_the_old_studies(self):
         previous = {item["id"]: item["previous_mm"] for item in INPUTS["open"]}
+        previous["bolt_pattern"] = INPUTS["photo_estimates"]["bolt_pattern"]["previous_mm"]
         for name in ("V5", "V6f", "current_candidate", "R2"):
             with self.subTest(study=name):
                 study = load(INPUTS["previous_inputs"][name])
