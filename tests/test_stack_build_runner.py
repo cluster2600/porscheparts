@@ -1,4 +1,6 @@
 """Exercise receipt boundaries without building an image or using a registry."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -6,11 +8,19 @@ import tempfile
 import unittest
 
 
-RUNNER = Path(__file__).resolve().parents[1] / "containers/stack-20261105/build-one.sh"
+RUNNER = Path(__file__).resolve().parents[1] / "containers/stack-20261105/build-one-v2.sh"
 IMAGE_ID = "sha256:" + "a" * 64
 
 
 class StackBuildRunnerTests(unittest.TestCase):
+    def test_original_runner_matches_both_native_receipts(self):
+        original = RUNNER.with_name("build-one.sh")
+        digest = hashlib.sha256(original.read_bytes()).hexdigest()
+        for image in ("recon", "cad-recode"):
+            receipt = RUNNER.with_name(f"{image}-native-validation.json")
+            pins = json.loads(receipt.read_text())["source_sha256"]
+            self.assertEqual(digest, pins["containers/stack-20261105/build-one.sh"])
+
     def test_copy_and_from_parents_are_recorded_before_failed_build(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
