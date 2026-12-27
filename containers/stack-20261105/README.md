@@ -219,7 +219,10 @@ On refresh, `image-id.txt` from the build must match the image ID in
 `image.txt` from inspection of the tag. Missing or different IDs leave the
 attempt unqualified even with two successful exits. Older summaries do not
 contain the separate build ID. Use the original receipts for a refresh.
-This comparison cannot detect a tag change after inspection.
+For new runs, the runner checks both IDs before starting the smoke. It runs
+the verified image by ID with `--pull=never`, so a later tag change cannot
+redirect the check. The `mesh-cfd` and `recon` checks also fail on a Blender
+Python exception. Historical receipts describe the runner used at build time.
 
 No image is pushed or promoted by this runner. Do not use host-mounted Python
 packages or install dependencies during a smoke run.

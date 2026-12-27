@@ -45,32 +45,44 @@ status=$?
 set -e
 printf '%s\n' "$status" > "$run/build-exit-code.txt"
 if [ "$status" -eq 0 ]; then
-  docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}' "$tag" > "$run/image.txt"
+  image_id=""
+  if [ -f "$run/image-id.txt" ]; then
+    image_id=$(<"$run/image-id.txt")
+  fi
+  if ! docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}' "$tag" > "$run/image.txt" ||
+     [[ ! "$image_id" =~ ^sha256:[0-9a-f]{64}$ || $(<"$run/image.txt") != "$image_id "* ]]; then
+    echo 'Cannot verify the built image against its tag. Skipping smoke.' >&2
+    status=1
+  fi
+fi
+if [ "$status" -eq 0 ]; then
+  # The tag can move after inspection. Only run the verified local image.
+  smoke=(timeout 300 docker run --rm --pull=never --network none --cpus 2 --memory 4g)
   set +e
   case "$name" in
     cad-recode-openclaw)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /bin/sh "$tag" -ec 'openclaw --version; openclaw config validate' > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /bin/sh "$image_id" -ec 'openclaw --version; openclaw config validate' > "$run/smoke.log" 2>&1 ;;
     picogk-m64)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" /usr/local/bin/smoke-test.sh picogk-m64 > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" "$image_id" /usr/local/bin/smoke-test.sh picogk-m64 > "$run/smoke.log" 2>&1 ;;
     cae-integrated-f33|cae-aircooled-f34)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /bin/bash "$tag" -ec 'python /opt/stack/gmsh-volume-smoke.py; python /opt/stack/ccx-smoke.py /tmp/ccx-runtime-smoke; cat /tmp/ccx-runtime-smoke/checks.json; openfoam-engine-f35-smoke' > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /bin/bash "$image_id" -ec 'python /opt/stack/gmsh-volume-smoke.py; python /opt/stack/ccx-smoke.py /tmp/ccx-runtime-smoke; cat /tmp/ccx-runtime-smoke/checks.json; openfoam-engine-f35-smoke' > "$run/smoke.log" 2>&1 ;;
     free-tools-cloudcompare)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" controls --output /tmp/control > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" "$image_id" controls --output /tmp/control > "$run/smoke.log" 2>&1 ;;
     free-tools-salome)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" controls --units mm --output /tmp/control > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" "$image_id" controls --units mm --output /tmp/control > "$run/smoke.log" 2>&1 ;;
     mesh-cfd)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /bin/bash "$tag" -ec 'python /opt/stack/mesh-cfd-smoke.py; blender --background --factory-startup --python-expr "import bpy; assert bpy.app.version[:3] == (5, 2, 3)"' > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /bin/bash "$image_id" -ec 'python /opt/stack/mesh-cfd-smoke.py; blender --background --factory-startup --python-exit-code 1 --python-expr "import bpy; assert bpy.app.version[:3] == (5, 2, 3)"' > "$run/smoke.log" 2>&1 ;;
     recon)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /bin/bash "$tag" -ec 'colmap -h >/dev/null; glomap -h >/dev/null; blender --background --factory-startup --python-expr "import bpy; assert bpy.app.version[:3] == (5, 2, 3)"; python -c "import open3d, pymeshlab, cv2, trimesh, manifold3d, meshio"' > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /bin/bash "$image_id" -ec 'colmap -h >/dev/null; glomap -h >/dev/null; blender --background --factory-startup --python-exit-code 1 --python-expr "import bpy; assert bpy.app.version[:3] == (5, 2, 3)"; python -c "import open3d, pymeshlab, cv2, trimesh, manifold3d, meshio"' > "$run/smoke.log" 2>&1 ;;
     simready|simready-workflow)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /usr/local/bin/simready-smoke "$tag" > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /usr/local/bin/simready-smoke "$image_id" > "$run/smoke.log" 2>&1 ;;
     cadsim)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g --entrypoint /bin/bash "$tag" -ec 'python /opt/stack/cadsim-smoke.py; python /opt/stack/ccx-smoke.py /tmp/ccx-runtime-smoke; cat /tmp/ccx-runtime-smoke/checks.json' > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" --entrypoint /bin/bash "$image_id" -ec 'python /opt/stack/cadsim-smoke.py; python /opt/stack/ccx-smoke.py /tmp/ccx-runtime-smoke; cat /tmp/ccx-runtime-smoke/checks.json' > "$run/smoke.log" 2>&1 ;;
     warp-geometry)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" --device cpu --output /tmp/report.json --samples 256 --repeats 2 > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" "$image_id" --device cpu --output /tmp/report.json --samples 256 --repeats 2 > "$run/smoke.log" 2>&1 ;;
     usd-brep)
-      timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" /opt/usd_brep_smoke.py --output /tmp/usd-brep > "$run/smoke.log" 2>&1 ;;
-    *) timeout 300 docker run --rm --network none --cpus 2 --memory 4g "$tag" > "$run/smoke.log" 2>&1 ;;
+      "${smoke[@]}" "$image_id" /opt/usd_brep_smoke.py --output /tmp/usd-brep > "$run/smoke.log" 2>&1 ;;
+    *) "${smoke[@]}" "$image_id" > "$run/smoke.log" 2>&1 ;;
   esac
   status=$?
   set -e
