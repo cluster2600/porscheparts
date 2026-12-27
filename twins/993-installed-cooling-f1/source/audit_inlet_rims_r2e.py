@@ -53,13 +53,12 @@ def classify(faces, points_mm, patches, owner, neighbour, failed, geometry):
             "max_rim_error_mm": max_error}
 
 
-def audit(mesh, trial):
+def checked_inputs(mesh, trial, extra_files):
     raw = (RESULTS / f"mesh-{trial}.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != RECEIPTS[trial]:
         raise ValueError("Changed R2e mesh receipt")
     receipt = json.loads(raw)
-    face_sets = ("sets/concaveFaces", "sets/warpedFaces")
-    for name in ("boundary", "owner", "neighbour", "faces", "points", "sets/concaveCells", *face_sets):
+    for name in ("boundary", "owner", "neighbour", "faces", "points", "sets/concaveCells", *extra_files):
         if hashlib.sha256((mesh / name).read_bytes()).hexdigest() != receipt["mesh_sha256"][name]:
             raise ValueError(f"Trial {trial} digest mismatch for {name}")
 
@@ -67,7 +66,12 @@ def audit(mesh, trial):
     card = (STUDY / "study-r2e.json").read_bytes()
     if hashlib.sha256(card).hexdigest() != r2e["CARD_SHA256"]:
         raise ValueError("Changed R2e study card")
-    reader = r2e["R2"].load_base()
+    return r2e["R2"].load_base(), receipt, json.loads(card)["geometry"]
+
+
+def audit(mesh, trial):
+    face_sets = ("sets/concaveFaces", "sets/warpedFaces")
+    reader, receipt, geometry = checked_inputs(mesh, trial, face_sets)
     patches = {}
     pattern = r"\b(inlet|walls)\s*\{[^}]*?nFaces\s+(\d+);\s*startFace\s+(\d+);"
     for name, count, start in re.findall(pattern, (mesh / "boundary").read_text()):
@@ -78,7 +82,7 @@ def audit(mesh, trial):
     owner = reader.read_label_list(mesh / "owner")
     neighbour = reader.read_label_list(mesh / "neighbour")
     result = classify(reader.read_faces(mesh / "faces"), reader.read_vectors(mesh / "points") * 1000,
-                      patches, owner, neighbour, failed, json.loads(card)["geometry"])
+                      patches, owner, neighbour, failed, geometry)
     result["concave_cells_with_face_in_set"] = {}
     for name in face_sets:
         indices = reader.read_label_list(mesh / name)
