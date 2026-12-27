@@ -256,6 +256,10 @@ class FailClosedRecordTests(unittest.TestCase):
         readings = check_fit.load_readings(FIXTURES / "corner-pass-measurements.json")
         self.assertEqual(set(readings), set(check_fit.REQUIRED))
 
+    def test_duplicate_json_fields_do_not_replace_evidence(self) -> None:
+        raw = json.dumps(fixture_record()).replace('"unit": "mm"', '"unit": "kg", "unit": "mm"', 1)
+        self.assertRecordRefused(None, "duplicate JSON field", raw)
+
     def test_missing_h04_reading_is_refused(self) -> None:
         record = fixture_record()
         record["readings"] = [item for item in record["readings"] if item["dimension_id"] != "H04"]
@@ -276,7 +280,7 @@ class FailClosedRecordTests(unittest.TestCase):
             self.assertRecordRefused(None, "non-finite", raw=raw)
         # 1e400 parses as infinity without a NaN literal; it must still be refused.
         raw = text.replace('"value": 3.0', '"value": 1e400', 1)
-        self.assertRecordRefused(None, "validate_measurements", raw=raw)
+        self.assertRecordRefused(None, "precision", raw=raw)
 
     def test_unit_outside_schema_is_refused(self) -> None:
         self.assertRecordRefused(self.edit("H04", unit="in"), "validate_measurements")
@@ -298,6 +302,23 @@ class FailClosedRecordTests(unittest.TestCase):
 
     def test_value_contradicting_its_samples_is_refused(self) -> None:
         self.assertRecordRefused(self.edit("H04", samples=[2.0, 2.0, 2.0]), "validate_measurements")
+
+    def test_prediction_interval_must_cover_the_observed_lengths(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "record.json"
+            path.write_text(json.dumps(self.edit("H01", samples=[38.5, 40, 41.5])), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "H01.*outside"):
+                check_fit.prediction(path)
+            path.write_text(json.dumps(self.edit("H01", samples=[39.98, 40, 40.02])), encoding="utf-8")
+            self.assertTrue(check_fit.prediction(path)["passed"])
+
+    def test_number_cannot_round_onto_a_limit_during_input(self):
+        raw = '{"observations_mm": {"horizontal_clearance": [[1.0900000000000001, 0.01]]}}'
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "trial.json"
+            path.write_text(raw, encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "precision"):
+                check_fit.read_record(path)
 
     def test_undeclared_instrument_is_refused(self) -> None:
         self.assertRecordRefused(self.edit("H04", instrument_id="NOT-DECLARED"), "validate_measurements")
@@ -370,6 +391,21 @@ class ReportTests(unittest.TestCase):
             returncode, produced = self.run_checker(name)
             self.assertEqual(returncode, code, name)
             self.assertEqual(produced, (FIXTURES / f"{name}-report.json").read_text(encoding="utf-8"), name)
+
+    def test_existing_measurements_and_failed_report_are_preserved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "measurement.json"
+            source.write_bytes((FIXTURES / "corner-pass-measurements.json").read_bytes())
+            failed = Path(folder) / "report.json"
+            failed.write_bytes((FIXTURES / "corner-interference-report.json").read_bytes())
+            for target in (failed, source):
+                with self.subTest(target=target.name):
+                    original = target.read_bytes()
+                    run = subprocess.run([sys.executable, str(MODULE_PATH), "--measurements", str(source),
+                                          "--out", str(target)], capture_output=True, text=True)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn("already exists", run.stderr)
+                    self.assertEqual(target.read_bytes(), original)
 
     def test_interference_fixture_fails_on_the_corner_only(self) -> None:
         report = json.loads((FIXTURES / "corner-interference-report.json").read_text(encoding="utf-8"))

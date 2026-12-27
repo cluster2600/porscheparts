@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recheck final flow/torque windows and nonlinear residuals from native receipts."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -63,7 +64,12 @@ def audit(case):
     # A function object can write the restart state before the first solve.
     if len(starts) < 200 or [float(s[1]) for s in starts[-200:]] != [row[0] for row in outlet[-200:]]:
         raise ValueError("Final two integral windows do not match the solver log")
-    maxima = {"U": 0., "p": 0., "k": 0., "omega": 0.}
+    limits = {"U": 1e-4, "p": 1e-3, "k": 1e-3, "omega": 1e-3}
+    if expected.get("initial_residual_acceptance_limits") != limits:
+        raise ValueError("Residual limits differ from #105")
+    maxima = dict.fromkeys(limits, 0.)
+    # Both retained fvSolution files specify two non-orthogonal correctors.
+    required = Counter(Ux=1, Uy=1, Uz=1, p=3, k=1, omega=1)
     seen = set()
     for i, start in enumerate(starts):
         iteration = float(start[1])
@@ -73,15 +79,15 @@ def audit(case):
             raise ValueError("Repeated residual iteration")
         seen.add(iteration)
         block = log[start.end():starts[i + 1].start() if i + 1 < len(starts) else len(log)]
-        fields = set()
+        fields = Counter()
         for name, value in re.findall(r"Solving for (Ux|Uy|Uz|p|k|omega), Initial residual = ([^,\s]+)", block):
             if not math.isfinite(float(value)) or float(value) < 0:
                 raise ValueError("Invalid residual")
-            fields.add(name)
+            fields[name] += 1
             if iteration >= last - 99:
                 key = "U" if name.startswith("U") else name
                 maxima[key] = max(maxima[key], float(value))
-        if fields != {"Ux", "Uy", "Uz", "p", "k", "omega"}:
+        if fields != required:
             raise ValueError("Incomplete residual iteration")
     if seen != set(range(last - 199, last + 1)) or maxima != expected["maximum_initial_residual_last_window"]:
         raise ValueError("Residual summary disagrees with complete native window")
@@ -90,8 +96,9 @@ def audit(case):
                      and recomputed["relative_peak_to_peak_last_window"] < .002
                      and recomputed["relative_torque_mean_change_between_windows"] < .001
                      and recomputed["relative_torque_peak_to_peak_last_window"] < .002)
-    residual_pass = all(maxima[k] <= v for k, v in {"U": 1e-4, "p": 1e-3, "k": 1e-3, "omega": 1e-3}.items())
-    if integral_pass != expected["numerical_window_checks_passed"] or residual_pass != expected["nonlinear_residual_checks_passed"]:
+    residual_pass = all(maxima[k] <= v for k, v in limits.items())
+    if (integral_pass is not expected.get("numerical_window_checks_passed")
+            or residual_pass is not expected.get("nonlinear_residual_checks_passed")):
         raise ValueError("Acceptance flags disagree with native receipts")
     return {"status": "native_receipts_match_summary", "last_iteration": last,
             "recomputed": recomputed, "maximum_initial_residual_last_window": maxima,

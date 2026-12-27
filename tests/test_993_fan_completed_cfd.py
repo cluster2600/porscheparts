@@ -60,18 +60,21 @@ class CompletedFanAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "windows"):
             audit(self.case)
 
-    def test_incomplete_first_window_is_rejected(self):
+    def test_each_window_requires_all_solves_including_pressure_correctors(self):
         text = self.log.read_text()
-        before, after = text.split("Time = 1801s")
-        after = after.replace("Solving for Ux,", "Missing Ux,", 1)
-        self.log.write_text(before + "Time = 1801s" + after)
-        with self.assertRaisesRegex(ValueError, "Incomplete residual iteration"):
-            audit(self.case)
+        for iteration, field in ((1801, "Ux"), (1801, "p"), (1999, "p")):
+            with self.subTest(iteration=iteration, field=field):
+                before, header, after = text.partition(f"Time = {iteration}s")
+                self.log.write_text(before + header + after.replace(f"Solving for {field},", "Missing solve,", 1))
+                with self.assertRaisesRegex(ValueError, "Incomplete residual iteration"):
+                    audit(self.case)
 
     def test_summary_must_describe_the_final_completed_run(self):
         path = self.case / "flow-summary.json"
         summary = json.loads(path.read_text())
         for key, value in (("last_iteration", 1999), ("normal_solver_exit", False),
+                           ("initial_residual_acceptance_limits", dict(summary["initial_residual_acceptance_limits"], p=1)),
+                           ("numerical_window_checks_passed", 0), ("nonlinear_residual_checks_passed", 0),
                            ("mean_outlet_m3_s", float("nan"))):
             with self.subTest(field=key):
                 path.write_text(json.dumps({**summary, key: value}))

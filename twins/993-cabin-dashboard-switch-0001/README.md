@@ -60,6 +60,11 @@ The [checker](source/check_fit.py) consumes 11 of the 15 dimensions. Preserve
 any failed report. A reviewer must decide each interface separately against
 its sources before any move to `F2_interface`.
 
+Every sample must lie inside the interval used to guarantee its margin.
+If a repeat falls outside the stated bounds, retain it and review the
+uncertainty budget. The checker hashes the exact bytes it read and refuses
+duplicate JSON fields or an existing output path.
+
 ## [#507](https://github.com/cluster2600/porscheparts/issues/507) · Proposed comparison
 
 Before seeing outcomes, an independent reviewer must confirm measured F2
@@ -91,3 +96,46 @@ comparison must include setup, hashes of the frozen plan and independent
 observations, failures and reviewer verdict. Only a complete accepted trial
 and independent review can support [physical correlation](../../docs/DIGITAL_TWIN.md).
 Clip force, durability, safety and manufacturing release remain outside scope.
+
+### Replay a frozen comparison
+
+The [comparison tool](source/compare_trial.py) checks the arithmetic only.
+The [synthetic test](../../tests/test_dt01_trial.py) shows both input layouts
+and exercises the seven comparisons. Use the following procedure only after
+the independent F2 and protocol reviews above.
+
+1. Before observing, store a private JSON plan with the six fields below.
+   Each digest is lowercase SHA-256 of the exact file bytes. Have the
+   reviewer sign and retain the plan digest separately before the trial.
+
+   | Plan field | Bound evidence |
+   |---|---|
+   | `pair_sha256` | Anonymous specimen manifest with exact variant, blank, opening, location and photo references |
+   | `setup_sha256` | Reviewed protocol with datum, method, uncertainty budget, limits rationale and stop rules |
+   | `checker_sha256` | This revision of `source/check_fit.py` |
+   | `contract_sha256` | `interface-contract.json` |
+   | `prediction_sha256` | Passing JSON report from the checker, including the measurement digest |
+   | `limits` | Object keyed by all seven report metric names. Each entry has a positive integer `repeats` and positive `tolerance_mm` |
+
+2. For a separate attempt, record `plan_sha256`, `pair_sha256`, `setup_sha256`,
+   boolean `stopped` and `observations_mm`. Use the same seven metric names,
+   each mapping to an ordered list of `[observation, uncertainty]` pairs.
+   Keep partial observations and the reason for a stop in the trial evidence.
+   The contributor and reviewer must establish identity, independence,
+   chronology and calibration. Matching hashes alone cannot do that.
+3. Supply the digest from the independent review. The tool regenerates the
+   prediction from the measurement file and verifies all bindings before
+   comparing individual repeats. It checks the nominal values as published
+   in the frozen JSON report.
+
+   ```sh
+   python3 twins/993-cabin-dashboard-switch-0001/source/compare_trial.py \
+     --measurements "$RECORD" --plan "$PLAN" --plan-sha256 "$REVIEWED_DIGEST" \
+     --observations "$TRIAL" --out "$NEW_REPORT"
+   ```
+
+Exit 1 blocks an invalid comparison. Exit 2 preserves a stopped or out-of-limit
+result. Exit 0 means all repeats met the numerical limits. Every output leaves
+`reviewer_verdict` null and `physical_fit_status` at `not_established`.
+Retain the signed review and deviations separately. No real limits or results
+have been entered.
