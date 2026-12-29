@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-AASCO-106413-11",
+  "name": "Aasco lightweight flywheel with HS9565 friction surface (aftermarket, inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["Non-turbo 3.6 L M64, G50 six-speed, OBD II only"],
+    "model_years": { "from": 1996, "to": 1998 },
+    "positions": ["flywheel"]
+  },
+  "identifiers": [
+    { "system": "Aasco Motorsports", "value": "106413-11" }
+  ],
+  "physical": {
+    "size_parameters": [
+      { "parameter_id": "INSERT_OD", "name": "HS9565 friction surface outside diameter", "value": 9.5, "unit": "in", "source_id": "SRC-AASCO-HS9565" },
+      { "parameter_id": "INSERT_ID", "name": "HS9565 friction surface inside diameter", "value": 6.5, "unit": "in", "source_id": "SRC-AASCO-HS9565" },
+      { "parameter_id": "INSERT_HOLES", "name": "HS9565 friction surface hole count", "value": 12, "unit": "count", "source_id": "SRC-AASCO-HS9565" }
+    ],
+    "mass": {
+      "value_g": 6350.29318,
+      "tolerance_g": null,
+      "basis": "manufacturer",
+      "source_id": "SRC-AASCO-106413-11"
+    },
+    "material": {
+      "family": "aluminium",
+      "grade": null,
+      "process": "machined from billet",
+      "source_id": "SRC-AASCO-106413-11"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": [
+      "Only the 1996 to 1998 993 non-turbo OBD II row is in scope. The billet aluminium declaration applies to the flywheel body. The insert material is unknown.",
+      "Aasco calls HS9565 a nominal 240 mm surface and gives its outside diameter as 9.5 in (241.3 mm). The insert dimensions and 12 holes establish neither flywheel diameter nor crank bolt pattern.",
+      "On 2026-12-27 the product page listed 14 lb. An older search snapshot of the same URL showed 13.6 lb. The reason for the difference and the inclusion of the insert, bearing or hardware in either figure are unknown. Conversion at 453.59237 g/lb adds no precision. Exclude from vehicle mass.",
+      "No measured flange, pilot seat, axial offset, ring gear, clutch pairing or fit evidence. No manufacture, installation or release without professional review and an approved validation plan."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-AASCO-106413-11",
+      "title": "Aasco Motorsports lightweight flywheel 106413-11",
+      "url": "https://www.aascomotorsports.com/products/993-n-t-part-106413-11",
+      "accessed_on": "2026-12-27",
+      "license": "manufacturer-copyright-reference-only",
+      "supports": ["1996 to 1998 non-turbo 993 3.6 L M64 G50 six-speed OBD II listing", "14 lb nominal flywheel mass", "billet aluminium body", "HS9565 replacement surface cross-reference"]
+    },
+    {
+      "source_id": "SRC-AASCO-HS9565",
+      "title": "Aasco Motorsports HS9565 replacement friction surface",
+      "url": "https://www.aascomotorsports.com/products/hs9565",
+      "accessed_on": "2026-12-27",
+      "license": "manufacturer-copyright-reference-only",
+      "supports": ["240 mm nominal designation", "9.5 in outside and 6.5 in inside insert diameters", "12 insert holes"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Inventory only. The listed mass has unresolved scope and the installed interfaces lack independent evidence."
+  }
+}

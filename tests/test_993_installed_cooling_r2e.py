@@ -4,6 +4,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -11,6 +12,7 @@ STUDY = Path(__file__).resolve().parents[1] / "twins/993-installed-cooling-f1"
 AUDIT = runpy.run_path(str(STUDY / "source/audit_mesh_admission_r2e.py"))
 CARD = STUDY / "study-r2e.json"
 RIMS = runpy.run_path(str(STUDY / "source/audit_inlet_rims_r2e.py"))
+PLANES = runpy.run_path(str(STUDY / "source/audit_cell_planes_r2e.py"))
 
 
 class InstalledCoolingR2eTests(unittest.TestCase):
@@ -158,9 +160,72 @@ class InstalledCoolingR2eTests(unittest.TestCase):
                                   [0, 0, 2, 3, 4, 2], [1], {0, 1, 2, 3}, self.g)
         self.assertEqual(result, {"inner": [0, 1], "outer": [2], "off_rim_count": 1, "max_rim_error_mm": 5})
 
+    def test_retained_plane_replay_matches_native_cell_counts(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        saved = json.loads((folder / "plane-replay.json").read_text())
+        for trial in ("1", "2", "3"):
+            mesh = json.loads((folder / f"mesh-{trial}.json").read_text())
+            row = saved[trial]
+            self.assertEqual(row["cells"], mesh["extended"]["cells"])
+            self.assertEqual(row["near_planar"], 0)
+            self.assertEqual(row["beyond_band"], mesh["extended"]["concave_cells"])
+        self.assertEqual(saved["2"]["coarse_transition_beyond"], 1302)
+        pairs = saved["3"]["directed_pairs"]
+        self.assertEqual(len(pairs), 6)
+        self.assertEqual({p[0] for p in pairs}, {21517, 21544, 96497})
+        self.assertEqual({p[1] for p in pairs if p[0] == 96497}, {775385})
+        self.assertTrue(all(dot > 1e-6 and mm > 0 for _, _, _, dot, mm in pairs))
+
+    def test_area_weighted_face_centre_and_orientation(self):
+        # Trapezoid with bases 4 and 2, height 3. Its vertex mean is not its centroid.
+        points = np.array([[0, 0, 0], [4, 0, 0], [3, 3, 0], [1, 3, 0]], dtype=float)
+        centres, normals = PLANES["geometry"](points, [[0, 1, 2, 3], [3, 2, 1, 0], [0, 1, 2]])
+        np.testing.assert_allclose(centres, [[2, 4 / 3, 0], [2, 4 / 3, 0], [7 / 3, 1, 0]])
+        np.testing.assert_allclose(normals, [[0, 0, 1], [0, 0, -1], [0, 0, 1]])
+
+    def test_outward_normals_and_two_sided_coplanar_failure(self):
+        # Two adjacent unit cubes. Split the outer end of the second into two triangles.
+        points = np.array([(x, y, z) for x in range(3) for y in range(2) for z in range(2)], float)
+        faces = [[4, 6, 7, 5], [0, 1, 3, 2], [8, 10, 11], [8, 11, 9]]
+        owner = [0, 0, 1, 1]
+        for cell in range(2):
+            for side in ([0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]):
+                faces.append([4 * cell + x for x in side])
+                owner.append(cell)
+        total, pairs = PLANES["violations"](points, faces, np.array(owner), np.array([1]))
+        self.assertEqual(total, 6 * 5 + 7 * 6)
+        self.assertEqual(pairs, [(1, 2, 3, 0., 0.), (1, 3, 2, 0., 0.)])
+        with self.assertRaisesRegex(ValueError, "native"):
+            PLANES["groups"](pairs, {0})
+        self.assertEqual(PLANES["groups"](pairs, {1}), ({1}, set()))
+
+    def test_largest_dot_classifies_each_failed_cell_once(self):
+        pairs = [(7, 1, 2, -0.5e-6, 0.), (8, 2, 1, 1e-6, 0.), (7, 1, 3, 0.05, 0.)]
+        self.assertEqual(PLANES["groups"](pairs, {7, 8}), ({8}, {7}))
+
+    def test_rim_audit_passes_verified_geometry_to_classifier(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mesh = Path(folder)
+            (mesh / "boundary").write_text(
+                "walls { nFaces 2; startFace 0; } inlet { nFaces 2; startFace 2; }")
+            reader = Mock()
+            reader.read_vectors.return_value = np.array(
+                [[.07, -.192, .18], [0, -.192, .25], [.126, -.192, .18], [0, -.192, .306]])
+            reader.read_faces.return_value = [[0, 1, 4], [2, 3, 5], [1, 0, 6], [3, 2, 7]]
+            labels = {"owner": [0, 1, 2, 3], "concaveCells": [0, 1]}
+            reader.read_label_list.side_effect = lambda path: labels.get(path.name, [])
+            receipt = {"extended": {"concave_cells": 2}}
+            audit = RIMS["audit"]
+            with patch.dict(audit.__globals__, checked_inputs=lambda *_: (reader, receipt, self.g)):
+                result = audit(mesh, 1)
+            self.assertEqual(result["inner"], [0])
+            self.assertEqual(result["outer"], [1])
+
     def test_substituted_mesh_is_refused_before_parsing(self):
         with tempfile.TemporaryDirectory() as folder:
             mesh = Path(folder)
             (mesh / "boundary").write_text("wrong mesh")
             with self.assertRaisesRegex(ValueError, "boundary"):
                 RIMS["audit"](mesh, 1)
+            with self.assertRaisesRegex(ValueError, "boundary"):
+                PLANES["audit"](mesh, 1)

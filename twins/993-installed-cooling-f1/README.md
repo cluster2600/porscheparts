@@ -449,6 +449,45 @@ loss and engine/charge temperatures as objectives. Do not rank by total flow or
 visual appearance alone. A guarded bench, calibrated flow and pressure devices,
 shaft torque/speed and repeated baseline/variant runs remain necessary.
 
+### Face-plane replay across all three meshes (27 December 2026)
+
+**Every rejected cell has at least one comparison above +0.000001.**
+No cell fails solely because two face centres lie nearly in the same
+plane. The finding also holds for the 1,302 coarse cells next to finer
+cells in the second mesh. It does not establish what caused the defects.
+
+| Trial | Ordered comparisons | Failing pairs | Rejected cells | Of these, coarse cells beside finer cells |
+|---|---:|---:|---:|---:|
+| 5 mm | 7,568,528 | 29 | 13 | 0 |
+| Inlet refinement | 8,562,878 | 15,158 | 1,313 | 1,302 |
+| Aligned grid | 7,572,876 | 6 | 3 | 0 |
+
+The [reader](source/audit_cell_planes_r2e.py) checks each mesh file it uses
+against its pinned receipt. It reconstructs [polygon centres and normals](https://gitlab.com/openfoam/core/openfoam/-/blob/be01ca78882c0bb2b9cd15c22d1b0e5e517735b3/src/OpenFOAM/meshes/primitiveMesh/primitiveMeshCheck/primitiveMeshTools.C#L204-275).
+For each ordered pair i, j it projects the direction from the centre of i
+to the centre of j onto the outward normal of i. The unchanged
+[OpenCFD v2406 test](https://gitlab.com/openfoam/core/openfoam/-/blob/be01ca78882c0bb2b9cd15c22d1b0e5e517735b3/src/OpenFOAM/meshes/primitiveMesh/primitiveMeshCheck/primitiveMeshCheck.C#L808-890)
+rejects a cell when any dot product exceeds −0.000001. The reader
+continues after the first failure to locate every failing pair. The set
+of cell IDs must match the saved native set exactly. The split at
++0.000001 is descriptive only. Both groups remain rejected.
+
+In the [recorded results](results/cfd/r2e-admission-20261220/plane-replay.json)
+each aligned-grid row gives the cell, plane face i, tested face j, dot
+product and signed distance in mm. The lower wall pairs in 21517 and 21544
+each fail in both directions. In 96497 both failures start at the warped
+inlet face 775385. All six match the [25 December check](https://github.com/cluster2600/porscheparts/issues/452).
+The earlier generic list reader could not parse uniform levels. The
+replay checks the compact zero-level declarations in trials 1 and 3
+and the explicit per-cell list in trial 2.
+
+With the three retained cases, compare the output from the repository root.
+
+```sh
+python3 -B twins/993-installed-cooling-f1/source/audit_cell_planes_r2e.py work/cooling-20261220/r2e-1 | \
+  diff -u twins/993-installed-cooling-f1/results/cfd/r2e-admission-20261220/plane-replay.json -
+```
+
 ## Research basis
 
 The [source register](research/references.json) distinguishes abstracts from full

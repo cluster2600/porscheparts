@@ -34,6 +34,7 @@ the glass only once when a complete door includes it.
 | `COMP-FUCHS-37028.011` | 10J x 18 ET65, 5x130, bore 71.58 mm | 8.80 kg | forged aluminium | interface proxy | rear axle, quantity 2 |
 | `COMP-PAUTER-993-230-580-1270F` | 127.0 mm centre to centre, bores 58.01 / 23.01 mm | 0.535 kg | 4340 steel, shot-peened; forming route not declared | none, inventory only | engine, quantity 6 |
 | [`COMP-PMS-FLW-964-102-239-31-LW`](../catalog/components/comp-pms-flw-964-102-239-31-lw.json) | 41 mm nominal friction width | 11 lb (about 4.99 kg) | machined steel billet, grade unknown | none, inventory only | none |
+| [`COMP-AASCO-106413-11`](../catalog/components/comp-aasco-106413-11.json) | HS9565 insert, 9.5 in OD, 6.5 in ID, 12 holes | 14 lb nominal, discrepancy below | billet aluminium body, grade unknown | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -70,6 +71,18 @@ groups a pilot bearing with its 11 lb flywheel. Keep the declared product
 mass separate from any bare rotor, package or original vehicle mass.
 The crank flange, pilot seat, fastener pattern, stack height and ring gear
 still need independent measurements on the chosen gearbox configuration.
+
+[Aasco 106413-11](https://www.aascomotorsports.com/products/993-n-t-part-106413-11)
+is a separate alternative for the 1996–98 non-turbo 993 with a 3.6 L M64,
+G50 six-speed and OBD II. On 2026-12-27 the manufacturer page listed 14 lb.
+An older search snapshot of the same URL showed 13.6 lb without a traceable
+revision. The difference and which items each weight includes remain unresolved.
+Exclude both flywheels from vehicle mass and keep their hardware separate.
+
+Aasco names the [HS9565 replacement surface](https://www.aascomotorsports.com/products/hs9565).
+Its nominal 240 mm designation differs from its listed 9.5 in outside diameter
+(241.3 mm). The diameters and 12 holes describe the insert alone. Flywheel
+diameter, crank bolt pattern, clutch pairing and fit remain unverified.
 
 ## Wheel and hub evidence still missing (#485)
 
