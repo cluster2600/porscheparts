@@ -112,6 +112,9 @@ def _load_measurement_validator():
     return module
 
 
+measurements = _load_measurement_validator()
+
+
 def _reject_constant(name: str) -> None:
     _fail(f"non-finite number {name} in the record")
 
@@ -195,7 +198,7 @@ def _validated_readings(record: dict, path: Path) -> dict[str, dict]:
     kind = record.get("record_kind", "physical_measurement")
     if kind != "physical_measurement":
         _fail(f"{path} is a {kind} record: declared values do not feed a fit check")
-    errors = _load_measurement_validator().validate_measurement(record)
+    errors = measurements.validate_measurement(record)
     if errors:
         _fail(f"{path} fails scripts/validate_measurements.py:\n" + "\n".join(f"  {error}" for error in errors))
     part_id = (record.get("subject") or {}).get("part_id")
@@ -320,8 +323,7 @@ def calculate(readings: dict[str, dict], inputs: dict | None = None) -> dict:
     # A declared half-width cannot guarantee a margin if a repeat already lies outside it.
     for identifier in REQUIRED:
         reading = readings[identifier]
-        low, high = _bound(reading, -1), _bound(reading, 1)
-        if any(not low <= sample <= high for sample in reading.get("samples", [])):
+        if "samples" in reading and not measurements.samples_within_uncertainty(reading):
             _fail(f"{identifier}: observed sample outside the prediction bounds")
     metrics = {}
     for name, (positive_id, negative_id) in METRICS.items():

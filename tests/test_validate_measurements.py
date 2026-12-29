@@ -36,6 +36,24 @@ class MeasurementValidationTests(unittest.TestCase):
 
         self.assertTrue(any("finer than half the instrument resolution" in error for error in errors))
 
+    def test_half_resolution_uses_decimal_values_and_includes_both_limits(self) -> None:
+        record = deepcopy(self.template)
+        reading = record["readings"][0]
+        reading["samples"] = [40.01, 40.01, 40.02, 40.02]
+        for value in (40.01, 40.02):
+            reading["value"] = value
+            self.assertEqual(validate_measurement(record), [])
+        reading["value"] = 40.0201
+        self.assertTrue(any("mean" in error for error in validate_measurement(record)))
+
+    def test_nonfinite_values_are_invalid_measurements(self) -> None:
+        for key in ("samples", "value", "uncertainty"):
+            for value in (float("inf"), float("nan"), 10**400):
+                with self.subTest(key=key, value=value):
+                    record = deepcopy(self.template)
+                    record["readings"][0][key] = [value] if key == "samples" else value
+                    self.assertTrue(validate_measurement(record))
+
     def test_streamed_reading_requires_a_timestamp(self) -> None:
         record = deepcopy(self.template)
         record["instruments"][0]["interface"] = "serial"

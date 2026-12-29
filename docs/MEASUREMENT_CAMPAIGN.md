@@ -25,8 +25,9 @@ is consolidated in [CAPTURE_PROTOCOL.md](CAPTURE_PROTOCOL.md).
 | 5 | `993-ENG-CARRIER-0001`, Turbo 993 115 021 53 | 3D scan with a certified scale bar, then caliper | Scan of both blade faces and of every attachment hole, scanner model and settings, D03, D05 and D07 by caliper with three repeats each, manifest and JSON record |
 
 The detailed plans are in the `parts/<part_id>/evidence/` directory. Priority 1
-is the best first trial: the part is non-critical and its master geometry
-already exists in `parts/993-int-switch-blank-0001/source/switch_blank.py`.
+is the best first trial. The part is non-critical. Its generator
+`parts/993-int-switch-blank-0001/source/switch_blank.py` assumes a clip height
+of 60% of the face height and exports a concept only.
 
 Priority 5 is a structural part. Under
 [decision 0024](decisions/0024-engine-carrier-interfaces-from-a-scan.md) its

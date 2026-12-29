@@ -312,6 +312,39 @@ class FailClosedRecordTests(unittest.TestCase):
             path.write_text(json.dumps(self.edit("H01", samples=[39.98, 40, 40.02])), encoding="utf-8")
             self.assertTrue(check_fit.prediction(path)["passed"])
 
+    def test_repeats_cannot_round_back_onto_a_prediction_bound(self):
+        for identifier in ("H01", "D01"):
+            with self.subTest(identifier=identifier):
+                readings = {r["dimension_id"]: r for r in fixture_record()["readings"]}
+                readings[identifier]["uncertainty"] = 0.01
+                self.assertTrue(check_fit.calculate(readings)["passed"])
+                readings[identifier]["uncertainty"] = 0.009999999999999998
+                with self.assertRaisesRegex(SystemExit, identifier + ".*outside"):
+                    check_fit.calculate(readings)
+
+    def test_rounding_a_single_sample_cannot_establish_repeatability(self):
+        from scripts.capture_caliper import build_reading
+
+        for unit, resolution in (("mm", None), ("deg", 0.01)):
+            instrument = {"instrument_id": "SYN", "resolution_mm": resolution}
+            with self.assertRaisesRegex(SystemExit, "cannot derive"):
+                build_reading("D01", "single", instrument, [1.23456], unit, "direct", False)
+
+    def test_asymmetric_capture_bounds_every_repeat_around_the_stored_mean(self):
+        from scripts.capture_caliper import build_reading
+
+        record = fixture_record()
+        for key, samples, uncertainty in (("H01", [40, 40, 40.01], 0.0067),
+                                          ("D01", [44, 44, 44.1], 0.0667)):
+            reading = next(r for r in record["readings"] if r["dimension_id"] == key)
+            reading.update(build_reading(key, reading["description"], record["instruments"][0],
+                                         samples, "mm", "direct", False))
+            self.assertEqual(reading["uncertainty"], uncertainty)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "record.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertTrue(check_fit.prediction(path)["passed"])
+
     def test_number_cannot_round_onto_a_limit_during_input(self):
         raw = '{"observations_mm": {"horizontal_clearance": [[1.0900000000000001, 0.01]]}}'
         with tempfile.TemporaryDirectory() as folder:
