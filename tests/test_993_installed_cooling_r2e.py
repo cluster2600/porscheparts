@@ -96,6 +96,42 @@ class InstalledCoolingR2eTests(unittest.TestCase):
         self.assertFalse(audit["verdict"]["mesh_admitted"])
         self.assertFalse(audit["verdict"]["flow_solver_started"])
 
+    def test_port_proposal_only_changes_patch_types_and_adds_pressure_history(self):
+        folder = STUDY / "results/cfd/r2e-admission-20261220"
+        prep = json.loads((folder / "preparation-r2e.json").read_text())
+        ports = [name for name in prep["patch_triangles"] if name != "walls"]
+        self.assertEqual(len(ports), 7)
+        overrides = " regions {\n" + "".join(
+            f"  {name} {{level (0 0); patchInfo {{type patch;}}}}\n" for name in ports) + " }"
+        pressure = ('\ninletPressure {type surfaceFieldValue; libs ("libfieldFunctionObjects.so");\n'
+                    'writeControl timeStep; writeInterval 1; regionType patch; name inlet; '
+                    'operation areaAverage; fields (p); writeFields false;}')
+        for name, anchor, extra in [
+            ("snappyHexMeshDict", "refinementSurfaces {duct {level (0 0); patchInfo {type wall;}", overrides),
+            ("controlDict", "name right3; operation sum; fields (phi); writeFields false;}", pressure),
+        ]:
+            data = (STUDY / "source-r2e/ports" / name).read_bytes()
+            self.assertEqual(data.count((anchor + extra).encode()), 1)
+            original = data.replace(extra.encode(), b"", 1)
+            self.assertEqual(AUDIT["sha256"](original), prep["files"]["system/" + name])
+
+    def test_port_roles_on_written_boundary(self):
+        check = runpy.run_path(str(STUDY / "source/audit_port_roles_r2e.py"))["check_boundary"]
+        names = ["inlet", "left1", "left2", "left3", "right1", "right2", "right3"]
+        boundary = ("FoamFile {version 2.0; format ascii; class polyBoundaryMesh; object boundary;}\n"
+                    "8 ( walls {type wall; inGroups 1(wall); nFaces 10; startFace 100;}\n"
+                    + "".join(f"{p} {{type patch; nFaces 1; startFace {110+i};}}\n"
+                              for i, p in enumerate(names)) + ")")
+        check(boundary)
+        for old, new in [
+            ("type patch;", "type wall; inGroups 1(wall);"), ("type patch;", "type patch; inGroups 1(wall);"),
+            ("type wall;", "type patch;"), ("right3", "left2"), ("right3", "outer"),
+            ("nFaces 1;", "nFaces 0;"), ("8 (", "7 ("), ("startFace 110", "startFace 111"),
+            ("format ascii", "format binary"), ("type patch;", "type wall; type patch;"),
+        ]:
+            with self.subTest(change=(old, new)), self.assertRaises(ValueError):
+                check(boundary.replace(old, new, 1))
+
     def test_mesh_trials_fail_extended_checks_even_with_zero_exits(self):
         folder = STUDY / "results/cfd/r2e-admission-20261220"
         base = AUDIT["R2"].load_base()
