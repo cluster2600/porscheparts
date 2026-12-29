@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-PHILIPS-12336WVS2-77872730",
+  "name": "Philips WeatherVision H3 halogen fog lamp, order 77872730 (inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["Front fog housings 993 631 081 00 and 993 631 082 00"],
+    "model_years": { "from": 1994, "to": 1998 },
+    "positions": ["front fog light"]
+  },
+  "identifiers": [
+    { "system": "Philips", "value": "12336WVS2" },
+    { "system": "Philips ordering code", "value": "77872730" },
+    { "system": "EAN", "value": "8711500778727" }
+  ],
+  "physical": {
+    "size_parameters": [
+      { "parameter_id": "H3_E", "name": "H3/3 normal production 12 V, nominal filament dimension e", "value": 18.0, "unit": "mm", "source_id": "SRC-UNECE-RE5-H3" }
+    ],
+    "mass": {
+      "value_g": 6.38,
+      "tolerance_g": null,
+      "basis": "manufacturer",
+      "source_id": "SRC-PHILIPS-12336WVS2-77872730"
+    },
+    "material": {
+      "family": "quartz glass",
+      "grade": null,
+      "process": "UV coating on the bulb",
+      "source_id": "SRC-PHILIPS-12336WVS2-COATING"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": [
+      "Porsche lists two H3 bulbs under 900 631 126 90 in the front fog housings. Only the lamp category and application connect this product to those positions. Supplier pairing, electrical fit and road approval remain unverified.",
+      "The nominal e dimension applies to the H3 filament category with the H3/4 box check. The 4 mm lower limit for f supplies no nominal value. Lamp envelope, socket, retention and alignment remain unknown.",
+      "The material describes only the bulb. Mass is per lamp for order 77872730. Exclude from vehicle totals."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-PHILIPS-12336WVS2-77872730",
+      "title": "Philips WeatherVision H3 12336WVS2, version 7.0.1 of 14 May 2025",
+      "url": "https://www.documents.philips.com/assets/20230914/0f1f29d427284a45a92ab07d0181cfab.pdf",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["H3 PK22s front fog lamp, 12 V, 55 W", "6.38 g net per piece", "ordering code 77872730, EAN 8711500778727"]
+    },
+    {
+      "source_id": "SRC-PHILIPS-12336WVS2-COATING",
+      "title": "Philips WeatherVision 12336WVS2 coating and bulb material",
+      "url": "https://www.philips.co.id/c-p/12336WVS2/weathervision-headlight-bulb",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["UV-coated quartz glass", "yellow coating"]
+    },
+    {
+      "source_id": "SRC-UNECE-RE5-H3",
+      "title": "UNECE R.E.5, ECE/TRANS/WP.29/1127, category H3",
+      "url": "https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=22",
+      "accessed_on": "2026-12-29",
+      "license": "reference-only",
+      "supports": ["H3/3 normal production 12 V nominal e dimension and minimum f", "PK22s cap"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PET-993",
+      "title": "Porsche Classic 993 parts catalogue, Kat 017, illustration 905-00, positions 30 and 31",
+      "url": "https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["1994–1998 front fog housings 993 631 081 00 and 993 631 082 00", "two H3 lamps under 900 631 126 90 on PDF page 650"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Inventory at category level only. No confirmed supplier pairing, installation evidence or safety review."
+  }
+}

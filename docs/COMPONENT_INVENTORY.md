@@ -36,6 +36,7 @@ the glass only once when a complete door includes it.
 | [`COMP-PMS-FLW-964-102-239-31-LW`](../catalog/components/comp-pms-flw-964-102-239-31-lw.json) | 41 mm nominal friction width | 11 lb (about 4.99 kg) | machined steel billet, grade unknown | none, inventory only | none |
 | [`COMP-AASCO-106413-11`](../catalog/components/comp-aasco-106413-11.json) | HS9565 insert, 9.5 in OD, 6.5 in ID, 12 holes | 14 lb nominal, discrepancy below | billet aluminium body, grade unknown | none, inventory only | none |
 | [`COMP-PHILIPS-12258PRC1-82985660`](../catalog/components/comp-philips-12258prc1-82985660.json) | H1 filament category e 25 mm, f 5 mm | 6.255 g net | UV-coated quartz glass bulb | none, inventory only | none |
+| [`COMP-PHILIPS-12336WVS2-77872730`](../catalog/components/comp-philips-12336wvs2-77872730.json) | H3 filament category e 18 mm | 6.38 g net | UV-coated quartz glass bulb | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -96,6 +97,14 @@ The [H1/2 normal production column](https://unece.org/DAM/trans/main/wp29/wp29re
 dimensions only. The bulb envelope and socket position remain unknown.
 There is no evidence for a Philips installation, so no lamp instance
 or mass enters the vehicle graph.
+
+For the front fog lamps, [Kat 017, page 650](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=650)
+lists two H3 bulbs at position 31 with the two housings at position 30.
+[Philips](https://www.documents.philips.com/assets/20230914/0f1f29d427284a45a92ab07d0181cfab.pdf#page=2) identifies order 77872730 as a 12 V, 55 W front
+fog lamp and [describes its coating](https://www.philips.co.id/c-p/12336WVS2/weathervision-headlight-bulb). The
+[H3/3 sheet](https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=22) gives 18 mm for e. It gives only a minimum for f.
+Philips lists the ECE marking as N/A. The catalogue establishes neither
+a supplier pairing nor approval for this vehicle.
 
 ## Wheel and hub evidence still missing (#485)
 

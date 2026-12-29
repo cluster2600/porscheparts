@@ -71,6 +71,20 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertFalse(lamp["eligibility"]["spatial_check"])
         self.assertIsNone(lamp["geometry"]["interface_accuracy_mm"])
 
+    def test_h3_fog_lamp_keeps_the_minimum_out_of_nominal_dimensions(self) -> None:
+        lamp = _load("catalog", "components", "comp-philips-12336wvs2-77872730.json")
+        self.assertEqual(validate_component(lamp), [])
+        self.assertEqual(lamp["vehicle"]["positions"], ["front fog light"])
+        self.assertIn({"system": "Philips ordering code", "value": "77872730"}, lamp["identifiers"])
+        physical = lamp["physical"]
+        self.assertEqual(physical["mass"]["value_g"], 6.38)
+        self.assertEqual(physical["mass"]["source_id"], "SRC-PHILIPS-12336WVS2-77872730")
+        self.assertEqual([(p["parameter_id"], p["value"], p["unit"], p["source_id"])
+                          for p in physical["size_parameters"]], [("H3_E", 18, "mm", "SRC-UNECE-RE5-H3")])
+        self.assertFalse(lamp["eligibility"]["logical_assembly"])
+        self.assertFalse(lamp["eligibility"]["spatial_check"])
+        self.assertIsNone(lamp["geometry"]["interface_accuracy_mm"])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))
