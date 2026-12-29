@@ -120,8 +120,12 @@ class SwitchBlankMeasurementGateTests(unittest.TestCase):
                 ("D04", {"instrument_id": "SYN-CAL"}, "instrument type"),
                 ("D04", {"value": -1, "samples": [-1] * 3}, "radius"),
                 ("D04", {"value": 14, "samples": [14] * 3}, "radius"),
+                ("D04", {"samples": [-1, 5, 5], "uncertainty": 4}, "radius"),
                 ("D05", {"uncertainty": 10}, "positive"),
                 ("D06", {"value": -1, "samples": [-1] * 3}, "positive"),
+                ("D06", {"samples": [-1, 1, 3]}, "positive"),
+                ("D06", {"samples": [0, 1, 2]}, "positive"),
+                ("D06", {"samples": [0.98, 1, 1.02]}, "outside"),
                 ("D07", {"value": 0, "samples": [0] * 3}, "positive"),
                 ("D07", {"value": 0.5, "samples": [0.5] * 3}, "overlap"),
                 ("D07", {"value": 44, "samples": [44] * 3}, "exceeds D01"),
@@ -134,11 +138,36 @@ class SwitchBlankMeasurementGateTests(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, reason):
                         switch_blank.load_dimensions(path)
 
+            for field, first in (("record_kind", '"documented_specification"'), ("value", "-1")):
+                with self.subTest(duplicate=field):
+                    key = f'"{field}":'
+                    path.write_text(captured.replace(key, f"{key} {first}, {key}", 1), encoding="utf-8")
+                    with self.assertRaisesRegex(SystemExit, "duplicate JSON field"):
+                        switch_blank.load_dimensions(path)
+
+            # A repeat just below the endpoint must not round back into the interval.
+            path.write_text(captured.replace("43.99", "43.989999999999999999", 1), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "precision"):
+                switch_blank.load_dimensions(path)
+
+            for index in (0, 1):
+                with self.subTest(instrument=index):
+                    record = json.loads(captured)
+                    record["instruments"][index]["resolution_mm"] = None
+                    path.write_text(json.dumps(record), encoding="utf-8")
+                    with self.assertRaisesRegex(SystemExit, "resolution"):
+                        switch_blank.load_dimensions(path)
+
             record = json.loads(captured)
             record["instruments"][0]["type"] = "micrometer"
             record["instruments"][1]["type"] = "gauge_pin"
             path.write_text(json.dumps(record), encoding="utf-8")
             self.assertEqual(switch_blank.load_dimensions(path)[0], expected)
+
+            radius = next(item for item in record["readings"] if item["dimension_id"] == "D04")
+            radius.update(value=0, samples=[0, 0, 0])
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(switch_blank.load_dimensions(path)[0]["D04"], 0)
 
             record["instruments"][0]["type"] = "camera"
             path.write_text(json.dumps(record), encoding="utf-8")
