@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-DENSO-VK22-5610",
+  "name": "DENSO VK22 spark plug, stock 5610 (inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["911 Carrera 3.6 E-993, DENSO application from November 1993"],
+    "model_years": {
+      "from": 1994,
+      "to": 1998
+    },
+    "positions": ["engine ignition"]
+  },
+  "identifiers": [
+    { "system": "DENSO", "value": "VK22" },
+    { "system": "DENSO stock number", "value": "5610" },
+    { "system": "DENSO part number", "value": "267700-0731" }
+  ],
+  "physical": {
+    "size_parameters": [
+      {
+        "parameter_id": "ELECTRODE_GAP",
+        "name": "DENSO catalogue electrode gap",
+        "value": 0.8,
+        "unit": "mm",
+        "source_id": "SRC-DENSO-PLUG-5610"
+      },
+      {
+        "parameter_id": "THREAD_LENGTH",
+        "name": "Thread length",
+        "value": 19,
+        "unit": "mm",
+        "source_id": "SRC-ARNOLD-CLARK-VK22"
+      }
+    ],
+    "mass": {
+      "value_g": 43,
+      "tolerance_g": null,
+      "basis": "distributor_net",
+      "source_id": "SRC-ARNOLD-CLARK-VK22"
+    },
+    "material": {
+      "family": "iridium and platinum",
+      "grade": null,
+      "process": "Iridium centre and platinum ground electrodes. Forming process unspecified.",
+      "source_id": "SRC-DENSO-PLUG-5610"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": [
+      "The E-993 Carrera has twelve plug positions. K22PBR-S, IK22 and VK22 are alternatives for the same positions.",
+      "The Porsche catalogue gives the vehicle context only. Factory supplier, fit and installation remain unverified. Materials refer only to electrodes.",
+      "The distributor declares 43 g net per plug, 3 g packaging and 46 g gross. Exclude this item from all assemblies and vehicle mass totals."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-DENSO-EUROPE-E993",
+      "title": "DENSO Europe and USA application catalogue, Porsche, page 35",
+      "url": "https://www.denso.com/global/en/products-and-services/automotive-service-parts-and-accessories/plug/catalog/pdf/catalog_5_europe.pdf#page=35",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["911 Carrera 3600 E-993 from November 1993, twelve plugs with VK22 listed as an alternative", "Turbo E-993T listed separately"]
+    },
+    {
+      "source_id": "SRC-DENSO-PLUG-5610",
+      "title": "DENSO spark plug table, row 596",
+      "url": "https://www.denso.com/jp/ja/products-and-services/automotive-service-parts-and-accessories/plug/pdf/partnumber.pdf#page=8",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["VK22, 267700-0731 and stock 5610", "iridium centre and platinum ground electrodes and 0.8 mm gap"]
+    },
+    {
+      "source_id": "SRC-ARNOLD-CLARK-VK22",
+      "title": "Arnold Clark Autoparts, DENSO VK22, UK stock 5610",
+      "url": "https://www.arnoldclarkautoparts.com/products/denso-spark-plug-vk22",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["43 g net for one plug, separate packing and gross masses", "19 mm thread length", "UK stock 5610 and packing unit one"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PET-993",
+      "title": "Porsche Classic 993 parts catalogue, Kat 017, illustration 901-02, position 22",
+      "url": "https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["1994–1998 model range, twelve plugs under 999 170 183 90, PDF page 598", "alternative 999 170 195 90"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Distributor net mass is restricted to inventory. No installation, assembly or spatial eligibility."
+  }
+}
