@@ -89,8 +89,10 @@ clause, class and condition it certifies against.
 
 ## Coupon plan
 
-Coupons are built in the same job as the part, from the same powder lot, and
-receive the same heat treatment and HIP as the part.
+Build coupons in the same job as the part from the same powder lot.
+Reserve the as-built chemistry coupon before heat treatment or HIP.
+Coupons tested as delivered follow the part's actual thermal cycles.
+The supplier identifies any sequencing conflict before the build.
 
 | Coupon | Count | Orientation | Location on the plate | Condition | Test standard | Acceptance |
 |---|---:|---|---|---|---|---|
@@ -134,7 +136,8 @@ build, not after the result.
 - Process monitoring data recorded per ISO/ASTM 52953
   ([`SRC-ISO-ASTM-52953-2025`](../sources/src-iso-astm-52953-2025.json)), and
   delivered: yes / no
-- Heat-treatment and HIP furnace charts:
+- Heat-treatment and HIP furnace charts for each cycle performed:
+- Written justification for omitting HIP, if required by the acceptance criteria:
 - Operator, dates and certificate of conformity:
 
 ## Acceptance

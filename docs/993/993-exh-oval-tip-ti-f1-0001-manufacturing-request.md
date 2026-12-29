@@ -152,8 +152,16 @@ are not reproduced.
 
 ## Coupon plan
 
-Coupons are built in the same job as the part, from the same powder lot, and
-receive the same heat treatment and HIP. Orientations and locations
+Build coupons in the same job as the part from the same powder lot.
+Reserve the as-built chemistry coupon before heat treatment or HIP.
+Coupons tested as delivered follow the part's actual thermal cycles.
+The supplier identifies any sequencing conflict before the build.
+
+The proposed counts give 12 room-temperature tensile coupons across four
+orientations and one chemistry coupon per build. Other counts remain open.
+These coupons are separate from the one evaluation part.
+
+Orientations and locations
 **proposed** after the plan the repository wrote for another LPBF part
 ([F49](../../twins/reference-917-engine/material-lpbf-qualification-f49.json):
 X, Y, Z, 45°; plate centre, two near-edge positions, next to the part; three
@@ -208,7 +216,9 @@ replicates). Three replicates is a screening count, not a statistical basis.
 - Process monitoring data recorded per ISO/ASTM 52953
   ([`SRC-ISO-ASTM-52953-2025`](../../catalog/sources/src-iso-astm-52953-2025.json)),
   and delivered: **to be supplied by the supplier**.
-- Heat-treatment and HIP furnace charts: required (**proposed**).
+- Heat-treatment and HIP furnace charts for each cycle performed:
+  required (**proposed**). If HIP is omitted, provide the written
+  justification required by AC-06.
 - Operator, dates and certificate of conformity: required (**proposed**).
 
 ## Acceptance
