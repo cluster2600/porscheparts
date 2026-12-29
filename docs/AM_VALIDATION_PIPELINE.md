@@ -8,7 +8,12 @@ tracked by
 The check is automatic: adding a new additive part without registering it makes
 `make validate` and `make check` fail.
 
-A part can only reach `released` if every mandatory step is `passed`.
+All eleven steps are mandatory. Only `not_started` can be inherited.
+Record every other status against the part and stage, with a reason for
+blocked work and evidence files for each screening or pass. A
+`not_applicable` entry needs evidence of a signed waiver. The checker
+verifies file presence. Reviewers still need to inspect the evidence and
+signatures. Only a pass on every mandatory step permits `released`.
 `completed_screening` means that a numerical computation was run, but that an
 input, a correlation or a review is still missing to make it manufacturing
 evidence.

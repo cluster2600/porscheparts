@@ -11,6 +11,19 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / "catalog/manufacturing/am-validation-policy.json"
 PARTS = ROOT / "catalog/parts"
+MANDATORY_STAGES = {
+    "01_source_and_geometry_authority",
+    "02_cad_brep_and_mesh_integrity",
+    "03_full_layer_slicing_and_supports",
+    "04_material_machine_process_card",
+    "05_local_melt_pool_thermal",
+    "06_full_build_thermomechanical_distortion",
+    "07_recoater_and_support_removal",
+    "08_omniverse_simready_asset",
+    "09_omniverse_assembly_function",
+    "10_physical_correlation_and_inspection",
+    "11_engineering_release",
+}
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -59,10 +72,14 @@ def validate(policy: dict[str, Any] | None = None) -> list[str]:
     required = {
         item["stage_id"] for item in definitions if item.get("required_for_release") is True
     }
+    if missing := MANDATORY_STAGES - required:
+        errors.append(f"stage_definitions: mandatory stages missing or optional:{','.join(sorted(missing))}")
     defaults = policy.get("default_stage_statuses")
     if not isinstance(defaults, dict) or set(defaults) != set(stage_ids):
         errors.append("default_stage_statuses: must cover every stage exactly")
         defaults = {}
+    if any(value != "not_started" for value in defaults.values()):
+        errors.append("default_stage_statuses: only not_started may be inherited")
     allowed = set(policy.get("allowed_stage_statuses", []))
     if not allowed or any(value not in allowed for value in defaults.values()):
         errors.append("default_stage_statuses: unknown status")
@@ -101,7 +118,10 @@ def validate(policy: dict[str, Any] | None = None) -> list[str]:
             evidence_by_stage[stage_id] = evidence
             if status in {"passed", "completed_screening"} and not evidence:
                 errors.append(f"{part_id}:{stage_id}: completed stage needs evidence")
-            if status == "blocked_missing_input" and not str(value.get("blocker", "")).strip():
+            if status == "not_applicable" and not evidence:
+                errors.append(f"{part_id}:{stage_id}: signed waiver needs evidence")
+            blocker = value.get("blocker")
+            if status == "blocked_missing_input" and not (isinstance(blocker, str) and blocker.strip()):
                 errors.append(f"{part_id}:{stage_id}: blocked stage needs blocker")
             for item in evidence:
                 path = (ROOT / item).resolve()
