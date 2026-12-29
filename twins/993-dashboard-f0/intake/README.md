@@ -24,6 +24,11 @@ Copy `packet-template.json` as `work/993-dashboard-intake/<specimen-id>/packet.j
 
 Use the contract's target row ID `M564-LHD` in `subject.variant` on every fitted, removed and host measurement record. The checker rejects an unknown variant or a different row even when the packet header says M564. Photographs and scans from different capture states must have distinct file contents. Renaming a copy cannot establish an independent host or removed view.
 
+Include an `interface_photo` or scan in each interface's `asset_ids` and
+in each measurement record's `evidence.files`. Use the record's capture
+state for all its evidence files. Identity views and calibration documents
+can accompany the capture. A reviewer still has to verify what it shows.
+
 ### Counts and photographic observations
 
 Packet version 2.0.0 requires the separate field below. For a version 1 draft,
