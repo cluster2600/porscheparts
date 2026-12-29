@@ -1,0 +1,95 @@
+Check mesh...
+    Enabling all (cell, face, edge, point) topology checks.
+    Enabling all geometry checks.
+
+Time = constant
+
+Mesh stats
+    points:           265615
+    faces:            769011
+    internal faces:   736548
+    cells:            252437
+    faces per cell:   5.964097973
+    boundary patches: 8
+    point zones:      1
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     244606
+    prisms:        5751
+    wedges:        0
+    pyramids:      0
+    tet wedges:    48
+    tetrahedra:    0
+    polyhedra:     2032
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   1184
+            5   848
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Topological cell zip-up check OK.
+    Face-face connectivity OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology  Bounding box
+                   walls    29698    31087  ok (non-closed singly connected) (-0.2549999952 -0.192 0.02) (0.2549999952 0.3000779263 0.3059955537)
+                   inlet     1386     1462  ok (non-closed singly connected) (-0.1259729571 -0.192017762 0.054007533) (0.1259729601 -0.1911848098 0.3059926559)
+                   left1      231      287  ok (non-closed singly connected) (-0.2428171422 -0.04335913716 0.01944715895) (-0.1534009881 0.04348012802 0.02284785761)
+                   left2      231      287  ok (non-closed singly connected) (-0.2428006879 0.0766408625 0.01944715909) (-0.1534083834 0.1634801252 0.02284791239)
+                   left3      231      287  ok (non-closed singly connected) (-0.2428006869 0.1966408656 0.0194471594) (-0.1534083835 0.2834800072 0.02284791499)
+                  right1      229      284  ok (non-closed singly connected) (0.1534053999 -0.04335606199 0.01939855658) (0.2428471376 0.04328567285 0.02256279539)
+                  right2      229      284  ok (non-closed singly connected) (0.1534111589 0.07658778049 0.01939855671) (0.242831309 0.1632856731 0.02256279505)
+                  right3      228      284  ok (non-closed singly connected) (0.153409836 0.1966522157 0.01939856315) (0.2428313088 0.2832856738 0.02256279443)
+                    ".*"    32463    33608      ok (closed singly connected) (-0.2549999952 -0.192017762 0.01939855658) (0.2549999952 0.3000779263 0.3059955537)
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+               PointZone  PointsBoundingBox
+            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking geometry...
+    Overall domain bounding box (-0.2549999952 -0.192017762 0.01939855658) (0.2549999952 0.3000779263 0.3059955537)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (4.63392818e-16 1.368951325e-15 -5.143565936e-15) OK.
+    Max cell openness = 2.842099257e-16 OK.
+    Max aspect ratio = 5.490823132 OK.
+    Minimum face area = 9.999625109e-07. Maximum face area = 5.018013525e-05.  Face area magnitudes OK.
+    Min volume = 1.64422944e-08. Max volume = 1.957469927e-07.  Total volume = 0.03198845139.  Cell volumes OK.
+    Mesh non-orthogonality Max: 55.10738164 average: 3.245977864
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 2.055542502 OK.
+    Coupled point location match (average 0) OK.
+    Face tets OK.
+    Min/max edge length = 0.0001595772458 0.01092849526 OK.
+   *There are 13 faces with concave angles between consecutive edges. Max concave angle = 74.32540251 degrees.
+  <<Writing 13 faces with concave angles to set concaveFaces
+    Face flatness (1 = flat, 0 = butterfly) : min = 0.8649914349  average = 0.9997264813
+    All face flatness OK.
+    Cell determinant (wellposedness) : minimum: 0.01379907793 average: 0.9304090309
+    Cell determinant check OK.
+ ***Concave cells (using face planes) found, number of cells: 6
+  <<Writing 6 concave cells to set concaveCells
+    Face interpolation weight : minimum: 0.1618643473 average: 0.4943882283
+    Face interpolation weight check OK.
+    Face volume ratio : minimum: 0.1318947653 average: 0.9720474443
+    Face volume ratio check OK.
+
+Failed 1 mesh checks.
+
+End

@@ -439,8 +439,7 @@ changed rear corners. Moving the whole grid changed the distribution of
 failures. The smaller count does not establish a cause or clear the gate.
 
 Keep #452 open. No mesh qualifies for a flow or independence study.
-The inlet and six outlets still have `type wall` in every trial. Review
-the patch types before any future solver work.
+The inlet and six outlets had `type wall` in trials 1–3.
 
 Next, after the baseline is admissible: vary duct turns and branch sections;
 then clearance, section twist, sweep and a matched stator as separate factors.
@@ -451,12 +450,12 @@ shaft torque/speed and repeated baseline/variant runs remain necessary.
 
 ### Port types and pressure history (29 December 2026)
 
-All three saved `constant/polyMesh/boundary` files matched their trial
+The first three `constant/polyMesh/boundary` files matched their trial
 hashes. Each of the seven openings had type `wall` and belonged to the
 wall group. The field files specified inflow and discharge at those same
 openings. All three meshes remain rejected.
 
-The proposed [snappyHexMeshDict](source-r2e/ports/snappyHexMeshDict)
+The revised [snappyHexMeshDict](source-r2e/ports/snappyHexMeshDict)
 uses [v2406 region overrides](https://gitlab.com/openfoam/core/openfoam/-/blob/be01ca78882c0bb2b9cd15c22d1b0e5e517735b3/src/mesh/snappyHexMesh/refinementSurfaces/refinementSurfaces.C#L484-491)
 to assign `patch` to the inlet and six outlets. Only `walls` retains
 `wall`. The [controlDict](source-r2e/ports/controlDict) keeps all seven
@@ -471,12 +470,9 @@ the repository root with
 `python3 twins/993-installed-cooling-f1/source/audit_port_roles_r2e.py <case>/constant/polyMesh/boundary`.
 This checks the eight patch names, types, groups and nonempty contiguous
 ranges. It rejected all three saved files and accepted copies with only
-the seven port roles corrected in memory. The proposed dictionaries have
-not run in OpenFOAM. Neither this check nor the proposal resolves the
-concave cells. Standard and extended checks must both pass before flow
-work, followed by sensitivity checks at three or more resolutions.
+the seven port roles corrected in memory.
 
-### Face-plane replay across all three meshes (27 December 2026)
+### Face-plane replay across the first three meshes (27 December 2026)
 
 **Every rejected cell has at least one comparison above +0.000001.**
 No cell fails solely because two face centres lie nearly in the same
@@ -514,6 +510,28 @@ With the three retained cases, compare the output from the repository root.
 python3 -B twins/993-installed-cooling-f1/source/audit_cell_planes_r2e.py work/cooling-20261220/r2e-1 | \
   diff -u twins/993-installed-cooling-f1/results/cfd/r2e-admission-20261220/plane-replay.json -
 ```
+
+### R2e trial 4 with corrected ports (29 December 2026)
+
+The [frozen plan](results/cfd/r2e-admission-20261220/Z-SHIFT.md) kept
+the 5 mm spacing and inlet alignment, shifted the grid −2.5 mm in Z and
+used the revised dictionaries. The saved boundary passed the role check.
+All seven ports have type `patch`. Only `walls` has type `wall`.
+
+**Rejected.** The 252,437 cells form one region. The
+[standard check](results/cfd/r2e-admission-20261220/mesh-4-standard.txt) passed.
+The [extended check](results/cfd/r2e-admission-20261220/mesh-4-extended.txt)
+reported six concave cells despite a zero exit code. It found no warped
+faces. None of the 13 faces flagged for concave angles touches a failed cell.
+
+The [saved mesh replay](results/cfd/r2e-admission-20261220/mesh-4.json)
+reproduced all six IDs in 7,484,944 ordered comparisons. Each failing
+face pair shares an edge and fails in both directions. Cells 432, 866
+and 1300 each have two failing faces on a single right outlet. Cell
+227121 touches the inner inlet rim, but both failing faces are walls.
+Cells 237055 and 237078 touch only walls. The joint change to grid and
+port settings prevents isolating the effect of Z alignment. No flow
+solver ran. Pressure history and mesh independence remain untested.
 
 ## Research basis
 
