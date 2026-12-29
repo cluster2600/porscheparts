@@ -154,10 +154,31 @@ class InstalledCoolingR2eTests(unittest.TestCase):
         self.assertEqual(third["inlet_rims"]["off_rim_count"], 2)
         self.assertEqual([cell["cell"] for cell in third["concave_cells"]], [21517, 21544, 96497])
         self.assertEqual(third["extended"]["concave_cells"], len(third["concave_cells"]))
-        for i, trial in enumerate((first, second, third), 1):
+        fourth = json.loads((folder / "mesh-4.json").read_text())
+        self.assertEqual(fourth["plan_revision"], "0042547681f76644a061c31c62086d764a1e91dd")
+        self.assertEqual(fourth["plan_sha256"], digest((folder / "Z-SHIFT.md").read_bytes()))
+        shifted = aligned.replace(b" 0.005)", b" 0.0025)").replace(b" 0.325)", b" 0.3225)")
+        self.assertEqual((folder / "shifted-z-blockMeshDict").read_bytes(), shifted)
+        ports = STUDY / "source-r2e/ports"
+        self.assertEqual(fourth["changed_input_sha256"], {
+            "system/blockMeshDict": digest(shifted),
+            "system/snappyHexMeshDict": digest((ports / "snappyHexMeshDict").read_bytes()),
+            "system/controlDict": digest((ports / "controlDict").read_bytes())})
+        self.assertTrue(fourth["boundary_roles_verified"])
+        self.assertEqual(fourth["patch_types"], {p: "wall" if p == "walls" else "patch" for p in expected_ports})
+        replay = fourth["plane_replay"]
+        rejected = [432, 866, 1300, 227121, 237055, 237078]
+        self.assertEqual([c["cell"] for c in fourth["concave_cells"]], rejected)
+        self.assertEqual(fourth["extended"]["concave_cells"], len(rejected))
+        self.assertEqual(fourth["inlet_rims"]["inner"], [227121])
+        self.assertEqual(replay["violations"], len(replay["directed_pairs"]))
+        self.assertEqual([p[0] for p in replay["directed_pairs"]], [c for c in rejected for _ in range(2)])
+        self.assertTrue(all(p[3] > 1e-6 for p in replay["directed_pairs"]))
+        receipts = {**RIMS["RECEIPTS"], 4: "2fcf73cc90f13b8643f413bc460fce1ba13f8bb978da9788c7e28df824b8cb97"}
+        for i, trial in enumerate((first, second, third, fourth), 1):
             self.assertEqual(trial["tools_sha256"], first["tools_sha256"])
             self.assertEqual(trial["image"], first["image"])
-            self.assertEqual(digest((folder / f"mesh-{i}.json").read_bytes()), RIMS["RECEIPTS"][i])
+            self.assertEqual(digest((folder / f"mesh-{i}.json").read_bytes()), receipts[i])
             self.assertEqual(trial["input_manifest_sha256"], digest((folder / "preparation-r2e.json").read_bytes()))
             self.assertEqual(trial["surface_audit_sha256"], digest((folder / "audit-r2e.json").read_bytes()))
             self.assertEqual(trial["exit_codes"], dict(block=0, snappy=0, standard=0, extended=0))
