@@ -54,7 +54,8 @@ class StackBuildRunnerTests(unittest.TestCase):
             self.assertFalse((receipt / "smoke-exit-code.txt").exists())
             self.assertTrue((receipt / "finished.txt").is_file())
 
-    def run_fake_build(self, name, *, built_id=IMAGE_ID, inspected_id=IMAGE_ID, blender_error=False):
+    def run_fake_build(self, name, *, built_id=IMAGE_ID, inspected_id=IMAGE_ID,
+                       platform_size="linux/amd64 123", blender_error=False):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -77,7 +78,7 @@ case "$1" in
       exit 0
     fi
     test -n "$INSPECTED_ID"
-    printf '%s linux/amd64 123\n' "$INSPECTED_ID" ;;
+    printf '%s %s\n' "$INSPECTED_ID" "$PLATFORM_SIZE" ;;
   run)
     printf '%s\n' "$@" > smoke-args.txt
     # Simulate a Python exception in Blender. Its default exit code is zero.
@@ -94,7 +95,7 @@ esac
         receipts = root / "receipts"
         env = {"PATH": f"{binaries}:{os.environ['PATH']}", "STACK_RECEIPTS": str(receipts),
                "STACK_PYTHON_BASE": "porscheparts/python:fixture",
-               "BUILT_ID": built_id, "INSPECTED_ID": inspected_id,
+               "BUILT_ID": built_id, "INSPECTED_ID": inspected_id, "PLATFORM_SIZE": platform_size,
                "BLENDER_ERROR": "yes" if blender_error else "no"}
         result = subprocess.run(["bash", str(RUNNER), name], cwd=root, env=env,
                                 capture_output=True, text=True)
@@ -120,6 +121,15 @@ esac
                                  (IMAGE_ID, "sha256:" + "b" * 64)):
             with self.subTest(built=built, inspected=inspected):
                 result, receipt, args = self.run_fake_build("recon", built_id=built, inspected_id=inspected)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(args.exists())
+                self.assertFalse((receipt / "smoke-exit-code.txt").exists())
+                self.assertTrue((receipt / "finished.txt").is_file())
+
+    def test_unqualified_platform_or_size_never_reaches_smoke(self):
+        for details in ("linux/arm64 123", "linux/amd64 0", "linux/amd64", "linux/amd64 1 extra"):
+            with self.subTest(details=details):
+                result, receipt, args = self.run_fake_build("recon", platform_size=details)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(args.exists())
                 self.assertFalse((receipt / "smoke-exit-code.txt").exists())

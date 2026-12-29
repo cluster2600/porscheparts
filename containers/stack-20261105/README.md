@@ -10,6 +10,9 @@ This is an in-progress replacement generation, not a completed fleet upgrade.
 now also accounts for the separate English F34b generation (44 inventory rows).
 Original recipes, lock files, evidence and existing image tags are preserved. New image tags use `porscheparts/<name>:stack-20261105`.
 
+The [build context and parent image inventory](build-contexts.md) maps both
+generations, including staged inputs and cross-image copies.
+
 ## 7 November integration checkpoint
 
 The current results contain 38 replacement recipes: all 38 have a matching native
@@ -222,7 +225,8 @@ contain the separate build ID. Use the original receipts for a refresh.
 
 Use `build-one-v2.sh` for new runs. The original `build-one.sh` remains
 frozen for the recon and CAD Recode validation records. The new runner
-checks both IDs before starting the smoke. It runs
+checks both IDs, the Linux AMD64 platform and a positive image size
+before starting the smoke, as required by `refresh-receipts.py`. It runs
 the verified image by ID with `--pull=never`, so a later tag change cannot
 redirect the check. The `mesh-cfd` and `recon` checks also fail on a Blender
 Python exception. Historical receipts describe the runner used at build time.
