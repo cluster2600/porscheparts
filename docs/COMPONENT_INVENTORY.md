@@ -35,6 +35,7 @@ the glass only once when a complete door includes it.
 | `COMP-PAUTER-993-230-580-1270F` | 127.0 mm centre to centre, bores 58.01 / 23.01 mm | 0.535 kg | 4340 steel, shot-peened; forming route not declared | none, inventory only | engine, quantity 6 |
 | [`COMP-PMS-FLW-964-102-239-31-LW`](../catalog/components/comp-pms-flw-964-102-239-31-lw.json) | 41 mm nominal friction width | 11 lb (about 4.99 kg) | machined steel billet, grade unknown | none, inventory only | none |
 | [`COMP-AASCO-106413-11`](../catalog/components/comp-aasco-106413-11.json) | HS9565 insert, 9.5 in OD, 6.5 in ID, 12 holes | 14 lb nominal, discrepancy below | billet aluminium body, grade unknown | none, inventory only | none |
+| [`COMP-PHILIPS-12258PRC1-82985660`](../catalog/components/comp-philips-12258prc1-82985660.json) | H1 filament category e 25 mm, f 5 mm | 6.255 g net | UV-coated quartz glass bulb | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -83,6 +84,18 @@ Aasco names the [HS9565 replacement surface](https://www.aascomotorsports.com/pr
 Its nominal 240 mm designation differs from its listed 9.5 in outside diameter
 (241.3 mm). The diameters and 12 holes describe the insert alone. Flywheel
 diameter, crank bolt pattern, clutch pairing and fit remain unverified.
+
+For the standard headlamps, [Kat 017, page 648](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=648)
+lists four H1 lamps at position 4 of 905-00. [Porsche Classic](https://shop.porsche.com/gb/en-GB/p/replacement-bulb-box-PCG96810001-B/PCG99310001)
+confirms 12 V and 55 W. This comparison excludes M601 Litronic.
+[Philips](https://www.documents.philips.com/assets/20230914/5faee3aa29344f258ab8b07d0186ae13.pdf#page=4) gives a net 6.255 g per lamp for order
+82985660. The [2022 catalogue](https://www.philips.co.uk/c-dam/b2c/en_GB/experience/automotive/led-headlights/brochure/EN-EN_Philips_Lamps_LEDs_Catalog_2022_LR.pdf#page=18) also uses 12258PRC1 for
+order 47518360. Keep the two codes separate.
+
+The [H1/2 normal production column](https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=18) supplies nominal filament
+dimensions only. The bulb envelope and socket position remain unknown.
+There is no evidence for a Philips installation, so no lamp instance
+or mass enters the vehicle graph.
 
 ## Wheel and hub evidence still missing (#485)
 
