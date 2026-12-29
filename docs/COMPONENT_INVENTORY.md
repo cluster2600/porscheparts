@@ -7,8 +7,9 @@ sourced: size, mass, material and application to the 993. A source must also
 identify the part unambiguously.
 
 For inventory only, `distributor_net` requires an explicit net unit mass for
-the exact article. Keep the distributor source and the distinction from gross
-or shipping weight visible. The component must have both `logical_assembly`
+the exact article. Register the distributor listing as `marketplace` and cite
+it directly or via `registry_source_id`. Distinguish net mass from gross
+or shipping weight. The component must have both `logical_assembly`
 and `spatial_check` set to false and stays outside vehicle totals.
 
 Geometry is classified separately:

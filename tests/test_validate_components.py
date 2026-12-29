@@ -156,6 +156,28 @@ class ComponentValidationTests(unittest.TestCase):
         known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
         self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
 
+    def test_distributor_mass_cannot_be_relabelled_or_detached_from_its_source(self):
+        plug = _load("catalog", "components", "comp-denso-k22pbr-s-5062.json")
+        mass = plug["physical"]["mass"]
+        original = mass["source_id"]
+        mass["source_id"] = "SRC-DENSO-PLUG-5062"
+        self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+        source = next(s for s in plug["sources"] if s["source_id"] == original)
+        alias = dict(source, source_id="INLINE", registry_source_id=original)
+        plug["sources"].append(alias)
+        for identifier in (original, "INLINE"):
+            mass.update(source_id=identifier, basis="distributor_net")
+            self.assertEqual(validate_component(plug), [])
+            mass["basis"] = "manufacturer"
+            self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        front = deepcopy(self.front)
+        front["sources"].append(alias)
+        front["physical"]["mass"]["source_id"] = "INLINE"
+        known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
+        self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
+
     def test_mass_needs_a_net_basis_and_valid_tolerance(self):
         for field, value in (("basis", "shipping_weight"), ("basis", None),
                              ("tolerance_g", -1), ("tolerance_g", float("nan"))):
