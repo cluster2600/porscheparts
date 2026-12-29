@@ -358,8 +358,17 @@ class Phase:
                           and isinstance(report.get("output_usd_path"), str))
                 if passed:
                     safe_path(self.output / "converted", report["output_usd_path"])
+            if passed and self.name in {"material", "physics"}:
+                assignment = self.output / "assignment"
+                passed = (report.get("passed") is True and report.get("status") == "PASS"
+                          and report.get("errors") == [] and report.get("agent") == f"{self.name}-agent"
+                          and report.get("asset_path") == str(arguments[0])
+                          and report.get("output_directory") == str(assignment)
+                          and isinstance(report.get("output_usd_path"), str) and bool(report["output_usd_path"]))
             if passed and report.get("output_usd_path"):
                 output = safe_path(self.root, report["output_usd_path"])
+                if self.name in {"material", "physics"}:
+                    output.relative_to(self.output / "assignment")
                 if output.suffix.lower() not in USD_SUFFIXES or output.stat().st_size == 0:
                     raise ValueError("unsupported or empty output USD")
                 dependencies = usd_dependencies(self.root, output)
