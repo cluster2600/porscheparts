@@ -227,8 +227,10 @@ writePrecision 16 write and read.
 The [20 December native probe](native-probe-20261220/README.md) then ran
 the pinned binary on five frozen synthetic meshes. The 28 readable scalar
 controls matched at all three conversion stages. G04 remains investigated.
-Compiler settings, geometry intermediates, the native cosine threshold,
-conditioning and admission of an actual turbo input remain open.
+The [29 December Perl observation](native-probe-20261220/cosine.json)
+matched the predicted cosine bits at the frozen argument. Compiler settings,
+geometry intermediates, OpenFOAM's actual runtime threshold, conditioning
+and admission of an actual turbo input remain open.
 
 ## Next step: digital twin
 

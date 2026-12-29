@@ -1,7 +1,10 @@
 """Recheck synthetic G04 observations without launching OpenFOAM or Docker."""
+import hashlib
 import json
+import math
 from pathlib import Path
 import runpy
+import struct
 import subprocess
 import sys
 import tempfile
@@ -22,6 +25,33 @@ class NativeProbeTests(unittest.TestCase):
             self.assertEqual(check["input_digest"](controls), self.data["inputs"])
             self.assertEqual(len((controls / "values").read_text().splitlines()), 32)
         check["verify"](self.data)
+
+    def test_single_cosine_observation_matches_frozen_argument_and_log(self):
+        result = json.loads((PROBE / "cosine.json").read_text())
+        base = PROBE.parent / "fp-chain-20261118"
+        expected = json.loads((base / "conversion-receipt.json").read_text())["thresholds"]["non_orthogonality_cosine"]
+        runtime = json.loads((base / "runtime-readback-20261118.json").read_text())
+        self.assertEqual(result["plan_revision"], "c5e06936150d95f25a40d3bf4c36468822c6b6ee")
+        self.assertEqual("docker.io/" + result["image"], runtime["reference"])
+        self.assertEqual(result["platform"], "linux/arm64")
+        self.assertEqual(result["exit_code"], 0)
+        plan = (PROBE / "COSINE.md").read_bytes()
+        self.assertEqual(hashlib.sha256(plan).hexdigest(),
+                         "a2cc6ab5ebf8c46166ddb68902680ba4b890a78d85e634325db7f9ac7ac5ec3d")
+        self.assertRegex(result["perl_sha256"], "^[0-9a-f]{64}$")
+        self.assertIn(result["perl_sha256"], plan.decode())
+        self.assertEqual(result["argument_bits"], "0x" + struct.pack(">d", 70 * math.pi / 180).hex())
+        self.assertEqual(result["argument_bits"], expected["argument_bits"])
+        self.assertEqual(result["result_bits"], expected["conditional_on_faithful_cos"]["round_to_nearest_bits"])
+        with tempfile.TemporaryDirectory() as root:
+            controls = Path(root) / "synthetic"
+            subprocess.run([sys.executable, "-IB", str(PROBE / "prepare.py"), str(controls)], check=True)
+            names = [row.split()[1] for row in (controls / "pins").read_text().splitlines()]
+        names.append("/usr/bin/perl")
+        self.assertEqual(len(names), result["runtime_files_verified"])
+        log = "".join(f"{name}: OK\n" for name in names)
+        log += f"COS {result['argument_bits']} {result['result_bits']}\n"
+        self.assertEqual(hashlib.sha256(log.encode()).hexdigest(), result["log_sha256"])
 
     def test_roundtrip_requires_every_stage_and_bit(self):
         for stage in ("S2", "S3", "S4"):
