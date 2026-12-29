@@ -376,7 +376,10 @@ def check_slice(slice_contract: dict) -> list[str]:
     for name, pair in envelope.items():
         if not _ranges_ok(pair):
             errors.append(f"RANGE_INVALID: envelope of {name} is not increasing")
-    for case in slice_contract["operating_cases"]:
+    cases = slice_contract["operating_cases"]
+    if len({case["case_id"] for case in cases}) != len(cases):
+        errors.append("OPERATING_CASE: duplicate case_id")
+    for case in cases:
         if channels.get(case["steady_reference_channel"], {}).get("role") != "input":
             errors.append(f"OPERATING_CASE: {case['case_id']} steady reference must be an input channel")
     rules = slice_contract["residual_rules"]
@@ -546,7 +549,8 @@ def check_observations(observations: dict, slice_contract: dict, model_card: dic
     else:
         previous_end = -math.inf
         for start, end in case_log["steady_windows_s"]:
-            if not (0 <= start < end <= case_log["duration_s"]) or start < previous_end:
+            # Replay includes both endpoints when calculating the reference median.
+            if not (0 <= start < end <= case_log["duration_s"]) or start <= previous_end:
                 errors.append("OPERATING_CASE: steady windows must be ordered, disjoint and inside the session")
             elif end - start < case["min_steady_window_s"]:
                 errors.append(f"OPERATING_CASE: steady window [{start}, {end}] is shorter than {case['min_steady_window_s']} s")

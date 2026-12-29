@@ -156,6 +156,30 @@ class ReplayTests(unittest.TestCase):
         case.channel("T_OUT")["timebase_id"] = "TB-SYN-DAQ-0002"
         self.assertRejected(case.rebind(), "CONTRACT_INVALID", "TIMEBASE_MISMATCH")
 
+    def test_steady_windows_cannot_share_an_endpoint(self) -> None:
+        case = Case()
+        windows = case.docs["observation_set"]["operating_case"]["steady_windows_s"]
+        windows[1][0] = windows[0][1]
+        self.assertRejected(case.rebind(), "CONTRACT_INVALID", "OPERATING_CASE")
+
+    def test_steady_window_rules_must_be_unique_per_case(self) -> None:
+        case = Case()
+        cases = case.docs["slice_contract"]["operating_cases"]
+        cases.insert(0, dict(cases[0], min_steady_window_s=60.0))
+        self.assertRejected(case.rebind(), "CONTRACT_INVALID", "OPERATING_CASE")
+
+    def test_steady_window_needs_a_reference_sample_inside_it(self) -> None:
+        case = Case()
+        start, end = case.docs["observation_set"]["operating_case"]["steady_windows_s"][0]
+        crank = case.channel("N_CRANK")
+        crank["samples"] = [s for s in crank["samples"] if not start <= s[1] <= end]
+        frame = next(f for f in case.rebind().execute()["frames"] if f["t_s"] == start)
+        # A still-fresh pre-window sample cannot establish a steady hold.
+        self.assertEqual(frame["channels"]["N_CRANK"]["status"], "usable")
+        for output in frame["outputs"].values():
+            self.assertEqual(output["verdict"], "no_claim")
+            self.assertIn("frame:not_steady", output["reasons"])
+
     def test_rejects_mismatched_calibration(self) -> None:
         case = Case()
         case.docs["calibration_register"]["instruments"][3]["standard_uncertainty_rel"] = 0.0

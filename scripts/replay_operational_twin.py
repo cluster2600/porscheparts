@@ -330,9 +330,10 @@ def replay(run: dict, read: Callable[[str], Any] = read_repo_json, external: Pat
         frame_reasons = []
         if window is None:
             frame_reasons.append("frame:transient")
-        elif states[reference]["status"] == "usable" and medians[window] is not None and \
-                abs(states[reference]["_value"] - medians[window]) > case["steady_tolerance_rel"] * medians[window]:
-            frame_reasons.append("frame:not_steady")
+        elif states[reference]["status"] == "usable":
+            median = medians[window]
+            if median is None or abs(states[reference]["_value"] - median) > case["steady_tolerance_rel"] * median:
+                frame_reasons.append("frame:not_steady")
         input_reasons = []
         for name in inputs:
             state = states[name]
