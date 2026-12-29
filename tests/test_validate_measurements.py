@@ -28,6 +28,15 @@ class MeasurementValidationTests(unittest.TestCase):
 
         self.assertTrue(any("does not match the mean of its samples" in error for error in errors))
 
+    def test_capture_refuses_unrepresentable_inputs_and_half_widths(self):
+        from scripts.capture_caliper import build_reading
+
+        for resolution, samples in ((10**400, [1.0]), (0.01, [10**400]), (0.01, [1e308, 1e308, -1.7e308])):
+            with self.subTest(resolution=resolution, samples=samples):
+                instrument = {"instrument_id": "CAL-01", "resolution_mm": resolution}
+                with self.assertRaises(SystemExit):
+                    build_reading("D01", "width", instrument, samples, "mm", "direct", False)
+
     def test_uncertainty_cannot_beat_instrument_resolution(self) -> None:
         record = deepcopy(self.template)
         record["readings"][0]["uncertainty"] = 0.001

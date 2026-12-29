@@ -85,16 +85,19 @@ def build_reading(
     method: str,
     streamed: bool,
 ) -> dict[str, Any]:
-    if not samples or not all(math.isfinite(sample) for sample in samples):
-        raise SystemExit("expected finite samples")
     resolution = instrument.get("resolution_mm") if unit == "mm" else None
-    if resolution is not None and (type(resolution) not in (int, float) or not math.isfinite(resolution)):
-        raise SystemExit("expected a finite instrument resolution")
     digits = 4 if unit == "mm" else 3
-    value = float(round(sample_mean(samples), digits))
-    spread = sample_deviation(samples, value)
-    floor = Fraction(str(resolution)) / 2 if resolution is not None else 0
-    uncertainty = max(spread, floor)
+    try:
+        if not samples or not all(type(s) in (int, float) and math.isfinite(s) for s in samples):
+            raise SystemExit("expected finite samples")
+        if resolution is not None and (type(resolution) not in (int, float) or not math.isfinite(resolution)):
+            raise SystemExit("expected a finite instrument resolution")
+        value = float(round(sample_mean(samples), digits))
+        spread = sample_deviation(samples, value)
+        floor = Fraction(str(resolution)) / 2 if resolution is not None else 0
+        uncertainty = math.ceil(max(spread, floor) * 10**digits) / 10**digits
+    except OverflowError as exc:
+        raise SystemExit("measurement exceeds the supported numeric range") from exc
     varied = min(samples) != max(samples)
     if not varied and floor <= 0:
         raise SystemExit(
@@ -115,7 +118,7 @@ def build_reading(
         "unit": unit,
         "samples": samples,
         "value": value,
-        "uncertainty": math.ceil(uncertainty * 10**digits) / 10**digits,
+        "uncertainty": uncertainty,
         "uncertainty_basis": basis,
         "capture_mode": "instrument_stream" if streamed else "manual_entry",
         "captured_at": datetime.now().astimezone().isoformat(timespec="seconds") if streamed else None,
