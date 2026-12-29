@@ -31,6 +31,12 @@ THREAD = re.compile(r"^M[0-9]+(\.[0-9]+)?x[0-9]+(\.[0-9]+)?$")
 # catalog/sources/ with the same URL. Older inline ids (FUCHS-PRODUCT, ...) are
 # record-local and are not looked up.
 REGISTRY_PREFIX = "SRC-"
+MASS_SOURCE_TYPES = {
+    "manufacturer": "manufacturer",
+    "measured": "measured",
+    "official_document": "official",
+    "distributor_net": "marketplace",
+}
 ASSEMBLY_KEYS = {
     "schema_version", "assembly_id", "name", "vehicle", "status", "instances",
     "physical_summary", "relationship_sources", "known_limits",
@@ -97,9 +103,9 @@ def _load_json_records(directory: Path) -> list[dict]:
 
 @lru_cache(maxsize=1)
 def source_registry() -> dict[str, Any]:
-    """Map each registered source id to its URL."""
+    """Keep the source type with the URL for mass provenance checks."""
     return {
-        record["source_id"]: record.get("url")
+        record["source_id"]: record
         for record in _load_json_records(SOURCES)
         if _text(record.get("source_id"))
     }
@@ -157,7 +163,7 @@ def _registry_errors(label: str, source_id: Any, url: Any, registry: dict[str, A
         return []
     if source_id not in registry:
         return [f"{label}: {source_id} is not a record in catalog/sources"]
-    if registry[source_id] != url:
+    if registry[source_id].get("url") != url:
         return [f"{label}: URL differs from the catalog/sources record {source_id}"]
     return []
 
@@ -165,17 +171,32 @@ def _registry_errors(label: str, source_id: Any, url: Any, registry: dict[str, A
 def _registry_link_errors(label: str, source: dict, registry: dict[str, Any]) -> list[str]:
     """An inline citation may name the registered record of the same document.
 
-    The link is optional; when present it must resolve, and both must point at
-    the same URL, so the inline copy cannot drift from the register.
+    Mass citations require a registered source. Other inline links remain
+    optional. Every link must resolve to the same URL.
     """
     if "registry_source_id" not in source:
         return []
     linked = source.get("registry_source_id")
     if not isinstance(linked, str) or linked not in registry:
         return [f"{label}.registry_source_id: {linked} is not a registered source"]
-    if registry[linked] != source.get("url"):
+    if registry[linked].get("url") != source.get("url"):
         return [f"{label}.registry_source_id: {linked} points to a different URL"]
     return []
+
+
+def _mass_source_matches(mass: dict, sources: list, registry: dict) -> bool:
+    expected = MASS_SOURCE_TYPES.get(_key(mass.get("basis")))
+    identifier = _key(mass.get("source_id"))
+    if not expected or not identifier:
+        return False
+    for source in sources:
+        if not isinstance(source, dict) or source.get("source_id") != identifier:
+            continue
+        key = identifier if identifier.startswith(REGISTRY_PREFIX) else _key(source.get("registry_source_id"))
+        registered = registry.get(key)
+        return (isinstance(registered, dict) and registered.get("source_type") == expected
+                and registered.get("url") == source.get("url"))
+    return False
 
 
 def _thread_key(value: Any) -> str:
@@ -274,8 +295,8 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     elif _key(mass.get("source_id")) not in source_ids:
         errors.append("physical.mass.source_id: unknown source")
     if isinstance(mass, dict):
-        if mass.get("basis") not in ("manufacturer", "measured", "official_document"):
-            errors.append("physical.mass.basis: expected manufacturer, measured or official_document")
+        if not _mass_source_matches(mass, sources, registry):
+            errors.append("physical.mass.basis: expected a registered source with matching type and URL")
         tolerance = mass.get("tolerance_g")
         if "tolerance_g" not in mass or (tolerance is not None and (not finite_number(tolerance) or tolerance < 0)):
             errors.append("physical.mass.tolerance_g: expected null or a nonnegative finite number")
@@ -306,6 +327,9 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     if not isinstance(eligibility, dict):
         errors.append("eligibility: expected an object")
     else:
+        if isinstance(mass, dict) and mass.get("basis") == "distributor_net":
+            if eligibility.get("logical_assembly") is not False or eligibility.get("spatial_check") is not False:
+                errors.append("physical.mass.basis: distributor_net is inventory only")
         if eligibility.get("spatial_check") is True and accuracy is None:
             errors.append("eligibility.spatial_check: requires known interface accuracy")
         if eligibility.get("complete_physical_record") is True and errors:
@@ -614,7 +638,10 @@ def validate_assembly(
         else:
             quantity = instance.get("quantity")
             eligibility = component["eligibility"]
-            if eligibility.get("complete_physical_record") is not True or eligibility.get("logical_assembly") is not True:
+            if (eligibility.get("complete_physical_record") is not True
+                    or eligibility.get("logical_assembly") is not True
+                    or component["physical"]["mass"].get("basis") == "distributor_net"
+                    or not _mass_source_matches(component["physical"]["mass"], component["sources"], registry)):
                 errors.append(f"{label}.component_id: ineligible for assembly")
             if type(quantity) is not int or quantity < 1:
                 errors.append(f"{label}.quantity: expected a positive integer")

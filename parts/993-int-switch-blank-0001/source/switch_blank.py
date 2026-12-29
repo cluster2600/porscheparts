@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Master geometry for 993-INT-SWITCH-BLANK-0001, driven by its measurements.
+"""Switch blank concept for 993-INT-SWITCH-BLANK-0001.
 
-The model refuses to build from assumed numbers. Every dimension is read from
-catalog/measurements/meas-993-int-switch-blank-0001.json, so a cote that was
-never measured cannot silently enter the geometry: the script stops and names
-what is missing.
+D01–D07 require measured inputs. Each clip's height is assumed to be 60%
+of the face height. This concept cannot establish catalogue accuracy or fit.
 
   python3 parts/993-int-switch-blank-0001/source/switch_blank.py
-  python3 .../switch_blank.py --measurements <file> --out <dir> --update-record
+  python3 .../switch_blank.py --measurements <file> --out <dir>
 
 Requires the cadsim image, or a local environment with build123d installed.
 """
@@ -23,13 +21,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from scripts.validate_measurements import validate_measurement  # noqa: E402
+from scripts.validate_measurements import samples_within_uncertainty, validate_measurement  # noqa: E402
 
 PART_ID = "993-INT-SWITCH-BLANK-0001"
 DEFAULT_MEASUREMENTS = ROOT / "catalog" / "measurements" / "meas-993-int-switch-blank-0001.json"
 DEFAULT_OUT = ROOT / "parts" / "993-int-switch-blank-0001" / "derived"
 
-# Every dimension the geometry needs, and what it means on the real part.
+# Measured inputs. Clip height remains a concept assumption.
 NEEDED = {
     "D01": "largeur hors tout de la face visible",
     "D02": "hauteur hors tout de la face visible",
@@ -61,7 +59,7 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
     if not path.exists():
         raise SystemExit(
             f"no measurement record at {path}.\n"
-            "The geometry is defined by measurement, not by assumption. Measure the "
+            "The concept needs seven measurements. Measure the "
             "part first, for example:\n"
             "  python3 scripts/capture_caliper.py --record "
             f"{path} --dimension D01 --description '{NEEDED['D01']}' --values ...\n"
@@ -119,18 +117,15 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
             raise SystemExit(f"{key}: the measurement plan requires at least three samples")
         if key != "D04" and reading["value"] <= reading["uncertainty"]:
             raise SystemExit(f"{key}: the lower bound of the length must be positive")
-        # Compare in decimal so a repeat exactly on either endpoint stays valid.
-        value = Decimal(str(reading["value"]))
-        uncertainty = Decimal(str(reading["uncertainty"]))
         for sample in reading["samples"]:
             if sample < 0 or (sample == 0 and key != "D04"):
                 raise SystemExit(f"{key}: expected a positive length or nonnegative radius")
-            if abs(Decimal(str(sample)) - value) > uncertainty:
-                raise SystemExit(f"{key}: sample outside the stated uncertainty")
+        if not samples_within_uncertainty(reading):
+            raise SystemExit(f"{key}: sample outside the stated uncertainty")
 
-    values = {key: float(readings[key]["value"]) for key in NEEDED}
+    values = {key: Decimal(str(readings[key]["value"])) for key in NEEDED}
     # Keep the master's 0.001 mm fillet allowance without silently truncating D04.
-    max_radius = max(0, min(values["D01"], values["D02"]) / 2 - 1e-3)
+    max_radius = max(0, min(values["D01"], values["D02"]) / 2 - Decimal("0.001"))
     if not 0 <= values["D04"] <= max_radius:
         raise SystemExit(f"D04: the master requires a corner radius between 0 and {max_radius} mm")
     tab_spacing, tab_thickness, width = values["D07"], values["D06"], values["D01"]
@@ -143,7 +138,7 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
         )
 
     worst_uncertainty = max(float(readings[key]["uncertainty"]) for key in NEEDED)
-    return values, worst_uncertainty
+    return {key: float(value) for key, value in values.items()}, worst_uncertainty
 
 
 def build(dimensions: dict[str, float]):
@@ -189,33 +184,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--measurements", type=Path, default=DEFAULT_MEASUREMENTS)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    parser.add_argument("--update-record", action="store_true", help="write accuracy and derived files back into the part record")
     args = parser.parse_args(argv)
 
     dimensions, worst_uncertainty = load_dimensions(args.measurements)
+    print("Concept only. Clip height is assumed at 60% of face height. Catalogue accuracy is unknown.")
     solid = build(dimensions)
 
     from build123d import export_step, export_stl
 
     args.out.mkdir(parents=True, exist_ok=True)
-    step_path = args.out / "switch_blank.step"
-    stl_path = args.out / "switch_blank.stl"
+    step_path = args.out / "switch_blank_concept.step"
+    stl_path = args.out / "switch_blank_concept.stl"
     export_step(solid, str(step_path))
     export_stl(solid, str(stl_path))
     print(f"volume {solid.volume:.1f} mm3, worst measured uncertainty {worst_uncertainty} mm")
     print(f"wrote {step_path}")
     print(f"wrote {stl_path}")
 
-    if args.update_record:
-        record_path = ROOT / "catalog" / "parts" / f"{PART_ID.lower()}.json"
-        record = json.loads(record_path.read_text(encoding="utf-8"))
-        record["geometry"]["accuracy_mm"] = worst_uncertainty
-        record["geometry"]["derived_files"] = [
-            str(step_path.relative_to(ROOT)),
-            str(stl_path.relative_to(ROOT)),
-        ]
-        record_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"updated {record_path.relative_to(ROOT)}")
     return 0
 
 

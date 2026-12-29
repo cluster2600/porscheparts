@@ -11,11 +11,12 @@ dimension of record.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from datetime import date, datetime
+from fractions import Fraction
 from pathlib import Path
-from statistics import fmean
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,7 +55,25 @@ def _text(value: Any) -> bool:
 
 
 def _number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def sample_mean(samples: list) -> Fraction:
+    return sum(Fraction(str(sample)) for sample in samples) / len(samples)
+
+
+def sample_deviation(samples: list, value: float) -> Fraction:
+    """Largest distance from the stored centre, using the recorded decimal values."""
+    centre = Fraction(str(value))
+    return max(abs(Fraction(str(sample)) - centre) for sample in samples)
+
+
+def samples_within_uncertainty(reading: dict) -> bool:
+    """Check a validated reading where uncertainty is a bounding half-width."""
+    return sample_deviation(reading["samples"], reading["value"]) <= Fraction(str(reading["uncertainty"]))
 
 
 def _date(value: Any) -> bool:
@@ -244,13 +263,13 @@ def _validate_reading(reading: Any, label: str, instruments: dict[str, dict], er
         errors.append(f"{label}.value: expected a number")
         return
 
-    resolution = instrument.get("resolution_mm") if instrument else None
-    tolerance = resolution / 2 if _number(resolution) else DEFAULT_VALUE_TOLERANCE
-    mean = fmean(samples)
-    if abs(value - mean) > tolerance:
+    resolution = instrument.get("resolution_mm") if instrument and reading.get("unit") == "mm" else None
+    tolerance = Fraction(str(resolution)) / 2 if _number(resolution) else Fraction(str(DEFAULT_VALUE_TOLERANCE))
+    mean = sample_mean(samples)
+    if abs(Fraction(str(value)) - mean) > tolerance:
         errors.append(
             f"{label}.value: {value} does not match the mean of its samples "
-            f"({mean:.4f}) within {tolerance}"
+            f"({float(mean):.4f}) within {float(tolerance)}"
         )
 
     uncertainty = reading.get("uncertainty")
@@ -261,7 +280,7 @@ def _validate_reading(reading: Any, label: str, instruments: dict[str, dict], er
         errors.append(f"{label}.uncertainty: expected a value greater than zero")
     # An uncertainty finer than half the instrument resolution claims a precision
     # the device cannot deliver.
-    if _number(resolution) and reading.get("unit") == "mm" and uncertainty < resolution / 2:
+    if _number(resolution) and Fraction(str(uncertainty)) < tolerance:
         errors.append(
             f"{label}.uncertainty: {uncertainty} is finer than half the instrument "
             f"resolution ({resolution / 2})"

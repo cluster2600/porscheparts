@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from scripts.validate_components import ROOT, twin_interfaces, validate_assembly, validate_component
+from scripts.validate_components import ROOT, source_registry, twin_interfaces, validate_assembly, validate_component
 
 
 def _load(*parts: str) -> dict:
@@ -85,6 +85,19 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertFalse(lamp["eligibility"]["spatial_check"])
         self.assertIsNone(lamp["geometry"]["interface_accuracy_mm"])
 
+    def test_w5w_uses_net_unit_mass_and_nominal_filament_dimension_only(self) -> None:
+        lamp = _load("catalog", "components", "comp-philips-12961cp-8711500490902.json")
+        self.assertEqual(validate_component(lamp), [])
+        self.assertIn({"system": "EAN1", "value": "8711500490902"}, lamp["identifiers"])
+        self.assertEqual(lamp["vehicle"]["positions"], ["side indicator"])
+        physical = lamp["physical"]
+        self.assertEqual(physical["mass"]["value_g"], 1.13)
+        self.assertEqual(physical["mass"]["basis"], "manufacturer")
+        self.assertEqual([(p["parameter_id"], p["value"], p["unit"])
+                          for p in physical["size_parameters"]], [("W5W_E", 12.7, "mm")])
+        self.assertFalse(lamp["eligibility"]["logical_assembly"])
+        self.assertFalse(lamp["eligibility"]["spatial_check"])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))
@@ -125,6 +138,67 @@ class ComponentValidationTests(unittest.TestCase):
                 errors = validate_component(record)
                 self.assertTrue(any("mass.value_g" in e for e in errors))
                 self.assertTrue(any("accuracy" in e for e in errors))
+
+    def test_distributor_net_mass_cannot_enter_an_assembly(self):
+        plug = _load("catalog", "components", "comp-denso-k22pbr-s-5062.json")
+        self.assertEqual(validate_component(plug), [])
+        self.assertEqual(plug["physical"]["mass"], {
+            "value_g": 43, "basis": "distributor_net", "source_id": "SRC-ARNOLD-CLARK-K22PBRS", "tolerance_g": None,
+        })
+        for flag in ("logical_assembly", "spatial_check"):
+            claimed = deepcopy(plug)
+            claimed["eligibility"][flag] = True
+            self.assertTrue(any("inventory only" in e for e in validate_component(claimed)))
+
+        front = deepcopy(self.front)
+        front["physical"]["mass"]["basis"] = "distributor_net"
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
+        self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
+
+    def test_distributor_mass_cannot_be_relabelled_or_detached_from_its_source(self):
+        plug = _load("catalog", "components", "comp-denso-k22pbr-s-5062.json")
+        mass = plug["physical"]["mass"]
+        original = mass["source_id"]
+        mass["source_id"] = "SRC-DENSO-PLUG-5062"
+        self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+        source = next(s for s in plug["sources"] if s["source_id"] == original)
+        linked = dict(source, source_id="LINKED", registry_source_id=original)
+        alias = dict(source, source_id="INLINE")
+        plug["sources"].extend([linked, alias])
+        for identifier in (original, "LINKED"):
+            mass.update(source_id=identifier, basis="distributor_net")
+            self.assertEqual(validate_component(plug), [])
+            mass["basis"] = "manufacturer"
+            self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        front = deepcopy(self.front)
+        front["sources"].append(alias)
+        front["physical"]["mass"]["source_id"] = "INLINE"
+        known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
+        for url in (source["url"], source["url"] + "?item=5062", "https://example.org/unregistered"):
+            alias["url"] = url
+            mass.update(source_id="INLINE", basis="distributor_net")
+            self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front)))
+            self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
+
+    def test_mass_basis_requires_the_registered_type_and_exact_url(self):
+        front = deepcopy(self.front)
+        mass = front["physical"]["mass"]
+        source = next(s for s in front["sources"] if s["source_id"] == mass["source_id"])
+        linked = source["registry_source_id"]
+        for basis, kind in (("manufacturer", "manufacturer"), ("official_document", "official"),
+                            ("measured", "measured")):
+            mass["basis"] = basis
+            registry = source_registry().copy()
+            registry[linked] = {"url": source["url"], "source_type": kind}
+            self.assertEqual(validate_component(front, sources=registry), [])
+            registry[linked]["source_type"] = "community"
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front, sources=registry)))
+            registry[linked].update(source_type=kind, url=source["url"] + "?other")
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front, sources=registry)))
 
     def test_mass_needs_a_net_basis_and_valid_tolerance(self):
         for field, value in (("basis", "shipping_weight"), ("basis", None),

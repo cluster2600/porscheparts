@@ -6,6 +6,21 @@ A component enters `catalog/components/` only if the following four items are
 sourced: size, mass, material and application to the 993. A source must also
 identify the part unambiguously.
 
+Every component mass needs a source in `catalog/sources/`. Cite its `SRC-`
+identifier directly or give the local citation a `registry_source_id`.
+The URL must match exactly. Other inline citations keep their existing rules.
+
+| Mass basis | Registered source type |
+|---|---|
+| `manufacturer` | `manufacturer` |
+| `measured` | `measured` |
+| `official_document` | `official` |
+| `distributor_net` | `marketplace` |
+
+For inventory only, `distributor_net` requires an explicit net unit mass for
+the exact article. Exclude gross and shipping weights. Both `logical_assembly`
+and `spatial_check` must be false. The mass stays outside vehicle totals.
+
 Geometry is classified separately:
 
 - `interface_proxy`: only the known nominal parameters are represented;
@@ -37,6 +52,8 @@ the glass only once when a complete door includes it.
 | [`COMP-AASCO-106413-11`](../catalog/components/comp-aasco-106413-11.json) | HS9565 insert, 9.5 in OD, 6.5 in ID, 12 holes | 14 lb nominal, discrepancy below | billet aluminium body, grade unknown | none, inventory only | none |
 | [`COMP-PHILIPS-12258PRC1-82985660`](../catalog/components/comp-philips-12258prc1-82985660.json) | H1 filament category e 25 mm, f 5 mm | 6.255 g net | UV-coated quartz glass bulb | none, inventory only | none |
 | [`COMP-PHILIPS-12336WVS2-77872730`](../catalog/components/comp-philips-12336wvs2-77872730.json) | H3 filament category e 18 mm | 6.38 g net | UV-coated quartz glass bulb | none, inventory only | none |
+| [`COMP-PHILIPS-12961CP-8711500490902`](../catalog/components/comp-philips-12961cp-8711500490902.json) | W5W filament category e 12.7 mm | 1.13 g net | glass base | none, inventory only | none |
+| [`COMP-DENSO-K22PBR-S-5062`](../catalog/components/comp-denso-k22pbr-s-5062.json) | 0.85 mm catalogue gap, 19 mm thread length | 43 g distributor net | nickel electrodes | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -105,6 +122,24 @@ fog lamp and [describes its coating](https://www.philips.co.id/c-p/12336WVS2/wea
 [H3/3 sheet](https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=22) gives 18 mm for e. It gives only a minimum for f.
 Philips lists the ECE marking as N/A. The catalogue establishes neither
 a supplier pairing nor approval for this vehicle.
+
+The [993 spare kit](https://shop.porsche.com/gb/en-GB/p/replacement-bulb-box-PCG96810001-B/PCG99310001) names one W5W side indicator spare and excludes
+Litronic. [Kat 017, page 651](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=651)
+lists two 12 V, 5 W lamps under 999 631 032 90. [Philips](https://www.documents.philips.com/assets/20230914/6fa3e1176130436da245b07d0185bfd5.pdf#page=2)
+gives 1.13 g net per bulb. [Winparts](https://www.winparts.eu/car-lights/car-bulbs/c1020/philips-vision-w5w/p107345.html)
+and [Hartje](https://meinhartje.com/en/philips-glass-base-bulb/15402829) identify a glass base for EAN 8711500490902.
+The [W5W/1 sheet](https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=175)
+gives 12.7 mm nominal for e. Its maximum length and diameter are limits.
+No Philips installation or mass enters the vehicle graph.
+
+[DENSO](https://www.denso.com/global/en/products-and-services/automotive-service-parts-and-accessories/plug/catalog/pdf/catalog_5_europe.pdf#page=35)
+lists twelve K22PBR-S plugs for the 3.6 Carrera E-993 from November 1993.
+[Row 275](https://www.denso.com/jp/ja/products-and-services/automotive-service-parts-and-accessories/plug/pdf/partnumber.pdf#page=4)
+identifies stock 5062, nickel electrodes and a 0.85 mm gap.
+[Arnold Clark](https://www.arnoldclarkautoparts.com/products/denso-spark-plug-k22pbrs)
+lists 43 g net, 3 g packaging and 46 g gross. Its cross-reference matches
+999 170 183 90 in [Kat 017, position 22](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=598).
+Supplier identity on an actual car and installation remain unverified.
 
 ## Wheel and hub evidence still missing (#485)
 

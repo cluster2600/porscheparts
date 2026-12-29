@@ -28,6 +28,16 @@ class MeasurementValidationTests(unittest.TestCase):
 
         self.assertTrue(any("does not match the mean of its samples" in error for error in errors))
 
+    def test_capture_refuses_unrepresentable_inputs_and_half_widths(self):
+        from scripts.capture_caliper import build_reading
+
+        for resolution, samples in ((10**400, [1.0]), (0.01, [10**400]),
+                                    (0.01, [1e308, 1e308, -1.7e308]), (0.01, [-1e16, 1e16, 3.0])):
+            with self.subTest(resolution=resolution, samples=samples):
+                instrument = {"instrument_id": "CAL-01", "resolution_mm": resolution}
+                with self.assertRaises(SystemExit):
+                    build_reading("D01", "width", instrument, samples, "mm", "direct", False)
+
     def test_uncertainty_cannot_beat_instrument_resolution(self) -> None:
         record = deepcopy(self.template)
         record["readings"][0]["uncertainty"] = 0.001
@@ -35,6 +45,24 @@ class MeasurementValidationTests(unittest.TestCase):
         errors = validate_measurement(record)
 
         self.assertTrue(any("finer than half the instrument resolution" in error for error in errors))
+
+    def test_half_resolution_uses_decimal_values_and_includes_both_limits(self) -> None:
+        record = deepcopy(self.template)
+        reading = record["readings"][0]
+        reading["samples"] = [40.01, 40.01, 40.02, 40.02]
+        for value in (40.01, 40.02):
+            reading["value"] = value
+            self.assertEqual(validate_measurement(record), [])
+        reading["value"] = 40.0201
+        self.assertTrue(any("mean" in error for error in validate_measurement(record)))
+
+    def test_nonfinite_values_are_invalid_measurements(self) -> None:
+        for key in ("samples", "value", "uncertainty"):
+            for value in (float("inf"), float("nan"), 10**400):
+                with self.subTest(key=key, value=value):
+                    record = deepcopy(self.template)
+                    record["readings"][0][key] = [value] if key == "samples" else value
+                    self.assertTrue(validate_measurement(record))
 
     def test_streamed_reading_requires_a_timestamp(self) -> None:
         record = deepcopy(self.template)

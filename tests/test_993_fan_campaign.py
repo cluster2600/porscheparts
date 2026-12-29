@@ -60,6 +60,13 @@ class FanCampaignTests(unittest.TestCase):
         self.sessions.reverse()
         self.assertEqual(self.check(), 3)
 
+    def test_steady_windows_cannot_share_an_endpoint_within_one_session(self):
+        windows = self.sessions[1]["observation_set"]["operating_case"]["steady_windows_s"]
+        windows[1][0] = windows[0][1]
+        self.freeze()
+        with self.assertRaisesRegex(ValueError, "invalid observation"):
+            self.check()
+
     def test_validation_session_cannot_change_a_parameter_unit(self):
         parameters = self.sessions[1]["parameter_set"]["parameters"]
         next(p for p in parameters if p["name"] == "dp_ref")["unit"] = "kPa"

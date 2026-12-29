@@ -163,9 +163,10 @@ race door: the gain comes from removing the anti-intrusion beams, the window
 regulator and the glazing, not from the material. The **roof**, 22.0 kg against
 2.5 kg, is a welded structural panel. Neither is an equivalent replacement.
 
-The historical plans require physical access to the vehicle and the parts. No
-dimension is estimated in the meantime: `parts/993-int-switch-blank-0001/source/switch_blank.py`
-refuses to build until the seven dimensions it requires are measured.
+The historical plans require physical access to the vehicle and the parts.
+`parts/993-int-switch-blank-0001/source/switch_blank.py` requires seven measured
+dimensions. Its concept assumes a clip height of 60% of the face height and
+leaves catalogue accuracy unknown.
 
 ## Phase 3 — Titanium engineering twin, no manufacturing
 

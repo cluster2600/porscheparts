@@ -120,11 +120,14 @@ typed by hand stays `manual_entry`; the value is computed from its samples.
 - Use `combined` only with a written budget (temperature, jaw force,
   calibration), and never `estimated` for a critical dimension.
 
-The current [capture tool](../scripts/capture_caliper.py) calculates the
-larger of **half** the range and **half** the resolution for mm readings.
-It labels the result `combined` when both terms are positive. This automatic
-estimate supplies neither a written uncertainty budget nor evidence that P1
-or P2 was met.
+The current [capture tool](../scripts/capture_caliper.py) centres the
+interval on the recorded mean. For mm readings it takes the larger of the
+furthest sample's distance from that mean and half the instrument resolution.
+It rounds the half-width up to four decimal places so every repeat stays
+inside. Readings of 40, 40 and 40.01 mm at 0.01 mm resolution give
+40.0033 ± 0.0067 mm. The tool labels the result `combined` when both
+terms are positive. This automatic estimate leaves P1, P2 and the written
+uncertainty budget to the reviewer.
 
 ## 5. Datums and scale markers
 
@@ -305,7 +308,10 @@ The CAD reader accepts `caliper` or `micrometer` for direct readings and
 `gauge_pin` or `other` for D04, following section 2. The schema has no specific
 radius gauge type. Review the instrument model and photographs. The
 measurement schema has no synthetic flag, so keep the test data outside the
-catalogue and never run `--update-record` on them.
+catalogue. The generator assumes a clip height of 60% of D02. Its STEP and
+STL exports carry the `_concept` suffix. The generator rejects `--update-record`
+because input uncertainty cannot establish whole-part accuracy. The static
+fit check still uses 11 of the 15 planned dimensions and excludes clip height.
 
 The dry run creates no catalogue evidence. Sections 2–6 still need an external
 session. [Issue #506](https://github.com/cluster2600/porscheparts/issues/506)

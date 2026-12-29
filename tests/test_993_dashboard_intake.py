@@ -226,6 +226,51 @@ class DashboardIntakeTests(unittest.TestCase):
             path.write_text(raw)
             self.assertTrue(any("duplicate JSON field" in error for error in intake.check_packet(path)))
 
+    def test_nonfinite_and_overflowing_json_numbers_are_refused(self) -> None:
+        path = self.root / "private-packet.json"
+        for token in ("NaN", "Infinity", "-Infinity", "1e400", "-1e400", "9" * 400):
+            with self.subTest(token=token):
+                path.write_text('{"uncertainty": ' + token + '}', encoding="utf-8")
+                self.assertTrue(any("non-finite JSON number" in error for error in intake.check_packet(path)))
+
+        path.write_text('{"samples": [-9.979999999999999999]}', encoding="utf-8")
+        self.assertTrue(any("precision" in error for error in intake.check_packet(path)))
+
+    def test_switch_opening_and_vehicle_datum_repeats_must_stay_inside_signed_bounds(self) -> None:
+        packet = self._submission()
+        self._add_asset(packet, "A-HOST", "host.bin", "host", redacted=True, kind="host_scan", publication=True)
+        self._add_asset(packet, "A-CAL", "cal.bin", "not_applicable", redacted=True, kind="instrument_calibration")
+        record = json.loads((intake.ROOT / "catalog/templates/measurement-record.json").read_text())
+        record["subject"]["variant"] = "M564-LHD"
+        record["instruments"][0]["calibration"].update(status="calibrated", checked_on="2026-08-28")
+        record["evidence"].update(level="A", files=["host.bin"])
+        dimensions = ["SW_H02", "VF_H01"]
+        reading = record["readings"][0]
+        record["readings"] = [dict(reading, dimension_id=key, value=-10, uncertainty=0.02) for key in dimensions]
+        row = next(row for row in packet["interface_evidence"] if row["interface_id"] == "IF_SWITCHES_TO_HOST")
+        row["host_reading_ids"] = [record["measurement_id"] + ":SW_H02"]
+        packet["vehicle_frame_reading_ids"] = [record["measurement_id"] + ":VF_H01"]
+        path = self.root / "packet.json"
+        for samples, outside in (([-10.02, -10, -9.98], False), ([-10.03, -9.99, -9.98], True),
+                                 ([-10.02, -10.01, -9.97], True)):
+            with self.subTest(samples=samples):
+                for item in record["readings"]:
+                    item["samples"] = samples
+                self.assertEqual(intake.validate_measurement(record), [])
+                raw = json.dumps(record).encode()
+                (self.root / "host.json").write_bytes(raw)
+                packet["measurement_records"] = [{
+                    "record_id": record["measurement_id"], "specimen_id": packet["specimen_id"],
+                    "capture_state": "host", "relative_path": "host.json",
+                    "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                    "dimension_ids": [], "interface_measurand_ids": dimensions, "calibration_asset_ids": ["A-CAL"],
+                }]
+                path.write_text(json.dumps(packet))
+                problems = [error for error in intake.check_packet(path) if error.startswith("measurement_records[0]")]
+                expected = [f"measurement_records[0]: {key} sample outside the stated uncertainty"
+                            for key in dimensions] if outside else []
+                self.assertEqual(problems, expected)
+
     def test_trim_and_contract_lengths_require_millimetres(self) -> None:
         path = self.root / "private-packet.json"
         for state, ids in (("removed", ["D01", "D14", "TB_P01"]), ("host", ["BP_H01", "VF_H01"])):

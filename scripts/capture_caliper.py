@@ -23,17 +23,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date, datetime
+from fractions import Fraction
 from pathlib import Path
-from statistics import fmean
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "catalog" / "templates" / "measurement-record.json"
 
 sys.path.insert(0, str(ROOT))
-from scripts.validate_measurements import validate_measurement  # noqa: E402
+from scripts.validate_measurements import sample_deviation, sample_mean, validate_measurement  # noqa: E402
 
 
 def read_serial(port: str, baud: int, repeats: int, timeout: float) -> list[float]:
@@ -84,23 +85,34 @@ def build_reading(
     method: str,
     streamed: bool,
 ) -> dict[str, Any]:
-    resolution = instrument.get("resolution_mm")
-    spread = (max(samples) - min(samples)) / 2 if len(samples) > 1 else 0.0
-    floor = resolution / 2 if isinstance(resolution, (int, float)) else 0.0
-    uncertainty = max(spread, floor)
-    if uncertainty <= 0:
+    resolution = instrument.get("resolution_mm") if unit == "mm" else None
+    digits = 4 if unit == "mm" else 3
+    try:
+        if not samples or not all(type(s) in (int, float) and math.isfinite(s) for s in samples):
+            raise SystemExit("expected finite samples")
+        if resolution is not None and (type(resolution) not in (int, float) or not math.isfinite(resolution)):
+            raise SystemExit("expected a finite instrument resolution")
+        value = float(round(sample_mean(samples), digits))
+        spread = sample_deviation(samples, value)
+        floor = Fraction(str(resolution)) / 2 if resolution is not None else 0
+        required = max(spread, floor)
+        uncertainty = math.ceil(required * 10**digits) / 10**digits
+        if Fraction(str(uncertainty)) < required:
+            raise SystemExit("uncertainty would round inside the required interval")
+    except OverflowError as exc:
+        raise SystemExit("measurement exceeds the supported numeric range") from exc
+    varied = min(samples) != max(samples)
+    if not varied and floor <= 0:
         raise SystemExit(
-            "cannot derive an uncertainty: declare resolution_mm on the instrument "
-            "or take repeated samples"
+            "cannot derive an uncertainty from identical samples without a resolution in the reading unit"
         )
-    if spread > 0 and floor > 0:
+    if varied and floor > 0:
         basis = "combined"
-    elif spread > 0:
+    elif varied:
         basis = "repeatability"
     else:
         basis = "instrument_resolution"
 
-    digits = 4 if unit == "mm" else 3
     return {
         "dimension_id": dimension_id,
         "description": description,
@@ -108,8 +120,8 @@ def build_reading(
         "method": method,
         "unit": unit,
         "samples": samples,
-        "value": round(fmean(samples), digits),
-        "uncertainty": round(uncertainty, digits),
+        "value": value,
+        "uncertainty": uncertainty,
         "uncertainty_basis": basis,
         "capture_mode": "instrument_stream" if streamed else "manual_entry",
         "captured_at": datetime.now().astimezone().isoformat(timespec="seconds") if streamed else None,

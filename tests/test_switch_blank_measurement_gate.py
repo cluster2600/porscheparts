@@ -84,6 +84,15 @@ class SwitchBlankMeasurementGateTests(unittest.TestCase):
                 check_fit.load_readings(path)
             self.assertIn("declared values do not feed a fit check", str(raised.exception.code))
 
+    def test_concept_cannot_publish_catalogue_accuracy(self) -> None:
+        script = [sys.executable, switch_blank.__file__]
+        help_text = subprocess.check_output(script + ["--help"], text=True)
+        self.assertIn("60%", help_text)
+        self.assertIn("concept", help_text)
+        attempt = subprocess.run(script + ["--update-record"], capture_output=True, text=True)
+        self.assertEqual(attempt.returncode, 2)
+        self.assertIn("--update-record", attempt.stderr)
+
     def test_synthetic_pilot_capture_supplies_the_master_but_not_the_host(self) -> None:
         fixture = ROOT / "tests" / "fixtures" / "dt01-switch-fit" / "corner-pass-measurements.json"
         record = json.loads(fixture.read_text(encoding="utf-8"))
@@ -112,6 +121,15 @@ class SwitchBlankMeasurementGateTests(unittest.TestCase):
                 check_fit.load_readings(path)
 
             captured = path.read_text(encoding="utf-8")
+            # The outer tab edges may land exactly on the face edges.
+            touching = json.loads(captured)
+            for item in touching["readings"]:
+                value = {"D01": 43.01, "D06": 0.99, "D07": 42.02}.get(item["dimension_id"])
+                if value is not None:
+                    item.update(value=value, samples=[value] * 3)
+            path.write_text(json.dumps(touching), encoding="utf-8")
+            self.assertEqual(switch_blank.load_dimensions(path)[0]["D07"], 42.02)
+
             for key, change, reason in [
                 ("D01", {"instrument_id": "absent"}, "no instrument"),
                 ("D01", {"samples": [44]}, "three samples"),
