@@ -35,11 +35,20 @@ MEAS_ID = re.compile(r"^MEAS-[A-Z0-9._-]{3,64}$")
 CONTRACT_DATUM = re.compile(r"^[A-Z]{2,4}-[PH][0-9]{2}$")
 MEASURAND = re.compile(r"^[A-Z]{2,4}_[PH][0-9]{2}$")
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
-REQUIRED_KINDS = {
+PHOTO_STATES = {
+    "option_label_redacted": "fitted",
+    "passenger_reverse": "removed",
+    "trim_label": "removed",
+    "interface_photo": None,  # Any of the three capture states.
+}
+SCAN_STATES = {
     "fitted_scan": "fitted",
     "removed_scan": "removed",
     "reverse_support_scan": "removed",
     "host_scan": "host",
+}
+REQUIRED_KINDS = {
+    **SCAN_STATES,
     "scale_calibration": None,
     "instrument_calibration": None,
 }
@@ -462,7 +471,7 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         asset = assets.get(asset_id) if isinstance(asset_id, str) else None
         if asset is None or asset.get("kind") != kind:
             errors.append(f"identity_evidence.{field}: required {kind} asset")
-        elif asset.get("capture_state") != {"E1_option_label_asset_id": "fitted", "E2_passenger_reverse_asset_id": "removed", "E3_trim_label_asset_id": "removed", "E4_continuity_manifest_asset_id": "not_applicable", "E5_rights_manifest_asset_id": "not_applicable"}[field]:
+        elif asset.get("capture_state") != PHOTO_STATES.get(kind, "not_applicable"):
             errors.append(f"identity_evidence.{field}: wrong capture state")
     codes = identity.get("E1_m_codes_observed")
     if (not isinstance(codes, list) or not codes or any(not isinstance(code, str) or not re.fullmatch(r"M[0-9]{3}", code) for code in codes)
@@ -503,16 +512,22 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
     selected_e5 = assets.get(rights_id) if isinstance(rights_id, str) else None
     if selected_e5 is None or selected_e5.get("publication_permission") is not True:
         errors.append("identity_evidence.E5_rights_manifest_asset_id: written publication permission missing")
-    photo_kinds = {"option_label_redacted", "passenger_reverse", "trim_label", "interface_photo"}
-    image_kinds = photo_kinds | {"fitted_scan", "removed_scan", "reverse_support_scan", "host_scan"}
+    image_states = {**PHOTO_STATES, **SCAN_STATES}
+    capture_ids: set[str] = set()
     capture_states: dict[str, str] = {}
     for asset_id, asset in assets.items():
-        if asset.get("kind") not in image_kinds:
+        kind = asset.get("kind")
+        if not isinstance(kind, str) or kind not in image_states:
             continue
         if asset.get("publication_permission") is not True:
             errors.append(f"assets[{asset_id}]: image publication permission missing")
         digest, state = asset.get("sha256"), asset.get("capture_state")
-        if isinstance(digest, str) and state in CAPTURE_STATES:
+        if state not in CAPTURE_STATES or image_states[kind] not in (None, state):
+            errors.append(f"assets[{asset_id}]: image kind contradicts capture state")
+            continue
+        if kind == "interface_photo" or kind in SCAN_STATES:
+            capture_ids.add(asset_id)
+        if isinstance(digest, str):
             previous = capture_states.setdefault(digest, state)
             if previous != state:
                 errors.append(f"assets[{asset_id}]: same capture bytes used for {previous} and {state}")
@@ -535,7 +550,7 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             asset = assets.get(asset_id) if isinstance(asset_id, str) else None
             if asset is None or asset.get("capture_state") != state:
                 errors.append(f"{label}.{side}: must reference a {state} capture of this specimen")
-            elif asset.get("kind") not in photo_kinds:
+            elif asset.get("kind") not in PHOTO_STATES:
                 errors.append(f"{label}.{side}: expected photographic evidence")
         if mark.get("fitted_asset_id") == mark.get("removed_asset_id"):
             errors.append(f"{label}: fitted and removed captures must differ")
@@ -626,11 +641,16 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         files = evidence.get("files")
         if isinstance(files, list):
             asset_paths = {asset.get("relative_path"): asset for asset in assets.values() if isinstance(asset.get("relative_path"), str)}
+            has_capture = False
             for evidence_file in files:
                 if not isinstance(evidence_file, str) or evidence_file not in asset_paths:
                     errors.append(f"{label}: evidence file is not bound to an asset: {evidence_file}")
                 elif asset_paths[evidence_file].get("capture_state") != state:
                     errors.append(f"{label}: evidence file {evidence_file} is not from {state} capture state")
+                elif asset_paths[evidence_file]["asset_id"] in capture_ids:
+                    has_capture = True
+            if not has_capture:
+                errors.append(f"{label}: {state} photo or scan required")
         for reading in record_readings:
             if not isinstance(reading, dict):
                 continue
@@ -697,7 +717,7 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         if isinstance(contract_row, dict):
             expected = _check_contract_coverage(row, contract_row, errors, label)
             _check_observations(row, expected, assets, identity, errors, label)
-        if not row.get("asset_ids"):
+        if not isinstance(asset_refs, list) or not any(isinstance(ref, str) and ref in capture_ids for ref in asset_refs):
             errors.append(f"{label}: interface images/captures missing")
     unused = {reference for reference in readings if reference.rsplit(":", 1)[-1] in contract_measurands} - used_interface_readings
     if unused:

@@ -50,8 +50,9 @@ if [ "$status" -eq 0 ]; then
     image_id=$(<"$run/image-id.txt")
   fi
   if ! docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{.Size}}' "$tag" > "$run/image.txt" ||
-     [[ ! "$image_id" =~ ^sha256:[0-9a-f]{64}$ || $(<"$run/image.txt") != "$image_id "* ]]; then
-    echo 'Cannot verify the built image against its tag. Skipping smoke.' >&2
+     [[ ! "$image_id" =~ ^sha256:[0-9a-f]{64}$ ||
+        ! $(<"$run/image.txt") =~ ^$image_id\ linux/amd64\ [1-9][0-9]*$ ]]; then
+    echo 'Cannot verify image ID, linux/amd64 platform and positive size. Skipping smoke.' >&2
     status=1
   fi
 fi

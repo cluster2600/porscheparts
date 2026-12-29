@@ -56,6 +56,21 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertEqual(product["geometry"]["master_format"], "none")
         self.assertIsNone(product["geometry"]["interface_accuracy_mm"])
 
+    def test_h1_inventory_keeps_category_dimensions_and_net_mass_separate(self) -> None:
+        lamp = _load("catalog", "components", "comp-philips-12258prc1-82985660.json")
+        self.assertEqual(validate_component(lamp), [])
+        self.assertEqual(lamp["vehicle"]["variants"], ["Standard H1 headlamps without M601 Litronic"])
+        self.assertIn({"system": "Philips ordering code", "value": "82985660"}, lamp["identifiers"])
+        physical = lamp["physical"]
+        self.assertEqual(physical["mass"]["value_g"], 6.255)
+        self.assertEqual(physical["mass"]["source_id"], "SRC-PHILIPS-12258PRC1-82985660")
+        self.assertEqual([(p["parameter_id"], p["value"], p["unit"], p["source_id"])
+                          for p in physical["size_parameters"]],
+                         [("H1_E", 25, "mm", "SRC-UNECE-RE5-H1"), ("H1_F", 5, "mm", "SRC-UNECE-RE5-H1")])
+        self.assertFalse(lamp["eligibility"]["logical_assembly"])
+        self.assertFalse(lamp["eligibility"]["spatial_check"])
+        self.assertIsNone(lamp["geometry"]["interface_accuracy_mm"])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))

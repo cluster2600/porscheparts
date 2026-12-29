@@ -276,6 +276,62 @@ class DashboardIntakeTests(unittest.TestCase):
         problems = intake.check_packet(path, intake.ROOT)
         self.assertEqual(sum("same capture bytes" in error for error in problems), 2, problems)
 
+    def test_measurement_and_interface_need_capture_evidence_beyond_calibration(self) -> None:
+        packet = self._submission()
+        self._add_asset(packet, "A-CAL", "cal.bin", "host", redacted=True, kind="instrument_calibration")
+        self._add_asset(packet, "A-PHOTO", "photo.jpg", "host", redacted=True, kind="interface_photo", publication=True)
+        self._add_asset(packet, "A-SCAN", "scan.bin", "host", redacted=True, kind="host_scan", publication=True)
+        row = next(row for row in packet["interface_evidence"] if row["interface_id"] == "IF_BODY_PANEL_TO_SHELL")
+        record = json.loads((intake.ROOT / "catalog/templates/measurement-record.json").read_text())
+        record["subject"]["variant"] = "M564-LHD"
+        record["instruments"][0]["calibration"].update(status="calibrated", checked_on="2026-08-28")
+        record["readings"][0]["dimension_id"] = "BP_H01"
+        row["host_reading_ids"] = [record["measurement_id"] + ":BP_H01"]
+        path = self.root / "private-packet.json"
+        for ids in (["A-CAL"], ["A-SCAN"], ["A-CAL", "A-PHOTO"]):
+            with self.subTest(ids=ids):
+                row["asset_ids"] = ids
+                files = [asset["relative_path"] for asset in packet["assets"] if asset["asset_id"] in ids]
+                record["evidence"].update(level="A", files=files)
+                self.assertEqual(intake.validate_measurement(record), [])
+                raw = json.dumps(record).encode()
+                (self.root / "host.json").write_bytes(raw)
+                packet["measurement_records"] = [{
+                    "record_id": record["measurement_id"], "specimen_id": packet["specimen_id"],
+                    "capture_state": "host", "relative_path": "host.json",
+                    "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
+                    "dimension_ids": [], "interface_measurand_ids": ["BP_H01"], "calibration_asset_ids": ["A-CAL"],
+                }]
+                path.write_text(json.dumps(packet))
+                problems = intake.check_packet(path)
+                missing = ids == ["A-CAL"]
+                self.assertEqual("measurement_records[0]: host photo or scan required" in problems, missing)
+                self.assertEqual("interface_evidence[IF_BODY_PANEL_TO_SHELL]: interface images/captures missing" in problems, missing)
+
+    def test_identity_label_alone_cannot_show_an_interface(self) -> None:
+        packet = self._submission()
+        self._add_asset(packet, "A-LABEL", "label.jpg", "removed", redacted=True, kind="trim_label", publication=True)
+        row = packet["interface_evidence"][0]
+        row["asset_ids"] = ["A-LABEL"]
+        path = self.root / "private-packet.json"
+        path.write_text(json.dumps(packet))
+        self.assertIn(f"interface_evidence[{row['interface_id']}]: interface images/captures missing",
+                      intake.check_packet(path))
+
+    def test_an_extra_capture_cannot_contradict_its_kind(self) -> None:
+        packet = self._submission()
+        path = self.root / "private-packet.json"
+        self._add_asset(packet, "A-FITTED", "fitted.bin", "fitted", redacted=True, kind="fitted_scan", publication=True)
+        self._add_asset(packet, "A-EXTRA", "extra.bin", "host", redacted=True, kind="fitted_scan", publication=True)
+        for kind, state, valid in (("fitted_scan", "host", False), ("reverse_support_scan", "removed", True),
+                                   ("trim_label", "host", False), ("interface_photo", "not_applicable", False),
+                                   ("interface_photo", "fitted", True)):
+            with self.subTest(kind=kind, state=state):
+                packet["assets"][-1].update(kind=kind, capture_state=state)
+                path.write_text(json.dumps(packet))
+                problems = intake.check_packet(path)
+                self.assertEqual("assets[A-EXTRA]: image kind contradicts capture state" in problems, not valid)
+
     def test_host_measurement_cannot_cite_fitted_asset(self) -> None:
         packet = self._submission()
         self._add_asset(packet, "A-FITTED", "fitted.jpg", "fitted", redacted=True)

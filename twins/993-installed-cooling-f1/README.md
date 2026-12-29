@@ -449,6 +449,33 @@ loss and engine/charge temperatures as objectives. Do not rank by total flow or
 visual appearance alone. A guarded bench, calibrated flow and pressure devices,
 shaft torque/speed and repeated baseline/variant runs remain necessary.
 
+### Port types and pressure history (29 December 2026)
+
+All three saved `constant/polyMesh/boundary` files matched their trial
+hashes. Each of the seven openings had type `wall` and belonged to the
+wall group. The field files specified inflow and discharge at those same
+openings. All three meshes remain rejected.
+
+The proposed [snappyHexMeshDict](source-r2e/ports/snappyHexMeshDict)
+uses [v2406 region overrides](https://gitlab.com/openfoam/core/openfoam/-/blob/be01ca78882c0bb2b9cd15c22d1b0e5e517735b3/src/mesh/snappyHexMesh/refinementSurfaces/refinementSurfaces.C#L484-491)
+to assign `patch` to the inlet and six outlets. Only `walls` retains
+`wall`. The [controlDict](source-r2e/ports/controlDict) keeps all seven
+signed flux sums and records the [area mean](https://gitlab.com/openfoam/core/openfoam/-/blob/be01ca78882c0bb2b9cd15c22d1b0e5e517735b3/src/functionObjects/field/fieldValues/surfaceFieldValue/surfaceFieldValueTemplates.C#L224-250)
+of inlet `p` at every step. With the six outlets fixed at zero, this is
+a static kinematic pressure difference in m²/s². It cannot establish fan
+or core performance. Removing these additions reproduces the two original
+[5 mm dictionary hashes](results/cfd/r2e-admission-20261220/preparation-r2e.json).
+
+For a separately authorised trial, check the final serial boundary from
+the repository root with
+`python3 twins/993-installed-cooling-f1/source/audit_port_roles_r2e.py <case>/constant/polyMesh/boundary`.
+This checks the eight patch names, types, groups and nonempty contiguous
+ranges. It rejected all three saved files and accepted copies with only
+the seven port roles corrected in memory. The proposed dictionaries have
+not run in OpenFOAM. Neither this check nor the proposal resolves the
+concave cells. Standard and extended checks must both pass before flow
+work, followed by sensitivity checks at three or more resolutions.
+
 ### Face-plane replay across all three meshes (27 December 2026)
 
 **Every rejected cell has at least one comparison above +0.000001.**

@@ -18,6 +18,7 @@ import argparse
 import json
 import math
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -44,7 +45,16 @@ def _finite_float(text: str) -> float:
     value = float(text)
     if not math.isfinite(value):
         raise ValueError(f"expected a finite number, got {text}")
+    if Decimal(text) != Decimal(str(value)):
+        raise ValueError("number exceeds the supported precision")
     return value
+
+
+def _unique_fields(pairs: list) -> dict:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return fields
 
 
 def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
@@ -60,8 +70,9 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
         )
 
     try:
-        record = json.loads(path.read_text(encoding="utf-8"), parse_float=_finite_float, parse_constant=_finite_float)
-    except ValueError as exc:
+        record = json.loads(path.read_text(encoding="utf-8"), parse_float=_finite_float,
+                            parse_constant=_finite_float, object_pairs_hook=_unique_fields)
+    except (ValueError, InvalidOperation) as exc:
         raise SystemExit(f"{path}: {exc}") from exc
     if not isinstance(record, dict):
         raise SystemExit(f"{path}: expected a measurement record object")
@@ -92,19 +103,30 @@ def load_dimensions(path: Path) -> tuple[dict[str, float], float]:
     if wrong_unit:
         raise SystemExit("these readings are not in mm: " + ", ".join(wrong_unit))
 
-    instruments = {item["instrument_id"]: item["type"] for item in record["instruments"]}
+    instruments = {item["instrument_id"]: item for item in record["instruments"]}
     for key in NEEDED:
         reading = readings[key]
         method = "gauge" if key == "D04" else "direct"
         if reading["method"] != method:
             raise SystemExit(f"{key}: the measurement plan requires method {method}")
         allowed = {"gauge_pin", "other"} if key == "D04" else {"caliper", "micrometer"}
-        if instruments[reading["instrument_id"]] not in allowed:
+        instrument = instruments[reading["instrument_id"]]
+        if instrument["type"] not in allowed:
             raise SystemExit(f"{key}: expected instrument type in {sorted(allowed)}")
+        if instrument.get("resolution_mm") is None:
+            raise SystemExit(f"{key}: instrument resolution required")
         if len(reading["samples"]) < 3:
             raise SystemExit(f"{key}: the measurement plan requires at least three samples")
         if key != "D04" and reading["value"] <= reading["uncertainty"]:
             raise SystemExit(f"{key}: the lower bound of the length must be positive")
+        # Compare in decimal so a repeat exactly on either endpoint stays valid.
+        value = Decimal(str(reading["value"]))
+        uncertainty = Decimal(str(reading["uncertainty"]))
+        for sample in reading["samples"]:
+            if sample < 0 or (sample == 0 and key != "D04"):
+                raise SystemExit(f"{key}: expected a positive length or nonnegative radius")
+            if abs(Decimal(str(sample)) - value) > uncertainty:
+                raise SystemExit(f"{key}: sample outside the stated uncertainty")
 
     values = {key: float(readings[key]["value"]) for key in NEEDED}
     # Keep the master's 0.001 mm fillet allowance without silently truncating D04.
