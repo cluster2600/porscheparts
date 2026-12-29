@@ -11,15 +11,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
+from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:
-    from scripts.validate_measurements import validate_measurement
+    from scripts.validate_measurements import samples_within_uncertainty, validate_measurement
     from scripts.check_993_dashboard_pet_identity import admit_specimen
 except ModuleNotFoundError:  # Direct `python scripts/check_993_dashboard_intake.py`.
-    from validate_measurements import validate_measurement
+    from validate_measurements import samples_within_uncertainty, validate_measurement
     from check_993_dashboard_pet_identity import admit_specimen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +96,17 @@ def measurand_to_contract_datum(measurand_id: str) -> str:
 
 
 def _read_json(path: Path, errors: list[str], label: str) -> Any:
+    def finite_number(token: str) -> int | float:
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError("non-finite JSON number")
+        # Keep integer tokens exact for byte counts, repetitions and years.
+        if re.fullmatch(r"-?\d+", token):
+            return int(token)
+        if Decimal(token) != Decimal(str(value)):
+            raise ValueError("JSON number exceeds the supported precision")
+        return value
+
     def unique_fields(pairs):
         fields = dict(pairs)
         if len(fields) != len(pairs):
@@ -101,8 +114,9 @@ def _read_json(path: Path, errors: list[str], label: str) -> Any:
         return fields
 
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
-    except (OSError, ValueError) as exc:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields,
+                          parse_constant=finite_number, parse_float=finite_number, parse_int=finite_number)
+    except (OSError, ValueError, InvalidOperation) as exc:
         errors.append(f"{label}: cannot read JSON: {exc}")
         return None
 
@@ -610,7 +624,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
         if not isinstance(record, dict):
             errors.append(f"{label}: expected measurement record object")
             continue
-        for problem in validate_measurement(record):
+        measurement_errors = validate_measurement(record)
+        for problem in measurement_errors:
             errors.append(f"{label}: {problem}")
         subject = record.get("subject")
         if isinstance(subject, dict) and subject.get("variant") != "M564-LHD":
@@ -660,6 +675,8 @@ def check_packet(packet_path: Path, root: Path = ROOT, hold_reasons: list[str] |
             samples = reading.get("samples")
             if not isinstance(samples, list) or len(samples) < 3:
                 errors.append(f"{label}: {reading.get('dimension_id')} needs at least three samples")
+            elif not measurement_errors and dimension in length_ids and not samples_within_uncertainty(reading):
+                errors.append(f"{label}: {dimension} sample outside the stated uncertainty")
             if state == "host" and reading.get("method") == "derived":
                 errors.append(f"{label}: host reading cannot be derived from the part or model")
             key = f"{item['record_id']}:{reading.get('dimension_id')}"
