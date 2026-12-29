@@ -31,7 +31,8 @@ class MeasurementValidationTests(unittest.TestCase):
     def test_capture_refuses_unrepresentable_inputs_and_half_widths(self):
         from scripts.capture_caliper import build_reading
 
-        for resolution, samples in ((10**400, [1.0]), (0.01, [10**400]), (0.01, [1e308, 1e308, -1.7e308])):
+        for resolution, samples in ((10**400, [1.0]), (0.01, [10**400]),
+                                    (0.01, [1e308, 1e308, -1.7e308]), (0.01, [-1e16, 1e16, 3.0])):
             with self.subTest(resolution=resolution, samples=samples):
                 instrument = {"instrument_id": "CAL-01", "resolution_mm": resolution}
                 with self.assertRaises(SystemExit):

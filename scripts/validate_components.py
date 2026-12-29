@@ -62,14 +62,20 @@ def _key(value: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
-def _url(value: Any) -> bool:
+def _document_key(value: Any) -> tuple | None:
+    """Identify an HTTP document independently of host case, default port and section."""
     if not isinstance(value, str):
-        return False
+        return None
     try:
         parsed = urlparse(value)
+        port = parsed.port
     except ValueError:
-        return False
-    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+        return None
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return None
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
+    return parsed.scheme, parsed.hostname, port, parsed.path or "/", parsed.params, parsed.query
 
 
 def _date(value: Any) -> bool:
@@ -183,9 +189,9 @@ def _distributor_mass(mass: dict, sources: list, registry: dict) -> bool:
         if not isinstance(source, dict) or source.get("source_id") != mass.get("source_id"):
             continue
         # Inline citations can omit their registry ID. Match the document as well.
-        url = str(source.get("url")).partition("#")[0]
-        if any(row.get("source_type") == "marketplace"
-               and str(row.get("url")).partition("#")[0] == url for row in registry.values()):
+        key = _document_key(source.get("url"))
+        if key and any(row.get("source_type") == "marketplace"
+                       and _document_key(row.get("url")) == key for row in registry.values()):
             return True
     return False
 
@@ -256,7 +262,7 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
             errors.append(f"{label}.source_id: duplicate")
         else:
             source_ids.add(source_id)
-        if not _url(source.get("url")):
+        if _document_key(source.get("url")) is None:
             errors.append(f"{label}.url: expected http(s) URL")
         errors.extend(_registry_errors(f"{label}.source_id", source_id, source.get("url"), registry))
         errors.extend(_registry_link_errors(label, source, registry))
@@ -602,7 +608,7 @@ def validate_assembly(
             errors.append(f"{label}.source_id: expected a unique source")
         else:
             source_ids.add(source_id)
-        if not _url(source.get("url")) or not _date(source.get("accessed_on")) or not _text(source.get("claim")):
+        if _document_key(source.get("url")) is None or not _date(source.get("accessed_on")) or not _text(source.get("claim")):
             errors.append(f"{label}: expected a URL, access date and claim")
         errors.extend(_registry_errors(f"{label}.source_id", source_id, source.get("url"), registry))
         errors.extend(_registry_link_errors(label, source, registry))

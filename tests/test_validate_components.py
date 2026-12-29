@@ -164,7 +164,8 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
         source = next(s for s in plug["sources"] if s["source_id"] == original)
         linked = dict(source, source_id="LINKED", registry_source_id=original)
-        alias = dict(source, source_id="INLINE", url=source["url"] + "#specifications")
+        alternate = source["url"].replace("www.arnoldclarkautoparts.com", "WWW.ARNOLDCLARKAUTOPARTS.COM:443")
+        alias = dict(source, source_id="INLINE", url=alternate + "#specifications")
         plug["sources"].extend([linked, alias])
         for identifier in (original, "LINKED", "INLINE"):
             mass.update(source_id=identifier, basis="distributor_net")

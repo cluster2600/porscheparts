@@ -95,7 +95,10 @@ def build_reading(
         value = float(round(sample_mean(samples), digits))
         spread = sample_deviation(samples, value)
         floor = Fraction(str(resolution)) / 2 if resolution is not None else 0
-        uncertainty = math.ceil(max(spread, floor) * 10**digits) / 10**digits
+        required = max(spread, floor)
+        uncertainty = math.ceil(required * 10**digits) / 10**digits
+        if Fraction(str(uncertainty)) < required:
+            raise SystemExit("uncertainty would round inside the required interval")
     except OverflowError as exc:
         raise SystemExit("measurement exceeds the supported numeric range") from exc
     varied = min(samples) != max(samples)
