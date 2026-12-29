@@ -13,8 +13,7 @@ mkdir -p "$receipts"
 run=$(mktemp -d "$receipts/$name.XXXXXX")
 printf '%s\n' "$tag" > "$run/tag.txt"
 sha256sum "$recipe" > "$run/recipe.sha256"
-# The context is explicitly allowlisted before transfer. Wheel/deb artifacts are
-# verified separately by their locks; retain hashes of all other source inputs.
+# Wheels use their recipe locks. Record the selected Debian packages separately.
 find . -type f ! -path './wheelhouse/*' ! -path './debhouse/*' -print0 \
   | sort -z | xargs -0 sha256sum > "$run/context.sha256"
 while read -r parent; do
@@ -25,6 +24,41 @@ done < <(awk '
 ' "$recipe" | sort -u) \
   > "$run/local-parent-images.txt"
 date -u +%FT%TZ > "$run/started.txt"
+# The recipes consume every *.deb, including files absent from sha256sum -c.
+case "$name" in
+  cad-author-f28) debs=cad-author ;;
+  gmsh-mesh-f35) debs=gmsh ;;
+  ov-libraries-cpu|scan-mesh-f17) debs=common ;;
+  *) debs= ;;
+esac
+if [ -n "$debs" ]; then
+  (
+    export LC_ALL=C
+    unset CDPATH GLOBIGNORE
+    shopt -u dotglob nullglob nocaseglob
+    [[ -d "debhouse/$debs" && ! -L debhouse && ! -L "debhouse/$debs" ]] || {
+      echo "Missing or linked debhouse/$debs" >&2
+      exit 1
+    }
+    cd "debhouse/$debs"
+    packages=(*.deb)
+    for package in "${packages[@]}"; do
+      [[ -f "$package" && ! -L "$package" ]] || {
+        echo "Missing or nonregular debhouse/$debs/$package" >&2
+        exit 1
+      }
+    done
+    sha256sum -- "${packages[@]}"
+  ) > "$run/debian-packages.sha256"
+  if [ "$debs" != common ]; then
+    lock="containers/stack-20261105/$debs-system-packages.sha256"
+    if [[ ! -f "$lock" || -L "$lock" ]] ||
+       ! LC_ALL=C sort -k2 "$lock" | cmp -s - "$run/debian-packages.sha256"; then
+      echo "Debian package set or hashes differ from $lock" >&2
+      exit 1
+    fi
+  fi
+fi
 build_args=()
 if [ "$name" = picogk-station-kit ]; then
   test "${NVIDIA_EULA_ACCEPTED:-no}" = yes || {

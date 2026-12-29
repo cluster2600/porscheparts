@@ -215,6 +215,13 @@ transferred official image; record and compare its image ID before use. The
 default recipe retains the upstream digest. Set `STACK_BUILD_NETWORK=default`
 only for online build steps such as apt; runtime smokes remain network-disabled.
 
+Before building, `build-one-v2.sh` records the selected directory's regular
+`*.deb` files in `debian-packages.sha256` and rejects symlinks. For
+`cad-author-f28` and `gmsh-mesh-f35`, every filename and hash must match the
+corresponding `*-system-packages.sha256` lock. For `ov-libraries-cpu` and
+`scan-mesh-f17`, the receipt records the observed contents of `debhouse/common`.
+Those packages have no reviewed lock.
+
 Every attempt gets a fresh receipt directory: recipe hash, base identity when
 overridden, build log/exit code, image ID/architecture/size, bounded offline
 smoke output/exit code, and start/end times. Build failures are not overwritten.

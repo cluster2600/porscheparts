@@ -55,13 +55,15 @@ class StackBuildRunnerTests(unittest.TestCase):
             self.assertTrue((receipt / "finished.txt").is_file())
 
     def run_fake_build(self, name, *, built_id=IMAGE_ID, inspected_id=IMAGE_ID,
-                       platform_size="linux/amd64 123", blender_error=False):
+                       platform_size="linux/amd64 123", blender_error=False, prepare=None):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         recipe = root / f"containers/stack-20261105/{name}.Dockerfile"
         recipe.parent.mkdir(parents=True)
         recipe.write_text("FROM scratch\n")
+        if prepare:
+            prepare(root, recipe.parent)
         binaries = root / "bin"
         binaries.mkdir()
         (binaries / "timeout").write_text('#!/bin/sh\nshift\nexec "$@"\n')
@@ -69,6 +71,7 @@ class StackBuildRunnerTests(unittest.TestCase):
 set -eu
 case "$1" in
   build)
+    touch build-called
     while [ "$1" != --iidfile ]; do shift; done
     if [ -n "$BUILT_ID" ]; then printf '%s' "$BUILT_ID" > "$2"; fi ;;
   image)
@@ -101,6 +104,67 @@ esac
                                 capture_output=True, text=True)
         receipt, = receipts.iterdir()
         return result, receipt, root / "smoke-args.txt"
+
+    def test_debian_receipt_covers_only_the_selected_packages(self):
+        for name, source in (("cad-author-f28", "cad-author"), ("gmsh-mesh-f35", "gmsh"),
+                             ("ov-libraries-cpu", "common"), ("scan-mesh-f17", "common")):
+            with self.subTest(name=name):
+                lines = [f"{hashlib.sha256(pkg.encode()).hexdigest()}  {pkg}\n"
+                         for pkg in ("a.deb", "z.deb")]
+
+                def prepare(root, stack):
+                    folder = root / "debhouse" / source
+                    folder.mkdir(parents=True)
+                    for pkg in ("z.deb", "a.deb", "notes.txt"):
+                        (folder / pkg).write_bytes(pkg.encode())
+                    if source != "common":
+                        (stack / f"{source}-system-packages.sha256").write_text("".join(reversed(lines)))
+
+                result, receipt, args = self.run_fake_build(name, prepare=prepare)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((receipt / "debian-packages.sha256").read_text(), "".join(lines))
+                self.assertTrue(args.is_file())
+
+    def test_bad_debian_inputs_never_reach_build_or_smoke(self):
+        for name, source in (("cad-author-f28", "cad-author"), ("gmsh-mesh-f35", "gmsh"),
+                             ("ov-libraries-cpu", "common"), ("scan-mesh-f17", "common")):
+            failures = ["empty", "directory", "symlink", "linked-source", "linked-debhouse"]
+            if source != "common":
+                failures += ["missing", "extra", "changed", "missing-lock"]
+            for failure in failures:
+                with self.subTest(name=name, failure=failure):
+                    def prepare(root, stack):
+                        folder = root / "debhouse" / source
+                        folder.mkdir(parents=True)
+                        for pkg in ("a.deb", "b.deb"):
+                            (folder / pkg).write_bytes(b"original")
+                        if source != "common" and failure != "missing-lock":
+                            digest = hashlib.sha256(b"original").hexdigest()
+                            (stack / f"{source}-system-packages.sha256").write_text(
+                                f"{digest}  a.deb\n{digest}  b.deb\n")
+                        package = folder / "a.deb"
+                        if failure in ("empty", "missing", "directory", "symlink"):
+                            package.unlink()
+                        if failure == "empty":
+                            (folder / "b.deb").unlink()
+                        elif failure == "directory":
+                            package.mkdir()
+                        elif failure == "symlink":
+                            package.symlink_to("b.deb")
+                        elif failure in ("linked-source", "linked-debhouse"):
+                            target = folder if failure == "linked-source" else folder.parent
+                            target.rename(root / "original")
+                            target.symlink_to(root / "original")
+                        elif failure == "extra":
+                            (folder / "other.deb").write_bytes(b"other")
+                        elif failure == "changed":
+                            package.write_bytes(b"changed")
+
+                    result, receipt, args = self.run_fake_build(name, prepare=prepare)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse((args.parent / "build-called").exists())
+                    self.assertFalse(args.exists())
+                    self.assertFalse((receipt / "smoke-exit-code.txt").exists())
 
     def test_each_smoke_runs_offline_by_immutable_build_id(self):
         for name in ("cad-recode-openclaw", "picogk-m64", "cae-integrated-f33",
