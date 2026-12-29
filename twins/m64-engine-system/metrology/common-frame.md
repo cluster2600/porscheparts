@@ -42,12 +42,14 @@ from distributed face points. Report the fit residuals, runout and intersection.
 The [twin](../../../catalog/twins/twin-993-m64-engine-system-0001.json)
 provisionally takes X toward the flywheel, Y to engine right and Z up.
 Measure a separate clocking reference on the case to resolve rotation about X.
-Check the axis signs and handedness against independently observed vehicle
-datums. Record disagreements before composing any transforms.
+The [research scene](../../omniverse-engine-assembly/assembly-engine-v1.json)
+places left markers at positive Y and uses a different origin. Do not copy
+those poses or infer a transform by reflecting one axis. Check the signs
+and handedness against independently observed vehicle datums. Record disagreements before composing any transforms.
 
 | Interface | Path to verify and reason for `missing_data` |
 |---|---|
-| `IF_HEAD_BASE_LEFT` | Trace the head clamp through the joint and cylinder into the case. M64-ACQ-0001 lacks measured spacing, head height and gasket thickness. The catalogue stud count cannot identify the clamping pattern. The 935 head remains a proxy. |
+| `IF_HEAD_BASE_LEFT` | Trace the head clamp through the joint and cylinder into the case. M64-ACQ-0001 lacks measured spacing, head height and gasket thickness. [PET 101-05, position 11](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=35) lists 24 retaining studs for the engine (993 101 170 51 or 53). Verify the installed reference. Exclude the exhaust studs in 103-00, position 6. Neither count locates a clamp. The 935 head remains a proxy. |
 | `IF_CYL_BASE_SEAL` | Resolve cylinder seating on the case shoulder and sealing at the groove separately. The nominal 102 × 2 ring leaves land coverage, squeeze and skirt clearance unknown. |
 | `IF_TURBO_EXHAUST_RIGHT` | Trace right K16 reactions through its supports and collector to the right head and engine. Bank position, real flange and fastener pattern are missing. |
 | `IF_TURBO_EXHAUST_LEFT` | Independently trace the left K16, collector and supports to the left head and engine. No left bank datum or flange pattern can be inferred by reflection. |
@@ -84,6 +86,15 @@ rings. Register the pin axis, cylinder axis toward the chamber and deck
 to the same cylinder and crank zero. Source pressure histories and thermal
 states with valve phase. Trace oil supply through the case jet to capture
 and return, including upstream pressure reference and downstream conditions.
+For each position record the case revision, bore depth to the first
+shoulder, installed jet reference and size class. [Bulletin 1/97, page 2](https://raw.githubusercontent.com/pubstack/pubstack.github.io/master/static/993/Technical%20Bulletin%20-%20Mechanical%20-%20Piston%20Spray%20Jets.pdf#page=2)
+lists six long jets on the M64/60 from model year 1996. The standard
+993 101 018 51 and oversize 993 101 018 60 share a catalogue length
+of 33.5 mm ([PET 101-05, position 15, pages 35–36](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=35)).
+Keep earlier years, replacement cases and short jets separate. The two
+short-jet lengths remain disputed under [CTR-0018](../../../catalog/registers/contradictions.json).
+These entries supply no nozzle axis, flow curve or supply pressure.
+
 A donor cannot establish the CP1 concept's gallery performance. Mesh repair
 and process qualification remain separate from clearance and load evidence.
 

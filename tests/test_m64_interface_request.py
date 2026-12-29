@@ -14,6 +14,29 @@ def read_json(path):
 
 
 class M64InterfaceRequestTests(unittest.TestCase):
+    def test_retaining_studs_have_a_count_but_no_measured_pattern_or_envelope(self):
+        facts = read_json("catalog/reference/993-turbo-research-20261002/engine-facts.json")
+        source = {r["id"]: r["value"] for r in facts["records"]}
+        bom = read_json("twins/m64-engine-system/bom/m64-bom-v1.json")
+        parts = {p["bom_id_local"]: p for p in bom["parts"]}
+        self.assertEqual(parts["M64B-HD-001"]["part_number"], source["ENGINE-D113"])
+        self.assertEqual(parts["M64B-HD-001"]["quantity"], 6)  # PET 103-00, position 1
+        for line, ref in (("VT-001", "D114"), ("VT-002", "D115"), ("VT-003", "D116"), ("FG-001", "D118")):
+            part = parts["M64B-" + line]
+            self.assertEqual(f"{part['part_number']}; quantity {part['quantity']}", source["ENGINE-" + ref])
+        stud = parts["M64B-FG-001"]
+        self.assertEqual(stud["evidence"]["dims"], "missing")
+        self.assertEqual(stud["evidence"]["interfaces"], "missing")
+
+        twin = read_json("catalog/twins/twin-993-m64-engine-system-0001.json")
+        joint = next(i for i in twin["interfaces"] if i["interface_id"] == "IF_HEAD_BASE_LEFT")
+        self.assertIn("head_retaining_stud_axes", joint["required_measurements"])
+        self.assertNotIn("entraxe_goujons_M8_reel", joint["required_measurements"])
+        scene = read_json("twins/omniverse-engine-assembly/assembly-engine-v1.json")
+        marker, = (item for zone in scene["zones"] for item in zone["items"]
+                   if stud["bom_id_local"] in item["bom_lines"])
+        self.assertEqual(marker["asset_kind"], "envelope_unknown")
+
     def test_all_required_fields_are_requested_once_per_interface(self):
         expected = {}
         for issue, slug in (
@@ -23,6 +46,8 @@ class M64InterfaceRequestTests(unittest.TestCase):
         ):
             twin = read_json(f"catalog/twins/twin-993-{slug}.json")
             for interface in twin["interfaces"]:
+                self.assertNotEqual(interface["status"], "passed",
+                                    f"{issue}/{interface['interface_id']} lacks an independent verdict")
                 expected[issue, interface["interface_id"]] = interface["required_measurements"]
 
         mounts = read_json("twins/993-engine-mount-system-f0/interface-contract.json")
