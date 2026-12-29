@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -30,20 +31,28 @@ def sha256(path: Path) -> str:
 
 def read_vectors(physx: PhysX, attribute: str) -> np.ndarray:
     columns: list[np.ndarray] = []
-    with physx.read(
-        SimObjectType.RIGID_BODY, [attribute], ObjectScope.ALL
-    ) as result:
+    read = getattr(physx, "read_sync", None) or physx.read
+    with read(SimObjectType.RIGID_BODY, [attribute], scope=ObjectScope.ALL) as result:
         for group in result.groups:
             if not group.is_delete and not group.is_array and group.tensors:
-                columns.append(np.asarray(group.tensors[0], dtype=np.float64))
+                tensor = group.tensors[0]
+                # The 0.7 Warp array borrows storage from the read session.
+                values = tensor.numpy() if hasattr(tensor, "numpy") else tensor
+                columns.append(np.array(values, dtype=np.float64, copy=True))
     if not columns:
         raise RuntimeError(f"Aucune sortie de corps rigide pour {attribute}.")
     return np.concatenate(columns, axis=0)
 
 
-def attach_scene(physx: PhysX, usd_path: Path) -> ovstage.Stage:
+@contextmanager
+def attached_scene(physx: PhysX, usd_path: Path):
     if not ovstage.population.available():
         raise RuntimeError("Le pont de population ovstage est indisponible.")
+    if hasattr(physx, "read_sync"):
+        from ovphysx.samples.python_samples.schema_support import physx_schema_paths
+
+        ovstage.population.register_usd_schemas([str(path) for path in physx_schema_paths()])
+    attached = False
     stage = ovstage.Stage("993-headlamp-hook-rigid-screen")
     try:
         ovstage.population.open_usd(
@@ -53,11 +62,18 @@ def attach_scene(physx: PhysX, usd_path: Path) -> ovstage.Stage:
             domains=ovstage.PopulationDomain.PHYSICS,
         )
         stage.advance_write_floor(ordinal=1).wait()
-        physx.attach_ovstage(stage, read_ordinal=1)
-        return stage
-    except Exception:
+        task = physx.attach_ovstage(stage, read_ordinal=1)
+        if task is not None:
+            physx.wait_task(task)
+        attached = True
+        yield
+    finally:
+        # A failed 0.7 attach task can still leave a native attachment.
+        if attached or (hasattr(physx, "is_stage_attached") and physx.is_stage_attached(stage)):
+            task = physx.detach_ovstage()
+            if task is not None:
+                physx.wait_task(task)
         stage.destroy()
-        raise
 
 
 def main() -> int:
@@ -80,26 +96,27 @@ def main() -> int:
 
     PhysX.set_cpu_mode(True)
     physx = PhysX()
-    stage = None
     try:
-        stage = attach_scene(physx, scene)
-        physx.wait_all()
-        initial_position = read_vectors(physx, "position")
-        initial_velocity = read_vectors(physx, "linearVelocity")
-        if initial_position.shape != (1, 3):
-            raise RuntimeError(
-                f"Un seul témoin rigide était attendu, reçu {initial_position.shape}."
-            )
-        for _ in range(args.steps):
-            physx.step_sync(args.dt)
-        physx.wait_all()
-        final_position = read_vectors(physx, "position")
-        final_velocity = read_vectors(physx, "linearVelocity")
+        with attached_scene(physx, scene):
+            physx.wait_all()
+            initial_position = read_vectors(physx, "position")
+            initial_velocity = read_vectors(physx, "linearVelocity")
+            if initial_position.shape != (1, 3):
+                raise RuntimeError(
+                    f"Un seul témoin rigide était attendu, reçu {initial_position.shape}."
+                )
+            for _ in range(args.steps):
+                physx.step_sync(args.dt)
+            physx.wait_all()
+            final_position = read_vectors(physx, "position")
+            final_velocity = read_vectors(physx, "linearVelocity")
     finally:
-        if stage is not None:
-            physx.detach_ovstage()
-            stage.destroy()
-        physx.release()
+        if hasattr(physx, "destroy"):
+            physx.destroy()
+            teardown = "detach_destroy_stage_destroy_physx"
+        else:
+            physx.release()
+            teardown = "detach_destroy_release"
 
     vertical_drop = float(initial_position[0, 2] - final_position[0, 2])
     rested_on_hook = 16.0 <= float(final_position[0, 2]) <= 18.5
@@ -134,7 +151,7 @@ def main() -> int:
             "attach_ovstage",
             "step_sync",
             "read_rigid_body_outputs",
-            "detach_destroy_release",
+            teardown,
         ],
         "synthetic_case": {
             "steps": args.steps,
