@@ -21,6 +21,9 @@ except ImportError:
 
 class RemotePhasesTests(unittest.TestCase):
     def setUp(self):
+        self.new_job()
+
+    def new_job(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="m64-phases-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve() / "m64-test"
@@ -67,11 +70,11 @@ class RemotePhasesTests(unittest.TestCase):
         return [{"path": str(asset.relative_to(root / "results")),
                  "size": asset.stat().st_size, "sha256": MODULE.sha(asset)}]
 
-    def run_mock(self, phase, reference="preflight", *, side_effect=None):
+    def run_mock(self, phase, reference="preflight", *, side_effect=None, arguments=None):
         process = mock.Mock()
         process.wait.return_value = 0
         with mock.patch.object(MODULE.subprocess, "Popen", return_value=process, side_effect=side_effect):
-            return phase.invoke(reference, [], script="preflight.py" if reference == "preflight" else "run.py")
+            return phase.invoke(reference, arguments or [], script="preflight.py" if reference == "preflight" else "run.py")
 
     def conversion(self, *, relative="converted/assembly.usda"):
         source = self.source()
@@ -288,6 +291,44 @@ class RemotePhasesTests(unittest.TestCase):
         receipt = MODULE.load(phase.output / "receipt.json")
         self.assertFalse(receipt["passed"])
         self.assertEqual(receipt["report_sha256"], MODULE.sha(phase.report))
+
+    def agent_report(self, name, **changes):
+        phase = self.phase(name)
+        reference = f"content-agents/references/{name}-agent-client"
+        script = self.root / "skill/references" / reference / "scripts/run.py"
+        script.parent.mkdir(parents=True)
+        script.write_text("# never executed\n")
+        source = self.root / "results/input.usda"
+        source.write_text("#usda 1.0\n")
+        folder = phase.output / "assignment"
+        folder.mkdir()
+        asset = folder / "assigned.usda"
+        asset.write_text("#usda 1.0\n")
+        report = {"passed": True, "status": "PASS", "errors": [], "agent": f"{name}-agent",
+                  "asset_path": str(source), "output_directory": str(folder), "output_usd_path": str(asset)}
+        report.update(changes)
+        phase.report.write_text(json.dumps(report))
+        with mock.patch.object(MODULE, "usd_dependencies", self.root_only_dependencies):
+            code = self.run_mock(phase, reference, arguments=[source, folder])
+        return code, phase, asset
+
+    def test_agent_success_needs_its_own_assignment(self):
+        for name in ("material", "physics"):
+            code, phase, asset = self.agent_report(name)
+            self.assertEqual(code, 0)
+            with mock.patch.object(MODULE, "usd_dependencies", self.root_only_dependencies):
+                self.assertEqual(phase.asset_from(name), asset)
+
+    def test_agent_cannot_pass_with_errors_or_unrelated_output(self):
+        for change in ({"passed": None, "status": "ready"}, {"status": "FAIL"}, {"errors": ["HTTP 403"]},
+                       {"agent": "physics-agent"}, {"asset_path": "unrelated.usda"}, {"output_directory": "."},
+                       {"output_usd_path": None}, {"output_usd_path": "results/input.usda"}):
+            with self.subTest(change=change):
+                self.new_job()
+                code, phase, _ = self.agent_report("material", **change)
+                self.assertEqual(code, 1)
+                with self.assertRaisesRegex(ValueError, "did not pass"):
+                    phase.asset_from("material")
 
     def test_conversion_cannot_claim_an_asset_outside_converted(self):
         phase, _ = self.conversion(relative="assembly.usda")

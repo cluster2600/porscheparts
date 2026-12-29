@@ -139,6 +139,24 @@ class ComponentValidationTests(unittest.TestCase):
                 self.assertTrue(any("mass.value_g" in e for e in errors))
                 self.assertTrue(any("accuracy" in e for e in errors))
 
+    def test_iridium_plug_alternatives_keep_their_own_stock_and_mass_sources(self):
+        for code, stock, part_number in (("IK22", "5310", "067700-8431"), ("VK22", "5610", "267700-0731")):
+            with self.subTest(code=code):
+                plug = _load("catalog", "components", f"comp-denso-{code.lower()}-{stock}.json")
+                self.assertEqual(validate_component(plug), [])
+                identifiers = {item["system"]: item["value"] for item in plug["identifiers"]}
+                self.assertEqual(identifiers["DENSO"], code)
+                self.assertEqual(identifiers["DENSO stock number"], stock)
+                self.assertEqual(identifiers["DENSO part number"], part_number)
+                physical = plug["physical"]
+                gap = next(p for p in physical["size_parameters"] if p["parameter_id"] == "ELECTRODE_GAP")
+                self.assertEqual((gap["value"], gap["unit"], gap["source_id"]), (0.8, "mm", f"SRC-DENSO-PLUG-{stock}"))
+                self.assertEqual(physical["mass"], {
+                    "value_g": 43, "basis": "distributor_net", "source_id": f"SRC-ARNOLD-CLARK-{code}", "tolerance_g": None,
+                })
+                self.assertFalse(plug["eligibility"]["logical_assembly"])
+                self.assertFalse(plug["eligibility"]["spatial_check"])
+
     def test_distributor_net_mass_cannot_enter_an_assembly(self):
         plug = _load("catalog", "components", "comp-denso-k22pbr-s-5062.json")
         self.assertEqual(validate_component(plug), [])

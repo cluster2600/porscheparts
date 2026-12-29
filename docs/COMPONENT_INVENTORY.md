@@ -54,6 +54,8 @@ the glass only once when a complete door includes it.
 | [`COMP-PHILIPS-12336WVS2-77872730`](../catalog/components/comp-philips-12336wvs2-77872730.json) | H3 filament category e 18 mm | 6.38 g net | UV-coated quartz glass bulb | none, inventory only | none |
 | [`COMP-PHILIPS-12961CP-8711500490902`](../catalog/components/comp-philips-12961cp-8711500490902.json) | W5W filament category e 12.7 mm | 1.13 g net | glass base | none, inventory only | none |
 | [`COMP-DENSO-K22PBR-S-5062`](../catalog/components/comp-denso-k22pbr-s-5062.json) | 0.85 mm catalogue gap, 19 mm thread length | 43 g distributor net | nickel electrodes | none, inventory only | none |
+| [`COMP-DENSO-IK22-5310`](../catalog/components/comp-denso-ik22-5310.json) | 0.8 mm catalogue gap, 19 mm thread length | 43 g distributor net | iridium centre electrode | none, inventory only | none |
+| [`COMP-DENSO-VK22-5610`](../catalog/components/comp-denso-vk22-5610.json) | 0.8 mm catalogue gap, 19 mm thread length | 43 g distributor net | iridium centre and platinum ground electrodes | none, inventory only | none |
 
 Primary sources: for the wheels, public documentation from the manufacturer
 Otto Fuchs; for the connecting rod, the Pauter Machine Company product page,
@@ -140,6 +142,16 @@ identifies stock 5062, nickel electrodes and a 0.85 mm gap.
 lists 43 g net, 3 g packaging and 46 g gross. Its cross-reference matches
 999 170 183 90 in [Kat 017, position 22](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=598).
 Supplier identity on an actual car and installation remain unverified.
+
+The same E-993 Carrera row lists two alternatives for those twelve positions.
+DENSO identifies [IK22, stock 5310](https://www.denso.com/jp/ja/products-and-services/automotive-service-parts-and-accessories/plug/pdf/partnumber.pdf#page=1)
+and [VK22, stock 5610](https://www.denso.com/jp/ja/products-and-services/automotive-service-parts-and-accessories/plug/pdf/partnumber.pdf#page=8)
+with a 0.8 mm gap. Arnold Clark reports 43 g net per plug for both
+[IK22](https://www.arnoldclarkautoparts.com/products/denso-spark-plug-ik22)
+and [VK22](https://www.arnoldclarkautoparts.com/products/denso-spark-plug-vk22).
+Both listings give a packing unit of one alongside separate package
+quantities of four for IK22 and ten for VK22.
+Keep all three alternatives out of vehicle mass totals.
 
 ## Wheel and hub evidence still missing (#485)
 

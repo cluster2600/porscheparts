@@ -66,12 +66,14 @@ Brinell 120, Ra 12 to 25 µm, minimum order 1 part.
 
 ### Three contradictions to take to the quotation
 
-**1. Layer thickness, again.** Step 04 had already found that the screening
-sliced at 50 µm a route published at 30 µm. Unionfab adds two more: its service
-page announces **0.035 mm**, and its own AlSi10Mg sheet announces **0.15 mm**.
-The latter is not a plausible LPBF thickness for this alloy. Three values on
-the same subject, two of them from the same supplier: the first question of
-the quotation is therefore "at what thickness, on which machine".
+**1. Layer thickness.** The earlier 50 µm screening and 30 µm published
+route are separate from [CTR-0014](../../catalog/registers/contradictions.json).
+On 29 December 2026 Unionfab's [general metal service guide](https://www.unionfab.com/services/metal-3d-printing)
+still listed **0.035 mm** while its [AlSi10Mg material sheet](https://www.unionfab.com/materials/slm/aluminum-alsi10mg)
+listed **0.15 mm** as the default. Neither page identifies the parameter set
+for this ring. Keep both values out of quotations, simulations and stage 04
+until Unionfab confirms the default in µm in writing, identifies the machine,
+parameter revision and effective date, and explains the difference.
 
 **2. The material card changes with the provider.** Rp0.2 180 MPa at Unionfab
 against 233 MPa vertical on the EOS coupons of the repository's card, Rm 300
@@ -96,12 +98,10 @@ open them, only a contractual exchange will.
 
 ## Concrete next step
 
-Send the dossier
+Keep the draft
 [`supplier-rfq.md`](../../twins/993-switch-trim-ring-f1/evidence/route-f1/993-int-switch-trim-ring-f1-0001-supplier-rfq.md)
-and the STEP to Unionfab, adding the three contradictions above as questions.
-The expected quotation covers **one** part; its value is not the ring, it is
-learning what a Chinese provider agrees to put in writing when asked. That
-answer will decide whether the same chain can carry more serious parts.
+and STEP unsent. Any future inquiry would need approval and should ask
+Unionfab to address the three points above in writing for **one** ring.
 
 Framing reminder: the part is classified `non_critical`, no manufacturing gate
 is open, and nothing that would come out of this quotation may be installed on

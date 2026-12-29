@@ -337,6 +337,19 @@ class ExhaustTipRouteMatrixTests(unittest.TestCase):
             record = load(ROOT / "catalog/parts" / f"{candidate['part_id'].lower()}.json")
             self.assertEqual(record["classification"]["safety_class"], "non_critical")
 
+    def test_chemistry_stays_as_built_and_furnace_charts_follow_actual_cycles(self) -> None:
+        for path in (TEMPLATE, REQUEST):
+            with self.subTest(path=path.name):
+                text = path.read_text(encoding="utf-8")
+                plan = text.split("## Coupon plan", 1)[1].split("## Inspection", 1)[0]
+                chemistry = next(line for line in plan.splitlines() if line.startswith("| chemistry including"))
+                self.assertEqual(chemistry.split("|")[5].strip(), "as built")
+                self.assertIn("before heat treatment or HIP", " ".join(plan.split()))
+                trace = text.split("## Traceability", 1)[1].split("## Acceptance", 1)[0]
+                self.assertIn("furnace charts for each cycle performed", " ".join(trace.split()))
+                if path == REQUEST:
+                    self.assertIn("AC-06", trace)
+
     def test_the_request_names_one_governing_specification(self) -> None:
         request = REQUEST.read_text(encoding="utf-8")
         self.assertIn("| AC-00 | governing specification |", request)

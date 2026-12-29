@@ -2,7 +2,7 @@
   "$comment": "Consolidated register of documentary contradictions. Each entry names the values in conflict, the registered source of each value and where it sits, and what would resolve it. A contradiction stays here, with status open, until it is resolved; a resolved entry keeps its values and states the resolution. Validated by scripts/validate_registers.py.",
   "schema_version": "1.0.0",
   "register_id": "REG-CONTRADICTIONS",
-  "updated_on": "2026-12-20",
+  "updated_on": "2026-12-29",
   "entries": [
     {
       "contradiction_id": "CTR-0001",
@@ -363,23 +363,24 @@
     {
       "contradiction_id": "CTR-0014",
       "generation": "generic",
-      "subject": "Default LPBF layer height announced for AlSi10Mg by one supplier",
+      "subject": "Unionfab AlSi10Mg default layer height and general metal service layer thickness",
       "values": [
         {
           "value": "0.15 mm",
           "source_id": "SRC-UNIONFAB-ALSI10MG-SLM-MATERIAL",
-          "location": "material page"
+          "location": "Process & Dimensional Specs / Default Layer Height"
         },
         {
           "value": "0.035 mm",
-          "source_id": "SRC-UNIONFAB-ALSI10MG-SLM-MATERIAL",
-          "location": "service page of the same site, as recorded in the source notes"
+          "source_id": "SRC-UNIONFAB-METAL-3D-PRINTING-SERVICE",
+          "location": "Metal 3D Printing Tolerances & Accuracy Guide / Layer Thickness"
         }
       ],
       "status": "open",
-      "next_step": "0.15 mm is not a plausible LPBF layer for AlSi10Mg; confirm with the supplier before any quotation or simulation uses either value.",
+      "next_step": "Obtain written confirmation of the AlSi10Mg default in µm for the switch trim ring, machine, parameter revision, effective date and explanation of both publications. Keep both values out of quotations, simulations and the stage 04 card until resolved.",
       "flagged_in": [
-        "catalog/sources/src-unionfab-alsi10mg-slm-material.json"
+        "catalog/sources/src-unionfab-alsi10mg-slm-material.json",
+        "docs/993/993_SOURCING_CHINA_LPBF.md"
       ]
     },
     {

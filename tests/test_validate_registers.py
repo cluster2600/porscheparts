@@ -36,6 +36,14 @@ class RegisterValidationTests(unittest.TestCase):
         self.assertEqual(validate_contradictions(self.contradictions, self.sources), [])
         self.assertEqual(self.classify(self.classification), [])
 
+    def test_unionfab_layer_values_cite_their_respective_publications(self) -> None:
+        entry = next(item for item in self.contradictions["entries"] if item["contradiction_id"] == "CTR-0014")
+        citations = [(item["value"], self.sources[item["source_id"]]["url"]) for item in entry["values"]]
+        self.assertCountEqual(citations, [
+            ("0.15 mm", "https://www.unionfab.com/materials/slm/aluminum-alsi10mg"),
+            ("0.035 mm", "https://www.unionfab.com/services/metal-3d-printing"),
+        ])
+
     def test_unregistered_source_in_a_contradiction_is_rejected(self) -> None:
         payload = deepcopy(self.contradictions)
         payload["entries"][0]["values"][0]["source_id"] = "SRC-DOES-NOT-EXIST"

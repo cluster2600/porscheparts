@@ -252,7 +252,11 @@ new state.
 ## Failures and collection
 
 - Do not blindly relaunch a phase in its existing directory.
-- A zero exit code is not enough: check the structured report.
+- A zero exit code is not enough. Material and Physics each require a
+  successful client report (`passed: true`, `status: PASS`, no errors) for
+  the invoked agent and input. The USD must be in that phase's own
+  `assignment/` directory. A ready service or an earlier USD cannot
+  establish that assignment succeeded.
 - Also check the digests of the STEP, the context, the reports, the preflight
   environment and **every USD dependency**.
 - USD references stay unflattened; external, missing and symbolic-link
