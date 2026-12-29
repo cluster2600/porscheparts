@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 
-from scripts.validate_components import ROOT, twin_interfaces, validate_assembly, validate_component
+from scripts.validate_components import ROOT, source_registry, twin_interfaces, validate_assembly, validate_component
 
 
 def _load(*parts: str) -> dict:
@@ -164,10 +164,9 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
         source = next(s for s in plug["sources"] if s["source_id"] == original)
         linked = dict(source, source_id="LINKED", registry_source_id=original)
-        alternate = source["url"].replace("www.arnoldclarkautoparts.com", "WWW.ARNOLDCLARKAUTOPARTS.COM:443")
-        alias = dict(source, source_id="INLINE", url=alternate + "#specifications")
+        alias = dict(source, source_id="INLINE")
         plug["sources"].extend([linked, alias])
-        for identifier in (original, "LINKED", "INLINE"):
+        for identifier in (original, "LINKED"):
             mass.update(source_id=identifier, basis="distributor_net")
             self.assertEqual(validate_component(plug), [])
             mass["basis"] = "manufacturer"
@@ -178,7 +177,28 @@ class ComponentValidationTests(unittest.TestCase):
         front["sources"].append(alias)
         front["physical"]["mass"]["source_id"] = "INLINE"
         known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
-        self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
+        for url in (source["url"], source["url"] + "?item=5062", "https://example.org/unregistered"):
+            alias["url"] = url
+            mass.update(source_id="INLINE", basis="distributor_net")
+            self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front)))
+            self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
+
+    def test_mass_basis_requires_the_registered_type_and_exact_url(self):
+        front = deepcopy(self.front)
+        mass = front["physical"]["mass"]
+        source = next(s for s in front["sources"] if s["source_id"] == mass["source_id"])
+        linked = source["registry_source_id"]
+        for basis, kind in (("manufacturer", "manufacturer"), ("official_document", "official"),
+                            ("measured", "measured")):
+            mass["basis"] = basis
+            registry = source_registry().copy()
+            registry[linked] = {"url": source["url"], "source_type": kind}
+            self.assertEqual(validate_component(front, sources=registry), [])
+            registry[linked]["source_type"] = "community"
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front, sources=registry)))
+            registry[linked].update(source_type=kind, url=source["url"] + "?other")
+            self.assertTrue(any("mass.basis" in e for e in validate_component(front, sources=registry)))
 
     def test_mass_needs_a_net_basis_and_valid_tolerance(self):
         for field, value in (("basis", "shipping_weight"), ("basis", None),

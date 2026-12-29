@@ -6,12 +6,20 @@ A component enters `catalog/components/` only if the following four items are
 sourced: size, mass, material and application to the 993. A source must also
 identify the part unambiguously.
 
+Every component mass needs a source in `catalog/sources/`. Cite its `SRC-`
+identifier directly or give the local citation a `registry_source_id`.
+The URL must match exactly. Other inline citations keep their existing rules.
+
+| Mass basis | Registered source type |
+|---|---|
+| `manufacturer` | `manufacturer` |
+| `measured` | `measured` |
+| `official_document` | `official` |
+| `distributor_net` | `marketplace` |
+
 For inventory only, `distributor_net` requires an explicit net unit mass for
-the exact article. Register the listing as `marketplace`. The validator
-matches its document URL even when an inline citation omits the registry ID
-or links to a section of the page. Distinguish net mass from gross or
-shipping weight. The component must have both `logical_assembly`
-and `spatial_check` set to false and stays outside vehicle totals.
+the exact article. Exclude gross and shipping weights. Both `logical_assembly`
+and `spatial_check` must be false. The mass stays outside vehicle totals.
 
 Geometry is classified separately:
 

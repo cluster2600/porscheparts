@@ -31,6 +31,12 @@ THREAD = re.compile(r"^M[0-9]+(\.[0-9]+)?x[0-9]+(\.[0-9]+)?$")
 # catalog/sources/ with the same URL. Older inline ids (FUCHS-PRODUCT, ...) are
 # record-local and are not looked up.
 REGISTRY_PREFIX = "SRC-"
+MASS_SOURCE_TYPES = {
+    "manufacturer": "manufacturer",
+    "measured": "measured",
+    "official_document": "official",
+    "distributor_net": "marketplace",
+}
 ASSEMBLY_KEYS = {
     "schema_version", "assembly_id", "name", "vehicle", "status", "instances",
     "physical_summary", "relationship_sources", "known_limits",
@@ -62,20 +68,14 @@ def _key(value: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
-def _document_key(value: Any) -> tuple | None:
-    """Identify an HTTP document independently of host case, default port and section."""
+def _url(value: Any) -> bool:
     if not isinstance(value, str):
-        return None
+        return False
     try:
         parsed = urlparse(value)
-        port = parsed.port
     except ValueError:
-        return None
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        return None
-    if port is None:
-        port = 443 if parsed.scheme == "https" else 80
-    return parsed.scheme, parsed.hostname, port, parsed.path or "/", parsed.params, parsed.query
+        return False
+    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
 def _date(value: Any) -> bool:
@@ -171,8 +171,8 @@ def _registry_errors(label: str, source_id: Any, url: Any, registry: dict[str, A
 def _registry_link_errors(label: str, source: dict, registry: dict[str, Any]) -> list[str]:
     """An inline citation may name the registered record of the same document.
 
-    The link is optional; when present it must resolve, and both must point at
-    the same URL, so the inline copy cannot drift from the register.
+    Mass citations require a registered source. Other inline links remain
+    optional. Every link must resolve to the same URL.
     """
     if "registry_source_id" not in source:
         return []
@@ -184,15 +184,18 @@ def _registry_link_errors(label: str, source: dict, registry: dict[str, Any]) ->
     return []
 
 
-def _distributor_mass(mass: dict, sources: list, registry: dict) -> bool:
+def _mass_source_matches(mass: dict, sources: list, registry: dict) -> bool:
+    expected = MASS_SOURCE_TYPES.get(_key(mass.get("basis")))
+    identifier = _key(mass.get("source_id"))
+    if not expected or not identifier:
+        return False
     for source in sources:
-        if not isinstance(source, dict) or source.get("source_id") != mass.get("source_id"):
+        if not isinstance(source, dict) or source.get("source_id") != identifier:
             continue
-        # Inline citations can omit their registry ID. Match the document as well.
-        key = _document_key(source.get("url"))
-        if key and any(row.get("source_type") == "marketplace"
-                       and _document_key(row.get("url")) == key for row in registry.values()):
-            return True
+        key = identifier if identifier.startswith(REGISTRY_PREFIX) else _key(source.get("registry_source_id"))
+        registered = registry.get(key)
+        return (isinstance(registered, dict) and registered.get("source_type") == expected
+                and registered.get("url") == source.get("url"))
     return False
 
 
@@ -262,7 +265,7 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
             errors.append(f"{label}.source_id: duplicate")
         else:
             source_ids.add(source_id)
-        if _document_key(source.get("url")) is None:
+        if not _url(source.get("url")):
             errors.append(f"{label}.url: expected http(s) URL")
         errors.extend(_registry_errors(f"{label}.source_id", source_id, source.get("url"), registry))
         errors.extend(_registry_link_errors(label, source, registry))
@@ -292,10 +295,8 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     elif _key(mass.get("source_id")) not in source_ids:
         errors.append("physical.mass.source_id: unknown source")
     if isinstance(mass, dict):
-        if mass.get("basis") not in ("manufacturer", "measured", "official_document", "distributor_net"):
-            errors.append("physical.mass.basis: expected manufacturer, measured, official_document or distributor_net")
-        if (mass.get("basis") == "distributor_net") != _distributor_mass(mass, sources, registry):
-            errors.append("physical.mass.basis: distributor_net requires a registered marketplace mass source and vice versa")
+        if not _mass_source_matches(mass, sources, registry):
+            errors.append("physical.mass.basis: expected a registered source with matching type and URL")
         tolerance = mass.get("tolerance_g")
         if "tolerance_g" not in mass or (tolerance is not None and (not finite_number(tolerance) or tolerance < 0)):
             errors.append("physical.mass.tolerance_g: expected null or a nonnegative finite number")
@@ -608,7 +609,7 @@ def validate_assembly(
             errors.append(f"{label}.source_id: expected a unique source")
         else:
             source_ids.add(source_id)
-        if _document_key(source.get("url")) is None or not _date(source.get("accessed_on")) or not _text(source.get("claim")):
+        if not _url(source.get("url")) or not _date(source.get("accessed_on")) or not _text(source.get("claim")):
             errors.append(f"{label}: expected a URL, access date and claim")
         errors.extend(_registry_errors(f"{label}.source_id", source_id, source.get("url"), registry))
         errors.extend(_registry_link_errors(label, source, registry))
@@ -640,7 +641,7 @@ def validate_assembly(
             if (eligibility.get("complete_physical_record") is not True
                     or eligibility.get("logical_assembly") is not True
                     or component["physical"]["mass"].get("basis") == "distributor_net"
-                    or _distributor_mass(component["physical"]["mass"], component["sources"], registry)):
+                    or not _mass_source_matches(component["physical"]["mass"], component["sources"], registry)):
                 errors.append(f"{label}.component_id: ineligible for assembly")
             if type(quantity) is not int or quantity < 1:
                 errors.append(f"{label}.quantity: expected a positive integer")
