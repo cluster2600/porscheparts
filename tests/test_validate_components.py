@@ -163,9 +163,10 @@ class ComponentValidationTests(unittest.TestCase):
         mass["source_id"] = "SRC-DENSO-PLUG-5062"
         self.assertTrue(any("mass.basis" in e for e in validate_component(plug)))
         source = next(s for s in plug["sources"] if s["source_id"] == original)
-        alias = dict(source, source_id="INLINE", registry_source_id=original)
-        plug["sources"].append(alias)
-        for identifier in (original, "INLINE"):
+        linked = dict(source, source_id="LINKED", registry_source_id=original)
+        alias = dict(source, source_id="INLINE", url=source["url"] + "#specifications")
+        plug["sources"].extend([linked, alias])
+        for identifier in (original, "LINKED", "INLINE"):
             mass.update(source_id=identifier, basis="distributor_net")
             self.assertEqual(validate_component(plug), [])
             mass["basis"] = "manufacturer"

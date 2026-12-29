@@ -182,10 +182,11 @@ def _distributor_mass(mass: dict, sources: list, registry: dict) -> bool:
     for source in sources:
         if not isinstance(source, dict) or source.get("source_id") != mass.get("source_id"):
             continue
-        for key in ("source_id", "registry_source_id"):
-            registered = registry.get(_key(source.get(key)), {})
-            if registered.get("source_type") == "marketplace" and registered.get("url") == source.get("url"):
-                return True
+        # Inline citations can omit their registry ID. Match the document as well.
+        url = str(source.get("url")).partition("#")[0]
+        if any(row.get("source_type") == "marketplace"
+               and str(row.get("url")).partition("#")[0] == url for row in registry.values()):
+            return True
     return False
 
 
