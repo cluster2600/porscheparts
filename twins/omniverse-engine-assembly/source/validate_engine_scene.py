@@ -8,9 +8,8 @@ the presence of every referenced asset, and structural balance of the
 generated USDA. Also runs in --structure-only mode inside the SimReady image
 after USD generation.
 
-Evidence limits: passing these checks means the scene is complete, honest
-metadata and loadable structure (layout-grade F0/F1). It never means any part
-is dimensionally correct, fitted, tested, safe, released or manufacturing-ready.
+Evidence limits: this text check cannot prove OpenUSD loads the scene.
+No dimensional accuracy, fit, safety or release follows from a pass.
 """
 
 from __future__ import annotations
@@ -85,23 +84,28 @@ def check_usda_structure(text: str) -> list[dict[str, Any]]:
 
 def check_evidence_attributes(text: str) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
+    # Match this generator's Xforms up to their first child. Citations can contain parentheses.
     item_blocks = re.findall(
-        r'def Xform "([A-Za-z_][A-Za-z0-9_]*)" \(([^()]*)\)', text, re.DOTALL
+        r'def Xform "(\w+)"\s*(?:\(([^)]*)\)\s*)?\{([^{}]*)', text
     )
     bad_attrs: list[str] = []
     real_refs = 0
-    for name, body in item_blocks:
+    if len(item_blocks) != text.count('def Xform "') or not item_blocks:
+        bad_attrs.append("unrecognised Xform declaration")
+    for name, metadata, body in item_blocks:
         if name == "EngineAssembly":
             continue
-        missing = [attr for attr in REQUIRED_ITEM_ATTRS if attr not in body]
+        properties = re.findall(r'^\s*custom string(?:\[\])? (m64:\w+) = ', body, re.MULTILINE)
+        missing = [attr for attr in REQUIRED_ITEM_ATTRS if attr not in properties]
         if missing:
             bad_attrs.append(f"{name}: missing {missing}")
         if "m64:assetKind = \"real_asset_reference\"" in body:
             real_refs += 1
-            if "references = @" not in body:
+            if "references = @" not in metadata:
                 bad_attrs.append(f"{name}: real_asset_reference without references arc")
     checks.append(
-        {"name": "every_item_has_evidence_attributes", "passed": not bad_attrs, "issues": bad_attrs}
+        {"name": "every_item_has_evidence_attributes", "passed": not bad_attrs,
+         "items": sum(name != "EngineAssembly" for name, _, _ in item_blocks), "issues": bad_attrs}
     )
     checks.append(
         {
