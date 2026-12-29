@@ -274,8 +274,8 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     elif _key(mass.get("source_id")) not in source_ids:
         errors.append("physical.mass.source_id: unknown source")
     if isinstance(mass, dict):
-        if mass.get("basis") not in ("manufacturer", "measured", "official_document"):
-            errors.append("physical.mass.basis: expected manufacturer, measured or official_document")
+        if mass.get("basis") not in ("manufacturer", "measured", "official_document", "distributor_net"):
+            errors.append("physical.mass.basis: expected manufacturer, measured, official_document or distributor_net")
         tolerance = mass.get("tolerance_g")
         if "tolerance_g" not in mass or (tolerance is not None and (not finite_number(tolerance) or tolerance < 0)):
             errors.append("physical.mass.tolerance_g: expected null or a nonnegative finite number")
@@ -306,6 +306,9 @@ def validate_component(record: Any, *, sources: dict[str, Any] | None = None) ->
     if not isinstance(eligibility, dict):
         errors.append("eligibility: expected an object")
     else:
+        if isinstance(mass, dict) and mass.get("basis") == "distributor_net":
+            if eligibility.get("logical_assembly") is not False or eligibility.get("spatial_check") is not False:
+                errors.append("physical.mass.basis: distributor_net is inventory only")
         if eligibility.get("spatial_check") is True and accuracy is None:
             errors.append("eligibility.spatial_check: requires known interface accuracy")
         if eligibility.get("complete_physical_record") is True and errors:
@@ -614,7 +617,9 @@ def validate_assembly(
         else:
             quantity = instance.get("quantity")
             eligibility = component["eligibility"]
-            if eligibility.get("complete_physical_record") is not True or eligibility.get("logical_assembly") is not True:
+            if (eligibility.get("complete_physical_record") is not True
+                    or eligibility.get("logical_assembly") is not True
+                    or component["physical"]["mass"].get("basis") == "distributor_net"):
                 errors.append(f"{label}.component_id: ineligible for assembly")
             if type(quantity) is not int or quantity < 1:
                 errors.append(f"{label}.quantity: expected a positive integer")

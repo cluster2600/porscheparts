@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-PHILIPS-12961CP-8711500490902",
+  "name": "Philips Standard W5W 12961CP side indicator bulb (inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["Side indicator 4A0 949 101 on cars without Litronic headlights"],
+    "model_years": { "from": 1994, "to": 1998 },
+    "positions": ["side indicator"]
+  },
+  "identifiers": [
+    { "system": "Philips", "value": "12961CP" },
+    { "system": "EAN1", "value": "8711500490902" }
+  ],
+  "physical": {
+    "size_parameters": [
+      { "parameter_id": "W5W_E", "name": "W5W/1 nominal filament centre to reference plane, normal production", "value": 12.7, "unit": "mm", "source_id": "SRC-UNECE-RE5-W5W" }
+    ],
+    "mass": {
+      "value_g": 1.13,
+      "tolerance_g": null,
+      "basis": "manufacturer",
+      "source_id": "SRC-PHILIPS-12961CP"
+    },
+    "material": {
+      "family": "glass",
+      "grade": null,
+      "process": "Glass wedge base, forming process unspecified",
+      "source_id": "SRC-WINPARTS-12961CP"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": [
+      "The Porsche kit identifies the lamp category only. Its one spare differs from the two vehicle positions. Supplier pairing and installation remain unknown.",
+      "The nominal e dimension describes the lamp category. The maximum length and diameter are limits. Packaging dimensions do not establish bulb geometry.",
+      "Mass is per bulb. Material applies to the base only. No measured interface, electrical validation, vehicle approval or contribution to the vehicle mass."
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-PHILIPS-12961CP",
+      "title": "Philips Standard 12961CP conventional signalling, page 2",
+      "url": "https://www.documents.philips.com/assets/20230914/6fa3e1176130436da245b07d0185bfd5.pdf#page=2",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["W5W side indicator, 12 V, 5 W, W2.1x9.5d", "EAN1 8711500490902", "net unit mass 1.13 g"]
+    },
+    {
+      "source_id": "SRC-WINPARTS-12961CP",
+      "title": "Winparts specifications for Philips 12961CP",
+      "url": "https://www.winparts.eu/car-lights/car-bulbs/c1020/philips-vision-w5w/p107345.html",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["Glass base on EAN 8711500490902"]
+    },
+    {
+      "source_id": "SRC-UNECE-RE5-W5W",
+      "title": "UNECE R.E.5, ECE/TRANS/WP.29/1127, sheet W5W/1",
+      "url": "https://unece.org/DAM/trans/main/wp29/wp29resolutions/ECE-TRANS-WP29-1127e.pdf#page=175",
+      "accessed_on": "2026-12-29",
+      "license": "reference-only",
+      "supports": ["Normal production e from 11.2 to 14.2 mm, nominal 12.7 mm", "W2.1x9.5d cap"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PCG99310001",
+      "title": "Porsche Classic 993 spare bulb kit PCG99310001",
+      "url": "https://shop.porsche.com/gb/en-GB/p/replacement-bulb-box-PCG96810001-B/PCG99310001",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["One W5W side indicator spare", "kit excludes Litronic"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PET-993",
+      "title": "Porsche Classic 993 parts catalogue, Kat 017, illustration 905-00, positions 38 to 40",
+      "url": "https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["1994–1998 indicator 4A0 949 101 and socket 161 949 111", "two 12 V 5 W bulbs under 999 631 032 90 on PDF page 651"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Category comparison only. Supplier pairing, position and socket fit remain unverified."
+  }
+}

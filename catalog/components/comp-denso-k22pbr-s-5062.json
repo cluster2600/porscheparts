@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "component_id": "COMP-DENSO-K22PBR-S-5062",
+  "name": "DENSO K22PBR-S spark plug, stock 5062 (inventory only)",
+  "kind": "aftermarket",
+  "vehicle": {
+    "generation": "993",
+    "variants": ["911 Carrera 3.6 E-993, DENSO application from November 1993"],
+    "model_years": {
+      "from": 1994,
+      "to": 1998
+    },
+    "positions": ["engine ignition"]
+  },
+  "identifiers": [
+    { "system": "DENSO", "value": "K22PBR-S" },
+    { "system": "DENSO stock number", "value": "5062" },
+    { "system": "DENSO part number", "value": "067700-8070" }
+  ],
+  "physical": {
+    "size_parameters": [
+      {
+        "parameter_id": "ELECTRODE_GAP",
+        "name": "DENSO catalogue electrode gap",
+        "value": 0.85,
+        "unit": "mm",
+        "source_id": "SRC-DENSO-PLUG-5062"
+      },
+      {
+        "parameter_id": "THREAD_LENGTH",
+        "name": "Thread length",
+        "value": 19,
+        "unit": "mm",
+        "source_id": "SRC-ARNOLD-CLARK-K22PBRS"
+      }
+    ],
+    "mass": {
+      "value_g": 43,
+      "tolerance_g": null,
+      "basis": "distributor_net",
+      "source_id": "SRC-ARNOLD-CLARK-K22PBRS"
+    },
+    "material": {
+      "family": "nickel",
+      "grade": null,
+      "process": "Centre and three ground electrodes, forming process unspecified",
+      "source_id": "SRC-DENSO-PLUG-5062"
+    }
+  },
+  "geometry": {
+    "representation": "interface_proxy",
+    "master_format": "none",
+    "master_file": "",
+    "derived_files": [],
+    "interface_accuracy_mm": null,
+    "limitations": ["DENSO lists twelve for the 3.6 E-993 Carrera. Its Turbo entry is a different plug. No other vehicle variant is included here.", "The distributor cross-reference to 999 170 183 90 does not establish a factory supplier or confirm fit. Dimensions describe the product only. Interface and plug installation remain unverified.", "The distributor declares 43 g net, 3 g packaging and 46 g gross. Keep the net value outside all assemblies and vehicle mass totals. Material applies only to the electrodes."]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-DENSO-EUROPE-E993",
+      "title": "DENSO Europe and USA application catalogue, Porsche, page 35",
+      "url": "https://www.denso.com/global/en/products-and-services/automotive-service-parts-and-accessories/plug/catalog/pdf/catalog_5_europe.pdf#page=35",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["911 Carrera 3600 E-993 from November 1993, twelve K22PBR-S", "Turbo E-993T listed separately"]
+    },
+    {
+      "source_id": "SRC-DENSO-PLUG-5062",
+      "title": "DENSO spark plug table, row 275",
+      "url": "https://www.denso.com/jp/ja/products-and-services/automotive-service-parts-and-accessories/plug/pdf/partnumber.pdf#page=4",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["K22PBR-S, 067700-8070 and stock 5062", "nickel electrodes and 0.85 mm gap"]
+    },
+    {
+      "source_id": "SRC-ARNOLD-CLARK-K22PBRS",
+      "title": "Arnold Clark Autoparts, DENSO K22PBRS, UK stock 5062",
+      "url": "https://www.arnoldclarkautoparts.com/products/denso-spark-plug-k22pbrs",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["43 g net for one plug, separate packing and gross masses", "19 mm thread length", "cross-reference 99917018390"]
+    },
+    {
+      "source_id": "SRC-PORSCHE-PET-993",
+      "title": "Porsche Classic 993 parts catalogue, Kat 017, illustration 901-02, position 22",
+      "url": "https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf",
+      "accessed_on": "2026-12-29",
+      "license": "all-rights-reserved-reference-only",
+      "supports": ["1994–1998 model range, twelve plugs under 999 170 183 90, PDF page 598", "alternative 999 170 195 90"]
+    }
+  ],
+  "eligibility": {
+    "complete_physical_record": true,
+    "logical_assembly": false,
+    "spatial_check": false,
+    "reason": "Distributor net mass is restricted to inventory. No installation, assembly or spatial eligibility."
+  }
+}

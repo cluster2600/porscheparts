@@ -85,6 +85,19 @@ class ComponentValidationTests(unittest.TestCase):
         self.assertFalse(lamp["eligibility"]["spatial_check"])
         self.assertIsNone(lamp["geometry"]["interface_accuracy_mm"])
 
+    def test_w5w_uses_net_unit_mass_and_nominal_filament_dimension_only(self) -> None:
+        lamp = _load("catalog", "components", "comp-philips-12961cp-8711500490902.json")
+        self.assertEqual(validate_component(lamp), [])
+        self.assertIn({"system": "EAN1", "value": "8711500490902"}, lamp["identifiers"])
+        self.assertEqual(lamp["vehicle"]["positions"], ["side indicator"])
+        physical = lamp["physical"]
+        self.assertEqual(physical["mass"]["value_g"], 1.13)
+        self.assertEqual(physical["mass"]["basis"], "manufacturer")
+        self.assertEqual([(p["parameter_id"], p["value"], p["unit"])
+                          for p in physical["size_parameters"]], [("W5W_E", 12.7, "mm")])
+        self.assertFalse(lamp["eligibility"]["logical_assembly"])
+        self.assertFalse(lamp["eligibility"]["spatial_check"])
+
     def test_schemas_are_valid_json(self) -> None:
         for name in ("component.schema.json", "assembly.schema.json"):
             schema = json.loads((ROOT / "catalog" / "schemas" / name).read_text(encoding="utf-8"))
@@ -125,6 +138,23 @@ class ComponentValidationTests(unittest.TestCase):
                 errors = validate_component(record)
                 self.assertTrue(any("mass.value_g" in e for e in errors))
                 self.assertTrue(any("accuracy" in e for e in errors))
+
+    def test_distributor_net_mass_cannot_enter_an_assembly(self):
+        plug = _load("catalog", "components", "comp-denso-k22pbr-s-5062.json")
+        self.assertEqual(validate_component(plug), [])
+        self.assertEqual(plug["physical"]["mass"], {
+            "value_g": 43, "basis": "distributor_net", "source_id": "SRC-ARNOLD-CLARK-K22PBRS", "tolerance_g": None,
+        })
+        for flag in ("logical_assembly", "spatial_check"):
+            claimed = deepcopy(plug)
+            claimed["eligibility"][flag] = True
+            self.assertTrue(any("inventory only" in e for e in validate_component(claimed)))
+
+        front = deepcopy(self.front)
+        front["physical"]["mass"]["basis"] = "distributor_net"
+        assembly = _load("catalog", "assemblies", "asm-993-fuchs-17-wheel-set.json")
+        known = {front["component_id"]: front, self.rear["component_id"]: self.rear}
+        self.assertTrue(any("ineligible" in e for e in validate_assembly(assembly, known)))
 
     def test_mass_needs_a_net_basis_and_valid_tolerance(self):
         for field, value in (("basis", "shipping_weight"), ("basis", None),
