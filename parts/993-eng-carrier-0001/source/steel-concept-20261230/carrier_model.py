@@ -31,6 +31,7 @@ DESIGN = {              # concept design variables
     "t": 3.0, "flange": 40.0, "pad_half_length": 100.0, "pad_height": 95.0, "tip_height": 46.0,
     "bolt_hole": 11.0, "washer": 20.0, "joint_radius": 16.0, "joint_strip": 8.0, "tube_offset": 0.0,
     "blend": 10.0, "closed_back": False, "back_t": 2.0, "back_from": 135.0, "mount_height": 0.0,
+    "pad_blend": 0.0,   # half-length of a rounding of the outline where the pad meets the arms; 0 keeps the corner
 }
 UNIT_STEPS = [
     Step("FY", [("bracket", "ref", 2, -1000.0)]),      # 1 kN down, in the plane of the pad
@@ -50,19 +51,56 @@ def parameters(**changes) -> dict:
     p["x_end"] = p["x_tube"] - p["joint_radius"]
     if not p["pad_half_length"] < p["lean_from"] - p["blend"]:
         raise ValueError("the pad must end before the arms start to lean")
-    if p["closed_back"] and p["back_from"] < p["pad_half_length"]:
+    if not 0.0 <= p["pad_blend"] < p["pad_half_length"]:
+        raise ValueError("the rounding of the outline must stay inside the pad")
+    if p["closed_back"] and p["back_from"] < p["pad_half_length"] + p["pad_blend"]:
         raise ValueError("the back plate must start on the tapered part")
     return p
 
 
 def edge_y(x, p, side: int):
-    """Top (side=+1) or bottom (side=-1) edge of the web at station x, flat coordinates."""
+    """Top (side=+1) or bottom (side=-1) edge of the web at station x, flat coordinates.
+
+    With `pad_blend` the corner where the pad meets an arm is replaced by a parabola that starts
+    `pad_blend` before it, ends `pad_blend` after it and is tangent to both edges.
+    """
     a = np.abs(np.asarray(x, dtype=float))
     xp, xe = p["pad_half_length"], p["x_end"]
     pad = p["group_up"] + side * p["pad_height"] / 2
     tip = side * p["tip_height"] / 2
-    s = np.clip((a - xp) / (xe - xp), 0.0, 1.0)
-    return pad + (tip - pad) * s
+    w = p.get("pad_blend", 0.0)
+    if w <= 0:
+        s = np.clip((a - xp) / (xe - xp), 0.0, 1.0)
+        return pad + (tip - pad) * s
+    run = np.where(a <= xp - w, 0.0, np.where(a >= xp + w, a - xp, (a - xp + w) ** 2 / (4 * w)))
+    return pad + (tip - pad) / (xe - xp) * np.minimum(run, xe - xp)
+
+
+def rounded_outline(occ, p: dict) -> tuple[int, list[tuple[int, int]]]:
+    """Curve loop of the web and the surfaces of the folded edges for an outline with `pad_blend`.
+
+    Each rounding is a quadratic Bezier curve, which is a parabola: its middle control point is
+    the corner it replaces, so it follows `edge_y` exactly. The folded edges are the outline
+    curves swept through the depth of the edge, so they are curved where the outline is.
+    """
+    xp, xe, w, b = p["pad_half_length"], p["x_end"], p["pad_blend"], p["flange"]
+    xs = [-xe, -xp - w, -xp, -xp + w, xp - w, xp, xp + w, xe]
+    curves, ends = {}, {}
+    for side in (-1, 1):
+        level = float(edge_y(0.0, p, side))
+        pts = [occ.addPoint(x, level if abs(x) == xp else float(edge_y(x, p, side)), 0.0) for x in xs]
+        curves[side] = [occ.addLine(pts[0], pts[1]), occ.addBezier(pts[1:4]), occ.addLine(pts[3], pts[4]),
+                        occ.addBezier(pts[4:7]), occ.addLine(pts[6], pts[7])]
+        ends[side] = (pts[0], pts[7])
+    right = occ.addLine(ends[-1][1], ends[1][1])
+    left = occ.addLine(ends[1][0], ends[-1][0])
+    loop = occ.addCurveLoop(curves[-1] + [right] + curves[1][::-1] + [left])
+    edges = []
+    if b > 0:
+        for side in (-1, 1):
+            for curve in curves[side]:
+                edges += [entity for entity in occ.extrude([(1, curve)], 0.0, 0.0, -b) if entity[0] == 2]
+    return loop, edges
 
 
 def centreline(x, p):
@@ -108,16 +146,23 @@ def build_mesh(p: dict, size: float) -> ShellMesh:
     gmsh.option.setNumber("General.Terminal", 0)
     occ = gmsh.model.occ
     xp, xe, b = p["pad_half_length"], p["x_end"], p["flange"]
-    stations = [-xe, -xp, xp, xe]
-    bottom = [(x, float(edge_y(x, p, -1))) for x in stations]
-    top = [(x, float(edge_y(x, p, +1))) for x in reversed(stations)]
-    outline = [occ.addPoint(x, y, 0.0) for x, y in bottom + top]
-    lines = [occ.addLine(outline[i], outline[(i + 1) % len(outline)]) for i in range(len(outline))]
-    loops = [occ.addCurveLoop(lines)]
+    rounded = p["pad_blend"] > 0
+    if rounded:
+        loop, edges = rounded_outline(occ, p)
+        loops = [loop]
+    else:
+        stations = [-xe, -xp, xp, xe]
+        bottom = [(x, float(edge_y(x, p, -1))) for x in stations]
+        top = [(x, float(edge_y(x, p, +1))) for x in reversed(stations)]
+        outline = [occ.addPoint(x, y, 0.0) for x, y in bottom + top]
+        lines = [occ.addLine(outline[i], outline[(i + 1) % len(outline)]) for i in range(len(outline))]
+        loops = [occ.addCurveLoop(lines)]
     for cx, cy in bolt_centres(p):
         loops.append(occ.addCurveLoop([occ.addCircle(cx, cy, 0.0, p["bolt_hole"] / 2)]))
     parts = [(2, occ.addPlaneSurface(loops))]
-    for chain in (bottom, top):
+    if rounded:
+        parts += edges
+    for chain in (() if rounded else (bottom, top)):
         for (x1, y1), (x2, y2) in zip(chain[:-1], chain[1:]):
             if b <= 0:
                 continue
@@ -217,6 +262,26 @@ def station_table(p: dict) -> dict[str, float]:
             "arm_mid": 0.5 * (p["lean_from"] + p["x_end"]), "arm_outer": p["x_end"] - 40.0}
 
 
+def on_fold_line(x, y, zeta, p: dict, t: float, reach: float = 2.5):
+    """Nodes within `reach` sheet thicknesses of a line where two pieces of sheet meet at an angle.
+
+    Flat coordinates. Three families of lines: the folds between the web and the folded edges;
+    the creases where the edge of the pad meets the edge of an arm (the outline turns there, so two
+    flat pieces of the same folded edge meet; a rounded outline has no such crease); and, with a
+    closed back, the joints between the folded edges and the back plate, where that plate exists.
+    """
+    r = reach * t
+    out = np.zeros(len(x), dtype=bool)
+    for side in (-1, 1):
+        near_edge = np.abs(y - edge_y(x, p, side)) <= r
+        out |= near_edge & (zeta >= -r)
+        if p.get("pad_blend", 0.0) <= 0:
+            out |= near_edge & (np.abs(np.abs(x) - p["pad_half_length"]) <= r)
+        if p["closed_back"]:
+            out |= near_edge & (zeta <= -p["flange"] + r) & (np.abs(x) >= p["back_from"] - r)
+    return out
+
+
 def stress_report(frd: dict, p: dict, thickness: dict[str, float], strip: float = 4.0) -> list[dict]:
     """Per step: largest von Mises stress at named stations and in the field away from idealised joints."""
     flat = unbow(frd["xyz"], p)
@@ -226,11 +291,7 @@ def stress_report(frd: dict, p: dict, thickness: dict[str, float], strip: float 
     for cx, cy in bolt_centres(p):
         near_bolt |= np.hypot(x - cx, y - cy) <= p["washer"] / 2 + 2 * t
     joint = np.abs(x) >= p["x_end"] - p["joint_strip"] - 10.0
-    junction = np.zeros(len(x), dtype=bool)
-    for side in (-1, 1):
-        junction |= (np.abs(y - edge_y(x, p, side)) <= 2.5 * t) & (zeta >= -2.5 * t)
-        if p["closed_back"]:
-            junction |= (np.abs(y - edge_y(x, p, side)) <= 2.5 * t) & (zeta <= -p["flange"] + 2.5 * t)
+    junction = on_fold_line(x, y, zeta, p, t)
     admissible = ~(near_bolt | joint)
     stations = station_table(p)
     out = []
@@ -245,11 +306,13 @@ def stress_report(frd: dict, p: dict, thickness: dict[str, float], strip: float 
             for sign, label in ((-1, "left"), (1, "right")):
                 mask = ok & admissible & (np.abs(x - sign * xs) <= strip)
                 smooth = mask & ~junction
+                top = int(np.argmax(np.where(smooth, vm, -1.0))) if smooth.any() else None
                 entry["stations"][f"{name}_{label}"] = {
                     "x_mm": sign * xs,
                     "von_mises_MPa": float(vm[mask].max()) if mask.any() else None,
-                    "von_mises_off_fold_MPa": float(vm[smooth].max()) if smooth.any() else None,
-                    "nodes": int(mask.sum())}
+                    "von_mises_off_fold_MPa": float(vm[top]) if top is not None else None,
+                    "off_fold_at_flat_mm": [round(float(v), 1) for v in flat[top]] if top is not None else None,
+                    "nodes": int(mask.sum()), "nodes_off_fold": int(smooth.sum())}
         field = ok & admissible
         peak = int(np.argmax(np.where(field, vm, -1.0)))
         entry["field_peak"] = {"von_mises_MPa": float(vm[peak]), "at_flat_mm": [float(v) for v in flat[peak]],
@@ -284,8 +347,13 @@ def run(p: dict, size: float, support: str, work: Path, stiffness=None, keep_fie
     for i, step in enumerate(UNIT_STEPS):
         res = results[i]
         if springs:
+            # At a sprung node CalculiX prints the force in the spring, not a reaction. The reaction of
+            # the support on the model is stiffness times travel, reversed; the printed value is kept.
+            for body in {name for name, _, _ in springs}:
+                res[body]["spring_force_printed_N"] = list(res[body]["rf_N"])
+                res[body]["rf_N"] = list(res[body]["rf_N"])
             for body, dof, k in springs:
-                res[body].setdefault("spring_N", [0.0, 0.0, 0.0])[dof - 1] = -k * res[body]["u_mm"][dof - 1]
+                res[body]["rf_N"][dof - 1] = -k * res[body]["u_mm"][dof - 1]
         kind, dof, value = step.cloads[0][1], step.cloads[0][2], step.cloads[0][3]
         moved = res["bracket"]["u_mm" if kind == "ref" else "rot_rad"][dof - 1]
         report["cases"][step.name] = {

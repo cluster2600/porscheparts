@@ -307,7 +307,8 @@ def equilibrium(step: Step, results: dict, bodies: list[RigidBody], origin=(0.0,
     """Sum of the printed nodal forces and moments over all reference nodes, about `origin`.
 
     CalculiX prints the applied load at a loaded node and the reaction at a supported one, so the
-    sum itself is the residual. A spring's pull on its node is passed in as `results[body]['spring_N']`.
+    sum itself is the residual. At a sprung node it prints the force in the spring instead: the
+    caller puts the reaction of the spring on the model in `rf_N` before calling.
     """
     origin = np.array(origin, dtype=float)
     force = np.zeros(3)
@@ -317,7 +318,7 @@ def equilibrium(step: Step, results: dict, bodies: list[RigidBody], origin=(0.0,
     lever = max(np.linalg.norm(np.array(b.ref_xyz) - origin) for b in bodies)
     for body in bodies:
         r = results[body.name]
-        rf = np.array(r["rf_N"]) + np.array(r.get("spring_N", [0.0, 0.0, 0.0]))
+        rf = np.array(r["rf_N"])
         force += rf
         moment += np.cross(np.array(body.ref_xyz) - origin, rf) + np.array(r["rm_Nmm"])
     scale_f = max(scale_f, scale_m / max(lever, 1.0), 1e-9)
