@@ -1,0 +1,107 @@
+source,source_pin,target,target_pin,function,colour,section_mm2,variant,reference,confidence
+DME,3,X60,5,Injection pulse 1,,,MY97 Turbo workshop,P1213,diagram
+X60,5,Injector 1,2,Control return,,,MY97 Turbo workshop,P1213,diagram and test
+X60,17,Injector 1,1,Supply via junction 1,,,MY97 Turbo workshop,P1213,diagram
+DME,4,X60,6,Injection pulse 2,,,MY97 Turbo workshop,P1214,diagram
+X60,6,Injector 2,2,Control return,,,MY97 Turbo workshop,P1214,diagram and test
+X60,17,Injector 2,1,Supply via junction 1,,,MY97 Turbo workshop,P1214,diagram
+DME,5,X60,7,Injection pulse 3,,,MY97 Turbo workshop,P1215,diagram
+X60,7,Injector 3,2,Control return,,,MY97 Turbo workshop,P1215,diagram and test
+X60,17,Injector 3,1,Supply via junction 1,,,MY97 Turbo workshop,P1215,diagram
+DME,32,X60,12,Injection pulse 4,,,MY97 Turbo workshop,P1216,diagram
+X60,12,Injector 4,2,Control return,,,MY97 Turbo workshop,P1216,diagram and test
+X60,17,Injector 4,1,Supply via junction 1,,,MY97 Turbo workshop,P1216,diagram
+DME,33,X60,13,Injection pulse 5,,,MY97 Turbo workshop,P1217,diagram
+X60,13,Injector 5,2,Control return,,,MY97 Turbo workshop,P1217,diagram and test
+X60,17,Injector 5,1,Supply via junction 1,,,MY97 Turbo workshop,P1217,diagram
+DME,31,X60,14,Injection pulse 6,,,MY97 Turbo workshop,P1218,diagram
+X60,14,Injector 6,2,Control return,,,MY97 Turbo workshop,P1218,diagram and test
+X60,17,Injector 6,1,Supply via junction 1,,,MY97 Turbo workshop,P1218,diagram
+DME,3,X4/2,6,Trip computer pulse via junction 3,,,MY97 Turbo / on-board computer,P1213,diagram
+X4/2,6,M659 tachometer,22,Injection time via junction 89,,,MY97 Turbo / on-board computer,P1213,diagram and test
+DME,57,X60,4,Wastegate PWM,,,MY97 Turbo workshop,P0236,diagram
+X60,4,BoostCycleValve,2,Wastegate PWM return,,,MY97 Turbo workshop,P0236,diagram
+X60,17,BoostCycleValve,1,Supply via junction 1,,,MY97 Turbo workshop,P0236,diagram
+DME,61,X60,19,EVAP control,,,MY97 Turbo workshop,P0444,diagram
+X60,19,BleederValve,2,EVAP return,,,MY97 Turbo workshop,P0444,diagram
+DME relay,87,X4/1,3,Switched feed via junction 91,,,MY97 Turbo workshop,P1213,diagram
+X4/1,3,X60,17,Switched feed via junction 4,,,MY97 Turbo workshop,P1213,diagram
+DME,27,X4/1,4,DME relay coil command,,,MY97 Turbo workshop,P1501,diagram
+X4/1,4,DME relay,6,Terminal 85 via central electrics O32,,,MY97 Turbo workshop,P1501,diagram
+Central panel plug D,15,X4/2,1,Permanent feed via junction 87,,,MY97 Turbo workshop,P1602,diagram
+X4/2,1,DME,26,Permanent feed,,,MY97 Turbo workshop,P1602,diagram
+Central panel plug O,24,X4/1,1,Air meter feed,,,MY97 Turbo workshop,P0101,diagram
+HallSensor,1,X60,1,Hall return,,,MY97 Turbo workshop,P0341,diagram
+X60,1,Ground,31,Hall shield network via junction 1,,,MY97 Turbo workshop,P0341,diagram
+DME,53,X60,8,Hall supply via junction 12,,,MY97 Turbo workshop,P0341,diagram
+X60,8,HallSensor,3,Hall supply,,,MY97 Turbo workshop,P0341,diagram
+DME,21,X60,15,Hall signal,,,MY97 Turbo workshop,P0341,diagram
+X60,15,HallSensor,2,Hall signal,,,MY97 Turbo workshop,P0341,diagram
+DME,2,IdleAdjuster,1,Closing coil,,,MY97 Turbo workshop,P1551,diagram
+X4/1,3,IdleAdjuster,2,Coil feed via junction 4,,,MY97 Turbo workshop,P1551,diagram
+DME,37,Secondary air relay,2,Command DIN 85,,,MY97 Turbo workshop,P0410,diagram
+X4/1,3,Secondary air relay,7,Coil feed DIN 86 via junction 4,,,MY97 Turbo workshop,P0410,diagram
+X60,2,F48,,Secondary air power,,,MY97 Turbo workshop,P0410,diagram
+F48,,Secondary air relay,3,Supply DIN 30,,,MY97 Turbo workshop,P0410,diagram
+Secondary air relay,5,X60,3,Switched output DIN 87,,,MY97 Turbo workshop,P0410,diagram
+X60,3,SecondarySolenoid,2,Solenoid feed via local junction 4,,,MY97 Turbo workshop,P0410,diagram
+X60,3,SecondaryPump,2,Pump feed via local junction 4,,,MY97 Turbo workshop,P0410,diagram
+SecondarySolenoid,1,Ground,31,Solenoid return via junction 3,,,MY97 Turbo workshop,P0410,diagram
+SecondaryPump,1,Ground,31,Pump return via junction 3,,,MY97 Turbo workshop,P0410,diagram
+DME,62,X4/1,12,Compressor relay command,,,MY97 Turbo workshop,P1455,diagram
+X4/1,12,AC relay,2,Command DIN 85,,,MY97 Turbo workshop,P1455,diagram
+AC relay,5,Compressor clutch,,Output DIN 87 via junction 92,,,MY97 Turbo workshop,P1455,diagram
+F44,,AC relay,3,Supply DIN 30,,,MY97 Turbo workshop,P1458,diagram
+AC relay,4,Ground,31,Relay ground,,,MY97 Turbo workshop,P1458,diagram
+AC relay,7,Switched supply,87,Relay coil DIN 86,,,MY97 Turbo workshop,P1458,diagram
+Climate control unit,K24,A/C pressure switch,4,Clutch request,,,MY97 Turbo workshop,P1458,diagram
+A/C pressure switch,1,X20,13,Pressure switch status,,,MY97 Turbo workshop,P1458,diagram
+X20,13,X4/1,14,Pressure switch status,,,MY97 Turbo workshop,P1458,diagram
+X4/1,14,DME,38,Compressor status,,,MY97 Turbo workshop,P1458,diagram
+Climate control unit,K23,X69,3,Stage 1 command,,,MY97 Turbo workshop,P1458,diagram
+X69,3,R14,6,Terminal 85c via junction 14,,,MY97 Turbo workshop,P1458,diagram
+X69,3,X1/1,3,A/C request via junction 14,,,MY97 Turbo workshop,P1458,diagram
+X1/1,3,X4/2,9,A/C request,,,MY97 Turbo workshop,P1458,diagram
+X4/2,9,DME,11,A/C request,,,MY97 Turbo workshop,P1458,diagram
+X4/2,8,Cluster D100,II/6,MIL lamp 11,,,MY97 Turbo workshop,P1691,diagram
+Central panel plug B,15,Cluster D100,II/3,Lamp supply via junction 10,,,MY97 Turbo workshop,P1691,diagram
+X1/1,4,DME,79,Vehicle speed pulse,,,MY97 Turbo workshop,P0501,diagram
+X1/2,5,X4/2,5,Oxygen sensor heater feed via junction 84,,,MY97 Turbo workshop,P1102+P1105,diagram
+X60,17,BleederValve,1,Switched feed via junction 1. Colour at valve only,RE/WT,,MY97 Turbo workshop,P0444,diagram and test
+X4/1,1,Meter,3,Colour and section at meter only,GN/BK,0.75,MY97 Turbo workshop,P0101+D97,diagram
+DME,29,IdleAdjuster,3,Opening coil. Diagram label differs,,,MY97 Turbo workshop,P1514,test over diagram
+DME,8,X4/2,8,MIL command. Diagram label differs,,,MY97 Turbo workshop,P1691,test over diagram
+DME,19,Lambda pre-cat 1-3,4,Sensor signal,,,MY97 Turbo workshop,P1102,diagram
+DME,46,Lambda pre-cat 1-3,3,Sensor return via junction 7,,,MY97 Turbo workshop,P1102,diagram
+DME,30,Lambda pre-cat 1-3,2,Heater control via junction 6,,,MY97 Turbo workshop,P1102,diagram
+X4/2,5,Lambda pre-cat 1-3,1,Heater supply via junction 3,,,MY97 Turbo workshop,P1102,diagram
+DME,18,Lambda pre-cat 4-6,4,Sensor signal,,,MY97 Turbo workshop,P1102,diagram
+DME,46,Lambda pre-cat 4-6,3,Sensor return via junction 7,,,MY97 Turbo workshop,P1102,diagram
+DME,30,Lambda pre-cat 4-6,2,Heater control via junction 6,,,MY97 Turbo workshop,P1102,diagram
+X4/2,5,Lambda pre-cat 4-6,1,Heater supply via junction 3,,,MY97 Turbo workshop,P1102,diagram
+DME,77,Lambda post-cat 1-3,4,Sensor signal,,,MY97 Turbo workshop,P1105,diagram
+DME,46,Lambda post-cat 1-3,3,Sensor return via junction 7,,,MY97 Turbo workshop,P1105,diagram
+DME,1,Lambda post-cat 1-3,2,Heater control via junction 5,,,MY97 Turbo workshop,P1105,diagram
+X4/2,5,Lambda post-cat 1-3,1,Heater supply via junction 3,,,MY97 Turbo workshop,P1105,diagram
+DME,76,Lambda post-cat 4-6,4,Sensor signal,,,MY97 Turbo workshop,P1105,diagram
+DME,46,Lambda post-cat 4-6,3,Sensor return via junction 7,,,MY97 Turbo workshop,P1105,diagram
+DME,1,Lambda post-cat 4-6,2,Heater control via junction 5,,,MY97 Turbo workshop,P1105,diagram
+X4/2,5,Lambda post-cat 4-6,1,Heater supply via junction 3,,,MY97 Turbo workshop,P1105,diagram
+R14,87,Condenser fan,,Blower feed DIN 87,,,MY97 Turbo workshop,HV15,test
+Condenser fan,,Climate control unit,G7,Motor diagnostic,,,MY97 Turbo workshop,HV15,test
+R04,87,Oil cooler fan,,Blower feed DIN 87,,,MY97 Turbo workshop,HV16,test
+Oil cooler fan,,Climate control unit,G9,Motor diagnostic,,,MY97 Turbo workshop,HV16,test
+Rear blower relay,87C,Rear blower,,Stage 1 feed. Bank unresolved,,,MY97 Turbo workshop,HV17,test
+Rear blower relay,87,Rear blower,,Stage 2 feed. Bank unresolved,,,MY97 Turbo workshop,HV18,test
+F22,,Left low beam,,7.5 A reference only,,,MY96/97 generic service list,F,vehicle unresolved
+F22,,Left low beam,,15 A reference only,,,MY97 central electrics sheet,CE,vehicle unresolved
+F22,,Left low beam,,15 A reference only,,,993 Carrera Litronic retrofit only,TI,vehicle unresolved
+F23,,Right low beam,,7.5 A reference only,,,MY96/97 generic service list,F,vehicle unresolved
+F23,,Right low beam,,15 A reference only,,,MY97 central electrics sheet,CE,vehicle unresolved
+F23,,Right low beam,,15 A reference only,,,993 Carrera Litronic retrofit only,TI,vehicle unresolved
+Original headlamp plug,1,Retrofit adapter input,,Original dipped lead to adapter input,YE or YE/BK,1.5,993 Carrera Litronic retrofit only,TI,retrofit only
+Original headlamp plug,3,Retrofit headlamp plug,3,Original high-beam lead retained,WT or WT/BK,1.5,993 Carrera Litronic retrofit only,TI,retrofit only
+Original headlamp plug,4,Retrofit headlamp plug,6,Original return moved,BR,1.5,993 Carrera Litronic retrofit only,TI,retrofit only
+Litronic adapter,,Retrofit headlamp plug,1,Adapter output,WT,0.75,993 Carrera Litronic retrofit only,TI,retrofit only
+Litronic adapter,,Retrofit headlamp plug,2,Adapter output,BR,0.75,993 Carrera Litronic retrofit only,TI,retrofit only
+Litronic adapter,,Retrofit headlamp plug,9,Adapter output,BR,1.5,993 Carrera Litronic retrofit only,TI,retrofit only

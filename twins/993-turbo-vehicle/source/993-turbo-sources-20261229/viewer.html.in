@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>993 Turbo · AWD and suspension</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f4;color:#142c37;margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+main{max-width:1540px;margin:auto;padding:26px 3.3% 35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,44px);letter-spacing:-.055em;font-weight:650;line-height:1.12;margin-top:4px}
+h2{font-size:20px;letter-spacing:-.025em}h3{font-size:16px;letter-spacing:-.01em}
+small,.meta{font:600 11px/1.45 Menlo,monospace;text-transform:uppercase;letter-spacing:.08em}
+header,nav,.strip,.row,.foot,.ctrl,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:20px}header small{color:#1c6c67}a{color:#086763;text-underline-offset:3px}nav a{padding:8px 14px;background:white;border:1px solid #cfdbd9;border-radius:6px;font-size:14px;text-decoration:none}
+nav a:first-child{background:#105951;color:white;border-color:#105951}
+.stage{background:#0d1f2b;color:white;border-radius:13px;overflow:hidden}
+button,select{cursor:pointer;border-radius:6px;border:1px solid #486172;background:#163041;color:inherit;font-weight:500;line-height:1.25;font-family:inherit;font-size:13px;padding:8px 12px}
+button:hover,button[aria-pressed=true]{background:#b8ede6;color:#13383e;border-color:#ceeae6}
+input,select{accent-color:#63dacb}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,canvas:focus-visible{outline-offset:-3px;outline:3px solid #ffb062}
+.strip{background:#152e3d;padding:13px 18px} .ctrl{justify-content:start;gap:6px}
+.ctrl label{display:flex;align-items:center;gap:7px;font-size:13px;color:#d2e4ed;margin-left:8px}.ctrl input{width:90px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 305px}
+.view{position:relative;min-width:0;background:radial-gradient(ellipse at 48% 46%,#1b3a4c 0,#0c1f2c 76%);display:flex;flex-direction:column}
+canvas{width:100%;height:clamp(392px,34vw,540px);display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}.meta{color:#adc9d7;font-weight:500;pointer-events:none;position:absolute;left:18px;top:14px}
+.legend{font-size:12px;color:#cae0eb;padding:6px 18px 14px;justify-content:start;gap:18px;margin-top:auto}
+.legend b{margin-right:5px}.side{padding:18px 19px 16px;border-left:1px solid #345062;background:#122936}
+.side small{color:#8adacf}p{color:#405966;font-size:14px}.side p{color:#c3d7e2;font-size:13px;margin:7px 0 15px}
+.side h2{margin:8px 0 0;line-height:1.2}.side .row{padding:8px 0;border-top:1px solid #345063;font-size:13px;color:#c8dae4}.side .row b{color:white;font-weight:570}
+.side .notice{border-left:2px solid #edb371;color:#ffe0af;padding-left:10px;margin-top:18px;margin-bottom:2px}
+.band{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:12px 18px;border-top:1px solid #354e5b;background:#172f3e}
+.band small{display:block;color:#b6cdd8;font-weight:500}.band strong{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-weight:570}.band .out{color:#73e0cf}
+.drive{background:#fff;padding:18px 20px;border-radius:10px;border:1px solid #d1ddda;margin:15px 0}.drive .row{margin-bottom:10px}.drive input{min-width:100px;flex:1}
+.drive output{font:600 14px Menlo,monospace;min-width:74px;text-align:center}.drive button{min-width:78px;background:#13584f;color:#fff}
+.drive label{color:#264c53;font-size:14px}.drive .delta{font-weight:600;font-variant-numeric:tabular-nums}
+.blurb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}.blurb article{border-top:2px solid #437776;padding-top:10px}.blurb p{margin-top:5px}
+details{border:1px solid #d1ddda;border-radius:8px;background:white;margin:12px 0}summary{padding:13px 16px;cursor:pointer;font-weight:600}.scroll{overflow:auto;padding:0 16px 12px}
+table{width:100%;font-size:13px;border-collapse:collapse;margin-top:10px}td,th{text-align:left;white-space:nowrap;padding:8px;border-bottom:1px solid #dce3e3}
+th{color:#265853}.foot{justify-content:flex-start;margin:17px 0 6px;font-size:14px;gap:16px}.foot a{white-space:nowrap}
+#fallback{padding:45px;min-height:290px}#fallback a{color:#98e6db}
+@media(max-width:945px){.layout{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid #345062}canvas{height:clamp(300px,52vw,470px)}.band{grid-template-columns:repeat(3,1fr)}.band strong{font-size:19px}.blurb{grid-template-columns:auto}.legend{gap:10px}.strip{padding:11px}.meta{font-size:9px}.ctrl{flex-wrap:wrap}.ctrl button{font-size:12px;padding:7px 9px}header{gap:15px}.band small{font-size:10px}}
+@media(max-width:500px){main{padding:16px 11px}canvas{height:285px}.ctrl label{margin:0}.ctrl input{width:70px}.stage .legend{font-size:11px;padding:4px 11px 12px}.band{grid-template-columns:repeat(2,1fr)}.drive{padding:10px}.drive .row label{width:100%}.drive p{font-size:13px}}
+.view{overflow:hidden}
+.mark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:22px;height:22px;border:2px solid #ffb73f;box-shadow:0 0 0 1px #142734;border-radius:50%}
+.mark b{position:absolute;bottom:20px;left:9px;font:600 12px Menlo,monospace;background:#142734;color:#ffcf7b;border-radius:3px;padding:3px 5px}
+.mark.sampled{border-color:#65f6e1}.mark.sampled b{color:#65f6e1;bottom:2px;left:23px}
+#presets{gap:5px}#presets button{padding-inline:10px}.ctrl :disabled{opacity:.38;cursor:default}
+.mounts{border:1px solid #cfdbd9;background:white;border-radius:10px;padding:16px 20px;margin-top:16px}
+.mounts h2{margin:2px 0 7px}.mounts small{color:#176961}.mounts p{max-width:90ch}.mounts a{font-size:14px}
+#plan{overflow:auto}#plan svg{display:block;width:100%;min-width:700px;max-width:1020px;margin:8px auto}
+#plan text{font-family:Helvetica,Arial,sans-serif;fill:#1d3540}.dimgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dimgrid section{border-top:1px solid #cfdbd9;padding-top:12px}.dimgrid h3{margin-bottom:3px}
+@media(max-width:760px){.dimgrid{grid-template-columns:1fr}.mounts{padding:13px}}
+#diagonals{color:white;margin:13px 0 4px}#rise{max-width:none;background:#fff4df;color:#70451a;border-left:3px solid #c66b18;padding:9px 12px;margin:8px 0 16px;font-variant-numeric:tabular-nums}
+#shafts .scroll{padding:0 0 12px}#shafts strong{color:#075a54}#shafts p{max-width:112ch}
+#plan text{paint-order:stroke;stroke:#f1f6f6;stroke-width:4px;stroke-linejoin:round}
+</style></head>
+<body><main>
+<header><div><small>Swiss 993 Turbo &nbsp; / &nbsp; Reference geometry · 29 Dec 2026</small><h1>AWD &amp; suspension</h1></div>
+<nav><a href="#shafts">Shaft lengths ↓</a><a href="#mounts">Mounting points ↓</a><a href="993-AWD.usdz">3D Quick Look ↗</a><a href="993-AWD.glb">GLB</a><a href="../993-turbo-20261226/body/993-Turbo-3D.html">Drive model</a></nav></header>
+<section class="stage">
+<div class="strip"><div class="ctrl" id="presets">
+<button data-view="layout" aria-pressed="true">Layout</button><button data-view="power">AWD path</button><button data-view="front">Front</button><button data-view="rear">Rear</button><button data-view="top">Plan</button><button data-view="axes">Gear axes</button><button data-view="ScanFront">964 front</button><button data-view="ScanGear">964 carrier</button>
+</div><div class="ctrl"><select aria-label="Wheel visibility" id="wheels"><option value="all">All wheels</option><option value="one" selected>Left wheels only</option><option value="off">Wheels off</option></select>
+<label>Body <input id="body" type="range" value="0" min="0" max="55"></label><button id="reset">Reset</button></div></div>
+<div class="layout"><div class="view">
+<div class="meta">Drag to orbit · Scroll to zoom</div>
+<canvas id="scene" tabindex="0" aria-label="3D component diagram, nose right at start. Arrow keys rotate, plus and minus zoom, Home restores view."></canvas><span hidden class="mark" id="m0"><b>A</b></span><span hidden class="mark" id="m1"><b>B</b></span><span hidden class="mark sampled" id="m2"><b>C</b></span><span hidden class="mark sampled" id="m3"><b>D</b></span><span hidden class="mark sampled" id="m4"><b>E</b></span><span hidden class="mark sampled" id="m5"><b>F</b></span>
+<div id="fallback" hidden>WebGL is unavailable. <a href="993-AWD.usdz">Open the model in Quick Look</a> or <a href="Layout.png">see the preview</a>.</div>
+<div class="legend" id="key"><span><b style="color:#ffae51">●</b>Shafts &amp; rear drop links</span><span><b style="color:#7bc0ff">●</b>Links</span><span><b style="color:#60d7d1">●</b>Tube, bars &amp; rack</span><span><b style="color:#ff8272">●</b>Springs &amp; brakes</span></div>
+</div><aside class="side"><small id="caption"></small><h2 id="title"></h2><p id="desc"></p><div id="facts"></div>
+<p class="notice" id="caution">The coloured routes and mounts show connections. Their positions, shapes and clearances remain unverified.</p></aside></div>
+<div class="band">
+<div><small>Road speed · km/h</small><strong id="speed"></strong></div>
+<div><small>Gear · engine rpm</small><strong id="engine"></strong></div>
+<div><small>Rear pinion · rpm</small><strong id="rear"></strong></div>
+<div><small>Front pinion · rpm</small><strong id="front"></strong></div>
+<div><small>Rear − front · rpm</small><strong class="out" id="delta"></strong></div></div></section>
+<section class="drive">
+<div class="row"><button id="play">Play</button><input type="range" id="time" aria-label="Replay sample" min="0" step="1"><output id="t"></output></div>
+<div class="row"><label for="roll">Front rolling circumference relative to rear</label><input id="roll" type="range" min="-2" max="2" step=".1" value="0"><output id="ratio"></output><button id="equal">Equal</button></div>
+<p>The 445-sample replay uses 1.94 m per rear revolution. Changing front rollout tests straight-line speed mismatch at the same road speed. The 3D layout stays static. No torque split or viscous heating is inferred.</p>
+</section>
+<section class="mounts" id="shafts">
+<div class="row"><small>993 Turbo 4 &nbsp; / &nbsp; 300 kW · manual</small><a href="sources/shaft-references.csv">Shaft references ↗</a></div>
+<h2>What the shaft lengths measure</h2>
+<p>Only the GKN drawing identifies both ends. Each value describes a catalogue part. The distance between CV centres changes with suspension travel and remains unknown.</p>
+<div class="scroll" id="lengths"></div>
+<div class="dimgrid">
+<section><h3>Front · revision matters</h3><p>The 624 mm listing names the early .02. The later .03 uses a centring cap and matching flange. Its length is unconfirmed. GKN lists 26 outer teeth and 48 ABS teeth on the wheel-side joint.</p></section>
+<section><h3>Rear · wheel-side joint and shaft</h3><p><a href="sources/gkn.pdf#page=387">GKN 302361</a> runs from the wheel stub tip to the bare inboard shaft tip. See the <a href="sources/gkn.pdf#page=2">length key</a> and <a href="sources/gkn.pdf#page=778">figure 25</a>. PET changes rear references for MY97.</p></section>
+<section><h3>Centre · G64.51</h3><p><a href="sources/porsche-atk.pdf#page=214">Porsche lists 1,401 mm</a> for the older .21 core. The .24 / AX row has no length. The tube, internal shaft and flange spacing remain open.</p></section>
+</div></section>
+<section class="mounts" id="mounts"><div class="row"><small>Workshop drawing &nbsp; / &nbsp; 993 Carrera family</small><div><a href="mounts.csv">Mount dimensions ↗</a> &nbsp; <a href="993-reference.dxf">Drawing DXF ↗</a></div></div>
+<h2>Suspension and drivetrain mounting points</h2>
+<p>These are hole centres from the 993 repair drawing. The drawing has its own zero line. No survey ties these centres to the Turbo’s wheel axes or the 964 scan.</p>
+<div class="ctrl" id="diagonals" role="group" aria-label="Select a workshop diagonal"></div>
+<div id="plan" tabindex="0" aria-label="Repair plan, scroll sideways for width references"></div><p id="rise" aria-live="polite"></p>
+<div class="dimgrid">
+<section><h3>Front crossmember</h3><p>P5 uses M12 × 1.5 at the outer holes and P6 uses M10 inboard. The workshop drawing and parts catalogue resolve the conflicting outer thread in the booklet.</p></section>
+<section><h3>Transmission support</h3><p>Diagonal R runs from P12 to P22. It puts P12 <b id="gap"></b> ahead of P13 in plan. It lies <b id="jack"></b> behind P19 under symmetry. This only locates one pair of the six holes in the drawing frame.</p></section>
+<section><h3>Rear subframe</h3><p>P13 and P14 are 590.6 mm apart along the car. Their opposite-side plan diagonal is <b id="diag"></b>, within the printed 1,122 ± 3 mm. The direct diagonal is 1,143 ± 3 mm.</p></section>
+</div>
+<details><summary>13 mounting and jacking references, stations and thread sizes</summary><div class="scroll" id="mounttable"></div></details>
+<a href="mount-offsets.csv">Diagonal calculations</a> &nbsp; · &nbsp; <a href="review/workshop-III.pdf#page=35">Repair drawings, pp. 35–38</a> &nbsp; · &nbsp; <a href="review/TI7-16.pdf#page=9">Turbo rear link, Fig. 11</a> &nbsp; · &nbsp; <a href="Drive-axes.usdz">Gear axes in Quick Look</a>
+</section>
+<div class="blurb"><article><h3>Which wheels are modelled?</h3><p>PorscheFanatics and the handbook agree on 8J × 18 ET52 front and 10J × 18 ET40 rear. The tyres use their nominal, unloaded dimensions. Wheel heights under load and actual offsets at the hubs remain open.</p></article>
+<article><h3>What is known about alignment?</h3><p>The 1997 Turbo comparison uses 5′ total front toe-in, 10′ per rear wheel and −1°10′ rear camber. For the front wheels, the <a href="review/workshop-II.pdf#page=263">signed workshop table</a> and Turbo alignment range support −20′ ±10′ at DIN kerb. Maximum side difference is 10′. Actual alignment is unknown.</p></article></div>
+<details><summary>Wheel and suspension dimensions</summary><div class="scroll" id="dims"></div></details>
+<details><summary id="partcount">Catalogue references</summary><div class="scroll"><p>PET page numbers count from the cover. PorscheFanatics matches use part number, plate and item. Model-year alternatives remain separate.</p><div id="parts"></div></div></details>
+<div class="foot"><a href="README.md">Evidence and limits</a><a href="shaft-speeds.csv">Shaft speeds</a><a href="parts.csv">Parts register</a><a href="993-AWD.usdc">OpenUSD</a><a href="993-reference.dxf">Drawing DXF</a><a href="carrier-sensitivity.csv">Scan measurements</a><a href="../993-turbo-20261227/index.html">Underbody</a></div>
+</main><script>
+const data=@@MODEL@@, $=s=>document.getElementById(s), C=$('scene')
+const evidence=data.info.verification
+const sample=evidence.donor.ScanGear.surface_spacing.find(p=>p.band_mm===2&&p.sample==='all')
+const specs={
+ axes:['Component study','Final drive geometry','The rear G64.51 is on the left and the front Z64.20 on the right in the initial view. The rings show shaft seal envelopes. Rotate to inspect the two pinion axes.',[['Rear offset magnitude','10 mm'],['Front offset','0 mm'],['Rear seal','48 × 68 × 10'],['Front output','40 × 60 × 9'],['Front input','25 × 65 × 10']]],
+ ScanFront:['964 Carrera 2 · donor','Front cover fixings','A marks an arch-shaped recess. B marks a circular recess. Both appear to retain the cover. Neither identifies a 993 crossmember hole.',[['A · original face','574508'],['B · original face','537229'],['Triangles',evidence.donor.ScanFront.faces.toLocaleString('en-US')],['Turbo match','Rejected']]],
+ ScanGear:['964 Carrera 2 · donor','Transmission carrier','A and B mark outer bolt heads. Both inner rows have roughly the P12 span. Their spacing alone cannot identify which holes correspond to P12.',[['C–D · across',sample.CD_span_mm.toFixed(1)+' mm'],['E–F · across',sample.EF_span_mm.toFixed(1)+' mm'],['Row spacing',sample.row_delta_x_mm.toFixed(1)+' mm'],['Triangles',evidence.donor.ScanGear.faces.toLocaleString('en-US')]]],
+ layout:['Architecture','Rear drive with a viscous front branch','The 3.6-litre flat six drives the rear axle through the G64.51. A passive viscous coupling responds to an axle speed difference and can send power forward.',[['Wheelbase','2,272 mm'],['Track · front','1,411 mm'],['Track · rear','1,504 mm'],['Final drives','31 : 9']]],
+ top:['Reference frame','Axle layout','The nose points right. The shaft routes show the connections. Torque distribution varies. The photo body has an artificial lower closure.',[['Front axle X','0 mm'],['Rear axle X','−2,272 mm'],['Positive Y','Vehicle left'],['Positive Z','Up']]],
+ front:['Front · M339 AWD','Strut and lower arm','A lower wishbone, steering tie rod and upper strut guide each front carrier. The shaft passes from the Z64.20 front drive towards the hub. The rack is shown schematically.',[['Tyre','225/40 ZR18'],['Rim','8J × 18 ET52'],['Stabiliser','22 mm'],['Rotor','322 × 32 mm'],['Bearing · FAG','42 × 75 × 37 mm'],['Total toe-in','+5′'],['Front camber','−20′ ±10′']]],
+ rear:['Rear · LSA','Multi-link axle','Arms 1 and 5 form the lower wishbone. Arms 2, 3 and 4 control toe, camber and toe change. The amber rear drop link meets the strut joint below the spring seat, per Turbo bulletin 7/16.',[['Tyre','285/30 ZR18'],['Rim','10J × 18 ET40'],['Stabiliser','21 mm'],['Rotor','322 × 28 mm'],['Bearing · FAG','45 × 85 × 47 mm'],['Toe-in per wheel','+10′']]],
+ power:['Driveline · six speeds','The front branch','The amber coupling sits inside the transfer casing, shown cut away. Four M12 fasteners secure the tube at the gearbox and four M10 fasteners at the front. The table below explains why the catalogue lengths cannot locate the joints.',[['Gearbox','G64.51'],['Front drive','Z64.20'],['Coupling','964 339 021 01'],['Tube candidate','964 421 012 24']]]
+}
+function tab(headers,rows){
+ return '<table><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+$('dims').innerHTML=tab(['End','Track','Nominal tyre Ø','Rim width','ET','Disc Ø × width × height','FAG kit','Bearing ID × OD × width','Toe per side','Camber'],data.info.wheels.map(w=>[w.axle,w.track_mm,w.diameter_mm,w.rim_mm,w.ET_mm,w.rotor_od_mm+' × '+w.rotor_width_mm+' × '+w.rotor_height_mm,w.fag_kit,w.bearing_id_mm+' × '+w.bearing_od_mm+' × '+w.bearing_width_mm,w.toe_in_minutes+'′',w.camber_minutes+'′']))+'<p>Linear values in millimetres. Front toe is split equally for display. Bearing sizes follow the FAG 300 kW Turbo 4 row. The fitted parts, seat locations and loaded wheel heights remain unknown.</p>'
+$('partcount').textContent=data.rows.length+' catalogue entries · '+data.rows.filter(p=>p.pf_sources).length+' matched in PorscheFanatics'
+$('parts').innerHTML=tab(['Assembly','Part number','PET','Page','Scope','PorscheFanatics'],data.rows.map(p=>[p.role,p.number,p.plate+' / '+p.item,p.page,p.scope,p.pf_turbo?'Turbo listed':p.pf_sources?'Key matched':'Absent']))
+const catalogue=data.info.reference.catalogue
+$('lengths').innerHTML=tab(['Axle','Catalogue reference','Length','Component','Porsche number in listing'],catalogue.shaft_references.map(q=>[q.axle,q.part,'<strong>'+q.catalogue_length_mm+' mm</strong>',q.item,q.explicit_oe||'Model application only']))
+const d=evidence.drawing
+$('jack').textContent=d.P12_aft_of_P19_mm.toFixed(1)+' mm ('+d.P12_aft_of_P19_limits_mm.map(n=>n.toFixed(1)).join('–')+' mm)'
+$('gap').textContent=d.P12_forward_of_P13_mm.toFixed(1)+' mm'
+$('diag').textContent=d.P13_P14_plan_diagonal_mm.toFixed(2)+' mm'
+$('mounttable').innerHTML=tab(['ID','Reference','Hole','Span ± tolerance (mm)','Station (mm)','Station limits (mm)','± half-span (mm)','Basis'],d.pairs.map(p=>[p.point,p.feature,p.hole,p.span_mm+' ± '+p.tolerance_mm,p.drawing_s_mm?.toFixed(2)??'—',p.drawing_s_min_mm==null?'—':p.drawing_s_min_mm.toFixed(1)+' to '+p.drawing_s_max_mm.toFixed(1),p.drawing_half_span_mm,p.basis]))+'<p>Stations increase rearward. Reference bores do not establish strut or fastener axes. P17 corrects the previous transcription to 1,008 mm.</p>'
+const pairs=Object.fromEntries(d.pairs.map(p=>[p.point,p]))
+const sx=id=>90+pairs[id].drawing_s_mm*.182, sy=id=>pairs[id].drawing_half_span_mm*.182
+function station(id){
+ const p=pairs[id],y=sy(id),side=id==='P12'?24:0
+ return '<g transform="translate('+sx(id)+' 157)"><path d="M0 -'+y+' V'+y+'" stroke="#117a71" stroke-width="2"/>'+
+ [-1,1].map(s=>'<circle cy="'+s*y+'" r="5" fill="#fff" stroke="#117a71" stroke-width="3"/>').join('')+
+ '<text x="'+side+'" y="'+(-y-11)+'" text-anchor="middle" font-weight="bold">'+id+'</text><text x="'+side+'" y="'+(y+22)+'" text-anchor="middle">'+p.span_mm+'</text></g>'
+}
+$('plan').innerHTML='<svg viewBox="0 0 1020 313" role="img" aria-label="Selected diagonal on the repair drawing. Eight station pairs and four separate spans in mm.">'+
+ '<rect width="682" height="313" rx="8" fill="#f1f6f6"/><text x="14" y="22" font-size="12">← FRONT</text>'+
+ '<path d="M25 157H666 M90 35V282" stroke="#99b0b7" stroke-dasharray="5 4"/><text x="95" y="171" font-size="11">0</text>'+
+ '<path id="cross" stroke="#c66b18" stroke-width="3.5" stroke-linecap="round"/>'+
+ ['P3','P5','P18','P19','P12','P13','P14','P22'].map(station).join('')+
+ '<text x="710" y="22" font-size="12">SPAN ONLY   /   MM</text>'+
+ ['P4','P6','P15','P16'].map((id,i)=>{const p=pairs[id],a=sy(id);return '<g transform="translate(853 '+(66+i*64)+')"><text x="-143" y="5" font-weight="bold">'+id+'</text><path d="M-'+a+' 0H'+a+'" stroke="#a36a28" stroke-width="2"/><circle cx="-'+a+'" r="4" fill="#a36a28"/><circle cx="'+a+'" r="4" fill="#a36a28"/><text x="103" y="5">'+p.span_mm+'</text></g>'}).join('')+'</svg>'
+for(const q of d.offsets){
+ const button=document.createElement('button')
+ button.textContent=q.label+' · '+q.start+'–'+q.end
+ button.onclick=()=>{
+   for(const b of $('diagonals').children)b.setAttribute('aria-pressed',b===button)
+   $('cross').setAttribute('d','M'+sx(q.start)+' '+(157-sy(q.start))+' L'+sx(q.end)+' '+(157+sy(q.end)))
+   const plan=$('plan')
+   plan.scrollLeft=(sx(q.start)+sx(q.end))/2*plan.querySelector('svg').clientWidth/1020-plan.clientWidth/2
+   $('rise').textContent=q.label+'  ·  '+q.direct_mm+' ±3 mm direct  /  '+q.horizontal_mm+' ±3 mm horizontal. Height difference ≈ '+q.abs_dz_mm.toFixed(1)+' mm (range '+q.abs_dz_min_mm.toFixed(1)+'–'+q.abs_dz_max_mm.toFixed(1)+' mm). Direction unknown.'
+ }
+ $('diagonals').append(button)
+ if(q.label==='R')button.click()
+}
+const points=data.points, time=$('time')
+time.max=points.length-1;time.value=0
+function update(){
+ const p=points[+time.value],factor=1+(+$('roll').value)/100,f=p.front_pinion_equal_roll_rpm/factor
+ $('t').textContent=p.t_s.toFixed(2)+' s'; $('ratio').textContent=(+$('roll').value).toFixed(1)+' %'
+ $('speed').textContent=p.kmh.toFixed(1)
+ $('engine').textContent=p.gear?'G'+p.gear+' · '+Math.round(p.engine_rpm):'Shift · —'
+ $('rear').textContent=p.rear_pinion_rpm.toFixed(1);$('front').textContent=f.toFixed(1)
+ $('delta').textContent=(p.rear_pinion_rpm-f).toFixed(1)
+}
+let frame=0
+function pause(){cancelAnimationFrame(frame);frame=0;$('play').textContent='Play'}
+time.oninput=()=>{pause();update()};$('roll').oninput=update;$('equal').onclick=()=>{$('roll').value=0;update()}
+$('play').onclick=()=>{
+ if(frame){pause();return}
+ if(+time.value===points.length-1)time.value=0
+ const start=performance.now()-points[+time.value].t_s*1000
+ $('play').textContent='Pause'
+ function step(now){
+   while(+time.value<points.length-1 && points[+time.value+1].t_s*1000<=now-start)time.value=+time.value+1
+   update();if(+time.value>=points.length-1)pause();else frame=requestAnimationFrame(step)
+ }
+ frame=requestAnimationFrame(step)
+}
+update()
+const g=C.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true})
+let view,az,el,zoom
+const presets={layout:[.46,.50],front:[1.28,.28],rear:[-1.23,.29],top:[0,Math.PI/2],power:[.24,.69],axes:[.16,.42],ScanFront:[Math.PI/2,-1.43],ScanGear:[Math.PI/2,-1.44]}
+const baseLegend=$('key').innerHTML,baseNote=$('caution').textContent
+function choose(id){
+ const scan=id.startsWith('Scan'),axes=id==='axes'
+ $('body').disabled=scan||axes
+ $('wheels').disabled=scan||axes||id==='power'
+ document.querySelectorAll('.mark').forEach(m=>m.hidden=true)
+ $('caution').textContent=scan?'Amber marks source triangles. Teal marks averages of visible surfaces, with no measured hole centres or axes.':axes?'Axis spacing within each unit follows the service data. Rear offset direction, seal stations and the gap between units are illustrative.':baseNote
+ $('key').innerHTML=scan?'964 underside · Acquired surfaces only · Markers follow projected triangles, including hidden ones':axes?'<span style="color:#ffae51">● Pinion axis</span><span style="color:#60d7d1">● Output axis</span><span>● Seals · ID × OD × width in mm</span>':baseLegend
+ view=id;[az,el]=presets[id];zoom=1
+ const [cat,title,desc,rows]=specs[view]
+ $('caption').textContent=cat;$('title').textContent=title;$('desc').textContent=desc
+ $('facts').innerHTML=rows.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===id))
+ draw()
+}
+function visible(name){
+ if(view.startsWith('Scan')||name.startsWith('Scan'))return name===view
+ if(view==='axes'||name.startsWith('Gauge'))return view==='axes'&&name.startsWith('Gauge')
+ if(name==='PhotoBody')return +$('body').value>0
+ if(view==='power')return /^(Engine|Tube|Coupling|Transaxle|Carrier|FrontSupport)|CV$|Final$/.test(name)
+ if(view==='front'&&!name.includes('Front')&&name!=='Steering')return false
+ if(view==='rear'&&!name.includes('Rear'))return false
+ if(/^(Tyre|Rim)/.test(name))return $('wheels').value==='all'||($('wheels').value==='one'&&name.endsWith('L'))
+ return true
+}
+const meshes=[]
+if(!g){C.style.display='none';$('fallback').hidden=false}
+else{
+ const program=g.createProgram()
+ function shader(type,code){
+  const s=g.createShader(type)
+  g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+code);g.compileShader(s)
+  if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s))
+  g.attachShader(program,s)
+ }
+ shader(g.VERTEX_SHADER,`
+ layout(location=0) in vec3 P;
+ layout(location=1) in vec3 N;
+ uniform mat3 camera;
+ uniform vec3 scale,origin;
+ out vec3 normal;
+ void main(){
+  gl_Position=vec4((camera*(P*.125-origin))*scale,1.);
+  normal=camera*N;
+ }`)
+ shader(g.FRAGMENT_SHADER,`
+ in vec3 normal;
+ uniform vec4 color;
+ out vec4 pixel;
+ void main(){
+  vec3 n=normalize(normal);
+  if(n.z<0.)n=-n;
+  vec3 l=normalize(vec3(-.43,.78,.56));
+  float diffuse=.51+.56*max(0.,dot(n,l))+.10*n.y;
+  float shine=.34*pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),30.);
+  float edge=.16*pow(1.-n.z,3.);
+  pixel=vec4(color.rgb*diffuse+vec3(shine)+edge*vec3(.59,.80,1.),color.a);
+ }`)
+ g.linkProgram(program)
+ if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
+ g.useProgram(program)
+ for(const k of ['camera','scale','origin','color'])draw[k]=g.getUniformLocation(program,k)
+ function upload(type,s){
+  const buf=Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+  g.bindBuffer(type,g.createBuffer());g.bufferData(type,buf,g.STATIC_DRAW)
+  return buf.buffer
+ }
+ for(const obj of data.objects){
+  const vao=g.createVertexArray()
+  g.bindVertexArray(vao)
+  const pts=new Int16Array(upload(g.ARRAY_BUFFER,obj.p))
+  g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.SHORT,false,0,0)
+  upload(g.ARRAY_BUFFER,obj.n)
+  g.enableVertexAttribArray(1);g.vertexAttribPointer(1,3,g.BYTE,true,0,0)
+  const count=upload(g.ELEMENT_ARRAY_BUFFER,obj.f).byteLength/4
+  meshes.push({vao,pts,count,name:obj.name,rgb:obj.color.match(/../g).map(c=>parseInt(c,16)/255)})
+ }
+ g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
+ let drag
+ C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el]}
+ C.onlostpointercapture=()=>drag=null
+ C.onpointermove=e=>{
+  if(!drag)return
+  az=drag[2]-(e.clientX-drag[0])*.009
+  el=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(e.clientY-drag[1])*.008));draw()
+ }
+ C.onwheel=e=>{e.preventDefault();zoom=Math.min(6,Math.max(.5,zoom*Math.exp(-.001*e.deltaY)));draw()}
+ C.ondblclick=()=>choose(view)
+ C.onkeydown=e=>{
+  if(e.key==='Home')return choose(view)
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))return
+  e.preventDefault()
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')az+=e.key==='ArrowLeft' ? .12 : -.12
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown')el=Math.min(Math.PI/2,Math.max(-Math.PI/2,el+(e.key==='ArrowUp' ? .12 : -.12)))
+  else zoom=Math.min(6,Math.max(.5,zoom*(e.key==='-'?1/1.15:1.15)))
+  draw()
+ }
+}
+function draw(){
+ if(!g)return
+ const ratio=Math.min(devicePixelRatio,2),w=Math.round(C.clientWidth*ratio),h=Math.round(C.clientHeight*ratio)
+ if(w!==C.width||h!==C.height){C.width=w;C.height=h}
+ g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+ const a=Math.cos(az),b=Math.sin(az),c=Math.cos(el),d=Math.sin(el)
+ const items=meshes.filter(m=>visible(m.name))
+ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
+ for(const {pts:p} of items){
+  for(let i=0;i<p.length;i+=3){
+   const x=a*p[i]+b*p[i+1], y=-b*d*p[i]+a*d*p[i+1]+c*p[i+2]
+   x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)
+  }
+ }
+ const x=(x0+x1)/16,y=(y0+y1)/16
+ const s=zoom*16*Math.min(.92*w/(x1-x0),.84*h/(y1-y0))
+ if(view.startsWith('Scan')){
+  evidence.donor[view].witnesses.forEach((pt,n)=>{
+   const [i,j,k]=pt.triangle_centroid_mm||pt.surface_mean_mm
+   const m=$('m'+n),u=.5+s*(a*i+b*j-x)/(2*w),v=.5-s*(-b*d*i+a*d*j+c*k-y)/(2*h)
+   m.hidden=u<0||u>1||v<0||v>1
+   m.style.left=u*C.clientWidth+'px';m.style.top=v*C.clientHeight+'px'
+  })
+ }
+ g.uniformMatrix3fv(draw.camera,false,[a,-b*d,b*c,b,a*d,-a*c,0,c,d])
+ g.uniform3f(draw.origin,a*x-b*d*y,b*x+a*d*y,c*y)
+ g.uniform3f(draw.scale,s/w,s/h,-1/6500)
+ for(const m of items){
+  const ghost=m.name==='PhotoBody'
+  g.bindVertexArray(m.vao)
+  g.uniform4f(draw.color,...m.rgb,ghost?+$('body').value/100:1)
+  if(ghost){
+   g.colorMask(false,false,false,false);g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,0)
+   g.colorMask(true,true,true,true);g.depthFunc(g.EQUAL);g.enable(g.BLEND)
+  }
+  g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,0)
+  if(ghost){g.depthFunc(g.LESS);g.disable(g.BLEND)}
+ }
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{$('body').value=0;choose(b.dataset.view)})
+$('wheels').onchange=draw;$('body').oninput=draw
+$('reset').onclick=()=>{$('wheels').value='one';$('body').value=0;choose('layout')}
+window.addEventListener('resize',draw)
+choose('layout')
+</script></body></html>

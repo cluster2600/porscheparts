@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Photographic reconstruction</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#dfedee;background:#102532;height:100vh;overflow:hidden;font:12px system-ui,sans-serif;display:grid;grid-template-rows:47px minmax(0,1fr) 36px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 14px}
+button{color:#bdd1da;font:600 12px system-ui,sans-serif;padding:6px 10px;background:transparent;border:1px solid transparent;border-radius:5px;cursor:pointer}
+button:hover{background:#1e394a}
+button[aria-pressed=true]{color:#fff;background:#2b4a5b;border-color:#4d7183}
+:focus-visible{outline:2px solid #ff995e;outline-offset:-2px}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+output{color:#feb282;font:12px ui-monospace,monospace}
+footer{color:#b2cbd5;font-size:11px}
+#failure{position:absolute;top:45%;left:0;right:0;text-align:center;color:#ffb17e;pointer-events:none}
+@media(max-width:620px){output{display:none}header,footer{padding:0 7px}button{padding:6px 7px;font-size:11px}footer{font-size:10px}}
+@media(max-width:375px){footer{display:block;text-align:center;line-height:16px}button{padding:6px 5px}}
+</style>
+<header>
+<div><button aria-pressed="true">Orbit</button><button>Side</button><button>Plan</button></div>
+<output></output>
+<div><button aria-pressed="false" title="Toggle neutral clay or photographic vertex colours">Clay</button><button aria-pressed="false" title="Show reconstructed landmarks">Markers</button></div>
+</header>
+<canvas tabindex="0" aria-label="993 Turbo exterior. Drag or use arrow keys to orbit. Wheels are schematic."></canvas>
+<footer><span>Photo estimate · symmetry assumed</span><span>Valder137 · CC BY 2.0</span></footer>
+<div id="failure">WebGL 2 required for this 3D view.</div>
+<script>
+'use strict';
+const DATA=__BODY__;
+const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+const buttons=[...document.querySelectorAll('button')], readout=document.querySelector('output');
+const pi=Math.PI,sin=Math.sin,cos=Math.cos;
+if(!gl)throw Error('WebGL 2 unavailable');
+function shader(type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 norm;
+layout(location=2) in vec3 rgb;
+uniform vec3 rightAxis,upAxis,eye,center,shift;
+uniform vec2 scale,phase;
+uniform float size;
+out vec3 color,n,p;
+void main(){
+  mat3 turn=mat3(phase.x,0.,-phase.y,0.,1.,0.,phase.y,0.,phase.x);
+  p=turn*pos+shift;
+  vec3 d=p-center;
+  gl_Position=vec4(vec2(dot(d,rightAxis),dot(d,upAxis))*scale,-dot(d,eye)/6000.,1.);
+  gl_PointSize=size;
+  color=rgb;
+  n=turn*norm;
+}`));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+uniform int mode;
+uniform bool clay;
+uniform vec3 eye;
+in vec3 color,n,p;
+out vec4 result;
+void main(){
+  if(mode==2){
+    vec2 g=p.xy/500.;
+    vec2 d=abs(fract(g-.5)-.5)/max(fwidth(g),vec2(.0001));
+    float line=1.-smoothstep(.1,.85,min(d.x,d.y));
+    vec2 uv=(p.xy+vec2(1150.,0.))/vec2(2000.,880.);
+    float r=dot(uv,uv);
+    vec3 road=vec3(16.,37.,50.)/255.+vec3(.04,.08,.09)*line*exp(-.35*r);
+    float tyre=length((abs(p.xy+vec2(1136.,0.))-vec2(1136.,730.))/vec2(310.,190.));
+    result=vec4(road*(1.-.58*exp(-r))*(1.-.72*exp(-tyre*tyre)),1.);
+    return;
+  }
+  if(mode==3){
+    float r=length(gl_PointCoord-.5);
+    if(r>.48)discard;
+    result=vec4(r<.29?vec3(1.,.51,.2):vec3(1.,.96,.87),1.);
+    return;
+  }
+  vec3 N=length(n)>.001?normalize(n):eye;
+  if(dot(N,eye)<0.)N=-N;
+  vec3 light=normalize(vec3(.44,.35,.82));
+  float direct=max(0.,dot(N,light));
+  float rim=pow(1.-clamp(dot(N,eye),0.,1.),3.);
+  float gloss=pow(max(dot(N,normalize(light+eye)),0.),28.);
+  bool photo=mode==0&&!clay;
+  vec3 base=mode==0&&clay?vec3(.79,.81,.82):color;
+  float shade=photo?.80+.22*direct+.07*N.z:.54+.43*direct+.18*N.z;
+  result=vec4(base*shade+vec3(.68,.83,.94)*rim*.12+gloss*(photo?.07:.14),1.);
+}`));
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const u={};
+for(const key of ['center','eye','upAxis','rightAxis','scale','phase','size','shift','mode','clay'])u[key]=gl.getUniformLocation(program,key);
+function decode(key,Type){
+  if(Uint8Array.fromBase64)return new Type(Uint8Array.fromBase64(DATA[key]).buffer);
+  const raw=atob(DATA[key]),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return new Type(bytes.buffer);
+}
+function mesh(v,n,c,faces){
+  const vao=gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  for(const [i,a] of [v,n,c].entries()){
+    if(!a)continue;
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i,3,i===2?gl.UNSIGNED_BYTE:gl.FLOAT,i===2,0,0);
+  }
+  if(faces){
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,faces,gl.STATIC_DRAW);
+  }
+  return (mode,x=0,y=0,z=0,angle=0)=>{
+    gl.bindVertexArray(vao);
+    gl.uniform1i(u.mode,mode);
+    gl.uniform3f(u.shift,x,y,z);
+    gl.uniform2f(u.phase,cos(angle),sin(angle));
+    if(faces)gl.drawElements(gl.TRIANGLES,faces.length,gl.UNSIGNED_INT,0);
+    else gl.drawArrays(mode===3?gl.POINTS:gl.TRIANGLES,0,v.length/3);
+  };
+}
+const vertices=decode('vertices',Float32Array), normals=decode('normals',Float32Array);
+const colors=decode('colors',Uint8Array), faces=decode('faces',Uint32Array);
+if(!vertices.length||!faces.length||vertices.length%3||faces.length%3||normals.length!==vertices.length||
+   colors.length!==vertices.length||faces.some(i=>i>=vertices.length/3))throw Error('Invalid body geometry');
+const car=mesh(vertices,normals,colors,faces);
+const points=mesh(new Float32Array(DATA.points.flat()));
+const ground=mesh(new Float32Array([-8000,-7000,0,6000,-7000,0,6000,7000,0,-8000,-7000,0,6000,7000,0,-8000,7000,0]));
+// Wheel graphics indicate rotation only. Rim, spoke and tyre profiles are schematic.
+function wheel(width){
+  const v=[],normal=[],colors=[];
+  const rubber=[39,46,51],alloy=[190,198,201],shadow=[53,66,75];
+  function segment(r0,y0,r1,y1,color,from=0,to=2*pi,count=60){
+    const slope=Math.hypot(y1-y0,r1-r0);
+    for(let j=0;j<count;j++){
+      for(const k of [0,1,2,2,1,3]){
+        const a=from+(to-from)*(j+(k%2))/count,r=k<2?r0:r1;
+        v.push(r*sin(a),k<2?y0:y1,r*cos(a));
+        normal.push(sin(a)*(y1-y0)/slope,(r0-r1)/slope,cos(a)*(y1-y0)/slope);
+        colors.push(...color);
+      }
+    }
+  }
+  const outer=width/2;
+  segment(305,-outer+17,305,outer-17,rubber);
+  for(const side of [-1,1]){
+    const y=side*outer;
+    segment(305,y-17*side,284,y,[52,60,66]);
+    segment(284,y,228.6,y,rubber);
+    segment(228.6,y,208,y,alloy);
+    segment(208,y,208,y-22*side,shadow);
+    segment(208,y-22*side,0,y-22*side,[22,30,37]);
+    segment(178,y-20*side,55,y-20*side,shadow);
+    for(let i=0;i<5;i++){
+      const a=2*pi*i/5;
+      segment(42,y-2*side,211,y-7*side,alloy,a-.125,a+.125,4);
+      segment(220,y+side,249,y+side,i===0?[255,143,72]:rubber,a-.075,a+.075,4);
+    }
+    segment(58,y-2*side,42,y,alloy);
+    segment(42,y,0,y,shadow);
+  }
+  return mesh(new Float32Array(v),new Float32Array(normal),new Uint8Array(colors));
+}
+const front=wheel(225),rear=wheel(285);
+let yaw=1.01,pitch=.265,drag=null,clay=false,markers=false,angle=0,scheduled=false;
+function paint(){
+  scheduled=false;
+  gl.clearColor(16/255,37/255,50/255,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);
+  if(pitch>.035)ground(2);
+  gl.enable(gl.DEPTH_TEST);
+  gl.uniform1i(u.clay,clay?1:0);
+  car(0);
+  for(const side of [-1,1]){
+    front(1,0,side*705.5,305,angle);
+    rear(1,-2272,side*752,305,angle);
+  }
+  if(markers){
+    gl.disable(gl.DEPTH_TEST);
+    points(3);
+  }
+}
+function redraw(){
+  if(!scheduled){scheduled=true;requestAnimationFrame(paint)}
+}
+function project(){
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);
+  const right=[-sin(yaw),cos(yaw),0];
+  const up=[-cos(yaw)*sin(pitch),-sin(yaw)*sin(pitch),cos(pitch)];
+  gl.uniform3fv(u.rightAxis,right);
+  gl.uniform3fv(u.upAxis,up);
+  gl.uniform3f(u.eye,cos(yaw)*cos(pitch),sin(yaw)*cos(pitch),sin(pitch));
+  const center=[-1150,0,590];
+  gl.uniform3fv(u.center,center);
+  // Fit the silhouette plus wheel extents, reserving a margin for rotation.
+  let sx=1,sy=1;
+  for(let i=0;i<vertices.length;i+=9){
+    const x=vertices[i]-center[0],y=vertices[i+1],z=vertices[i+2]-center[2];
+    sx=Math.max(sx,Math.abs(right[0]*x+right[1]*y));
+    sy=Math.max(sy,Math.abs(up[0]*x+up[1]*y+up[2]*z));
+  }
+  for(const [x,outer] of [[0,818],[-2272,894.5]]){
+    const dx=x-center[0],dz=305-center[2];
+    sx=Math.max(sx,Math.abs(right[0])*(Math.abs(dx)+305)+outer*Math.abs(right[1]));
+    sy=Math.max(sy,Math.abs(up[0]*dx+up[2]*dz)+outer*Math.abs(up[1])+305*Math.hypot(up[0],up[2]));
+  }
+  const f=Math.min(w/sx,h/sy)*.915;
+  gl.uniform2f(u.scale,f/w,f/h);
+  gl.uniform1f(u.size,ratio*10);
+  redraw();
+}
+function select(i){
+  buttons.slice(0,3).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+buttons.slice(0,3).forEach((b,i)=>b.onclick=()=>{
+  select(i);
+  yaw=i===0?1.01:pi/2;
+  pitch=[.265,0,pi/2][i];
+  project();
+});
+buttons[3].onclick=()=>{
+  clay=!clay;
+  buttons[3].setAttribute('aria-pressed',String(clay));
+  redraw();
+};
+buttons[4].onclick=()=>{
+  markers=!markers;
+  buttons[4].setAttribute('aria-pressed',String(markers));
+  redraw();
+};
+function orbit(dx,dy){
+  yaw-=dx;
+  pitch=Math.max(0,Math.min(pi/2,pitch+dy));
+  select(0);
+  project();
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag=e;
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  orbit((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.008);
+  drag=e;
+});
+canvas.addEventListener('lostpointercapture',()=>drag=null);
+canvas.addEventListener('keydown',e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();
+  orbit(...{ArrowUp:[0,.1],ArrowDown:[0,-.1],ArrowLeft:[-.12,0],ArrowRight:[.12,0]}[e.key]);
+});
+window.addEventListener('message',e=>{
+  const t=e.data;
+  if(e.source!==window.parent||t?.type!=='twin'||![t.angle,t.speed,t.rpm,t.gear].every(Number.isFinite))return;
+  angle=t.angle;
+  readout.textContent='G'+t.gear+'   '+Math.round(t.speed)+' km/h   '+Math.round(t.rpm)+' rpm';
+  redraw();
+});
+document.querySelector('#failure').hidden=true;
+new ResizeObserver(project).observe(canvas);
+project();
+</script>
+</html>

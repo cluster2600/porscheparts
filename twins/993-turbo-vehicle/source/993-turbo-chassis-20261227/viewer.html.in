@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Chassis references</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f2;color:#162e39;font:15px/1.5 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;margin:0}
+main{max-width:1320px;padding:30px 4%;margin:auto}h1,h2,p{margin:0}h1{font-size:clamp(29px,3.5vw,45px);line-height:1.14;letter-spacing:-.05em;margin:5px 0 15px}h2{font-size:20px;letter-spacing:-.025em}
+small,.mono,output{font:600 12px/1.5 Menlo,monospace;letter-spacing:.04em}small{text-transform:uppercase;color:#21625d}a{color:#096a66;text-underline-offset:3px}
+header,nav,.bar,footer,.control{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{justify-content:start;gap:7px;margin:10px 0 20px}button,select{font:inherit;color:inherit;background:white;border-radius:6px;padding:8px 15px;cursor:pointer;border:1px solid #bfcfcd}
+button[aria-pressed=true],button:hover{color:white;background:#145952;border-color:#145952}
+.bar{margin:14px 0}p{max-width:92ch;color:#425761;margin:8px 0 12px}
+.sheet{background:#0e2230;color:white;padding:12px 22px 16px;border-radius:12px;overflow:hidden}svg{display:block;width:100%;font:500 13px Menlo,monospace}
+.leg{display:flex;gap:20px;flex-wrap:wrap;color:#bcd1db;font-size:13px;margin:8px 0}
+.leg b{margin-right:5px}g[tabindex]{cursor:pointer}g[tabindex]:hover .badge,g[tabindex]:focus .badge{stroke:white;stroke-width:2px}
+.controls{background:#183545;border-radius:7px;display:flex;padding:13px 17px;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.controls span{font-size:13px;color:#bdced6;display:block}strong{font-weight:640}.controls strong{font-size:17px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:23px 0 0}.box{padding:14px 0 0;border-top:2px solid #3a696c}
+h3{margin:0;font-size:17px}footer{justify-content:start;gap:16px;margin:22px 0 10px;font-size:14px}.scroll{overflow:auto}
+table{font-size:14px;width:100%;border-collapse:collapse}td,th{padding:9px;text-align:left;border-bottom:1px solid #d3dddb;white-space:nowrap}th{background:#dfeae7}
+details{border-radius:7px;background:white;margin:12px 0;padding:14px 18px}summary{cursor:pointer;font-weight:600}input{min-width:100px;flex:1;accent-color:#6de3ce}
+.scan{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}.scan svg{overflow:visible}#map{cursor:crosshair}
+select{max-width:100%;font-size:14px}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ed932a}
+@media(max-width:800px){main{padding:18px 14px}.grid,.scan{grid-template-columns:1fr;gap:10px}.sheet{padding:10px}.leg{gap:9px;font-size:12px}button{font-size:13px;padding:7px 10px}.controls{display:grid;grid-template-columns:1fr 1fr}.controls strong{font-size:14px}.wide{overflow-x:auto}#paper{min-width:720px}header a{font-size:14px}h1{margin-bottom:1px}nav{margin:15px 0}}
+</style></head><body><main>
+<header><div><small>Engineering study &nbsp; / &nbsp; 27 Dec 2026</small><h1>993 Turbo · Chassis references</h1></div>
+<a href="../993-turbo-20261227/index.html">Open body comparison ↗</a></header>
+<nav><button data-tab="drawing">Mounting plan</button><button data-tab="scan">Centre strip</button><button data-tab="parts">AWD &amp; suspension</button></nav>
+<section id="drawing">
+<div class="bar"><h2>993 Carrera repair drawing</h2><select aria-label="Reference pair" id="choose"></select></div>
+<p>These eleven pairs use the repair drawing’s own zero. Their positions on a Turbo remain unverified. Select a pair to inspect its dimensions.</p>
+<div class="sheet">
+<div class="leg"><span style="color:#72e0cf">● Printed chain</span><span style="color:#ffbb64">● Calculated position</span><span style="color:#ff907e">● Disputed source</span></div>
+<div class="wide"><svg id="paper" viewBox="0 0 1080 454" aria-label="Top view of the 993 Carrera body reference pairs"></svg></div>
+<div class="controls" id="info"></div>
+</div>
+<div class="grid"><div class="box"><h3>Two routes differ by 4.42 mm</h3>
+<p>The engine-support reference P22 lands at 3,042.12 mm from the rear chain and 3,046.54 mm from the front. Both routes can agree if the horizontal N diagonal is 1,192.59 mm, within its printed 1,195 ± 3 mm band. The drawing above uses the rear chain.</p></div>
+<div class="box"><h3>P12 needs a source check</h3><p>The local review reads diagonal R as P12 to P22. A second transcription says P19 to P22, duplicating a different diagonal. The first reading places the transmission support 248.31 mm forward of P13. Keep this conditional until the original drawing is confirmed.</p></div></div>
+<details><summary>All drawing positions and tolerance ranges</summary><div class="scroll" id="coords"></div>
+<p>Positions increase rearward. Pair spans use an assumed common centreline. The ranges propagate printed limits and share inputs. The P3 tolerance, the P23 identity and the transformation to the vehicle remain unknown.</p></details>
+<footer><a href="993-drawing.dxf">2D CAD drawing</a><a href="drawing-stations.csv">Positions in CSV</a></footer>
+</section>
+<section id="scan" hidden>
+<div class="bar"><h2>964 C2 · exterior along the centreline</h2><a href="964-exterior.usdz">3D in Quick Look ↗</a></div>
+<p>The donor scan sees the surface below the tunnel. It cannot show the inside of the tunnel or the space around the drive tube. Click the map or use the slider to inspect 45 cuts.</p>
+<div class="sheet">
+<div class="scan">
+<div><div class="leg">Scan coverage · X forward, Y to the car’s left</div><svg id="map" viewBox="0 0 570 280" aria-label="Grid of vertical ray hits"></svg>
+<div class="leg"><span style="color:#72e0cf">■ One hit</span><span style="color:#ffbb64">■ Multiple</span><span style="color:#b9bec4">□ No hit</span></div></div>
+<div><div class="leg">Cross-section · Y across, Z up · mm</div><svg id="cut" viewBox="0 0 440 257" aria-label="Raw triangle intersections"></svg>
+<div class="leg" id="counts"></div></div></div>
+<div class="control" style="margin:24px 0 5px"><output id="pos"></output><input type="range" min="0" max="44" value="23" id="slider" aria-label="Donor cut"><output id="num"></output></div>
+</div>
+<div class="grid"><div class="box"><h3>2,411 single heights</h3><p>Of 2,565 sampled locations, 67 returned several heights and 87 returned none. All 2,579 intersections have a source triangle number. Gaps remain open.</p></div>
+<div class="box"><h3>Where the cover could hide the tunnel</h3><p>In the area between the two floor samples, the median single reading is only 0.14 mm above the projected floor plane. The visible central surface gives no basis for estimating tunnel height or wall thickness.</p></div></div>
+<footer><a href="centre-grid.csv">Sampling grid</a><a href="centre-hits.csv">All intersections</a><a href="964-exterior.usdc">OpenUSD</a></footer>
+</section>
+<section id="parts" hidden>
+<h2>Turbo · G64.51 six-speed</h2>
+<div class="grid"><div class="box"><h3>31:9 at both axles</h3><p>The Z64.20 front drive listed for the Turbo from model year 1996 matches the G64.51 rear gear ratio. The installed revision, torque split and rolling radii remain unknown.</p></div>
+<div class="box"><h3>Stabiliser diameters</h3><p>The catalogue specifies 22 mm at the front and 21 mm at the rear. Bend geometry, lever lengths and mount axes still need measurement.</p></div></div>
+<p>24 catalogue entries. Alternatives are listed separately. The PorscheFanatics column checks part number, illustration and item. Only two bracket entries explicitly name the 993 Turbo in the site data.</p>
+<div class="scroll" id="list"></div><footer><a href="turbo-parts.csv">Catalogue cross-check</a></footer>
+</section>
+<footer><a href="README.md">Methods and sources</a><a href="review.json">Numerical results</a><a href="../993-turbo-20261226/body/993-Turbo-3D.html">Drive model</a><small>Private reference · No verified fit or clearance</small></footer>
+</main><script>
+const data=@@DATA@@, views=@@VIEWS@@, $=s=>document.getElementById(s), rows=data.stations
+function tab(id){
+ for(const b of document.querySelectorAll('[data-tab]')){
+   const yes=b.dataset.tab===id; b.setAttribute('aria-pressed',yes);$(b.dataset.tab).hidden=!yes
+ }
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab)
+tab('drawing')
+const fmt=n=>n===null?'Unknown':n.toFixed(2),range=r=>r.min_mm===null?'Unknown':fmt(r.min_mm)+' – '+fmt(r.max_mm)
+function table(cols,body){return '<table><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+body.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'}
+$('coords').innerHTML=table(['Pair','Reference','Station (mm)','Range (mm)','Span (mm)'],rows.map(r=>[r.id,r.feature,fmt(r.s_mm),range(r),r.span_mm+' ± '+r.span_tolerance_mm]))
+$('list').innerHTML=table(['Component','Part','Plate / item','PDF page','Evidence','PorscheFanatics'],data.parts.map(p=>[p.role,p.number,p.plate+' / '+p.item,p.page,p.scope,p.pf_turbo?'Turbo listed':p.pf_sources?'Key only':'Absent']))
+const text=(x,y,t,color='#b9cdda')=>'<text text-anchor="middle" fill="'+color+'" x="'+x+'" y="'+y+'">'+t+'</text>'
+const line=(a,b,c,d,col,w=1)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+w+'"/>'
+const X=s=>238+s*.25, mid=221
+$('choose').innerHTML=rows.map(r=>'<option value="'+r.id+'">'+r.id+' · '+r.feature+'</option>').join('')
+function draw(id){
+ const r=rows.find(a=>a.id===id)
+ $('choose').value=id
+ let s=''
+ for(let a=-750;a<=3250;a+=250){
+    s+=line(X(a),28,X(a),409,a===0?'#688593':'#1c3a4b')
+    if(a%500===0)s+=text(X(a),434,a)
+ }
+ s+=line(20,mid,1060,mid,'#617787')+text(66,17,'FRONT')+text(1010,17,'REAR →')+text(243,17,'PAPER ZERO')+text(42,434,'s (mm)')
+ for(const p of rows){
+    const x=X(p.s_mm),h=p.span_mm/8,a=mid-h,b=mid+h,k=p.id===id
+    const color=p.id==='P12'?'#ff907e':p.basis==='printed chain'?'#72e0cf':'#ffbb64'
+    const [u,v]=({P12:[608,135],P19:[643,40],P20:[719,395],P13:[782,73],P22:[1030,330],P17:[958,60]})[p.id]||[x,a-25]
+    if(k)s+='<rect x="'+(x-9)+'" y="29" width="18" height="379" fill="#ffffff13"/>'
+    s+='<g role="button" tabindex="0" aria-label="'+p.id+' '+p.feature+'" data-point="'+p.id+'">'+line(x,a,x,b,color,k?4:2)+line(x,v<mid?a:b,u,v,color)
+    for(const y of [a,b])s+='<circle cx="'+x+'" cy="'+y+'" r="'+(k?6:4)+'" stroke="'+color+'" stroke-width="2" fill="'+(k?color:'#0e2230')+'"/>'
+    s+='<rect class="badge" x="'+(u-22)+'" y="'+(v-13)+'" width="44" height="26" rx="4" fill="'+(k?color:'#162f40')+'" stroke="'+color+'"/>'+text(u,v+5,p.id,k?'#0e2230':color)+'</g>'
+ }
+ $('paper').innerHTML=s
+ $('info').innerHTML=[['Reference',id+' · '+r.feature],['Station (mm)',fmt(r.s_mm)],['Printed span (mm)',r.span_mm+' ± '+r.span_tolerance_mm],['Station range (mm)',range(r)]].map(a=>'<div><span>'+a[0]+'</span><strong>'+a[1]+'</strong></div>').join('')
+}
+$('choose').onchange=e=>draw(e.target.value)
+$('paper').onclick=e=>{const p=e.target.closest('g');if(p)draw(p.dataset.point)}
+$('paper').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.point){e.preventDefault();draw(e.target.dataset.point);$('choose').focus()}}
+draw('P13')
+let m=''
+for(const [i,s] of views.entries())for(const [j,q] of s.profile.entries()){
+ m+='<rect x="'+(44+11*i)+'" y="'+(16+4*j)+'" width="10.9" height="4" fill="'+(q[0]===1?'#5bcbc4':q[0]?'#ffae52':'#485966')+'"/>'
+}
+$('map').innerHTML=m+text(59,267,'−1625')+text(291,267,'X  /  mm')+text(529,267,'−525')+text(17,24,'−140')+text(17,244,'140')+text(17,134,'Y')+'<rect id="cursor" width="11" height="238" y="11" fill="none" stroke="white" stroke-width="2"/>'
+function slice(i){
+ const v=views[i],y=q=>236+q*1.27,z=q=>233-(q-250)*1.27
+ let s=''
+ for(let a=-150;a<=150;a+=50)s+=line(y(a),17,y(a),233,'#315160')+text(y(a),252,a)
+ for(let a=250;a<=400;a+=25)s+=line(45,z(a),427,z(a),'#315160')+text(19,z(a)+5,a)
+ $('cut').innerHTML=s+'<path d="'+v.lines.map(([a,b])=>'M'+y(a[0])+','+z(a[1])+'L'+y(b[0])+','+z(b[1])).join('')+'" stroke="#75e4d9" stroke-linecap="round" stroke-width="2" fill="none"/>'
+ $('cursor').setAttribute('x',44+11*i);$('pos').textContent='X '+v.x+' mm';$('num').textContent=(i+1)+' / 45'
+ $('counts').textContent=v.profile.filter(q=>q[0]===1).length+' single  ·  '+v.profile.filter(q=>q[0]>1).length+' multiple  ·  '+v.profile.filter(q=>q[0]===0).length+' empty'
+ $('slider').value=i
+}
+$('slider').oninput=e=>slice(+e.target.value)
+$('map').onclick=e=>{let x=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse()).x;slice(Math.max(0,Math.min(44,Math.floor((x-44)/11))))}
+slice(23)
+</script></body></html>

@@ -1,0 +1,15 @@
+issue,scope,finding,status,remaining,reference
+F22/F23,MY96–97 low beams,F22 left and F23 right. Service lists give 7.5 A. The central electric diagram gives 15 A. TI §5.6 specifies 15 A for the Carrera Litronic retrofit.,vehicle unresolved,"Match the installed lights, wiring and vehicle fuse card to the build before selecting a rating.",F96+F+CE+TI+PET+MAN
+DME 7,MY96–97 Turbo,Both Turbo connector lists leave pin 7 blank. The shared M5.2 sheet labels an LCSV line at C141.,unassigned,Need a matching market-specific pin and component trace.,C96+C97+D97
+DME 57,MY97 Turbo,Boost control valve pin 2 via X60/4. Valve pin 1 takes the switched supply via X60/17.,workshop diagram,Check Swiss harness applicability.,P0236+P1213
+K11,MY97 heating and A/C,"Prefer rear air shift valve at D21–D22, 0.5 mm² brown/red. The connector lists also claim condenser blower stage 2.",diagram preferred,Confirm far end and revision before applying to Swiss car. Do not join the two loads.,AC97+HVP96+HVP97+P1458
+X4/2,MY96–97,14 contacts under left seat per dedicated connector indexes. Late MY96 and MY97 give 9eP. Relay legend entry 9 groups it with engine X3.,connector indexes preferred,Confirm vehicle location. Keep X3 and X60 on engine carrier distinct.,PL96E+PL96L+PL97+R96+R+P0410
+X4/3,MY97,10 contacts between passenger compartment loom and MFI+DI at 9eP.,year scoped,MY96 applicability unproven.,PL97
+X24,MY96 early / MY96 late / MY97,10 / 12 / 10 contacts respectively.,year scoped,Select by installed revision.,PL96E+PL96L+PL97
+X31 coupé,MY96 early / MY96 late / MY97,4 / 8 / 8 contacts respectively.,year scoped,Select by installed revision.,PL96E+PL96L+PL97
+X33 and X34,MY96–97 indexes,Listed in MY96 and absent from the MY97 index consulted.,unresolved,Index omission alone does not establish deletion.,PL96E+PL96L+PL97
+DME 29,MY97 Turbo,Idle adjuster opening coil pin 3. P1514 test and connector lists outweigh the pin 4 graphic. P1214 uses pin 4 for injector 2.,test preferred,Check the installed harness.,P1514+C96+C97+P1214
+DME 8,MY97 Turbo,MIL via X4/2 contact 8 to cluster II/6. P1691 test and connector lists outweigh pin 21 in the graphic. P0341 uses pin 21 for Hall signal.,test preferred,Check vehicle MIL equipment.,P1691+C96+C97+P0341
+DME 79,MY97 Turbo,"Speed via X1/1 contact 4. P0501 draws ABS 35/36 and a right rear pickup at 11/8. The 55-pin ABS/ABD list puts the front left input at 35, right rear at 11/38 and a separate left rear speedometer output at 40.",partial,Leave the ABS to DME endpoint open pending a matching through-trace.,P0501+AP97
+Lambda,MY97 Turbo with four probes,Cylinders 1–3 / 4–6 use DME 19 / 18 upstream and 77 / 76 downstream. Heater controls are 30 upstream and 1 downstream.,workshop diagram,Confirm Swiss probe count and equipment.,P1102+P1105+P0130+P0150
+Secondary air,MY97 Turbo,DME 37 commands relay socket 2. Socket 3 is fused DIN 30. Socket 5 is DIN 87 to X60/3 then pump and solenoid pin 2.,workshop diagram,Check equipment and distinguish X60/3 from relay contact 3.,P0410

@@ -1,0 +1,280 @@
+"""Offline consistency checks. No specimen validation is implied."""
+import csv
+import json
+import re
+import zipfile
+from pathlib import Path
+from math import pi
+import numpy as np
+from pxr import Usd, UsdGeom, Gf
+import engine as e
+import calibration as c
+from trace_curve import trace
+
+assert list(trace())==[dict(rpm=int(n),ink_Nm=t,ink_kW=p,merged_stroke=int(m)) for n,t,p,m in e.ink]
+print('Porsche p134 re-extracted. All 42 rows and the 3750 rpm merge agree.')
+e.checked(Path('../993-turbo-estimates-20261229/review/booklet.pdf'),'573f48c564014f501691c17e7444800eaa146eec731f600b339b274fc86e20f2')
+e.checked(Path('../../twins/m64-engine-system/bom/m64-bom-v1.json'),'960bdfc9b9f49e8e0551098931343ed0636fca7dd20536f834c7766f5ede2af7')
+e.checked(Path('../../docs/research/m64-dimensions-deep-20261024/README.md'),'4841f1e53478cec56cb1180ea5856d0759547135fa294f719aa197357994dd48')
+html=Path('index.html').read_text()
+for href in re.findall('href="([^"]+)"',html):
+    if href.startswith('#'):
+        assert f'id="{href[1:]}"' in html,href
+    else:
+        assert Path(href).is_file(),href
+model=json.loads(Path('model.json').read_text())
+data=json.loads(html.split('const data=',1)[1].split(';\n',1)[0])
+assert all(data[k]==v for k,v in model.items())
+assert all(model[k] is None for k in ['installed_transform','boost_map','cam_lift_curve'])
+names={g['name'] for g in data['objects']}
+kinds={g['kind'] for g in data['objects']}
+assert len(names)==len(data['objects'])>280
+entries=list(csv.DictReader(open('pet_gaps.csv')))
+assert len(data['audit'])==len(entries)==963
+for entry in entries:
+    a=data['audit'][entry['pet_row']]
+    if a['status']=='loose':
+        assert entry['status']=='detail' and not entry['scene_ref']
+    else:
+        assert a['status']==entry['status'] and a['meshes']==' '.join(sorted(entry['scene_ref'].split()))
+assert sum(bool(entry['scene_ref']) for entry in entries)==345
+assert len(data['loose'])==52 and sum(a['status']=='loose' for a in data['audit'].values())==73
+samples={m['name'] for m in data['loose']}
+assert len(samples)==len(data['loose']) and not names & samples
+for i,audit in data['audit'].items():
+    assert set(audit['meshes'].split())<=(samples if audit['status']=='loose' else names)
+    assert data['pet'][int(i)-1]['evidence'] in ('mixed','turbo_explicit')
+for row in csv.DictReader(open('loose.csv')):
+    assert not row['pose_mm'] and row['mesh']==data['audit'][row['pet_row']]['meshes']
+ring=data['audit'][str(next(j for j,x in enumerate(data['pet'],1) if x['part_number']=='99970732040' and str(j) in data['audit'] and data['audit'][str(j)]['status']=='loose'))]
+np.testing.assert_allclose(np.diff(next(m['bounds'] for m in data['loose'] if m['name']==ring['meshes']),axis=0),[[19,19,2]])
+assert len(data['inventory'])==57 and len(data['pet'])==2897
+assert sum(p['evidence']=='turbo_explicit' for p in data['pet'])==181
+assert {r['id'] for r in data['inventory'] if not r['meshes']}=={'M64B-CR-002','M64B-FW-002'}
+for item in data['inventory']:
+    assert set(item['meshes'].split())<=names and item['verified_fit'] is None
+assert data['pet']==list(csv.DictReader(open('pet.csv')))
+assert data['bench']['params']==json.loads(Path('assumptions.json').read_text())==model['calibration']['inputs']
+print(len(names),'mesh names, 57 register entries, 2897 PET rows. No verified assembly fits.')
+
+assert data['sources']==json.loads(Path('sources.json').read_text())
+assert all(not d['transfer_to_M64'] for d in data['sources']['scans'])
+prior=Path('../993-turbo-engine-20261229')
+for name in ['cycle.csv','full_load.csv','drive_compare.csv','engine.py','replay.py','trace_curve.py','raw.csv']:
+    assert (prior/name).read_bytes()==Path(name).read_bytes()
+print('Previous kinematics, both curves and archived drive comparison are byte-identical.')
+s=model['systems']
+assert s['installed_turbo_axes'] is None and s['cams_verified_lift'] is None and s['cooler_pose_measured'] is None
+assert abs(s['case_deck_proxy_mm']-119.73)<1e-8
+# Independently walk the directed circuit through both sides of every transition.
+oil=s['oil']
+assert oil['reference_C']=={'opening':83,'fan':110}
+assert oil['reference_bar']=={'jets':3,'relief':5.3,'safety':9}
+def reachable(edges,start):
+    nodes={start}
+    while True:
+        more=nodes|{v for u,v in edges if u in nodes}
+        if more==nodes:return nodes
+        nodes=more
+for hot in (True,False):
+    for pressure in (2.9,3.,5.2,5.3,8.9,9.):
+        groups=['suction','pressure','drain','return','cooling' if hot else 'bypass']
+        groups+=[k for k,v in oil['reference_bar'].items() if pressure>=v]
+        edges=[(u,v) for g in groups for u,v in oil['edges'][g]]
+        all_nodes={v for uv in edges for v in uv}
+        assert reachable(edges,'tank')==all_nodes==reachable([(v,u) for u,v in edges],'tank')
+        assert ('jets' in all_nodes)==(pressure>=3) and ('front_cooler' in all_nodes)==hot
+        assert (('pressure','inlet') in edges)==(pressure>=5.3)
+        assert (('pressure','sump') in edges)==(pressure>=9)
+        for side in 'LR':
+            path=['main','cam_'+side,'bearing_'+side,'pot_'+side,'aux','sump','scavenge','return_filter','thermostat']
+            assert all(hop in edges for hop in zip(path,path[1:]))
+for start,bank in ((1,'L'),(4,'R')):
+    for i in range(start,start+3):
+        route=['air_cleaner','meter','split','compressor_'+bank,'core_'+bank,'collector','throttle',
+               'manifold','cylinder_'+str(i),'turbine_'+bank,'catalyst_'+bank]
+        assert all([u,v] in s['air_and_exhaust'] for u,v in zip(route,route[1:]))
+        assert reachable(s['air_and_exhaust'],'cylinder_'+str(i))=={'cylinder_'+str(i),'turbine_'+bank,'catalyst_'+bank}
+print('Charge paths converge at the common throttle feed. Each of six exhaust paths terminates on its own bank.')
+print('Twelve pressure and cooler states. All active nodes receive from and return to tank. Both turbo paths traverse the shared recovery pump.')
+assert e.order==[1,6,2,4,3,5] and e.events==dict(intake=[348,603],exhaust=[124,365])
+curve=np.array([e.point(n) for n in range(1100,6251)])
+assert curve[curve[:,1].argmax(),0]==4500 and curve[curve[:,2].argmax(),0]==5750
+np.testing.assert_allclose([e.torque(2500),curve[3400,1],curve[4650,2]],[450,540,300])
+assert np.all(np.diff(curve[:3401,1])>0) and np.all(np.diff(curve[3400:,1])<0)
+assert np.all(np.diff(curve[:4651,2])>0) and np.all(np.diff(curve[4650:,2])<0)
+np.testing.assert_allclose(curve[:,2],curve[:,0]*curve[:,1]*np.pi/30000)
+np.testing.assert_allclose(data['load'],curve[::25])
+np.testing.assert_allclose(data['load'],np.loadtxt('full_load.csv',delimiter=',',skiprows=1))
+for n in (800,1099,6251,6720):
+    try: e.torque(n)
+    except ValueError: continue
+    raise AssertionError(n)
+print('5151 rpm points, ratings, monotonicity, range rejection, power and viewer table passed.')
+
+rows=np.loadtxt('cycle.csv',delimiter=',',skiprows=1).reshape(721,6,13)
+np.testing.assert_allclose(rows[0,:,1:],rows[-1,:,1:],atol=1e-10)
+np.testing.assert_allclose(np.hypot(rows[:,:,4],rows[:,:,5]),38.2)
+np.testing.assert_allclose(np.hypot(rows[:,:,4]-rows[:,:,6],rows[:,:,5]),127)
+np.testing.assert_allclose(np.ptp(rows[:,:,7],axis=0),76.4)
+np.testing.assert_allclose(rows[:,:,8].max(axis=0)/rows[:,:,8].min(axis=0),8)
+np.testing.assert_allclose(rows[:,:3,6],-rows[:,3:,6])
+np.testing.assert_allclose(np.sum(rows[:720,:,11]*rows[:720,:,12],axis=0),17)
+assert abs(6*e.swept-3600.26518)<1e-5
+for i in range(6):
+    fire=120*e.order.index(i+1)
+    assert rows[fire,i,2]==0 and rows[fire,i,7]==0
+    assert rows[(fire+360)%720,i,11:].sum()==2
+for a in range(360):
+    yes,v,acc,vol=e.motion(a)
+    diff=(np.array(e.motion(a+.001))-np.array(e.motion(a-.001)))/(2*pi/180000)
+    np.testing.assert_allclose([v,acc],[-diff[0],diff[1]],atol=1e-7)
+    np.testing.assert_allclose(data['motion'][a],[yes,v,acc,vol])
+print('4326 poses. Throw, rod length, TDC order, stroke, opposed pairs, CR, derivatives, 17 degree overlap and cycle closure passed.')
+
+with zipfile.ZipFile('M64.usdz') as arc:
+    assert arc.namelist()==['M64.usdc'] and arc.read('M64.usdc')==Path('M64.usdc').read_bytes()
+stage=Usd.Stage.Open(str(Path('M64.usdz').resolve()))
+assert stage.GetEndTimeCode()==240 and stage.GetFramesPerSecond()==30
+assert UsdGeom.GetStageUpAxis(stage)=='Z' and UsdGeom.GetStageMetersPerUnit(stage)==.001
+def xf(name,t):
+    return UsdGeom.Xform.Get(stage,'/M64/'+name).GetLocalTransformation(t)
+origin=Gf.Vec3d(0)
+errs=[]
+def mesh_points(group,name):
+    m=UsdGeom.Mesh.Get(stage,'/M64/'+group+'0/'+name)
+    pts=np.array(m.GetPointsAttr().Get())
+    assert np.isfinite(pts).all()
+    return pts
+assert len(list(stage.Traverse()))>100
+for g in data['objects']:
+    if g['kind'] not in ('rod','piston','liner'):mesh_points(g['kind'],g['name'])
+cores=mesh_points('Cooler','Matrix')
+for k,sign in [('L',1),('R',-1)]:
+    np.testing.assert_allclose(np.ptp(cores[cores[:,1]*sign>0],axis=0),[270,260,60])
+    lobes=mesh_points('Cam'+k,'Lobes'+k)
+    slots=sorted(set(round(float(x),2) for x in lobes[:,0]))
+    assert len(slots)==12
+    for cyl in data['cylinders']:
+        if cyl['side']!=sign:continue
+        for side,midpoint in [(1,475.5),(-1,244.5)]:
+            lobe=lobes[np.abs(lobes[:,0]-cyl['x']-side*16)<8.01]
+            nose=lobe[np.linalg.norm(lobe[:,1:],axis=1).argmax()]
+            angle=np.arctan2(nose[2],nose[1])-(cyl['fire']+midpoint)*pi/360
+            assert side*np.sin(angle)>.9995
+    studs=mesh_points('Fasteners'+k,'Studs'+k)
+    assert np.isclose(abs(studs[:,1]).min(),119.73)
+planes=[mesh_points('Cam'+k,'Sprocket'+k)[:,0].min() for k in 'LR']
+assert abs(planes[0]-planes[1]-54.8)<1e-4
+print('Two core envelopes, twelve lobe orientations, both stud decks and 54.8 mm sprocket plane spacing checked.')
+for t in range(241):
+    for k,sign in [('L',1),('R',-1)]:
+        m=xf('Cam'+k+'0',t)
+        np.testing.assert_allclose(m.Transform(origin),[0,327*sign,-5])
+        np.testing.assert_allclose(m.TransformDir(Gf.Vec3d.YAxis()),[0,np.cos(t*pi/120),-np.sin(t*pi/120)],atol=1e-12)
+    shaft=xf('crank0',t)
+    for sub in ['Clutch0','Flywheel0']:
+        np.testing.assert_allclose(np.array(xf(sub,t)),np.array(shaft),atol=1e-9)
+    for group,frames in data['valveFrames'].items():
+        a,b,cc,d,y,z=frames[t*3]
+        mat=np.array(xf(group+'0',t))
+        expected=[[1,0,0,0],[0,a,cc,0],[0,b,d,0],[0,y,z,1]]
+        assert np.max(np.abs(mat-expected))<6e-7
+        if group.startswith('Valve'):
+            phase=(t*3-e.cylinders[int(group[-1])-1]['fire'])%720
+            lift=data['bench']['lift']['intake' if group[-2]=='I' else 'exhaust'][phase]
+            assert abs(np.hypot(y,z)-lift)<2e-6
+    for i in range(1,7):
+        row=rows[3*t,i-1]
+        at0=Gf.Vec3d(*rows[0,i-1,3:6])
+        crankpin=Gf.Vec3d(*row[3:6])
+        rod=xf('rod'+str(i),t)
+        piston=xf('piston'+str(i),t)
+        wrist=Gf.Vec3d(row[3],row[6],0)
+        errs.extend([(shaft.Transform(at0)-crankpin).GetLength(),(rod.Transform(origin)-crankpin).GetLength(),
+                     (rod.Transform(Gf.Vec3d(0,127,0))-wrist).GetLength(),(piston.Transform(origin)-wrist).GetLength()])
+        assert xf('liner'+str(i),t).TransformDir(Gf.Vec3d.ZAxis())[2]>.999
+assert max(errs)<1e-7
+print(f'Reopened USDZ. Checked all 241 frames, both banks, six crankpins and wrist axes. Max transform error {max(errs):.3g} mm.')
+with open('drive_compare.csv') as f:
+    replay=[{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+assert replay==data['replay'] and replay[0]['delta_s']==0
+np.testing.assert_allclose([replay[-1]['old_s'],replay[-1]['new_s'],replay[-1]['new_m']],
+                           [29.211687993,28.7763566411,1480.748805225],rtol=4e-8)
+print('Six gear exits and independent integrated time and distance matched. Physics of the car remains unvalidated.')
+
+assert len(data['valveFrames'])==36
+series=np.loadtxt('lift.csv',delimiter=',',skiprows=1,usecols=range(1,15))
+assert series.shape==(721,14)
+for i,cyl in enumerate(e.cylinders):
+    for j,(key,peak) in enumerate(c.peaks.items()):
+        v=series[:,1+i*2+j]
+        np.testing.assert_allclose(v,np.take(data['bench']['lift'][key],(np.arange(721)-cyl['fire'])%720),atol=1e-6)
+        np.testing.assert_allclose(v[(np.array(e.events[key])+cyl['fire'])%720],1,atol=1e-8)
+        assert v[0]==v[-1] and v.min()==0
+        mid=np.mean(e.events[key])
+        dense=c.lift(np.arange(0,720,.1),key,peak)
+        assert np.all(np.diff(dense[:int(mid*10)+1])>=-1.e-10)
+        assert np.all(np.diff(dense[int(mid*10):])<=1.e-10)
+        assert abs(dense.max()-peak)<1e-9
+    assert abs(series[(360+cyl['fire'])%720,1+2*i]-.10-1.01)<1e-7
+screen=np.loadtxt('crown_screen.csv',delimiter=',',skiprows=1)
+np.testing.assert_allclose(screen[:,[2,4]]-screen[:,[1,3]],4,atol=1e-6)
+assert s['measured_valve_seat_mm'] is None
+for k,code,column in [('intake','I',2),('exhaust','E',4)]:
+    actual=mesh_points('Valve'+code+'1','ValveHead'+code+'1')
+    face=actual[actual[:,1]<230]
+    assert np.min(face[:,1])<210 and np.max(face[:,1])>210
+    assert screen[:,column-1].min()<0<screen[:,column].min()
+    assert np.isclose(screen[:,column].min(),model['crown_display_test'][k]['after_mm'],atol=1.e-4)
+    # Cross-check the actual USD front rim against the independent radial envelope calculation.
+    a=np.radians(s['head_valve_proxies_mm_deg'][k][2])
+    tip=np.array([e.cylinders[0]['x'],210,np.sign(a)*23.5])
+    axis=np.array([0.,np.cos(a),np.sin(a)])
+    rim=face[abs((face-tip)@axis)<.001]
+    assert len(rim)>=36
+    for t in range(241):
+        p=rim+np.array(xf('Valve'+code+'10',t).Transform(origin))
+        r=np.hypot(p[:,0]-tip[0],p[:,2])
+        gap=p[:,1]-rows[3*t,0,6]-np.interp(r,[0,6,19,32,41,48,49],[41.3,41.3,39.5,36,31.8,31.8,30.5])
+        assert gap.min()>=screen[t*3,column]-.005
+print('Display crown screen checked against USD valve rims at 241 frames. No measured clearance assigned.')
+print('12 valve curves, 36 animated components at 241 frames, 1 mm crossings, dial target and locked clutch passed.')
+for line in c.speed_lines:
+    q,pr,n=line.T
+    v=c.speed(q,pr)
+    inside=q>=np.interp(pr,*c.bound)
+    assert np.array_equal(np.isfinite(v),inside)
+    np.testing.assert_allclose(v[inside],n[inside])
+assert np.isnan(c.speed(np.array([0,300,80,80]),np.array([1.4,1.5,.8,4]))).all()
+np.testing.assert_allclose(c.air(np.array([c.ref_n]),c.retain)['charge_C'],45,atol=.001)
+print('Digitised speed lines reproduced inside support. Outside points rejected. Charge anchor matched.')
+rpm_rows=list(csv.DictReader(open('rpm.csv')))
+warm_rows=list(csv.DictReader(open('warm_pull.csv')))
+assert len(rpm_rows)==3555 and len(warm_rows)==3093
+for case in c.params['cases']:
+    n=np.arange(800,6721,5)
+    s=c.run(n,case)
+    mask=(n>=1100)&(n<=6250)
+    assert c.rows(s)==data['bench']['cases'][case]
+    for table,stored in [(s,rpm_rows),(c.thermal(s),warm_rows)]:
+        assert c.rows(table)==[[float(row[k]) if row[k] else None for k in table] for row in stored if row['case']==case]
+        assert all(not np.isinf(a).any() for a in table.values())
+    for field in ['brake_Nm','brake_kW','fuel_kW','oil_kW','oil_rise_K','other_heat_kW']:
+        assert np.array_equal(np.isfinite(s[field]),mask)
+    ok=np.isfinite(s['k16_proxy_rpm'])
+    assert np.all(np.diff(np.flatnonzero(ok))==1) and not ok[0] and ok[-1]
+    assert np.nanmax(abs(np.diff(s['k16_proxy_rpm'])))<350
+    np.testing.assert_allclose(s['brake_kW'][mask],curve[::5,2])
+    np.testing.assert_allclose(s['cooler_kW'],s['total_air_g_s']*1.e-6*1005*(s['compressor_C']-s['charge_C']))
+    np.testing.assert_allclose(s['fuel_kW'],s['brake_kW']+s['cooler_kW']+s['oil_kW']+s['other_heat_kW'])
+    np.testing.assert_allclose(s['oil_kW'],s['assumed_supply_L_min']*.85*2.1*s['oil_rise_K']/60)
+    assert s['pump_capacity_L_min'][n==6000]==65 and s['scavenge_capacity_L_min'][n==6000]==120
+    ramp=c.thermal(s)
+    assert c.rows(ramp)[::5]==data['bench']['ramps'][case]
+    np.testing.assert_allclose(ramp['rpm'],n[mask])
+    cap=11.5*2.1*.85+25
+    np.testing.assert_allclose(np.diff(ramp['reservoir_C'])*cap/.05,(ramp['oil_kW']-ramp['rejected_kW'])[:-1],atol=1e-9)
+    delta=max(abs(ramp['reservoir_C']-c.thermal(s,.025)['reservoir_C'][::2]))
+    assert delta<.02
+    print(case,'1185 rpm points, 1031 ramp steps, energy balance and range checks. Half-step change',round(delta,5),'K.')

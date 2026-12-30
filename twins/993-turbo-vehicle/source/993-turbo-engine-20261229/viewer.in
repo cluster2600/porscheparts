@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · M64/60 engine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132f39;background:#f3f4ef;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1440px,96%);margin:23px auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.6vw,40px);letter-spacing:-.048em;line-height:1.16}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:15px}
+a{color:#12605f;text-underline-offset:3px}small,p{color:#526770}small{font-size:12px}strong{font-weight:630}
+header,footer,.row,nav,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer,.spread{justify-content:space-between}header{margin:0 2px 18px}nav{gap:17px}nav a:first-child{font-weight:640}
+.grid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(365px,1fr);gap:16px;margin:16px 0}
+.card{min-width:0;border:1px solid #d1dad8;border-radius:14px;background:white;padding:21px}
+.eyebrow{font-size:11px;font-weight:720;letter-spacing:.15em;color:#286961;text-transform:uppercase}
+button,input,select{font:inherit;accent-color:#136c63;cursor:pointer}button,select{padding:7px 12px;border:1px solid #ced8d8;border-radius:7px;background:white;color:inherit}
+button:hover{background:#edf3f0}button[aria-pressed=true],#play{background:#14615e;color:white;border-color:#14615e}
+:focus-visible{outline:3px solid #d78e2d;outline-offset:2px}input[type=range]{margin:0;min-width:50px;width:100%}
+.viewport{position:relative;background:radial-gradient(ellipse at 46% 42%,#304654,#111f2b 85%);color:white;overflow:hidden;border-radius:13px 13px 0 0;min-height:380px;flex:1}
+#assembly{padding:0;display:flex;flex-direction:column}
+canvas{height:100%;width:100%;display:block;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.toolbar,.legend{position:absolute;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}.toolbar{top:14px}.legend{bottom:12px;color:#c5d7e0;font-size:12px;pointer-events:none}.toolbar button{background:#1c2d39;color:#d8e8ef;border-color:#495f6b;font-size:12px;padding:6px 10px}.toolbar button:hover,.toolbar button[aria-pressed=true]{background:#dae9ef;color:#182e3c}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:650;background:#142b3ed9;color:#d6e3eb;border:1px solid #95acb9;padding:0;border-radius:50%;width:27px;height:27px}
+.tag:hover,.tag[aria-pressed=true]{background:#ec9b52;color:#132635;border-color:#ffca8a}
+#no3d{position:absolute;top:36%;padding:15px;color:white;text-align:center;width:100%}#no3d a{color:#fbc983}
+.panel{padding:17px 20px}.transport{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:12px}.transport b{text-align:right}
+#order{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 14px}#order button{display:grid;gap:3px;padding:6px 2px;font-size:12px;position:relative;overflow:hidden}
+#order button b{font-size:16px}#order i{height:3px;position:absolute;bottom:0;left:0;background:#e0974b}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.stat{font-size:clamp(18px,1.6vw,25px);font-weight:590;letter-spacing:-.04em;white-space:nowrap}.stat small{font-weight:420;letter-spacing:0}
+.rule{border-top:1px solid #dde5e3;padding-top:14px;margin-top:14px}
+#rpmValue{font-size:30px;letter-spacing:-.035em}#rpm{margin:9px 0}
+#graph{display:block;width:100%;margin-top:5px;overflow:visible}#graph text{font-size:11px;fill:#546770}
+.teal{color:#056b64}.gold{color:#a84a16}.keys{font-size:12px}.keys button{flex:auto;padding:6px}
+#notice{font-size:12px;min-height:34px}label{cursor:pointer}
+#speed{font-size:21px;font-weight:620}
+.readout{padding:11px 13px;background:#f1f5f4;border-radius:8px}
+#timing{position:relative;margin:9px 0 11px;background:repeating-linear-gradient(90deg,#cfd9da 0 1px,#f3f6f5 1px 25%);font-size:11px;text-align:center;color:#fff}#timing div{border-radius:3px;padding:2px 0}#inlet{margin-left:48.33333%;width:35.41667%;background:#286a67}#outlet{margin-left:17.22222%;width:33.47222%;background:#9b4c22}#cursor{position:absolute;top:-3px;bottom:-3px;width:2px;background:#102531;box-shadow:0 0 0 1px #ffffffa0}
+#valves{color:#1b615d;font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;text-align:right;border-bottom:1px solid #dfe6e3;white-space:nowrap}th{color:#59717c;font-size:11px}td:first-child,th:first-child{text-align:left}tbody tr:last-child{font-weight:650}
+.flow{margin:13px 0;background:#e8f1ee;border-radius:8px;padding:12px;text-align:center;color:#145850;font-weight:620}
+footer,.note{font-size:13px;color:#51646c}footer{margin:19px 3px 30px}.note{margin-top:9px}
+@media(max-width:920px){.grid{grid-template-columns:100%}main{width:94%}.viewport{min-height:clamp(350px,67vw,510px)}#graph{max-height:230px}.stat{font-size:22px}}
+@media(max-width:540px){main{margin:14px auto}nav{font-size:12px;gap:12px}.card,.panel{padding:13px}.toolbar,.legend{left:10px;right:10px}.toolbar .row{gap:4px}.toolbar button{font-size:11px;padding:6px}@media(max-width:380px){.toolbar button{padding:5px 3px}}.tag{width:24px;height:24px}.legend{font-size:10px}.legend span+span{display:none}#order{gap:3px}#order button{font-size:10px}#order button span{font-size:10px}.stat{font-size:18px}small,.stat small{font-size:11px}td,th{padding:6px 3px;font-size:11px}.transport{grid-template-columns:65px 1fr 40px;gap:7px}.metrics{gap:4px}#order{grid-template-columns:repeat(3,1fr)}#order button{display:flex;align-items:center;justify-content:center;gap:5px}}
+</style></head><body>
+<main>
+<header><div><div class="eyebrow">993 Turbo &nbsp; / &nbsp; Digital twin &nbsp; · &nbsp; Swiss specification</div>
+<h1>M64/60 <span style="color:#608080">Flat-six</span></h1></div>
+<nav><a href="M64.usdz">3D animation ↗</a><a href="../993-turbo-20261226/body/993-Turbo-3D.html">Body</a><a href="../993-turbo-damper-20261229/index.html">Suspension</a><a href="../993-turbo-20261226/gpu993/993-Turbo.html">GPU baseline</a><a href="README.md">Sources</a></nav></header>
+<div class="grid">
+<section class="card" id="assembly">
+<div class="viewport" id="viewport">
+<canvas id="scene" tabindex="0" aria-label="Moving flat six. Drag or use arrow keys to rotate, plus and minus to zoom. Home resets the view."></canvas>
+<div id="no3d" hidden>WebGL 2 is unavailable. <a href="M64.usdz">Open the 3D animation</a> or use the cylinder controls below.</div>
+<div class="toolbar"><div class="row"><button id="reset">Perspective</button><button id="above">Top</button><button id="end">Pulley end</button></div><div class="row"><button id="liners" aria-pressed="false">Half barrels</button><button id="solo" aria-pressed="false">Isolate</button></div></div>
+<div class="legend"><span>Estimated geometry &nbsp; · &nbsp; Drag to orbit &nbsp; · &nbsp; Select a cylinder</span><span>100 × 76.4 mm &nbsp; / &nbsp; 8.0 ∶ 1</span></div></div>
+<div class="panel">
+<div class="transport"><button id="play">Play</button><input id="angle" type="range" min="0" max="720" value="0" aria-label="Crankshaft angle in degrees"><b id="deg"></b></div>
+<div class="spread" style="margin-top:13px"><div class="eyebrow">Firing order &nbsp; / &nbsp; 720° cycle</div><small>Playback at 1/180 speed</small></div>
+<div id="order"></div>
+<div class="spread"><h3 id="cylinder"></h3><span id="valves"></span></div>
+<div class="metrics" id="motion"></div>
+<div id="timing" aria-label="Valve threshold windows over two revolutions"><div id="inlet">Intake 348–603°</div><div id="outlet">Exhaust 124–365°</div><i id="cursor"></i></div>
+<div class="spread"><small>1 mm lift thresholds · zero test lash</small><div class="row keys"><button id="tdc">Firing TDC</button><button id="overlap">Valve overlap</button></div></div>
+</div></section>
+<section class="card">
+<div class="spread"><div class="eyebrow">Full load &nbsp; / &nbsp; crankshaft</div><div><strong id="rpmValue"></strong> rpm</div></div>
+<input type="range" min="800" max="6720" step="5" value="4500" id="rpm" aria-label="Engine speed in rpm">
+<div class="row keys"><button data-rpm="2500">2,500</button><button data-rpm="4500">4,500</button><button data-rpm="5750">5,750</button><button data-rpm="6720">6,720</button></div>
+<div class="metrics" id="operating"></div>
+<svg id="graph" viewBox="0 0 400 194" role="img" aria-label="Modelled torque in teal and power in orange by engine speed"></svg>
+<div class="spread keys"><div><b class="teal">● Torque · N·m</b> &nbsp; <b class="gold">● Power · kW</b></div><label><input type="checkbox" id="raw"> Show ink</label></div>
+<p class="note" id="notice"></p>
+<div class="rule"><div class="spread"><h2>G64.51</h2><label>Gear &nbsp;<select id="gear" aria-label="Gear"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>
+<div class="spread readout" style="margin-top:10px"><span id="speed"></span><span id="ratio"></span></div>
+<p class="note">Kinematic road speed with 1.94 m rolling circumference and no slip. Available power may limit speed.</p></div>
+<div class="rule"><div class="spread"><h3>One engine cycle</h3><b id="period"></b></div>
+<div class="metrics" id="mean"></div><small>Brake work is averaged over all six cylinders. BMEP represents mean brake pressure.</small></div>
+</section></div>
+<div class="grid">
+<section class="card"><div class="spread"><div><div class="eyebrow">Drive replay &nbsp; / &nbsp; 39.8–255 km/h</div><h2 id="delta"></h2></div><a href="drive_compare.csv">Gear data ↗</a></div>
+<p class="note">Cumulative times with the same vehicle, grip and five 0.25 s shifts. The Mac reproduced 445 archived GPU samples before changing the torque curve.</p>
+<table><thead><tr><th>Gear</th><th>Exit km/h</th><th>GPU · s</th><th>Updated · s</th><th>Δ s</th><th>Δ m</th></tr></thead><tbody id="results"></tbody></table>
+<p class="note">The difference measures sensitivity to the engine curve. No road test or new GPU run was used.</p></section>
+<section class="card"><div class="eyebrow">Air path &nbsp; / &nbsp; 4,000 rpm</div><h2>Parallel K16 turbochargers</h2>
+<div class="flow">One K16 per bank → charge cooling<br>→ common throttle → six cylinders</div>
+<p>At full throttle in fourth or fifth, the handbook indicates about 0.7 bar of boost near 4,000 rpm. Porsche also quotes 0.8 bar as a design figure.</p>
+<div class="rule"><h3>Airflow sensitivity at 0.7 bar boost</h3>
+<div class="metrics" id="air"></div>
+<p class="note">Estimated per turbo with equal flow, 1.013 bar ambient, 40 °C manifold air and three assumed volumetric efficiencies. No measured boost map or transient response.</p></div></section></div>
+<footer><span>Private engine study &nbsp; · &nbsp; Replacement-part geometry &nbsp; · &nbsp; Installed position unresolved</span>
+<nav><a href="model.json">Model</a><a href="cycle.csv">Cycle</a><a href="full_load.csv">Full load</a><a href="raw.csv">Raw traces</a><a href="../../twins/m64-engine-system/bom/m64-bom-v1.json">Parts</a></nav></footer>
+</main>
+<script>
+'use strict'
+const data=DATA;
+const $=id=>document.getElementById(id), C=$('scene'),g=C.getContext('webgl2',{antialias:true}),meshes=[]
+const tau=2*Math.PI,rad=Math.PI/180,strokes=['Expansion','Exhaust','Intake','Compression']
+let az=-.84,el=.87,zoom=1,selected=1,angle=0,playing=false,n=4500
+const pressed=id=>$(id).getAttribute('aria-pressed')==='true'
+const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value))
+function view(a,e){az=a;el=e;zoom=1;draw()}
+$('reset').onclick=()=>view(-.84,.87)
+$('above').onclick=()=>view(-Math.PI/2,Math.PI/2)
+$('end').onclick=()=>view(-Math.PI/2,0)
+for(const id of ['liners','solo'])$(id).onclick=()=>{press(id,!pressed(id));draw()}
+if(!g)$('no3d').hidden=false
+else{
+ const program=g.createProgram()
+ function shader(type,code){
+  const s=g.createShader(type)
+  g.shaderSource(s,'#version 300 es\nprecision highp float;\n'+code);g.compileShader(s)
+  if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s))
+  g.attachShader(program,s)
+ }
+ shader(g.VERTEX_SHADER,`
+ layout(location=0) in vec3 P;
+ layout(location=1) in vec3 N;
+ uniform mat3 camera,rotation;
+ uniform vec3 scale,origin;
+ out vec3 normal;
+ void main(){
+  gl_Position=vec4((camera*(rotation*P/32.+origin))*scale,1.);
+  normal=camera*rotation*N;
+ }`)
+ shader(g.FRAGMENT_SHADER,`
+ in vec3 normal;
+ uniform vec4 color;
+ out vec4 pixel;
+ void main(){
+  vec3 n=normalize(normal);
+  if(n.z<0.)n=-n;
+  vec3 l=normalize(vec3(-.43,.78,.56));
+  float diffuse=.51+.56*max(0.,dot(n,l))+.10*n.y;
+  float shine=.34*pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),30.);
+  float edge=.16*pow(1.-n.z,3.);
+  pixel=vec4(color.rgb*diffuse+vec3(shine)+edge*vec3(.59,.80,1.),color.a);
+ }`)
+ g.linkProgram(program)
+ if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
+ g.useProgram(program)
+ for(const k of ['camera','rotation','scale','origin','color'])draw[k]=g.getUniformLocation(program,k)
+ function upload(type,s){
+  const buf=Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+  g.bindBuffer(type,g.createBuffer());g.bufferData(type,buf,g.STATIC_DRAW)
+  return buf.buffer
+ }
+ for(const obj of data.objects){
+  const vao=g.createVertexArray()
+  g.bindVertexArray(vao)
+  const pts=new Int16Array(upload(g.ARRAY_BUFFER,obj.p))
+  g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.SHORT,false,0,0)
+  upload(g.ARRAY_BUFFER,obj.n)
+  g.enableVertexAttribArray(1);g.vertexAttribPointer(1,3,g.BYTE,true,0,0)
+  const count=upload(g.ELEMENT_ARRAY_BUFFER,obj.f).byteLength/4
+  meshes.push({vao,pts,count,kind:obj.kind,rgb:obj.color.match(/../g).map(c=>parseInt(c,16)/255)})
+ }
+ g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
+ let drag
+ C.onpointerdown=e=>{C.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el]}
+ C.onlostpointercapture=()=>drag=null
+ C.onpointermove=e=>{
+  if(!drag)return
+  az=drag[2]-(e.clientX-drag[0])*.009
+  el=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(e.clientY-drag[1])*.008));draw()
+ }
+ C.onwheel=e=>{e.preventDefault();zoom=Math.min(6,Math.max(.5,zoom*Math.exp(-.001*e.deltaY)));draw()}
+ C.ondblclick=()=>$('reset').click()
+ C.onkeydown=e=>{
+  if(e.key==='Home')return $('reset').click()
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))return
+  e.preventDefault()
+  if(e.key.startsWith('Arrow')){
+   az+=.1*((e.key==='ArrowLeft')-(e.key==='ArrowRight'))
+   el=Math.min(Math.PI/2,Math.max(-Math.PI/2,el+.1*((e.key==='ArrowUp')-(e.key==='ArrowDown'))))
+  }else zoom=Math.min(6,Math.max(.5,zoom*(e.key==='-'?.9:1.1)))
+  draw()
+ }
+}
+const radius=data.engine.stroke_mm/2,L=data.illustrative_geometry_mm.rod
+function draw(){
+ if(!g)return
+ const ratio=Math.min(devicePixelRatio,2),w=Math.round(C.clientWidth*ratio),h=Math.round(C.clientHeight*ratio)
+ if(w!==C.width||h!==C.height){C.width=w;C.height=h}
+ g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+ const a=Math.cos(az),b=Math.sin(az),c=Math.cos(el),d=Math.sin(el)
+ const size=zoom*Math.min(.94*w/580,(h-96*ratio)/Math.hypot(190*c,580*d))
+ g.uniformMatrix3fv(draw.camera,false,[a,-b*d,b*c,b,a*d,-a*c,0,c,d])
+ g.uniform3f(draw.scale,size*2/w,size*2/h,-1/550)
+ function render(kind,i,angle,x,y,z){
+  const s=Math.sin(angle),u=Math.cos(angle)
+  g.uniformMatrix3fv(draw.rotation,false,kind==='liner'?[u,s,0,-s,u,0,0,0,1]:[1,0,0,0,u,s,0,-s,u])
+  g.uniform3f(draw.origin,x,y,z)
+  for(const m of meshes)if(m.kind===kind){
+   g.bindVertexArray(m.vao)
+   const rgb=kind==='piston'&&selected===i&&m.rgb[0]>.6?[1,.58,.26]:m.rgb
+   g.uniform4f(draw.color,...rgb,1)
+   g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_INT,0)
+  }
+ }
+ render('crank',0,angle*rad,0,0,0)
+ const tags=[]
+ for(const {id,side,x,fire} of data.cylinders){
+  const mark=$('tag'+id),hide=pressed('solo')&&id!==selected
+  mark.hidden=true
+  if(hide)continue
+  const u=angle-fire,y=side*radius*Math.cos(u*rad),z=side*radius*Math.sin(u*rad)
+  const pin=side*data.motion[(u+720)%360][0],flip=side<0?Math.PI:0
+  render('rod',id,Math.atan2(-z,pin-y),x,y,z)
+  render('piston',id,flip,x,pin,0)
+  if(pressed('liners'))render('liner',id,flip,x,0,0)
+  const v=side*239
+  const left=(w/2+size*(a*x+b*v))/ratio,top=(h/2-size*(-b*d*x+a*d*v))/ratio
+  if(top<54||top>h/ratio-34||left<17||left>w/ratio-17||tags.some(([x,y])=>Math.hypot(left-x,top-y)<30))continue
+  tags.push([left,top]);mark.hidden=false;mark.style.left=left+'px';mark.style.top=top+'px'
+ }
+}
+function stat(label,value,unit){
+ return '<div><small>'+label+'</small><div class="stat">'+value+' <small>'+unit+'</small></div></div>'
+}
+for(const id of data.order){
+ const b=document.createElement('button'),tag=document.createElement('button')
+ b.id='cyl'+id;tag.id='tag'+id;tag.className='tag';tag.textContent=id;tag.hidden=true
+ tag.setAttribute('aria-label','Select cylinder '+id)
+ b.innerHTML='<b>'+id+'</b><span></span><i></i>'
+ b.onclick=tag.onclick=()=>{selected=id;update()}
+ $('order').append(b);$('viewport').append(tag)
+}
+function update(){
+ $('angle').value=angle;$('deg').textContent=angle+'°'
+ for(const {id,fire,side} of data.cylinders){
+  const u=(angle-fire+720)%720,label=strokes[Math.floor(u/180)]
+  const b=$('cyl'+id)
+  b.querySelector('span').textContent=label
+  b.querySelector('i').style.width=(u%180)/1.8+'%'
+  press('cyl'+id,id===selected);press('tag'+id,id===selected)
+  if(id!==selected)continue
+  const [pin,v,acc,volume]=data.motion[u%360]
+  const active=Object.keys(data.events).filter(key=>{const [start,end]=data.events[key];return u>=start&&u<end})
+  $('cursor').style.left=u/7.2+'%'
+  $('cylinder').textContent='No. '+id+' · '+(side===1?'Left':'Right')+' · '+u+'° · '+label
+  $('valves').textContent=active.length===2?'Overlap · both valves':active.length?active[0]==='intake'?'Intake window':'Exhaust window':'Both below 1 mm'
+  $('motion').innerHTML=stat('From TDC',(L+radius-pin).toFixed(1),'mm')+stat('Volume',volume.toFixed(1),'cm³')+stat('Inward velocity',(v*n*tau/60000).toFixed(2),'m/s')
+ }
+ draw()
+}
+let start=0,phase=0
+function play(on){
+ playing=on;start=performance.now();phase=angle
+ $('play').textContent=on?'Pause':'Play'
+}
+$('play').onclick=()=>play(!playing)
+$('angle').oninput=()=>{play(false);angle=+$('angle').value;update()}
+function jump(delta){play(false);angle=(data.cylinders[selected-1].fire+delta)%720;update()}
+$('tdc').onclick=()=>jump(0);$('overlap').onclick=()=>jump(360)
+function animate(t){
+ if(playing){const next=Math.floor(phase+Math.max(0,t-start)*n*6/180000)%720
+ if(angle!==next){angle=next;update()}}
+ requestAnimationFrame(animate)
+}
+function plot(){
+ const X=x=>34+(x-800)*332/5920,Y=(v,i)=>168-v*144/(i===1?600:320)
+ let html=''
+ for(let j=0;j<=4;j++){
+  const y=168-j*36
+  html+='<path d="M34 '+y+'h332" stroke="#d8e1e1"/><text x="28" y="'+(y+4)+'" text-anchor="end">'+j*150+'</text><text x="373" y="'+(y+4)+'">'+j*80+'</text>'
+ }
+ for(let x=1000;x<=6000;x+=1000)html+='<text x="'+X(x)+'" y="186" text-anchor="middle">'+x+'</text>'
+ for(const i of [1,2]){
+  const color=i===1?'#056b64':'#bc531a'
+  const pts=data.load.map(row=>X(row[0])+','+Y(row[i],i)).join(' ')
+  html+='<polyline points="'+pts+'" stroke="'+color+'" stroke-width="2.6" fill="none"/>'
+  if($('raw').checked)for(const row of data.ink)html+='<circle cx="'+X(row[0])+'" cy="'+Y(row[i],i)+'" r="2.5" fill="white" stroke="'+color+'"/>'
+  for(const row of data.load)if(i===1?[4500,2500].includes(row[0]):row[0]===5750)html+='<circle cx="'+X(row[0])+'" cy="'+Y(row[i],i)+'" r="4.3" stroke="white" fill="'+color+'"/>'
+ }
+ $('graph').innerHTML=html+'<path d="M'+X(n)+' 12v156" stroke="#192d3a" stroke-dasharray="3 3"/>'
+}
+function operating(){
+ n=+$('rpm').value
+ if(playing)play(true)
+ $('rpmValue').textContent=n.toLocaleString('en-US')
+ const i=(n-data.full_load_rpm[0])/25,j=Math.floor(i),row=data.load[j],next=data.load[j+1]||row
+ const t=row?row[1]+(i-j)*(next[1]-row[1]):null
+ const kw=t*n*Math.PI/30000,ratio=data.ratios[+$('gear').value-1]
+ $('operating').innerHTML=stat('Torque',row?t.toFixed(1):'—','N·m')+stat('Power',row?kw.toFixed(1):'—','kW')+stat('BMEP',row?(40*Math.PI*t/data.swept_cc).toFixed(2):'—','bar')
+ $('mean').innerHTML=stat('Mean piston',(4*radius*n/60000).toFixed(2),'m/s')+stat('Firing rate',(n/20).toFixed(1),'Hz')+stat('Work / cyl',row?Math.round(4*Math.PI*t/6):'—','J')
+ $('notice').textContent=row?'Published anchors at 2,500, 4,500 and 5,750 rpm. Select Show ink to compare the original handbook traces.':'Motion only. The full-load graph covers 1,100–6,250 rpm. The handbook limit is 6,720 rpm.'
+ $('period').textContent=(120000/n).toFixed(2)+' ms'
+ $('speed').textContent=(n*data.rolling_m*.06/ratio).toFixed(1)+' km/h'
+ $('ratio').textContent=ratio.toFixed(3)+' ∶ 1 overall'
+ plot();update()
+}
+$('raw').onchange=plot;$('gear').onchange=operating;$('rpm').oninput=operating
+document.querySelectorAll('[data-rpm]').forEach(b=>b.onclick=()=>{$('rpm').value=b.dataset.rpm;operating()})
+$('results').innerHTML=data.replay.map(r=>'<tr>'+[r.gear,r.exit_kmh.toFixed(1),r.old_s.toFixed(3),r.new_s.toFixed(3),r.delta_s.toFixed(3),r.delta_m.toFixed(2)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+const final=data.replay.at(-1)
+$('delta').textContent=final.new_s.toFixed(2)+' s with the revised curve'
+$('air').innerHTML=data.air.map(r=>stat((100*r.ve).toFixed(0)+'% VE',r.per_turbo_g_s.toFixed(1),'g/s')).join('')
+new ResizeObserver(draw).observe(C)
+operating();requestAnimationFrame(animate)
+</script></body></html>

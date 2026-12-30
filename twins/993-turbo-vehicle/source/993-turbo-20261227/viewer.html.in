@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Underbody comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152e39;background:#f2f4f2;font:15px/1.46 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{max-width:1480px;margin:0 auto;padding:27px 3.6vw 42px}header,.row,.bar,.control,.buttons,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3.1vw,44px);font-weight:620;letter-spacing:-.055em;line-height:1.15}h2{font-size:18px;letter-spacing:-.02em}p{max-width:80ch}
+.tag,small{font:600 11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase}
+.tag{display:block;color:#25645e;margin-bottom:6px}.warn{padding:9px 14px;color:#793e15;background:#fff0d9;border-radius:5px;font-weight:550;font-size:13px}
+.screen{background:#0e1e28;border-radius:12px;overflow:hidden;color:#f3fafb;box-shadow:0 4px 16px #142c3812}
+.bar{padding:14px 22px;background:#172c38;gap:12px}.legend{gap:19px;color:#cfdee3;font-size:13px}
+.legend i{display:inline-block;vertical-align:middle;width:14px;height:3px;margin-right:7px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr}.grid>div{padding:16px 19px 13px;min-width:0}.grid>div+div{border-left:1px solid #31424c}
+.row{min-height:30px}small,.hint{color:#a8bec7}.hint{font-size:12px;line-height:1.5}#photo{position:relative;cursor:crosshair;touch-action:pan-y}
+img,canvas{display:block;width:100%}img{aspect-ratio:1.8}canvas{aspect-ratio:1.607;touch-action:pan-y}
+#slice{position:absolute;top:3%;bottom:2%;width:2px;background:#fff;box-shadow:0 0 3px #122f40;pointer-events:none}
+#slice:before,#slice:after{content:"";position:absolute;left:-5px;border:6px solid transparent;border-top-color:white}
+#slice:after{bottom:0;transform:rotate(180deg)}button,a.link{font:inherit;cursor:pointer;background:transparent;border:1px solid #557480;border-radius:6px;color:inherit;padding:6px 11px;font-size:13px;line-height:1.3;text-decoration:none}
+button:hover,button[aria-pressed="true"]{background:#d0eeea;color:#123941;border-color:#d0eeea}button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ec9638}
+.control{background:#172c38;padding:14px 20px;flex-wrap:nowrap}.buttons{gap:6px}
+input[type=range]{flex:1;min-width:100px;accent-color:#6fe0ce;cursor:pointer}
+output{font:600 15px ui-monospace,Menlo,monospace;white-space:nowrap;min-width:116px}
+#zoom{padding:4px 11px}.data{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0 18px}
+.data>section{border-top:2px solid #275662;padding:13px 0}.data p{margin-top:6px;color:#41555e;font-size:14px}
+strong{font-weight:620}details{background:white;border:1px solid #d6dfde;border-radius:8px;margin:10px 0}summary{cursor:pointer;font-weight:600;padding:14px 16px}
+.inside{padding:0 16px 16px;overflow:auto;font-size:14px}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%;margin:12px 0}
+td,th{text-align:left;padding:8px;border-bottom:1px solid #dde6e6;white-space:nowrap}th{color:#386262}tr.diff{background:#fff2df}td:first-child{font-weight:550}
+a{color:#006a66;text-underline-offset:3px}footer{margin-top:17px;color:#526a71;font-size:13px}footer a{margin-right:14px}footer p{margin-top:10px}
+@media(max-width:850px){.grid,.data{grid-template-columns:1fr}.grid>div+div{border-top:1px solid #31424c;border-left:0}.data{gap:0}.control{flex-wrap:wrap}.control .buttons:last-child{width:100%;justify-content:center}.grid>div{padding:12px}.bar,.control{padding:12px 14px}.legend{gap:8px;font-size:12px}main{padding:18px 14px}.hint{font-size:11px}}
+</style></head><body><main>
+<header><div><span class="tag">Private study &nbsp; / &nbsp; 27 Dec 2026</span><h1>993 Turbo · Underbody comparison</h1></div><div class="warn">Provisional alignment · No verified Turbo floor or clearances</div></header>
+<section class="screen">
+<div class="bar"><div class="legend"><span><i style="background:#65d8cf"></i>964 C2 scan</span><span><i style="background:#ffaf50"></i>Floor samples</span><span><i style="background:#95baff"></i>993 Turbo photo model</span></div><small id="count"></small></div>
+<div class="grid">
+<div><div class="row"><small>01 &nbsp; Donor from below</small><small>Rear &nbsp; → &nbsp; Front</small></div>
+<div id="photo"><img alt="Underside scan of the 964 with two ribbed floor patches marked in amber. The central strip is excluded." draggable="false" src="data:image/png;base64,@@PLAN@@"><div id="slice"></div></div>
+<div class="hint">Click or drag to move the cut. Wheels, lift arms and open edges remain visible.</div></div>
+<div><div class="row"><small>02 &nbsp; Section from the front</small><button id="zoom" aria-pressed="false">Floor detail</button></div>
+<canvas id="section" aria-label="Cross-section in millimetres, looking from the front. The car's left side appears on the right."></canvas>
+<div class="hint" id="hint"></div></div></div>
+<div class="control"><output id="read"></output>
+<div class="buttons"><button id="prev" aria-label="Previous station">←</button><button id="next" aria-label="Next station">→</button></div>
+<input aria-label="Cross-section station" id="slider" type="range" step="1" min="0">
+<div class="buttons"><button data-x="-2272">Rear axle</button><button data-x="-1050">Floor</button><button data-x="0">Front axle</button></div>
+</div></section>
+<div class="data">
+<section><h2 id="median"></h2><p id="result"></p><p>The photographic model closes the underside artificially. Ride height, pitch, roll and component identity remain uncertain. Applying this difference to the Turbo would impose the donor’s geometry.</p></section>
+<section><h2>Two shared service references</h2><p>Porsche lists floor <strong>993 501 501 00</strong> and separate centre cover <strong>993 504 043 00</strong> in both catalogues. The Turbo has specific sill and gusset entries. The cover can hide the tunnel.</p><p>The amber patches exclude the central strip and sills. Their boundaries mark where we sampled the scan.</p></section>
+</div>
+<details id="probe"><summary>Floor readings at this station</summary><div class="inside" id="probeTable"></div></details>
+<details><summary>Repair drawings &nbsp;·&nbsp; 13 equal spans, 3 differences and 2 unpaired references</summary><div class="inside">
+<p>The 993 Carrera and 964 Carrera 4 manuals supply these distances. The donor is reported as a Carrera 2. The printed spans and tolerances provide no verified Turbo hole coordinates. P15 lists two 964 values, through model year 1990 and from 1991.</p>
+<table><thead><tr><th>993</th><th>Feature</th><th>Span ± mm</th><th>964</th><th>Span ± mm</th><th>Comparison</th></tr></thead><tbody id="pairs"></tbody></table>
+<p>P3 remains unresolved. The 964 table gives 610 ± 1 mm, while a separate 670 ± 0.5 mm annotation is unassigned. No rear subframe location was transferred.</p></div></details>
+<footer><a href="993-964-Comparison.usdz">3D in Quick Look</a><a href="floor-probes.csv">Floor readings</a><a href="manual-spans.csv">Manual spans</a><a href="README.md">Method and sources</a><a href="../993-turbo-20261226/body/993-Turbo-3D.html">Original twin</a>
+<p>X increases towards the nose. Zero is the nominal front axle. Both axle buttons use the 993 wheelbase. The scan’s tyre-based ground reference is provisional. Private use only.</p></footer>
+</main>
+<script>
+const views=@@VIEWS@@, spans=@@SPANS@@, result=@@RESULT@@;
+const $=id=>document.getElementById(id), slider=$('slider'), canvas=$('section'), photo=$('photo');
+const decode=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+let zoom=false;
+function draw(v) {
+ const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.max(1,window.devicePixelRatio||1);
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ const c=canvas.getContext('2d');c.scale(ratio,ratio);
+ const scale=Math.min((w-46)/(zoom?1060:2400),(h-34)/(zoom?340:1450));
+ const X=y=>(w+24)/2+(y-(zoom?0:80))*scale,Y=z=>h/2+((zoom?236:620)-z)*scale;
+ c.font=(w<440?'10':'11')+'px Menlo,monospace';c.lineCap='round';
+ function line(x,y,u,v,color,width) {
+   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ const step=zoom?100:500;
+ for(let y=-1000;y<=1000;y+=step){
+   if(X(y)<45||X(y)>w-11)continue;
+   line(X(y),12,X(y),h-23,y===0?'#506570':'#233c48',1);
+   c.fillStyle='#95afbc';c.textAlign='center';c.fillText(y,X(y),h-8);
+ }
+ for(let z=0;z<=1250;z+=zoom?50:250) {
+   if(Y(z)<18||Y(z)>h-25)continue;
+   line(36,Y(z),w-4,Y(z),z===0?'#506570':'#233c48',1);
+   c.fillStyle='#95afbc';c.textAlign='right';c.fillText(z,30,Y(z)+4)
+ }
+ c.save();c.beginPath();c.rect(35,8,w-35,h-30);c.clip();
+ for(let [key,color,width] of [['shell','#95baff',2],['scan','#65d8cf',1.55],['crop','#ffaf50',2.5]]){
+   const a=decode(v[key]);c.beginPath();
+   for(let i=0;i<a.length;i+=4){c.moveTo(X(a[i]),Y(a[i+1]));c.lineTo(X(a[i+2]),Y(a[i+3]))}
+   c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ for(const p of v.probes){
+   const y=X(p.y_mm),b=Y(p.z993_model_mm);
+   if(p.scan_hits===1) {
+     const z=Y(p.z964_mm);line(y,b,y,z,'#ffc875aa',1.2);
+     c.fillStyle='#fff3d2';c.beginPath();c.arc(y,z,zoom?3:1.7,0,Math.PI*2);c.fill()
+   }else{
+     c.fillStyle='#ff9f8f';c.textAlign='center';c.fillText('×',y,b-9)
+   }
+ }
+ c.restore()
+}
+function show(i){
+ i=Math.max(0,Math.min(views.length-1,i));slider.value=i;
+ const v=views[i],p=v.probes;
+ $('prev').disabled=i===0;$('next').disabled=i===views.length-1;
+ $('slice').style.left=(v.x+3500)/45+'%';
+ $('read').textContent='X '+v.x+' mm';$('count').textContent='Station '+(i+1)+' / '+views.length;
+ $('hint').textContent='Y across · Z up · mm   /   '+(p.length?p.filter(q=>q.scan_hits===1).length+' of 10 single hits'+(p.some(q=>q.scan_hits!==1)?'  ·  × excluded':''):'Outside the floor sampling area');
+ $('probeTable').innerHTML=p.length?'<p>All values in mm. ΔZ equals the donor reading minus the photo closure.</p><table><tr><th>Y</th><th>964 hits</th><th>964 Z</th><th>993 model Z</th><th>ΔZ</th><th>Scan face</th></tr>'+p.map(q=>'<tr class="'+(q.scan_hits===1?'':'diff')+'">'+[q.y_mm,q.scan_hits,q.z964_mm?.toFixed(2),q.z993_model_mm.toFixed(2),q.dz_mm?.toFixed(2),q.face_index_0].map(t=>'<td>'+(t??'Excluded')+'</td>').join('')+'</tr>').join('')+'</table>':'Choose Floor or a cut between X −1350 and −750 mm to see sampled heights.';
+ draw(v)
+}
+function at(x){show(views.reduce((best,p,i)=>Math.abs(p.x-x)<Math.abs(views[best].x-x)?i:best,0))}
+function detail(on){zoom=on;$('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'Full section':'Floor detail'}
+slider.max=views.length-1;slider.oninput=()=>show(+slider.value);
+$('prev').onclick=()=>show(+slider.value-1);$('next').onclick=()=>show(+slider.value+1);
+$('zoom').onclick=()=>{detail(!zoom);show(+slider.value)};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{detail(+b.dataset.x===-1050);at(+b.dataset.x)});
+function locate(e){at(4500*(e.clientX-photo.getBoundingClientRect().left)/photo.clientWidth-3500)}
+photo.onpointerdown=e=>{photo.setPointerCapture(e.pointerId);locate(e)};
+photo.onpointermove=e=>{if(photo.hasPointerCapture(e.pointerId))locate(e)};
+$('pairs').innerHTML=spans.map(p=>'<tr class="'+(p.result==='Same span'?'':'diff')+'">'+[p.point,p.feature,p.span_mm+' ± '+p.tolerance_mm,p.candidate||'—',p.manual_mm||'—',p.result].map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
+const [low,mid,high]=result.min_median_max_mm;
+$('median').textContent=mid.toFixed(1)+' mm median height difference';
+$('result').textContent='Across '+result.usable+' single hits, the 964 surface sits '+low.toFixed(1)+' to '+high.toFixed(1)+' mm above the 993 model’s lower surface in these frames. Two more rays crossed three surfaces each and were excluded.';
+window.onresize=()=>draw(views[+slider.value]);at(-1050);
+</script></body></html>

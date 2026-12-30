@@ -1,0 +1,74 @@
+<style>
+nav{gap:10px 21px}nav span{font-size:11px}.analysis-panel{margin:18px 0}.analysis-panel p{margin:8px 0 12px;max-width:90ch}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr);gap:21px;align-items:center}
+#powerUnit{width:100%;height:660px;background:#f6f5ef}
+#slicePlot,#photo svg{width:100%;display:block;border-radius:6px}#photo svg{background:#102532}
+#slicePlot{max-height:375px;background:#102532}.graphbar small{font-size:13px}
+#photo label{display:block;padding:5px 0}#photo input{accent-color:#11645e}
+#usage{height:14px;display:flex;overflow:hidden;border-radius:3px;margin:12px 0 8px}
+#usage i{background:#146862}#usage i+i{background:#bd5222}#usage i+i+i{background:#66788b}
+#intervals details{margin:15px 0}
+@media(max-width:870px){.two{grid-template-columns:1fr}#powerUnit{height:1010px}nav{gap:3px 15px}.two .controls{flex-wrap:wrap}}
+</style>
+<section hidden id="slices">
+<h2>Body sections</h2>
+<p class="intro">Move from the rear bumper to the nose. Each line cuts the estimated shell at a constant X in the front axle frame. Dimensions are in millimetres. The bottom edge and wheel recesses are illustrative.</p>
+<div class="panel analysis-panel">
+<div class="two">
+<svg id="slicePlot" viewBox="-1000 -1370 2000 1460" aria-label="Cross section looking toward the front with the left side on the left" role="img">
+<defs><pattern id="lines" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M0 200V0H200" stroke="#304e5d" fill="none" stroke-width="4"/></pattern></defs>
+<rect x="-1000" y="-1370" width="2000" height="1460" fill="url(#lines)"/>
+<path d="M-1000 0H1000M0 0V-1370" stroke="#a9bdc2" stroke-width="3" stroke-dasharray="16 12" fill="none"/>
+<path id="cross" transform="scale(-1,-1)" fill="#1f807c" fill-opacity=".42" fill-rule="evenodd" stroke="#91e2cf" stroke-width="7"/>
+<text id="sliceLabel" x="-945" y="-1240" fill="#ffb282" font-family="monospace" font-size="50"></text>
+<text x="-945" y="66" fill="#dce8ec" font-size="48">+Y   ·   left</text><text x="945" y="66" text-anchor="end" fill="#dce8ec" font-size="48">grid   ·   200 mm</text>
+</svg>
+<div>
+<div class="tag">Rear to front · 86 sections</div><h3 id="station"></h3>
+<div class="controls"><input id="slice" type="range" aria-label="Transverse station" min="0" max="85" step="1" value="43"></div>
+<div class="graphbar"><button data-x="-2272">Rear axle</button><button data-x="-1136">Midpoint</button><button data-x="0">Front axle</button></div>
+<table><tbody><tr><th>Outer span</th><td id="span"></td></tr><tr><th>Highest Z</th><td id="peak"></td></tr><tr><th>Closed loops</th><td id="loops"></td></tr></tbody></table>
+<p class="small">The width concerns this station only. The section excludes the separate mirrors and rotating wheel graphics. The roof and right side lack direct survey data.</p>
+</div></div></div>
+<h3>Front projection</h3>
+<div class="metrics"><article><small>Estimated shell</small><strong>__AREA1__ m²</strong></article><article><small>With mirror shapes</small><strong>__AREA2__ m²</strong></article><article><small>With display wheels</small><strong>__AREA3__ m²</strong></article></div>
+<p class="intro">The geometric projection depends on assumed surfaces. Drag area also requires a drag coefficient. The original drive calculation still assumes 0.66 m² for their product.</p>
+</section>
+<section hidden id="photo">
+<h2>Right-side projection check</h2>
+<p class="intro">This fourth photograph stayed out of the 3D reconstruction. Seven points locate its camera. Toggle the model and points to see what the other views predicted.</p>
+<div class="two panel analysis-panel">
+<svg viewBox="244 142 726 548" aria-label="2009 museum photo with projected shell outline and landmark discrepancies" role="img">
+<image href="data:image/jpeg;base64,__PHOTO__" width="1066" height="800"/>
+<g id="contour" fill="none" stroke="#67fff2" stroke-width="1.6" stroke-linejoin="round"></g>
+<g id="marks"></g></svg>
+<div><div class="tag">Independent view · 1,066 × 800 px</div>
+<label><input type="checkbox" checked id="showShape"> Cyan · projected body and mirrors</label>
+<label><input type="checkbox" checked id="showMarks"> Orange · picked points to white predictions</label>
+<table><thead><tr><th>Residuals in px</th><th>Median</th><th>Max</th></tr></thead><tbody id="resids"></tbody></table>
+<p class="small">The outline check uses 41 points on visible outer edges. The 17 feature checks compare projected landmarks separately. The mirror tip has the largest feature discrepancy. Extremities shift with viewpoint.</p>
+<p class="small">The 2009 car and the 2013 reference may differ. Pixel gaps cannot establish millimetre accuracy.</p></div></div>
+<small>© <a href="__PAGE__" target="_blank" rel="noopener noreferrer">Ra Boe / Wikipedia</a> · 11 July 2009 · Original photograph with separate projection overlay · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></small></section>
+<section hidden id="cycle">
+<div class="graphbar"><h2>M64/60 cycle</h2><small>Use the replay time below to set the engine speed. Crank angle is independent.</small></div>
+<div class="controls"><label for="motorTime">Drive time</label><input type="range" id="motorTime" min="0" step="any" value="0"><output class="mono" id="motorRead"></output></div>
+<iframe id="powerUnit" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="M64 piston travel and firing events" srcdoc="__ENGINE__"></iframe>
+</section>
+<section hidden id="intervals">
+<h2>Road tests and energy</h2>
+<p class="intro">The simulation covers 39.8 to 255 km/h. Period tests used other cars and conditions. The largest disagreement at high speed lies around fifth to sixth gear.</p>
+<div class="two panel analysis-panel">
+<div><h3>Elapsed time against MotorTrend</h3>
+<div class="table"><table><thead><tr><th>Interval · mph</th><th>Test</th><th>Model</th><th>Δ seconds</th></tr></thead><tbody id="split"></tbody></table></div>
+<p class="small">The two large discrepancies partly cancel in the 60–140 mph total. Three other <a href="https://www.weissach.net/964-993_RoadTestSummary.html">period reports</a> give 5.4–6.0 s from 60 to 100 mph.</p></div>
+<div><div class="tag">Simulated shift · fifth to sixth</div><div class="graphbar">
+<label>Shift rpm <select id="atRpm"><option>5750</option><option>6000</option><option selected>6250</option></select></label>
+<label>Pause <select id="pause"><option value=".15">150 ms</option><option selected value=".25">250 ms</option><option value=".45">450 ms</option></select></label></div>
+<table><tbody><tr><th>Shift starts</th><td id="entry"></td></tr><tr><th>120–130 mph</th><td id="loTime"></td></tr><tr><th>130–140 mph</th><td id="hiTime"></td></tr></tbody></table>
+<p class="small">None of the nine cases reaches the <a href="https://www.motortrend.com/reviews/1996-porsche-911-turbo">4.8 s recorded time</a> for the last interval. Boost recovery, shift timing and conditions remain open.</p></div></div>
+<h3>Where the wheel work went · nominal drive</h3>
+<div id="usage"></div><div class="metrics" id="energyRead"></div>
+<p class="intro" id="closure"></p>
+<details class="panel"><summary>Separate US laboratory cycles · 1996 and 1997</summary>
+<p id="epaNote"></p><p class="small">The <a href="https://www.epa.gov/compliance-and-fuel-economy-data/data-cars-used-testing-fuel-economy">EPA archive</a> repeats this result for both model years. No fuel flow or emissions are inferred for the Swiss full-throttle replay.</p></details>
+</section>
