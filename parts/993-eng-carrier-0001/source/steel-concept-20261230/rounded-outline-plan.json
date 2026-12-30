@@ -1,0 +1,50 @@
+{
+  "schema": "993-eng-carrier-steel-concept-plan/1",
+  "date": "2026-12-30",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "addendum to plan.json; frozen after two pilot runs at 8 mm that only tested the geometry, and before any run at 4 or 2 mm; concept study only",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "question": "With the outline rounded where the pad meets the arms, so that the folded edges have no crease, what stress does the edge of the pad see, and what does the rounding cost in stiffness and mass?",
+  "why": "The outline of the five sections of plan.json has a corner where the pad meets each arm, which puts a crease in each folded edge. The shell model has its largest stress under the front-to-back load on that crease, where it is never quoted, and next to it, outside every station. The review of pull request 810 asked either to leave the crease out of the quoted stresses or to resolve its geometry. The study does the first; this addendum does the second.",
+  "interface_inputs": {
+    "source": "parts/993-eng-carrier-0001/source/web-geometry-20261223/study-inputs.json",
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "use": "the study values only; their ranges are covered in plan.json",
+    "not_used": "no other length of the original part: sheet thickness, depth of the folded edges, tube sizes, openings and the shape of the outline stay unknown"
+  },
+  "design_variables_are_not_readings": "The rounding is a choice of this concept. It does not describe the original part, and it says nothing about how such an edge would be made.",
+  "model": "as in plan.json; the rounding is a parabola from `pad_blend` before the end of the pad to `pad_blend` after it, tangent to both edges, and the folded edge follows it",
+  "base_variant": "B_fold40",
+  "compared_with": "variant B_fold40 of plan.json, from the same sources, at the same mesh sizes",
+  "sizes_mm": [8, 4, 2],
+  "variants": {
+    "F_fold40_round15": {"flange": 40.0, "pad_blend": 15.0},
+    "G_fold40_round30": {"flange": 40.0, "pad_blend": 30.0}
+  },
+  "variant_notes": {
+    "F_fold40_round15": "as B, with the outline rounded over 15 mm either side of the end of the pad",
+    "G_fold40_round30": "as B, with the outline rounded over 30 mm either side of the end of the pad"
+  },
+  "support_and_range_variants": [],
+  "support_and_range_size_mm": 4,
+  "mount_stiffness_N_per_mm": [],
+  "interface_cover": {},
+  "idealisation_checks": {},
+  "criteria": {
+    "equilibrium_relative_residual_at_most": 1e-6,
+    "convergence": {
+      "compliance_change_below": 0.01,
+      "compliance_rule": "for every unit case, from 8 to 4 mm and from 4 to 2 mm",
+      "station_stress_change_below": 0.05,
+      "station_rule": "largest von Mises stress in a strip of 4 mm either side of a named station, away from fold lines, washers and end joints, from 4 to 2 mm",
+      "otherwise": "the value is reported as not converged and is not compared with any limit"
+    },
+    "never_quoted": "a peak on a fold line, under a washer or in an idealised end joint; a rounded folded edge has no crease, so its free edge at the end of the pad is read like any other place",
+    "screening_limits": "parts/993-eng-carrier-0001/evidence/acceptance-criteria.json, unchanged; a pass is a screening result only"
+  },
+  "limits": "No specimen was measured. The interfaces are assumptions and photo estimates. Joints are idealised: no weld, bolt, tube or contact is modelled. Linear statics only. A folded edge that follows a curve has to be stretched or shrunk when it is formed; forming, thinning and residual stress are not modelled. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "993-eng-carrier-solid-check-plan/1",
+  "date": "2026-12-30",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "written before the first run of the solid model; concept study only",
+  "manufacturing_authorized": false,
+  "what_this_is": "The third independent check named in plan.json: a second model of one variant with solid elements. It tests the shell model, not the part.",
+  "variant": "B_fold40",
+  "element": "CalculiX C3D10, second-order tetrahedra from Gmsh, linear statics, one solver thread",
+  "sizes_mm": [4, 3, 2],
+  "same_as_the_shell_model": [
+    "outline, bolt pattern, bow and section of the variant",
+    "rigid bracket under the four washers, unable to pitch or yaw",
+    "rigid end strips about a point on the tube axis",
+    "supports: left mount held, right mount free along the bar",
+    "the four unit loads and the material",
+    "stations, strips and the zones left out of quoted stresses"
+  ],
+  "different_from_the_shell_model": [
+    "element type and mesh",
+    "the sheet has its thickness, so a fold is a solid corner and not a line",
+    "the deck writer"
+  ],
+  "strip_check": {
+    "what": "a straight strip as a cantilever between rigid end caps, with the same tetrahedra and Poisson's ratio 0, against beam theory with shear deflection: pulled, bent through its thickness, bent in its plane",
+    "ratio_within": 0.03,
+    "rule": "at the finest size that ran; a coarser size outside the limit is reported as such"
+  },
+  "agreement": {
+    "compliance_within": 0.05,
+    "station_stress_within": 0.10,
+    "rule": "solid model at the finest size that ran against the shell model at 2 mm, for each unit load; only stations that met the convergence rule of the shell study are compared",
+    "resolution": "the change of each compliance and station stress between the two finest solid meshes is reported next to the comparison; a difference smaller than that change is not resolved",
+    "otherwise": "the disagreement is reported with its numbers; nothing is tuned and no stress is requalified"
+  },
+  "not_covered": [
+    "the boxed variant",
+    "runs on springs or with both ends held along the bar",
+    "stresses on fold lines, under washers and in the end joints, which stay unquoted in both models"
+  ],
+  "limits": "Two models that share an outline, supports and loads can agree and both be wrong about the part. No specimen was measured. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}
