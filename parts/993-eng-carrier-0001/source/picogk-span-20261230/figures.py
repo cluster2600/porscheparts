@@ -1,4 +1,4 @@
-"""Generate section drawings from the repaired STL and compare the two H8 grids."""
+"""Generate section drawings from the repaired STL and compare three H8 grids."""
 
 import argparse
 import hashlib
@@ -135,12 +135,34 @@ def response(out):
                 ax.annotate(
                     f"{j:,.1f}",
                     (i, j),
-                    xytext=(0, 13),
+                    xytext=(0, -20 if color == RUST else 13),
                     textcoords="offset points",
                     ha="center",
                     color=color,
                     weight="bold",
                 )
+        direct = json.loads((out / "direct.json").read_bytes())["cases"][key][
+            "work_Nmm"
+        ]
+        ax.scatter(
+            [2],
+            [direct],
+            color=INK,
+            s=74,
+            marker="D",
+            label="Direct 0.75 mm scan",
+            zorder=5,
+        )
+        ax.annotate(
+            f"{direct:,.1f}",
+            (2, direct),
+            xytext=(-12, 7),
+            textcoords="offset points",
+            ha="right",
+            va="bottom",
+            color=INK,
+            weight="bold",
+        )
         ax.set_title(label, loc="left", weight="bold", size=15, pad=16)
         ax.set_xticks([0, 1, 2], ["3.00", "1.50", "0.75"])
         ax.set_xlabel("H8 element edge (mm)", labelpad=10)
@@ -153,7 +175,7 @@ def response(out):
                 *ax.get_legend_handles_labels(),
                 loc="lower center",
                 bbox_to_anchor=(0.5, 0.075),
-                ncol=2,
+                ncol=3,
                 frameon=False,
             )
     fig.savefig(out / "response.png", dpi=155)

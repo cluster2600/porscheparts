@@ -145,3 +145,67 @@ class CarrierEvidence(unittest.TestCase):
         self.assertTrue(
             tilt.screen(faces, R, 8, 0.06)["all_layers_closed_unbranched_valid"]
         )
+
+    def test_partial_cell_projection_matches_dense_fine_stiffness(self):
+        direct = module("direct")
+        h = direct.h
+        grid = np.zeros((4, 2, 2), bool)
+        grid[:2] = True
+        grid[2, 0, 1] = True
+        xyz, cells, ids, _ = h.connectivity(grid, 0, 0.75)
+        elements, patterns, P = direct.hierarchy(grid, ids, xyz, cells, 0, 0.75)
+        self.assertEqual(patterns.tolist(), [255, 2])
+        parent = h.connectivity(np.ones((2, 1, 1), bool), 0, 1.5)[0]
+        interp = np.prod(
+            np.maximum(0, 1 - abs(xyz[:, None] - parent[None, :]) / 1.5), axis=2
+        )
+        np.testing.assert_array_equal(P.toarray(), interp)
+        free = parent[:, 0] > 0
+        k = h.brick(0.75, h.E, h.NU)[0]
+        K = np.zeros((xyz.size, xyz.size))
+        for row in cells:
+            ii = (3 * row[:, None] + np.arange(3)).ravel()
+            K[np.ix_(ii, ii)] += k
+        Q = np.kron(interp[:, free], np.eye(3))
+        expected = Q.T @ K @ Q
+        all_masks = direct.restrictions(k)
+        np.testing.assert_array_equal(
+            np.linalg.matrix_rank(all_masks[1:]), np.full(255, 18)
+        )
+        ptr, rows, blocks = direct.assemble(elements, patterns, free, all_masks)
+        actual = np.zeros_like(expected)
+        for j in range(len(ptr) - 1):
+            for t in range(ptr[j], ptr[j + 1]):
+                i = rows[t]
+                a, b = slice(3 * i, 3 * i + 3), slice(3 * j, 3 * j + 3)
+                actual[a, b] = blocks[t].reshape(3, 3).T
+                actual[b, a] = actual[a, b].T
+        np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-9)
+
+    def test_direct_rescan_matches_repaired_grid_and_loads(self):
+        data = receipt("direct")
+        reference = receipt("h8")
+        occ = receipt("occupancy")
+        self.assertEqual(data["retained_stl_sha256"], occ["target_sha256"])
+        self.assertEqual(data["occupancy_sha256"], occ["levels"][2]["include_sha256"])
+        self.assertEqual(occ["levels"][2]["after_ties"], 0)
+        self.assertEqual(data["cells"], occ["levels"][2]["cells_including_ties"])
+        self.assertEqual(
+            data["patch_area_mm2_pads_then_ends"],
+            reference["patch_area_mm2_pads_then_ends"],
+        )
+        for name, r in data["cases"].items():
+            self.assertLess(max(r["relative_error"].values()), 1e-7)
+            old = reference["levels"]["rescan"]["cases"][name]
+            np.testing.assert_allclose(
+                old["reaction_N"], r["reaction_N"], atol=1e-4, rtol=0
+            )
+            np.testing.assert_allclose(
+                old["reaction_moment_about_O_Nmm"],
+                r["reaction_moment_about_O_Nmm"],
+                atol=1e-2,
+                rtol=0,
+            )
+            self.assertAlmostEqual(
+                2 * r["strain_energy_Nmm"] / r["work_Nmm"], 1, places=6
+            )

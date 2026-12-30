@@ -18,7 +18,7 @@ These timings exclude compilation, surface checks, slicing and mechanics.
 | Can the entire blank be generated at once? | One closed shell and zero detected self-intersections at both nominal pitches. The STL bytes repeated at both pitches. | Keep the implicit source as the design master for this study. |
 | Which surface best preserves the design? | Twelve local edge collapses remove all 24 triangles below the quality screen. The two-way surface distance is bounded by 0.003476 mm. | Retain the local correction for slicing. |
 | Which orientation should we investigate? | Raising the long axis by 75° with 180° roll gives 12,676 connected layers at 60 µm on the repaired stock. | Carry this orientation into support and distortion studies. |
-| Has stiffness stabilized? | At the same 0.75 mm element size the two boundary representations differ by 20.35% in combined work. | **No.** Resolve the boundary before comparing strength or removing material. |
+| Has stiffness stabilized? | At the same 0.75 mm element size, combined work falls 20.35% between the first two boundaries and rises 4.66% on the direct scan. | **No.** Resolve the boundary before comparing strength or removing material. |
 
 ## What the mechanic is looking at
 
@@ -52,10 +52,10 @@ flowchart TD
     H --> I["Independent triangle replay and VTK distance samples"]
     I --> J["360 rotations · true projected dimensions"]
     J --> K["Shapely · contour and layer overlap checks"]
-    E --> L["Two independent H8 boundaries"]
+    E --> L["Two nested H8 series and one direct scan"]
     H --> M["Compare cell occupancy after repair"]
     M --> L
-    L --> N["Compare work and energy increments at equal pitch"]
+    L --> N["Compare work across solids and energy within each series"]
     K --> P["Study report and offline viewer"]
     N --> P
 ```
@@ -213,12 +213,13 @@ The model has no stud contact, preload or joint compliance.
 | 3 mm | 0.75 | 1,343,104 | 1,201.28 | 6,558.00 | 4.405 |
 | 1.5 mm | 1.50 | 169,792 | 894.46 | 5,115.92 | 3.241 |
 | 1.5 mm | 0.75 | 1,358,336 | 915.12 | 5,223.58 | 3.326 |
+| 0.75 mm, direct | 0.75 | 1,354,432 | 981.88 | 5,466.82 | 3.596 |
 
-Both boundaries come from the nominal 0.50 mm surface. Each branch holds the
+The first two boundaries come from the nominal 0.50 mm surface. Each branch holds the
 occupied parent cells fixed and subdivides each brick into eight. The same
 tractions integrate over every child face. Force, moment, strain energy,
 free residual and Galerkin checks pass at 10⁻⁷ relative tolerance. The
-finest independent branch has 4,632,729 free displacement components.
+largest nested model has 4,632,729 free displacement components.
 
 For work W = F · u, the relative energy increment is
 `√((Wfine − Wcoarse) / Wfine)` on nested spaces with identical load and
@@ -232,12 +233,22 @@ algebraic accuracy only.
 The [repair comparison](carrier-span-20261230/occupancy.json) found zero
 changed cell decisions at 3, 1.5 and 0.75 mm on the fine STL. At 1.5 mm, 252
 ambiguous centres remain. Including or excluding them gives combined work of
-5,150.84 or 5,155.71 N mm. These are sensitivity cases. The independent 0.75 mm
-scan counted cells only. The two 0.75 mm solutions above use nested grids.
+5,150.84 or 5,155.71 N mm. These are sensitivity cases.
 
-**Next calculation.** The two geometry branches still disagree by 23.82%
-under gravity and 20.35% under combined load in full-load work at 0.75 mm.
-Resolve the web, lips and end blends with a surface-conforming volume mesh,
+The [direct 0.75 mm scan](carrier-span-20261230/direct.json) uses the repaired
+0.25 mm STL. No cell centres were ambiguous. The solve retains 4,618,629 free
+displacement components. In the multigrid preconditioner, 37,538 parent bricks
+are partially occupied. Only occupied children contribute stiffness. Both cases
+pass independent equilibrium and energy checks within 10⁻⁷ relative tolerance.
+
+At a common element size of 0.75 mm, changing the boundary sampling from 3 to
+1.5 mm lowers gravity and combined work by 23.82% and 20.35%. The direct scan
+then raises them by **7.29% and 4.66%** relative to the 1.5 mm boundary.
+The second comparison changes the STL resolution as well as the occupancy grid.
+These are changes in response across different solids. The sign reversal gives
+no basis for extrapolating a converged answer.
+
+**Next calculation.** Resolve the web, lips and end blends with a surface-conforming volume mesh,
 keep the load patches and total wrench fixed, then repeat the energy comparison.
 The current results cannot rank an internal lattice, a mass saving or a strength gain.
 

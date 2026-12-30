@@ -77,7 +77,7 @@ re-export, so each one identifies its own saved file.
 | Build | [PicoGK](https://github.com/leap71/PicoGK) and `Program.cs` | Two nominal pitch levels and two boundary cases |
 | Audit and compare | `surface.cpp`, `remesh.cpp`, `verify_patch.py`, `compare.py` | CGAL, exact determinants and VTK distance samples |
 | Prepare layers | `inspect_stock.py`, `orientation.py`, `layers.py`, `tilt.py` | Section probes, 360 placements, Shapely contours |
-| Solve | `h8.py`, `h8.cpp`, `cycle.py`, `cycle.cpp`, `rescan.py` | Fully integrated eight-node bricks with direct and multigrid solvers |
+| Solve | `h8.py`, `h8.cpp`, `cycle.py`, `cycle.cpp`, `rescan.py`, `direct.py` | Fully integrated eight-node bricks with direct and multigrid solvers |
 | Verify repair | `occupancy.py` and `evidence.py` | Cell decisions, result provenance and compact records |
 | Show results | `render.py`, `raster.cpp`, `figures.py`, `viewer.py` | Rasterized stock, sections, convergence plots and local WebGL viewer |
 
