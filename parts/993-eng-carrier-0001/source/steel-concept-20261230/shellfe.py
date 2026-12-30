@@ -104,8 +104,10 @@ def write_deck(path: Path, mesh: ShellMesh, thickness: dict[str, float], bodies:
     spring_element = element
     for k, (body_name, dof, stiffness) in enumerate(springs or []):
         node = by_name[body_name].ref_node
+        # The constant must be written as a real number: CalculiX 2.24 takes a line without a
+        # decimal point for another line of degrees of freedom and stops with "card without data".
         lines += [f"*ELEMENT, TYPE=SPRING1, ELSET=ESPR{k}", f"{spring_element}, {node}",
-                  f"*SPRING, ELSET=ESPR{k}", f"{dof}", f"{stiffness:.9g}"]
+                  f"*SPRING, ELSET=ESPR{k}", f"{dof}", repr(float(stiffness))]
         spring_element += 1
     if clamp_nodes is not None and len(clamp_nodes):
         lines.append("*NSET, NSET=NCLAMP")
@@ -155,6 +157,7 @@ def ccx_version(binary: str | None = None) -> str:
 def run_ccx(deck: Path, timeout_s: int = 3600, memory_kb: int = 16_000_000) -> dict:
     """One solver thread (multi-threaded SPOOLES has returned wrong solves; docs/AGENT_TOOL_GUIDE.md)."""
     deck = Path(deck)
+    memory_kb = int(os.environ.get("CCX_MEMORY_KB", memory_kb))     # address-space cap of the solver
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1",
                CCX_NPROC_EQUATION_SOLVER="1", CCX_NPROC_STIFFNESS="1", CCX_NPROC_RESULTS="1")
     command = f"ulimit -v {memory_kb}; exec '{ccx_binary()}' -i '{deck.stem}'"
