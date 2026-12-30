@@ -7,13 +7,13 @@ using PicoGK;
 
 // One implicit stock evaluation. No previous carrier, input STL or manually patched triangles.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-if (args.Length is < 2 or > 4)
-    throw new ArgumentException("STUDY_JSON NEW_DIRECTORY [PITCH_MM] [nominal|0..255]");
+if (args.Length is < 2 or > 5 || (args.Length == 5 && args[4] != "--legacy-6"))
+    throw new ArgumentException("STUDY_JSON NEW_DIRECTORY [PITCH_MM] [nominal|0..255] [--legacy-6]");
 string folder = Path.GetFullPath(args[1]);
 float pitch = args.Length >= 3 ? float.Parse(args[2]) : .5f;
 if (!(pitch >= .125f && pitch <= .5f)) throw new ArgumentException("Pitch outside 0.125–0.5 mm");
 if (Directory.Exists(folder) || File.Exists(folder)) throw new IOException("Use a new directory");
-string which = args.Length == 4 ? args[3] : "nominal";
+string which = args.Length >= 4 ? args[3] : "nominal";
 int? corner = which == "nominal" ? null : int.Parse(which);
 if (corner is < 0 or > 255) throw new ArgumentOutOfRangeException(nameof(corner));
 string Hash(Stream stream) => Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
@@ -32,7 +32,9 @@ foreach (string group in new[] { "bolt_pattern", "bend" })
                                 .GetProperty("values_mm").EnumerateObject())
         point[p.Name] = Pick(p.Value.GetProperty("study"), p.Value.GetProperty("cover"));
 if (point.Count != 8) throw new InvalidDataException("Expected eight dimensions");
-Blank blank = new(point);
+// Reproduce the first comparison only when explicitly requested.
+float endBlend = args.Length == 5 ? 6f : 5f;
+Blank blank = new(point, endBlend);
 Directory.CreateDirectory(folder);
 using var library = new Library(pitch);
 using var log = new LogFile(Path.Combine(folder,"PicoGK.log"), false);
@@ -51,7 +53,7 @@ timer.Stop();
 using var stl = File.OpenRead(path);
 using var vdb = File.OpenRead(Path.Combine(folder,"stock.vdb"));
 var result = new {
-    status="unmachined_concept_only", corner=which, inputs_mm=point, pitch_mm=pitch,
+    status="unmachined_concept_only", corner=which, inputs_mm=point, pitch_mm=pitch, end_blend_mm=endBlend,
     input_sha256=digest, assembly_version=typeof(Voxels).Assembly.GetName().Version?.ToString(),
     stl_sha256=Hash(stl), vdb_sha256=Hash(vdb), triangles=surface.nTriangleCount(),
     native_volume_mm3=volume, field_seconds=fieldSeconds,
@@ -64,11 +66,12 @@ Console.WriteLine(json);
 
 sealed class Blank : IImplicit
 {
-    readonly float end, rise, bend;
+    readonly float end, rise, bend, endBlend;
     readonly Vector2[] pads;
 
-    public Blank(Dictionary<string,float> d)
+    public Blank(Dictionary<string,float> d, float endBlend)
     {
+        this.endBlend = endBlend;
         end = d["span"]/2;
         rise = d["middle_to_tube_line"];
         bend = d["arms_lean_from_centre"];
@@ -123,7 +126,9 @@ sealed class Blank : IImplicit
         {
             float radial = Vector2.Distance(new(x,p.Z),new(end,rise))-19;
             float blank = Round(radial, y-36, 2);
-            field = Join(field, blank, 6);
+            // At |Y| = 36 the nearest channel wall is at least 5 mm away.
+            // A wider join adds material on the nominal clamping planes.
+            field = Join(field, blank, endBlend);
         }
         return field;
     }

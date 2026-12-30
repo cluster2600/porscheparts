@@ -37,7 +37,7 @@ def page(title, subtitle):
     fig.text(
         0.045,
         0.034,
-        "993 TURBO     /     993 115 021 53                                          UNMACHINED CONCEPT     /     30 DEC 2026",
+        "993 TURBO     /     993 115 021 53                                          UNMACHINED CONCEPT     /     31 DEC 2026",
         weight="bold",
         size=10,
         color=SLATE,
@@ -114,7 +114,7 @@ def sections(folder, out, data):
 
 def response(out):
     fig = page(
-        "The boundary changes the answer",
+        "Original 6 mm blend  /  the boundary changes the answer",
         "Full-load work, F · u in N mm    /    same patch loads and clamps    /    each line follows one fixed voxel boundary",
     )
     pairs = [("cycle", "3 mm boundary", TEAL), ("rescan", "1.5 mm boundary", RUST)]
@@ -182,11 +182,76 @@ def response(out):
     plt.close(fig)
 
 
+def updated(out):
+    def get(name):
+        return json.loads((out / (name + ".json")).read_bytes())
+
+    nested = get("fitted-nested")
+    direct = get("fitted-direct")
+    fig = page(
+        "How much difference does the mesh make?",
+        "5 mm end blend    /    0.75 mm nominal bricks    /    identical load squares and fixed ends",
+    )
+    ax = fig.add_axes([0.086, 0.268, 0.345, 0.48])
+    ax.set_facecolor(BG)
+    ax.set_title(
+        "Surface distance, RMS (mm)", loc="left", weight="bold", size=15, pad=21
+    )
+    for start, color, title in [(0, RUST, "Regular"), (1, TEAL, "Adjusted")]:
+        name = ("before", "after")[start]
+        y = [
+            direct["fit"][name + "_" + key]["rms_mm"]
+            for key in ("nodes", "face_centres")
+        ]
+        x = np.arange(2) + (start - 0.5) * 0.33
+        bars = ax.bar(x, y, 0.3, label=title, color=color)
+        ax.bar_label(bars, fmt="%.3f", color=color, padding=6, weight="bold")
+    ax.set(ylim=(0, 0.26), xticks=[0, 1], xticklabels=["Nodes", "Face centres"])
+    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.14))
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=8)
+    ax.grid(axis="y", color="#d6e1e6")
+    ax.set_axisbelow(True)
+    fig.text(0.501, 0.794, "Combined load", weight="bold", size=15)
+    a = nested["cases"]["combined"]
+    b = direct["cases"]["combined"]
+    lines = [
+        (
+            "01   Change the boundary sampling",
+            f"{100 * abs(b['work_Nmm'] / a['work_Nmm'] - 1):.2f}%",
+            "Difference in work across two adjusted grids",
+            TEAL,
+            0.65,
+        ),
+        (
+            "02   Refine one fixed boundary",
+            f"{a['relative_increment_energy_norm_pct']:.2f}%",
+            "Energy norm of the correction relative to the fine result",
+            RUST,
+            0.395,
+        ),
+    ]
+    for title, value, caption, color, y0 in lines:
+        fig.text(0.501, y0, title, size=12, weight="bold", color=color)
+        fig.text(0.501, y0 - 0.089, value, size=30, weight="bold", color=color)
+        fig.text(0.501, y0 - 0.15, caption, size=11, color=SLATE)
+    fig.text(
+        0.501,
+        0.117,
+        "The 1% convergence criterion applies to 02 only.",
+        weight="bold",
+        size=11,
+    )
+    fig.savefig(out / "fit.png", dpi=155)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("local_run", type=Path)
     p.add_argument("report_dir", type=Path)
     args = p.parse_args()
-    data = json.loads((args.report_dir / "surfaces.json").read_bytes())
+    data = json.loads((args.report_dir / "flat.json").read_bytes())
     sections(args.local_run, args.report_dir, data["local"])
     response(args.report_dir)
+    updated(args.report_dir)

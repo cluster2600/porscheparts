@@ -17,7 +17,7 @@ dotnet build "$here/Carrier.csproj" -c Release --artifacts-path "$out/build" \
   --disable-build-servers --nologo ${source_args[@]+"${source_args[@]}"}
 r="$out/stock"
 dotnet "$out/build/bin/Carrier/release/Carrier.dll" \
-  "$here/../web-geometry-20261223/study-inputs.json" "$r" "${2:-0.5}" "${3:-nominal}"
+  "$here/../web-geometry-20261223/study-inputs.json" "$r" "${2:-0.5}" "${3:-nominal}" "${@:4}"
 "$out/surface" "$r/raw.stl" "$r/retained.stl" > "$r/surface.json"
 "$out/surface" "$r/retained.stl" > "$r/reread.json"
 echo "Unmachined concept for inspection only. See $r/reread.json"

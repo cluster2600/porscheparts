@@ -15,6 +15,10 @@ struct Fine {
   const int *p;
   const int *width;
   const unsigned char *fixed;
+  // Zero shares one matrix. A variable grid stores a full block per cell.
+  long stride = 0;
+  const double *block(int e) const { return k + stride * e; }
+
   void clamp(Vec &x) const {
     for (int i = 0; i < nodes; i++)
       if (fixed[i])
@@ -31,12 +35,15 @@ struct Grid {
   int ends[9]{};
 
   Grid(Fine m) : mesh(m), inverse(3 * m.nodes, 0.) {
-    for (int e = 0; e < m.elements; e++)
+    for (int e = 0; e < m.elements; e++) {
+      auto ke = m.block(e);
       for (int i = 0; i < 8; i++)
         for (int a = 0; a < 3; a++)
-          inverse[3 * m.cell[8 * e + i] + a] += m.k[25 * (3 * i + a)];
+          inverse[3 * m.cell[8 * e + i] + a] += ke[25 * (3 * i + a)];
+    }
+    const double relaxation = m.stride ? .33 : .44;
     for (double &v : inverse)
-      v = .44 / v;
+      v = relaxation / v;
     // In lexicographic node order, no two non-adjacent slabs may share a node.
     // Use two colours. Fall back to one slab for a small or unsorted input.
     for (int i = 0; i <= 8; i++)
@@ -64,12 +71,13 @@ struct Grid {
     auto &m = job.grid->mesh;
     for (int e = job.grid->ends[slab]; e < job.grid->ends[slab + 1]; e++) {
       auto v = m.cell + 8 * e;
+      auto ke = m.block(e);
       // K is symmetric. Accumulating columns enables packed FP64 operations.
       double r[24]{};
       for (int j = 0; j < 24; j++) {
         double s = job.x[3 * v[j / 3] + j % 3];
         for (int i = 0; i < 24; i++)
-          r[i] += s * m.k[24 * j + i];
+          r[i] += s * ke[24 * j + i];
       }
       for (int i = 0; i < 24; i++)
         job.y[3 * v[i / 3] + i % 3] += r[i];
@@ -203,8 +211,8 @@ static int factorize(int n, int nm, int em, int nf, int ef, long *col, int *row,
                      double *mat, int *cm, double *km, int *pm, int *wm,
                      unsigned char *fm, int *cf, double *kf, int *pf, int *wf,
                      unsigned char *ff, const double *f, double *x,
-                     double *record) {
-  Fine mid{nm, em, cm, km, pm, wm, fm}, fine{nf, ef, cf, kf, pf, wf, ff};
+                     double *record, long stride = 0) {
+  Fine mid{nm, em, cm, km, pm, wm, fm}, fine{nf, ef, cf, kf, pf, wf, ff, stride};
   if (n < 1 || n > 250000 || (nm && !validate(mid, n)) ||
       !validate(fine, nm ? nm : n))
     return 1;
@@ -251,4 +259,12 @@ extern "C" int two_level(int n, int nf, int ef, long *col, int *row,
                          double *record) {
   return factorize(n, 0, 0, nf, ef, col, row, mat, nullptr, nullptr, nullptr,
                    nullptr, nullptr, cf, kf, pf, wf, ff, f, x, record);
+}
+
+extern "C" int two_variable(int n, int nf, int ef, long *col, int *row,
+                            double *mat, int *cf, double *kf, int *pf, int *wf,
+                            unsigned char *ff, const double *f, double *x,
+                            double *record) {
+  return factorize(n, 0, 0, nf, ef, col, row, mat, nullptr, nullptr, nullptr,
+                   nullptr, nullptr, cf, kf, pf, wf, ff, f, x, record, 24 * 24);
 }

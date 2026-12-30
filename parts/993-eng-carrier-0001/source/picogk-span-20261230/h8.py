@@ -167,13 +167,14 @@ def solve(lib, ke, cells, fixed, forces):
     require(
         blocks.shape == (len(cells), 8)
         and rhs.shape == (len(forces), n, 3)
-        and ke.shape == (24, 24)
+        and ke.shape in ((24, 24), (len(cells), 24, 24))
         and ke.dtype == np.float64
         and ke.flags.c_contiguous,
         "Invalid assembly",
     )
-    lib.solve.argtypes = [ct.c_int, ct.c_int, *([ct.c_void_p] * 4), ct.c_int]
-    status = lib.solve(
+    kernel = lib.solve if ke.ndim == 2 else lib.solve_variable
+    kernel.argtypes = [ct.c_int, ct.c_int, *([ct.c_void_p] * 4), ct.c_int]
+    status = kernel(
         n,
         len(cells),
         blocks.ctypes.data,
@@ -219,6 +220,11 @@ def recover(xyz, cells, fixed, u, f, grad, lam, mu, h):
         stress = 2 * mu * strain + lam * trace[:, :, None, None] * np.eye(3)
         energy += 0.5 * dv * np.einsum("eqab,eqab->", strain, stress)
         np.add.at(internal, block, dv * np.einsum("eqab,qib->eia", stress, grad))
+    return balance(xyz, fixed, u, f, internal, energy)
+
+
+def balance(xyz, fixed, u, f, internal, energy):
+    require(np.all(u[fixed] == 0), "Nonzero support displacement")
     reaction = internal[fixed]
     residual = f.copy()
     residual[fixed] += reaction

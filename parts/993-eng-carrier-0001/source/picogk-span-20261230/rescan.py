@@ -40,15 +40,16 @@ def native(lib, direct, cells, k, P, oldfixed, fixed, rhs, guess):
         and ptr[-1] == len(row) == len(blocks)
         and blocks.shape[1:] == (9,)
         and blocks.dtype == k.dtype == u.dtype == rhs.dtype == np.float64
-        and k.shape == (24, 24)
+        and k.shape in ((24, 24), (len(cells), 24, 24))
         and cells.shape[1:] == (8,)
         and fixed.dtype == np.bool_
         and len(width) == len(fixed)
         and u.shape == rhs.shape == (2, len(fixed), 3),
         "Invalid two-level buffers",
     )
-    lib.two_level.argtypes = [ct.c_int] * 3 + [ct.c_void_p] * len(arrays)
-    status = lib.two_level(
+    kernel = lib.two_level if k.ndim == 2 else lib.two_variable
+    kernel.argtypes = [ct.c_int] * 3 + [ct.c_void_p] * len(arrays)
+    status = kernel(
         len(ptr) - 1, len(fixed), len(cells), *(a.ctypes.data for a in arrays)
     )
     require(

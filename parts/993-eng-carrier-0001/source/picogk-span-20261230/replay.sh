@@ -12,7 +12,7 @@ root=$(cd "$root" && pwd)
 q="$root/results"
 mkdir "$q" "$root/hex"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-bash "$t/build.sh" "$root/first" 0.5 nominal
+bash "$t/build.sh" "$root/first" 0.5 nominal --legacy-6
 cp "$root/first/"{domain,reactions}.json "$q/"
 mv "$root/first/stock" "$root/coarse"
 surf="$root/first/surface"
@@ -25,7 +25,7 @@ done
 generate_stock() {
     local d="$root/$1"
     dotnet "$root/first/build/bin/Carrier/release/Carrier.dll" \
-        "$t/../web-geometry-20261223/study-inputs.json" "$d" "$2" "$3"
+        "$t/../web-geometry-20261223/study-inputs.json" "$d" "$2" "$3" "${@:4}"
     "$surf" "$d/raw.stl" "$d/retained.stl" > "$d/surface.json"
     "$surf" "$d/retained.stl" > "$d/reread.json"
 }
@@ -37,9 +37,9 @@ remesh_stock() {
     "$surf" "$d/retained.stl" > "$d/reread.json"
     python3 -B "$t/compare.py" "$source" "$d/retained.stl" "$d/comparison.json"
 }
-generate_stock fine .25 nominal
-generate_stock extreme .5 255
-generate_stock reverse .5 62
+generate_stock fine .25 nominal --legacy-6
+generate_stock extreme .5 255 --legacy-6
+generate_stock reverse .5 62 --legacy-6
 remesh_stock local fine --local-only .007
 python3 -B "$t/verify_patch.py" "$root/fine/retained.stl" "$root/local/retained.stl" .007 "$root/local/patch.json"
 remesh_stock mesh coarse .6 3
@@ -76,7 +76,31 @@ python3 -B "$t/rescan.py" "$root/coarse" "$h" "$cycle" "$q/h8.json" "$q/rescan.j
 python3 -B "$t/occupancy.py" "$root" "$h" "$q/occupancy.json"
 python3 -B "$t/direct.py" "$root" "$h" "$cycle" "$q/direct.json"
 python3 -B "$t/evidence.py" "$root" "$q/surfaces.json"
-python3 -B "$t/render.py" "$root/fine/retained.stl" "$q/studio.png"
-python3 -B "$t/figures.py" "$root/local" "$q"
-python3 -B "$t/viewer.py" "$root/coarse" "$q/studio.png" "$root/Inspect-993.html"
+# Preserve the historical comparison, then regenerate the selected stock.
+mkdir "$root/flat"
+generate_stock flat/coarse .5 nominal
+generate_stock flat/fine .25 nominal
+d="$root/flat/local"
+mkdir "$d"
+"$root/remesh" "$root/flat/fine/retained.stl" "$d/retained.stl" --local-only .007 > "$d/remesh.json"
+"$surf" "$d/retained.stl" > "$d/reread.json"
+python3 -B "$t/verify_patch.py" "$root/flat/fine/retained.stl" "$d/retained.stl" .007 "$d/patch.json"
+python3 -B "$t/face_check.py" "$root/local/retained.stl" "$d/retained.stl" "$q/faces.json"
+python3 -B "$t/inspect_stock.py" "$d" nominal
+python3 -B "$t/orientation.py" "$d/retained.stl" "$d/reread.json" "$d/orientation.json" \
+    --machine EP-M650 650 650 780 --machine BLT-S600 650 650 830
+python3 -B "$t/tilt.py" "$d" roll+180_tilt+75 "$d/inverted.json"
+python3 -B "$t/flat_stock.py" "$root/flat" "$q/flat.json"
+python3 -B "$t/footprint.py" "$d" "$q/footprint.json" "$q/footprint.png"
+for roll in 179 177 174 170; do
+    python3 -B "$t/roll.py" "$d" "$q/r$roll.json" "$roll"
+done
+python3 -B "$t/direct.py" "$root/flat" "$h" "$cycle" "$q/flat-regular.json" --flat
+python3 -B "$t/fitted.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" nested --fields "$root/flat/fields"
+python3 -B "$t/localise.py" "$root/flat/fields" "$q/fitted-nested.json" "$q/localisation.json" "$q/localisation.png"
+python3 -B "$t/clamp.py" "$root/flat/fields" "$q/fitted-nested.json" "$h" "$q/clamp.json"
+python3 -B "$t/fitted.py" "$root" "$h" "$cycle" "$q/fitted-direct.json" direct
+python3 -B "$t/render.py" "$root/flat/fine/retained.stl" "$q/studio.png"
+python3 -B "$t/figures.py" "$d" "$q"
+python3 -B "$t/viewer.py" "$root/flat/coarse" "$q/studio.png" "$root/Inspect-993.html"
 echo "Completed the concept study. See $q and $root/Inspect-993.html"

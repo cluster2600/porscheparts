@@ -1,24 +1,24 @@
 # 993 Turbo engine carrier in one PicoGK build
 
-**30 December 2026 · 993 115 021 53 · Unmachined concept**
+**31 December 2026 · 993 115 021 53 · Unmachined concept**
 
 A single PicoGK calculation produces the central web, four raised bolt landings,
 two tapered arms, return flanges and end stock. A nominal build and export
-took **4.28 s at 0.50 mm** and **25.97 s at 0.25 mm** on the study Mac.
+took **4.20 s at 0.50 mm** and **23.97 s at 0.25 mm** on the study Mac.
 These timings exclude compilation, surface checks, slicing and mechanics.
 
 ![PicoGK stock viewed from the open side, with four raised landings and two solid ends](carrier-span-20261230/studio.png)
 
 [Rebuild the study](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/README.md) ·
 [Read the design inputs](../../parts/993-eng-carrier-0001/source/web-geometry-20261223/README.md) ·
-[Inspect the numerical results](carrier-span-20261230/surfaces.json)
+[Inspect the numerical results](carrier-span-20261230/flat.json)
 
 | Question | Finding | Decision |
 |---|---|---|
-| Can the entire blank be generated at once? | One closed shell and zero detected self-intersections at both nominal pitches. The STL bytes repeated at both pitches. | Keep the implicit source as the design master for this study. |
-| Which surface best preserves the design? | Twelve local edge collapses remove all 24 triangles below the quality screen. The two-way surface distance is bounded by 0.003476 mm. | Retain the local correction for slicing. |
-| Which orientation should we investigate? | Raising the long axis by 75° with 180° roll gives 12,676 connected layers at 60 µm on the repaired stock. | Carry this orientation into support and distortion studies. |
-| Has stiffness stabilized? | At the same 0.75 mm element size, combined work falls 20.35% between the first two boundaries and rises 4.66% on the direct scan. | **No.** Resolve the boundary before comparing strength or removing material. |
+| Can the entire blank be generated at once? | One closed shell and zero detected self-intersections at both nominal pitches. The fine build and repair both repeated byte for byte. | Keep the implicit source as the design master for this study. |
+| Which surface best preserves the design? | Twelve local edge collapses remove all 24 triangles below the quality screen. The two-way surface distance is bounded by 0.001565 mm. | Retain the local correction for slicing. |
+| Which orientation should we investigate? | At 75° tilt, changing roll from 180° to 177° reduces the largest new area by 64% but also shrinks the initial section. | Compare support designs at both angles. |
+| Has stiffness stabilized? | Two adjusted grids agree within 0.45% in work. Refining a single geometry still gives an 11.80% combined energy increment. | **No.** Keep the geometry fixed while refining further. |
 
 ## What the mechanic is looking at
 
@@ -45,19 +45,22 @@ flowchart TD
     A["PET assembly and study inputs"] --> B["Check source hashes and 256 endpoint combinations"]
     B --> C["PicoGK 2.3 · one implicit solid"]
     C --> V["OpenVDB field"]
-    C --> D["Binary STL · nominal and two extreme cases"]
+    C --> D["5 mm end blend · nominal STL"]
     D --> E["CGAL · topology, crossings and exact signed volume"]
-    E --> G["Global isotropic remesh · comparison"]
+    C --> G["Original 6 mm study · remesh and H8 controls"]
     E --> H["12 local edge collapses · selected"]
-    H --> I["Independent triangle replay and VTK distance samples"]
+    H --> I["Replay each triangle and check four clamp envelopes"]
     I --> J["360 rotations · true projected dimensions"]
     J --> K["Shapely · contour and layer overlap checks"]
-    E --> L["Two nested H8 series and one direct scan"]
-    H --> M["Compare cell occupancy after repair"]
-    M --> L
+    I --> M["Preserve six patches and adjust the H8 boundary"]
+    M --> L["Check all incident cells and integrate each brick"]
+    G --> N
     L --> N["Compare work across solids and energy within each series"]
-    K --> P["Study report and offline viewer"]
-    N --> P
+    K --> R["Five full roll trials and a slab projection check"]
+    R --> P["Study report and offline viewer"]
+    N --> S["Locate energy changes and check 27 point integration"]
+    S --> T["Subdivide cells near the clamps to 0.375 mm"]
+    T --> P
 ```
 
 The [generator](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/Program.cs)
@@ -102,6 +105,154 @@ smallest margins are 0.75 mm to the taper and 2.75 mm to the lip. These
 figures describe the stock footprint. They do not specify machining clearance.
 The lower row is wider at 64 corners, so the generator allows either row to be wider.
 
+## Corrected end faces
+
+The initial blend between the arm and each cylindrical end was 6 mm wide.
+The arm wall lies only 5 mm from the nominal end plane at |Y| = 36 mm.
+Where the cylinder is flat and the wall distance is 5 mm, the smooth union
+adds (6 − 5)² / (4 × 6) = 1/24 mm. The STL confirms a **41.668 µm bulge** at
+X = ±369 mm and Z = 16.5 mm, inside the clamping squares. This is a defect
+in the generated design. Triangle repair alone would preserve it.
+
+The selected generator now limits the join to **5 mm**. The
+[plane check](carrier-span-20261230/faces.json) covers both signs of Y
+at both ends. Each check uses a 128-sided polygon enclosing the full
+15 mm radius fixture disk. All 23,018 intersecting triangles per face
+have their three vertices on the datum. Their outward projections cover
+the polygon without overlaps. All four residuals are zero on this STL.
+Only the two positive-Y patches are fixed in the mechanical study.
+
+| Selected nominal surface | Triangles | Signed volume in cm³ |
+|---|---:|---:|
+| PicoGK at 0.50 mm | 1,665,140 | 570.539 |
+| PicoGK at 0.25 mm | 6,678,972 | 570.806 |
+| Repaired at 0.25 mm | 6,678,948 | 570.806 |
+
+The [stock record](carrier-span-20261230/flat.json) includes the input hashes,
+section locations, layer audit and the twelve isolated edge collapses. These
+remove all 24 faces below q = 0.1. Continuous two-way distance between the
+new fine and repaired meshes is at most 0.001565 mm. The unmodified field
+and the two nominal STLs remain separate. The generator and local repair
+repeated both fine STL byte streams on the study Mac.
+
+### Comparing five rolls at 75° tilt
+
+Each row uses the **same repaired STL** and 60 µm layers. The first section
+lies inside the first layer. Its area cannot establish contact with a plate.
+New area is the part of a section outside the previous section.
+
+| Roll | Layers | Height in mm | First area in mm² | Maximum new area in mm² | New islands |
+|---|---:|---:|---:|---:|---:|
+| [180°](carrier-span-20261230/flat.json) | 12,676 | 760.51 | 146.01 | 142.25 | 0 |
+| [179°](carrier-span-20261230/r179.json) | 12,681 | 760.82 | 10.14 | 84.30 | 0 |
+| [177°](carrier-span-20261230/r177.json) | 12,691 | 761.43 | 3.95 | 51.59 | 0 |
+| [174°](carrier-span-20261230/r174.json) | 12,706 | 762.33 | 2.49 | 36.49 | 1 |
+| [170°](carrier-span-20261230/r170.json) | 12,726 | 763.52 | 1.77 | 27.82 | 1 |
+
+![Contour overlap at the end of the 180 degree build](carrier-span-20261230/footprint.png)
+
+The peak at layer 12,043 straddles the tangent of the 19 mm radius end.
+At build Y = 0 the front advances 1.955 mm in a 0.060 mm step. The
+[independent triangle projection](carrier-span-20261230/footprint.json)
+over the same slab reproduces the added area within 0.000001 mm². Changing
+the sample phase and spacing changes the peak. That sensitivity study covers
+only a 0.36 mm window. Moving to 177° spreads the rise across more layers,
+yet the sum of new areas grows from 22,184 to 22,522 mm². The largest
+single step alone cannot select a support strategy. Retain 180° as the
+reference and 177° as a second candidate.
+
+### What changed in the mechanical calculation
+
+The study uses the same four load patches and two clamps as the original trial
+below. Gravity is 2 kN along −Y. The combined load adds a −850 N m couple
+about Z to 4 kN along −Y. Both use E = 70 GPa and ν = 0.33 as a numerical
+scenario. The attachment pattern and the material remain assumptions.
+
+![RMS surface distances and two distinct mechanical comparisons](carrier-span-20261230/fit.png)
+
+| Mesh on the corrected stock | Cells | Gravity work in N mm | Combined work in N mm | Combined peak displacement in mm |
+|---|---:|---:|---:|---:|
+| [Regular 0.75 mm](carrier-span-20261230/flat-regular.json) | 1,352,920 | 991.78 | 5,511.23 | 3.632 |
+| [Adjusted 1.50 mm](carrier-span-20261230/fitted-nested.json) | 169,510 | 934.39 | 5,246.34 | — |
+| Same adjusted boundary, subdivided to 0.75 mm | 1,356,080 | 949.45 | 5,320.42 | 3.456 |
+| [Independently adjusted 0.75 mm](carrier-span-20261230/fitted-direct.json) | 1,352,920 | 946.01 | 5,296.89 | 3.434 |
+
+The [mesh adjustment](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/fitted.py)
+moves surface nodes towards the closest triangle, smooths the motion at interior
+nodes and freezes the six patches. At 0.75 mm the same cell occupancy, positions
+of all 4,598 fixture nodes and nodal forces are preserved. The RMS distance at
+371,436 face centres falls from 0.169 to 0.048 mm. The maximum sampled residual
+is 0.273 mm at face centres and 0.400 mm at nodes. These are one-way samples.
+The adjusted boundary approximates the STL. It does not interpolate it exactly.
+
+To rule out foldovers, extend nodal motion by zero to the surrounding box.
+The symmetric part of the deformation Jacobian is multi-affine on each brick,
+so each interior value is a convex combination of its eight corner values.
+The smallest corner eigenvalue exceeded 0.240 on both grids, including the
+exterior cells. Along any line segment the displacement of the mapped endpoints
+projected on that line is therefore positive. This gives a one-to-one map
+of the original grid, subject to floating-point evaluation. The 3 mm grid
+has split nodes and was excluded from this deformation.
+
+Each physical brick uses its own gradients and 2 × 2 × 2 Gauss weights.
+The 1.50 mm model includes 252 ambiguous cell centres. The independent
+0.75 mm model has none. Nested refinement uses the same trilinear map and
+computes each parent stiffness as `Pᵀ K P` from its children. This keeps the
+energy comparison on one integration rule. Warped stiffness integration is
+approximate. The maximum force restriction error is below 4 × 10⁻¹⁵ N.
+Both fine solutions pass checks on reactions, moments, strain energy and
+free residuals within 10⁻⁷ relative tolerance.
+
+At the same nominal 0.75 mm pitch, changing boundary sampling reduces work
+by **0.36% under gravity and 0.44% under combined loading**. The
+nested energy increments are **12.60% and 11.80%**. The latter measure
+the field correction within one solid. Two consecutive
+increments under 1% for both loads are still required. Do not infer a
+strength gain from these displacements.
+
+### What still moves when the grid is refined
+
+![Distribution of the correction from refining one fixed H8 geometry](carrier-span-20261230/localisation.png)
+
+The two end regions (|X| ≥ 342 mm by cell centre) contribute **68.82%**
+of the squared correction under gravity and **63.89%** under combined load.
+Only 4,439 of 1,356,080 cells account for half of the latter when ranked by
+contribution. The peaks lie near the boundaries of the fixed patches. These
+are changes in displacement gradients under the assumed fixture. They do
+not locate a failure on a carrier.
+
+The [integration check](carrier-span-20261230/localisation.json) uses 27
+points per element on the same saved fields. The relative increments shift
+from 12.5966% to 12.5976% and from 11.8000% to 11.8009%. Both changes are
+under 0.001 percentage point. This tests integration of the existing fields.
+A solution with a different integration rule would require another solve.
+
+We [subdivided and solved three local regions](carrier-span-20261230/clamp.json)
+at a **nominal 0.375 mm pitch**. Each region includes cells whose centres lie
+within the stated distance of a fixed node. We retained the full-model
+displacement on the cut and kept both clamps fixed. Each original brick
+contributes eight children. The three regions overlap and have the same
+resolution.
+
+| Distance | Parent cells | Children | Share of prior squared correction, combined | Local squared correction, gravity in N mm | Local squared correction, combined in N mm |
+|---|---:|---:|---:|---:|---:|
+| 2 mm | 7,408 | 59,264 | 40.26% | 3.723 | 17.010 |
+| 3 mm | 11,363 | 90,904 | 44.43% | 3.910 | 17.866 |
+| 5 mm | 23,224 | 185,792 | 47.36% | 4.055 | 18.527 |
+
+The last two columns measure the decrease in twice the strain energy from
+relaxing the inherited solution inside the cut, using one child integration
+rule. New nodes supported entirely by held nodes also stay fixed. This can
+restrict additional edges. The model outside each cut cannot respond, so
+these values cannot substitute for a full-carrier convergence increment.
+The next refinement needs to couple the two end regions to the remainder.
+
+## Original 6 mm study and comparison data
+
+The remaining tables describe the superseded end blend. They preserve the
+comparisons that informed the surface repair, orientation and mesh method.
+Use the 5 mm results above for the current nominal design.
+
 We generated four full surfaces. Cases 62 and 255 test the short span with
 reversed row widths and the long span with maximum positive shift. The range
 proof covers layout and equilibrium. Slicing and stiffness are separate samples.
@@ -120,7 +271,7 @@ both ends. Their largest centroid offset from the design axes was under
 0.05 mm across the four builds. Rounded edges contribute to this difference.
 Mass remains density times volume. There is no mass cap or assigned material.
 
-## Why the local repair wins
+### Original surface repairs
 
 CGAL checks edge pairing, connected vertex fans, winding and triangle crossings.
 The audit converts each binary32 coordinate exactly to an integer on a
@@ -153,7 +304,7 @@ vertex motion therefore bounds continuous distance both ways. Its exact
 square is 829921 / 68719476736 mm². **The bound applies to the repair alone**.
 It says nothing about the deviation from an original carrier.
 
-## Preparing for an additive build
+### Original orientation screen
 
 The [orientation sweep](carrier-span-20261230/surfaces.json) evaluates 90
 directions with four in-plane rotations. It uses every STL vertex and a
@@ -189,7 +340,7 @@ Layer two adds up to 108.50 mm² outside the previous contour. Neither overlap
 nor the box check accounts for actual plate contact, required supports, heat
 flow or recoater clearance. No machine job was produced.
 
-## Mechanical check
+### Original mechanical check
 
 [Reactions](carrier-span-20261230/reactions.json) cover nine signed cases
 and two force origins. Gravity acts along −Y. The combined case applies
@@ -248,8 +399,6 @@ The second comparison changes the STL resolution as well as the occupancy grid.
 These are changes in response across different solids. The sign reversal gives
 no basis for extrapolating a converged answer.
 
-**Next calculation.** Resolve the web, lips and end blends with a surface-conforming volume mesh,
-keep the load patches and total wrench fixed, then repeat the energy comparison.
 The current results cannot rank an internal lattice, a mass saving or a strength gain.
 
 The concept remains subject to [decision 0025](../decisions/0025-engine-carrier-additive-manufacturing-admissibility.md)

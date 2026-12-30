@@ -16,6 +16,7 @@ from scipy import sparse
 import h8 as h
 from h8 import require, CORNERS
 from rescan import native, NAMES
+from face_check import NEW_SHA, OLD_SHA
 
 
 def basis(octant):
@@ -98,14 +99,14 @@ def assemble(elements, masks, free, matrices):
     return ptr, (ids % n).astype(np.int32), blocks
 
 
-def run(root, library, cycle):
+def run(root, library, cycle, flat=False):
     lib = ct.CDLL(str(library.resolve()))
     study = h.reactions.report()
     path = root / "local" / "retained.stl"
     digest = h.sha(path)
     receipt = json.loads((root / "local" / "reread.json").read_bytes())
     require(
-        digest == "0f9d6939b5e90d73da6cc048e89a56506deddc55558c2b0af2339963ecac6842"
+        digest == (NEW_SHA if flat else OLD_SHA)
         and receipt["input_surface_pass"]
         and receipt["genus"] == 0,
         "Check repaired stock",
@@ -189,8 +190,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "library", "cycle", "output"):
         p.add_argument(key, type=Path)
+    p.add_argument(
+        "--flat", action="store_true", help="Use only the corrected 5 mm blend STL"
+    )
     args = p.parse_args()
-    d = run(args.root, args.library, args.cycle)
+    d = run(args.root, args.library, args.cycle, args.flat)
     with args.output.open("x") as f:
         json.dump(d, f, indent=2, allow_nan=False)
         f.write("\n")

@@ -68,8 +68,8 @@ extern "C" int scan(const uint8_t *src, int count, int nx, int ny, int nz,
 
 // The eight nodes of each brick must be in ascending global grid order.
 // Negative entries are prescribed, all remaining entries are free-node IDs.
-extern "C" int solve(int n, int ne, const int *cells, const double *ke,
-                     double *rhs, long *size, int cases) {
+static int solve_impl(int n, int ne, const int *cells, const double *stiffness,
+                      double *rhs, long *size, int cases, long stride) {
   if (cases < 1 || cases > 9 || n <= 0 || n > 333333 || ne <= 0 ||
       ne > 333333)
     return 1;
@@ -130,6 +130,7 @@ extern "C" int solve(int n, int ne, const int *cells, const double *ke,
     std::vector<double> matrix(nnz * 9);
     for (int t = 0; t < ne; t++) {
       auto v = cells + 8 * t;
+      auto ke = stiffness + stride * t;
       for (int j = 0; j < 8; j++)
         if (v[j] >= 0)
           for (int i = j; i < 8; i++)
@@ -165,4 +166,15 @@ extern "C" int solve(int n, int ne, const int *cells, const double *ke,
   }
   SparseCleanup(sf);
   return status;
+}
+
+extern "C" int solve(int n, int ne, const int *cells, const double *ke,
+                     double *rhs, long *size, int cases) {
+  return solve_impl(n, ne, cells, ke, rhs, size, cases, 0);
+}
+
+// One contiguous symmetric 24 by 24 block per cell in connectivity order.
+extern "C" int solve_variable(int n, int ne, const int *cells, const double *ke,
+                              double *rhs, long *size, int cases) {
+  return solve_impl(n, ne, cells, ke, rhs, size, cases, 24 * 24);
 }

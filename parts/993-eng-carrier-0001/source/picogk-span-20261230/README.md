@@ -8,6 +8,10 @@
 directory is independent of catalogue geometry. The end openings, bore sizes
 and material stay undefined. Keep generated files outside the checkout.
 
+The regular build selects the corrected 5 mm end blend. Only the comparison
+script requests `--legacy-6` to reproduce the earlier end bulge. The
+diagnostic repair and orientation results are distinct for the two builds.
+
 ## Quick start
 
 The tested host was an Apple Silicon Mac with the .NET 9.0.321 SDK,
@@ -56,13 +60,21 @@ PicoGK surface stays available. The VDB represents that original surface.
 Use a Python 3.12 environment with NumPy 2.2.6, SciPy 1.17.1, Shapely 2.2.0,
 VTK 9.7.1, Pillow 13.0.0 and Matplotlib 3.10.8. The solvers require Apple
 Accelerate and libdispatch. The host had 64 GB of unified memory. Outputs
-include several million-triangle meshes. Allow at least 8 GB of free storage
-for a new run. The scripts use CPU only.
+include several million-triangle meshes. Allow at least 12 GB of free storage
+for a new run. The scripts use CPU only. The largest fitted matrix array is about 6.25 GB.
 
 ```bash
 bash "$t/replay.sh" "$HOME/Carrier-analysis"
 python3 -B -m unittest discover -s tests -p 'test_993_carrier*.py'
 ```
+
+Use `flat/local/retained.stl` for the corrected fine stock and
+`flat/fine/stock.vdb` for the field before repair. The `local/` folder
+at the top level is the original 6 mm comparison. `results/flat.json`
+identifies the selected STL, orientations and surface checks.
+`results/fitted-nested.json` and `results/fitted-direct.json` record the
+adjusted H8 calculations. `results/flat-regular.json` uses the same direct
+occupancy with regular bricks.
 
 Open `Inspect-993.html` offline and drag to rotate. The 80,000-triangle
 display copy comes from the coarse STL. Use the retained meshes for
@@ -79,6 +91,11 @@ re-export, so each one identifies its own saved file.
 | Prepare layers | `inspect_stock.py`, `orientation.py`, `layers.py`, `tilt.py` | Section probes, 360 placements, Shapely contours |
 | Solve | `h8.py`, `h8.cpp`, `cycle.py`, `cycle.cpp`, `rescan.py`, `direct.py` | Fully integrated eight-node bricks with direct and multigrid solvers |
 | Verify repair | `occupancy.py` and `evidence.py` | Cell decisions, result provenance and compact records |
+| Check corrected stock | `face_check.py` and `flat_stock.py` | Projected coverage and height of all four end faces |
+| Compare roll | `roll.py` and `footprint.py` | Contours and independent triangle integration |
+| Adjust and solve H8 | `fitted.py` and the two native kernels | Global deformation check, nested and separate boundary calculations |
+| Locate corrections | `localise.py` | Per-cell nested energy changes, axial distribution and 27-point reintegration |
+| Refine locally | `clamp.py` | Three restricted 0.375 mm end-region solves with frozen cut displacements |
 | Show results | `render.py`, `raster.cpp`, `figures.py`, `viewer.py` | Rasterized stock, sections, convergence plots and local WebGL viewer |
 
 The renderer, topology audit, layer code and numerical kernels reuse methods
