@@ -21,6 +21,12 @@ The masses, deflections and stresses of those studies stay as records of method.
 do not describe this part. The [corrected inputs](../../parts/993-eng-carrier-0001/source/web-geometry-20261223/README.md)
 are assumptions for the next study; nothing is measured, and the status stays `concept`.
 
+A [steel concept study](../../parts/993-eng-carrier-0001/source/steel-concept-20261230/README.md)
+of 30 December 2026 runs those inputs on five folded-sheet sections, with its plan frozen
+before the first run. Its [results](../../parts/993-eng-carrier-0001/source/steel-concept-20261230/RESULTS.md)
+compare concepts on assumed interfaces and idealised joints. They support no claim of fit,
+strength or fatigue life.
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)

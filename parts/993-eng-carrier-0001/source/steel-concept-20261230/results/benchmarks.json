@@ -1,0 +1,218 @@
+{
+ "schema": "993-eng-carrier-shell-benchmarks/1",
+ "solver": "CalculiX 2.24",
+ "mesher": "Gmsh 5.0.0",
+ "element": "S6",
+ "material": {
+  "E_MPa": 210000.0,
+  "nu": 0.3
+ },
+ "strip": [
+  {
+   "size_mm": 8.0,
+   "nodes": 871,
+   "elements": 398,
+   "wall_s": 0.47,
+   "cases": {
+    "in_plane_force": {
+     "exact": 0.08126984126984127,
+     "fe": 0.08125803,
+     "ratio": 0.9998546660156249
+    },
+    "flatwise_force": {
+     "exact": 1.4111252204585538,
+     "fe": 1.411046,
+     "ratio": 0.9999438600788894
+    },
+    "in_plane_moment": {
+     "exact": 0.0005952380952380953,
+     "fe": 0.0005962813,
+     "ratio": 1.001752584
+    },
+    "flatwise_moment": {
+     "exact": 0.010582010582010581,
+     "fe": 0.01064527,
+     "ratio": 1.0059780150000002
+    }
+   }
+  },
+  {
+   "size_mm": 4.0,
+   "nodes": 3159,
+   "elements": 1506,
+   "wall_s": 1.88,
+   "cases": {
+    "in_plane_force": {
+     "exact": 0.08126984126984127,
+     "fe": 0.08126087,
+     "ratio": 0.999889611328125
+    },
+    "flatwise_force": {
+     "exact": 1.4111252204585538,
+     "fe": 1.41109,
+     "ratio": 0.9999750408694825
+    },
+    "in_plane_moment": {
+     "exact": 0.0005952380952380953,
+     "fe": 0.0005969975,
+     "ratio": 1.0029557999999998
+    },
+    "flatwise_moment": {
+     "exact": 0.010582010582010581,
+     "fe": 0.01064895,
+     "ratio": 1.006325775
+    }
+   }
+  },
+  {
+   "size_mm": 2.0,
+   "nodes": 11947,
+   "elements": 5828,
+   "wall_s": 9.6,
+   "cases": {
+    "in_plane_force": {
+     "exact": 0.08126984126984127,
+     "fe": 0.08126239,
+     "ratio": 0.999908314453125
+    },
+    "flatwise_force": {
+     "exact": 1.4111252204585538,
+     "fe": 1.411094,
+     "ratio": 0.9999778754868093
+    },
+    "in_plane_moment": {
+     "exact": 0.0005952380952380953,
+     "fe": 0.0005975311,
+     "ratio": 1.003852248
+    },
+    "flatwise_moment": {
+     "exact": 0.010582010582010581,
+     "fe": 0.01065424,
+     "ratio": 1.0068256800000002
+    }
+   }
+  }
+ ],
+ "channel": [
+  {
+   "size_mm": 8.0,
+   "nodes": 5635,
+   "elements": 2722,
+   "wall_s": 3.57,
+   "section": {
+    "G": 80769.23076923077,
+    "e": 11.25,
+    "J": 1080.0,
+    "Cw": 21262500.0,
+    "A": 360.0,
+    "xbar": 7.5,
+    "I_strong": 216000.0,
+    "k": 0.004419956960878639
+   },
+   "cases": {
+    "twist_under_torque_rad": {
+     "exact": 0.023743459803567644,
+     "fe": 0.02428046,
+     "ratio": 1.0226167627159235
+    },
+    "deflection_through_shear_centre_mm": {
+     "exact": 0.16285714285714284,
+     "fe": 0.1631583,
+     "note": "bending plus shear of the web area (h t)",
+     "ratio": 1.001849210526316
+    },
+    "twist_through_shear_centre_rad": {
+     "exact": 0.0,
+     "fe": -3.978186e-05,
+     "scale": 0.00267113922790136,
+     "relative_to_scale": -0.014893218438207546
+    },
+    "twist_force_in_web_plane_rad": {
+     "exact": 0.00267113922790136,
+     "fe": 0.00269177,
+     "ratio": 1.0077235854586468
+    }
+   }
+  },
+  {
+   "size_mm": 4.0,
+   "nodes": 22823,
+   "elements": 11224,
+   "wall_s": 20.28,
+   "section": {
+    "G": 80769.23076923077,
+    "e": 11.25,
+    "J": 1080.0,
+    "Cw": 21262500.0,
+    "A": 360.0,
+    "xbar": 7.5,
+    "I_strong": 216000.0,
+    "k": 0.004419956960878639
+   },
+   "cases": {
+    "twist_under_torque_rad": {
+     "exact": 0.023743459803567644,
+     "fe": 0.02434146,
+     "ratio": 1.0251858912466707
+    },
+    "deflection_through_shear_centre_mm": {
+     "exact": 0.16285714285714284,
+     "fe": 0.1631748,
+     "note": "bending plus shear of the web area (h t)",
+     "ratio": 1.0019505263157897
+    },
+    "twist_through_shear_centre_rad": {
+     "exact": 0.0,
+     "fe": -3.983595e-05,
+     "scale": 0.00267113922790136,
+     "relative_to_scale": -0.014913468225053173
+    },
+    "twist_force_in_web_plane_rad": {
+     "exact": 0.00267113922790136,
+     "fe": 0.002698578,
+     "ratio": 1.010272310709988
+    }
+   }
+  },
+  {
+   "size_mm": 2.0,
+   "nodes": 88761,
+   "elements": 44008,
+   "wall_s": 117.66,
+   "section": {
+    "G": 80769.23076923077,
+    "e": 11.25,
+    "J": 1080.0,
+    "Cw": 21262500.0,
+    "A": 360.0,
+    "xbar": 7.5,
+    "I_strong": 216000.0,
+    "k": 0.004419956960878639
+   },
+   "cases": {
+    "twist_under_torque_rad": {
+     "exact": 0.023743459803567644,
+     "fe": 0.0243648,
+     "ratio": 1.0261688987861404
+    },
+    "deflection_through_shear_centre_mm": {
+     "exact": 0.16285714285714284,
+     "fe": 0.1631825,
+     "note": "bending plus shear of the web area (h t)",
+     "ratio": 1.001997807017544
+    },
+    "twist_through_shear_centre_rad": {
+     "exact": 0.0,
+     "fe": -3.985313e-05,
+     "scale": 0.00267113922790136,
+     "relative_to_scale": -0.014919899937717399
+    },
+    "twist_force_in_web_plane_rad": {
+     "exact": 0.00267113922790136,
+     "fe": 0.002701187,
+     "ratio": 1.011249047516796
+    }
+   }
+  }
+ ]
+}
