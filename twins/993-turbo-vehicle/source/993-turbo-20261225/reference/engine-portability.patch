@@ -1,0 +1,78 @@
+--- a/twins/omniverse-engine-assembly/source/build_engine_scene.py
++++ b/twins/omniverse-engine-assembly/source/build_engine_scene.py
+@@ -206,7 +206,7 @@
+         f"{indent}    int[] faceVertexIndices = [{', '.join(str(i) for i in CUBE_FACES)}]",
+         f"{indent}    color3f[] primvars:displayColor = [("
+         + ", ".join(fmt(c / 255.0) for c in color)
+-        + ")] (interp = \"constant\")",
++        + ")] (interpolation = \"constant\")",
+         f"{indent}    uniform token purpose = \"proxy\"",
+         f"{indent}    uniform token subdivisionScheme = \"none\"",
+         f"{indent}    point3f[] points = [",
+@@ -248,6 +248,8 @@
+         "",
+         'def Xform "EngineAssembly" (',
+         '    kind = "assembly"',
++        ")",
++        "{",
+         f'    custom string m64:status = "{manifest["status"]}"',
+         f'    custom string m64:bomSource = "{manifest["bom_source"]}"',
+         f'    custom string m64:coordinateFrame = "{frame["description"]}"',
+@@ -265,7 +267,7 @@
+     for i, lim in enumerate(manifest["limitations"]):
+         comma = "," if i < len(manifest["limitations"]) - 1 else ""
+         out.append(f'        "{lim}"{comma}')
+-    out += ["    ]", ")", "{"]
++    out += ["    ]"]
+
+     pairs = {id(item): rel for item, rel in check_references(manifest, manifest_path, out_path)}
+
+@@ -276,23 +278,21 @@
+         out += [
+             f'    def Scope "{zone_prim}" (',
+             '        kind = "group"',
++            "    )",
++            "    {",
+             f'        custom string m64:zoneId = "{zone["zone_id"]}"',
+             f'        custom string m64:zoneCoverage = "{zone["coverage"]}"',
+             f'        custom string m64:zoneLabel = "{zone["label"]}"',
+-            "    )",
+-            "    {",
+         ]
+         for item in zone["items"]:
+             prim = item["prim"]
+             if not PRIM_NAME.match(prim):
+                 raise ValueError(f"invalid item prim name: {prim}")
+-            meta = attr_lines(item, zone, "        ")
++            out.append(f'    def Xform "{prim}" (')
+             if item["asset_kind"] == "real_asset_reference":
+-                meta.append(f'        references = @{pairs[id(item)]}@')
+-            out.append(f'    def Xform "{prim}" (')
+-            out += meta
+-            out.append("    )")
+-            out.append("    {")
++                out.append(f'        references = @{pairs[id(item)]}@')
++            out += ["    )", "    {"]
++            out += attr_lines(item, zone, "        ")
+             out.append(f'        double3 xformOp:translate = {vec3(item["position_mm"])}')
+             out.append('        uniform token[] xformOpOrder = ["xformOp:translate"]')
+             if item["asset_kind"] != "real_asset_reference":
+--- a/twins/omniverse-engine-assembly/source/validate_engine_scene.py
++++ b/twins/omniverse-engine-assembly/source/validate_engine_scene.py
+@@ -86,13 +86,13 @@
+ def check_evidence_attributes(text: str) -> list[dict[str, Any]]:
+     checks: list[dict[str, Any]] = []
+     item_blocks = re.findall(
+-        r'def Xform "([A-Za-z_][A-Za-z0-9_]*)" \(([^()]*)\)', text, re.DOTALL
++        r'^    def Xform "([A-Za-z_][A-Za-z0-9_]*)" (.*?)^    }', text, re.DOTALL | re.MULTILINE
+     )
+     bad_attrs: list[str] = []
++    if len(item_blocks) != text.count('def Xform "') - 1:
++        bad_attrs.append("Incomplete item coverage")
+     real_refs = 0
+     for name, body in item_blocks:
+-        if name == "EngineAssembly":
+-            continue
+         missing = [attr for attr in REQUIRED_ITEM_ATTRS if attr not in body]
+         if missing:
+             bad_attrs.append(f"{name}: missing {missing}")

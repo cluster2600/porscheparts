@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M64/60 · Flat-six cycle</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ee;color:#132c3c;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;accent-color:#ac451d}
+main{max-width:1130px;margin:auto;padding:12px 16px}
+h1{font:600 24px/1.1 Georgia,serif;margin:0}
+h1 i{color:#a7411e}
+header,.bar,label{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+small,summary,.muted{color:#4b5f67;font-size:12px}
+[hidden]{display:none}summary{cursor:pointer;font-weight:650}
+.grid,.controls,.readings{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin:12px 0}
+.readings{grid-template-columns:repeat(4,1fr);border-block:1px solid #c7cec9;padding:10px 0}
+b{display:block;font-size:20px;line-height:1.3}
+svg{width:100%;max-height:244px;display:block}
+figure{margin:0;border-radius:8px;background:#102734;padding:10px;color:#eff6f7;display:flex;flex-direction:column;justify-content:space-between}
+figcaption{display:flex;justify-content:space-between;font-size:12px;padding:0 5px}
+figcaption strong{color:#ffc29a}
+button{background:#fff;color:#132c3c;border:1px solid #cbd3d1;border-radius:5px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#a7411e}
+button[aria-pressed=true]{background:#a7411e;color:white;border-color:#a7411e}
+output{font-weight:680;color:#a7411e}
+input[type=range]{margin:6px 0 0;width:100%}
+input[type=checkbox]{vertical-align:middle}
+p{margin:7px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th,td{padding:5px 3px;border-bottom:1px solid #d5dad5;white-space:nowrap}
+thead{font-size:11px;color:#43616e}
+th:last-child,td:last-child{text-align:right}
+td:nth-child(3){width:39%}
+td i{height:7px;background:#d9e1e0;display:block;border-radius:3px;overflow:hidden}
+td span{display:block;height:100%;background:#346969}
+tr.current{background:#f5e2d6;color:#823214}
+tr.current span{background:#ba5429}
+a{color:#135b68}details{padding:6px 0}
+@media(max-width:690px){main{padding:8px}.grid,.controls{grid-template-columns:1fr}.readings{grid-template-columns:repeat(2,1fr)}.grid,.controls,.readings{gap:8px}b{font-size:17px}svg{max-height:178px}th,td{padding:3px 1px}h1{font-size:21px}}
+</style>
+<main>
+<header><h1>M64/60 <i>Flat-six cycle</i></h1><small>100 mm bore · 76.4 mm stroke · 8.0 ∶ 1 · single ignition</small></header>
+<div class="grid">
+<figure>
+<figcaption><strong id="pinTitle">Cylinder 1</strong><span id="stroke"></span></figcaption>
+<svg viewBox="0 0 440 220" role="img" aria-labelledby="svgTitle">
+<title id="svgTitle">Ideal slider crank showing crankpin, rod and wrist pin travel</title>
+<g fill="none" stroke="#54717b">
+<path d="M9 109H430M85 35V183" stroke-dasharray="5 4"/>
+<circle cx="85" cy="109" r="66.85"/>
+<path d="M213 21H403M213 197H403" stroke-width="5" stroke="#9aafb6"/>
+<path d="M240.4 22V197 M374.1 22V197" stroke-dasharray="4 4"/>
+<path d="M240.4 208H374.1M240.4 204V212M374.1 204V212" stroke="#e4b69a"/>
+</g>
+<g fill="#bcd1d6" font-size="12" text-anchor="middle">
+<text x="240.4" y="14">BDC</text><text x="374.1" y="14">TDC</text><text x="307" y="14">76.4 mm</text>
+<text x="85" y="204" fill="#ffc29a" id="theta"></text>
+</g>
+<g id="slider"><rect x="-17" y="25" width="34" height="168" rx="4" fill="#90aab3"/><path d="M10 26V192 M5 26V192" stroke="#243d4b" stroke-width="2"/></g>
+<g stroke-linecap="round"><line id="arm" x1="85" y1="109" stroke="#d4693d" stroke-width="21"/><line id="beam" y2="109" stroke="#cadce0" stroke-width="13"/></g>
+<g fill="#102734" stroke-width="4"><circle cx="85" cy="109" r="10" stroke="#ffb385"/><circle id="pin" r="10" stroke="#ffb385"/><circle id="wrist" cy="109" r="8" stroke="#cadce0"/></g>
+</svg>
+<figcaption><span>Zero pin offset assumed</span><strong>127 mm rod scenario</strong></figcaption>
+</figure>
+<div>
+<div class="bar"><strong>Firing sequence</strong><small>Choose a cylinder to inspect</small></div>
+<table><thead><tr><th>Cyl.</th><th>Firing TDC</th><th>Travel from TDC</th><th>Phase</th></tr></thead><tbody id="cyl"></tbody></table>
+</div>
+</div>
+<div class="controls">
+<div><label for="angle">Crank angle from #1 firing TDC <output id="degrees"></output></label><input id="angle" type="range" min="0" max="720" step="1" value="60">
+<div class="bar"><button id="play">Play slowly</button><button id="next">Next firing TDC</button><small>120°/s preview</small></div></div>
+<div><label for="rpm">Engine speed <output id="speed"></output></label><input id="rpm" type="range" min="0" max="6720" step="1" value="4500"><div class="bar"><button id="torque">4,500 rpm</button><button id="power">5,750 rpm</button><label id="link" hidden><input id="follow" type="checkbox">Use replay rpm</label></div></div>
+</div>
+<div class="readings"><div><small id="distanceTitle"></small><b id="distance"></b></div><div><small>Instantaneous velocity</small><b id="velocity"></b></div><div><small>Mean piston speed</small><b id="mean"></b></div><div><small>Firing intervals</small><b id="interval"></b></div></div>
+<p class="muted">Angle is independent of replay time. Positive velocity points toward bottom dead centre. Phase labels mark ideal strokes. Actual spark advance, valve timing, pressure and installed rod length are unknown.</p>
+<details><summary>Equations, checks and sources</summary>
+<p>One four-stroke cycle covers 720°. The six firing top dead centres (TDC) are evenly spaced by 120°. For each cylinder, θ is the crank angle relative to its own firing TDC in radians. Expansion, exhaust, intake and compression each cover 180°. These are kinematic boundaries.</p>
+<p>For bore B = 100 mm, stroke S = 76.4 mm, radius r = S/2 and assumed rod centre distance L = 127 mm, define q = √(L² − r² sin²θ). Wrist pin travel x from TDC equals r(1 − cos θ) + L − q in mm. Velocity equals (2πn/60) × (r sin θ + r² sin θ cos θ / q) / 1000 in m/s at n rpm. Mean piston speed is 2Sn/60000 m/s. Consecutive firing TDCs are 20000/n ms apart at constant speed.</p>
+<p>Swept volume per cylinder πB²S/4000 = 600.04 cm³, or 3,600.27 cm³ total using rounded dimensions. At 8.0 ∶ 1 the effective clearance volume is 85.72 cm³ per cylinder. The drawing scales pin travel, rod centres and throw only. Component silhouettes are schematic. Cylinder placement and fit remain open.</p>
+<p><strong>Factory data.</strong> Porsche WKD 993 030 96 (6/95), p. 124, Turbo column, supplies dimensions, compression, ignition sequence, single ignition, peak torque and power speeds and the 6,720 rpm upper bound. Local PDF SHA-256 starts with 830c01f09918. The <a href="https://charm.li/Porsche/1997/911%20Turbo%20AWD%20F6-3600cc%203.6L%20SOHC%20Twin%20Turbo/Repair%20and%20Diagnosis/Maintenance/Tune-up%20and%20Engine%20Performance%20Checks/Firing%20Order/Specifications/" target="_blank" rel="noopener noreferrer">1997 Turbo service diagram 355-97</a> corroborates the sequence.</p>
+<p><strong>Conditional geometry.</strong> <a href="https://pauter.com/parts/rods/porsche/" target="_blank" rel="noopener noreferrer">Pauter 993-230-580-1270F</a> lists a 127 mm replacement rod for the 993 Turbo. Factory rod weight classes do not establish length. Travel between dead centres and instantaneous velocity depend on this assumption.</p>
+<p id="checks"></p></details>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const order=[1,6,2,4,3,5], phases=['Expansion','Exhaust','Intake','Compression']
+const r=38.2,L=127,rad=Math.PI/180
+function state(deg){
+  const s=Math.sin(deg*rad),c=Math.cos(deg*rad),q=Math.sqrt(L*L-r*r*s*s)
+  return {x:r*(1-c)+L-q, dx:r*s+r*r*s*c/q, pinX:85+1.75*r*c, pinY:109+1.75*r*s}
+}
+function verify(){
+  if(Math.abs(state(0).x)>1e-8 || Math.abs(state(180).x-76.4)>1e-8 || new Set(order).size!==6)throw Error('Cycle endpoints')
+  for(let a=0;a<=720;a++){
+    const p=state(a), derivative=(state(a+.001).x-state(a-.001).x)/(.002*rad)
+    if(!Number.isFinite(p.dx) || Math.abs(p.dx-derivative)>1e-5 || Math.abs(Math.hypot(374.1-1.75*p.x-p.pinX,109-p.pinY)-1.75*L)>1e-6)throw Error('Rod or velocity check')
+  }
+  $('checks').textContent='Passed endpoint, rod-length and finite-difference velocity checks at 1° spacing. No instrumented engine data were used.'
+}
+verify()
+let selected=0, drive=null, running=false, previous
+const rows=order.map((id,i)=>{
+  const row=$('cyl').insertRow()
+  row.innerHTML='<td><button aria-label="Inspect cylinder '+id+'">'+id+'</button></td><td>'+120*i+'°</td><td><i><span></span></i></td><td></td>'
+  row.querySelector('button').onclick=()=>{selected=i;render()}
+  return row
+})
+function attrs(id,values){for(const [k,v] of Object.entries(values))$(id).setAttribute(k,v)}
+function render(){
+  const angle=Number($('angle').value),linked=$('follow').checked,n=linked?drive:Number($('rpm').value)
+  $('rpm').disabled=linked
+  if(linked && n!==null)$('rpm').value=Math.round(n)
+  $('speed').textContent=n===null?'Unavailable during shift':Math.round(n)+' rpm'
+  $('degrees').textContent=angle+'°'
+  rows.forEach((row,i)=>{
+    const a=(angle-120*i+720)%720,p=state(a),phase=phases[Math.floor(a/180)]
+    row.className=selected===i?'current':''
+    row.querySelector('button').setAttribute('aria-pressed',String(selected===i))
+    row.querySelector('span').style.width=p.x/76.4*100+'%'
+    row.cells[3].textContent=phase
+    if(i!==selected)return
+    const X=374.1-1.75*p.x
+    attrs('arm',{x2:p.pinX,y2:p.pinY})
+    attrs('beam',{x1:p.pinX,y1:p.pinY,x2:X})
+    attrs('pin',{cx:p.pinX,cy:p.pinY})
+    attrs('wrist',{cx:X})
+    attrs('slider',{transform:'translate('+X+' 0)'})
+    $('pinTitle').textContent='Cylinder '+order[i]
+    $('stroke').textContent=phase
+    $('theta').textContent=a+'° local'
+    $('distanceTitle').textContent='Cyl. '+order[i]+' from TDC'
+    $('distance').textContent=p.x.toFixed(2)+' mm'
+    const v=p.dx*n*Math.PI/30000
+    $('velocity').textContent=n===null?'—':(Math.abs(v)<.005?0:v).toFixed(2)+' m/s'
+  })
+  $('mean').textContent=n===null?'—':(2*76.4*n/60000).toFixed(2)+' m/s'
+  $('interval').textContent=n?(20000/n).toFixed(2)+' ms':'—'
+}
+function stop(){running=false;$('play').textContent='Play slowly'}
+function step(now){
+  if(!running)return
+  const change=Math.floor((now-previous)*.12)
+  if(change>0){$('angle').value=(Number($('angle').value)+change)%720;previous+=change/.12;render()}
+  requestAnimationFrame(step)
+}
+$('play').onclick=()=>{if(running)return stop();running=true;previous=performance.now();$('play').textContent='Pause';requestAnimationFrame(step)}
+$('angle').oninput=()=>{stop();render()}
+$('next').onclick=()=>{stop();const i=(Math.floor(Number($('angle').value)/120)+1)%6;selected=i;$('angle').value=120*i;render()}
+$('rpm').oninput=$('follow').onchange=render
+for(const [id,n] of [['torque',4500],['power',5750]])$(id).onclick=()=>{$('follow').checked=false;$('rpm').value=n;render()}
+window.addEventListener('message',e=>{
+  if(window===parent||e.source!==parent||e.data?.type!=='drive-rpm')return
+  const n=e.data.rpm
+  if(n!==null&&(!Number.isFinite(n)||n<0||n>6720))return
+  if($('link').hidden){$('link').hidden=false;$('follow').checked=true}
+  if(n!==drive||$('follow').checked!==$('rpm').disabled){drive=n;if($('follow').checked)render()}
+})
+render()
+</script>
+</html>

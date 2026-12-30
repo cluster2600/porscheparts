@@ -1,0 +1,33 @@
+# Clutch, steering hydraulics and compressor hardware
+
+[Detail source](accessories_details.py) · [Host geometry](accessories.py) · Local 993 PET (local source) · Row index (`pet.csv`)
+
+The 24 July 2017 English PET, Kat 017, supplies four exploded views and their lists. All page numbers below refer to the Mac edition. Its 39 selected catalogue rows give **29 display groups** after combining alternatives and duplicates. The placed groups represent 51 pieces from 31 rows. Eight rows supply 11 loose samples, including a clamp symbol of unknown size. These counts describe the illustration. No installed quantity, joint fit, torque or safe operating limit has been verified.
+
+## Clutch · 301-00 · pages 150–151
+
+Item 3 has two entries, 99951001502 and 99951001501. The [Porsche US catalogue](https://assets-v2.porsche.com/us/-/media/Project/PCOM/SharedSite/PorscheClassic/Original-Parts-Catalogue/PDF-EN-US/KAT517_USA_911_98_KATALOG#page=153) also lists nine M8 × 40 screws. A single set points from the cover toward the flywheel. The screw axes inherit the 126 mm display radius of the earlier nine head placeholders. The new heads replace those placeholders. The plate holes, drive recesses, engagement, preload and bolt circle require measurement.
+
+## Steering and clutch hydraulics · 403-02 and 403-04 · pages 251–252 and 255–256
+
+- **One pressure connection.** The pump end of pressure line 99334743701 appears on both plates. Callouts 2–3 on 403-02 and 12–13 on 403-04 share two 90012300730 seals and one N0210741 or N0210747 bolt. [Porsche Poitiers](https://www.boutiqueporschepoitiers.fr/pieces/cayenne/92A/2011/402-030/) gives M14 × 1.5 for the latter number on another vehicle. The model assumes 28 mm length. [Porsche US PET](https://assets-v2.porsche.com/us/-/media/Project/PCOM/SharedSite/PorscheClassic/Original-Parts-Catalogue/PDF-EN-US/KAT517_USA_911_98_KATALOG#page=252) corroborates the line hardware.
+- **Other ports.** The smaller top joint uses the M12 × 24 dimension listed for the same 90017502002 or 90017502001 hardware at the rack. The two rack bolts and four seals remain loose. The top joint takes 12 × 15.5 seals, while the rack takes 12 × 16. [Design911](https://www.design911.co.uk/p/porsche-993-turbo-banjo-bolt-for-power-steering-pump-90017500502/) identifies the larger upper fitting 90017500502 as M16 × 1.5. Its 28 mm length is illustrative. All seal thicknesses are 1.5 mm display assumptions.
+- **Photographs.** The [Advantage Steering ZF pump gallery](https://advantagesteering.com/porsche-911-993-turbo-zf-tandem-power-steering-pump-1995-1998-oe-remanufacture-and-return-service/) shows the 993.314.050.10 plate, an offset port, a lateral port and corner bosses. The PET drawing sets the arrangement of two upper connections and one end connection. Three annular eyes replace the old stubs. The hose to the reservoir now ends at the larger top eye. [Sierra Madre's M12 bolt photo](https://sierramadrecollection.com/products/banjo-bolt-m10-911-924-928-930-1976-1998-copy) shows a hex head, hollow end and two visible openings in the smooth neck. The model uses four radial windows as a symmetric interpretation. Bore, opening dimensions, thread profile, clocking and passage area remain unknown. Photos informed shape only.
+- **Tank and support.** Item 5 shows a grooved rubber mounting, item 6 a sleeve nut. Pages 127 and 249 identify the same 99904500440 nut as M6. Three sets straddle the display shelf. The groove and sleeve proportions are illustrative. The [MS Road Race photo of 99331402030](https://msroadrace.com/index.php?product_id=257&route=product%2Fproduct) shows the offset ribbed cap, tapered lower reservoir and a side lug. These features are modelled and the M6 nut sits on the estimated lug axis per item 7. The support stud, opposite side of the container and orientation are unmeasured. The four pump support screws have no numbered leaders. They remain loose. Entries 90007534502 and 90007534501 share one M6 × 35 sample.
+- **Return clip 99951246300.** Page 251 shows item 11 twice, while page 252 lists one. [Design911’s return-line listing](https://www.design911.co.uk/porsche/993--911--turbo-1994-96/porsche-power-steering-pipes-hoses-radiators/) specifies two. The neighbouring 12–22 mm size belongs to a different part. One loose band and closure depict the symbol only. No dimension or installed count is assigned.
+
+## Compressor mount · 813-20 · pages 579–580
+
+The [Porsche US plate](https://assets-v2.porsche.com/us/-/media/Project/PCOM/SharedSite/PorscheClassic/Original-Parts-Catalogue/PDF-EN-US/KAT517_USA_911_98_KATALOG#page=537) supports the three M8 × 125 bolts and the stud callouts. The local drawing supplies the brace, adjustment and angle arrangement. The Turbo bracket includes a scavenge pump. The local compressor plate number for 1996 onward is blank. Confirm equipment and the physical bracket before assigning hardware.
+
+- Plate 202-16 p. 143 item 22 shows the same pump bracket as 813-20 p. 579 item (1). A ribbed web runs up to the support platform. The shared lower foot carries three BM6 × 15 studs and one BM6 × 40 stud. Page 579 only points to two short studs. The third short stud, rectangular pattern, long stud corner and projection below the foot are provisional. The plain 96412602600 bracket is excluded. The horizontal M8 × 55 adjuster and one 90007602502 or 90007606402 nut use the base plate as an illustrative reference.
+- The compressor uses three long screws and one M8 × 85 screw. Four 8.4 × 17 × 3.1 washers, 99902512509 or 99902512501, are shown one per vertical screw. The drawing also points to a brace washer. Verify distribution, short-bolt corner, missing mounting ears and the four captive nut seats. The square nuts follow item 11's silhouette.
+- The support block locates the M8 × 14 brace bolt, locking M8 × 40 side screw and paired M6 stud stacks approximately. [Porsche Toulon](https://www.boutiqueporschetoulon.fr/produit/90015100603/) cross-references N0116667 with a 6.4 mm washer. Its displayed OD of 12 mm and thickness of 1.6 mm are estimates. The simplified support lacks drilled holes, slots and a full angle section.
+
+Reservoir side lug and M6 nut (`detail1960.png`)
+
+Pump and lower foot with the three short studs selected (`detail2127.png`)
+
+## Verification
+
+A local callback checked all 39 source IDs once each, quantities per alternative, prior viewer mesh names, finite vertices, positive area, watertightness, winding and volume. Each hollow shank passed its four-window topology check. The geometric tests cover individual solids. They cannot establish assembled clearance, hydraulic flow, thread compatibility or strength.

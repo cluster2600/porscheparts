@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>911 Turbo · 993 | Vehicle study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f2ed;color:#172d36;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1530px;width:95%;margin:26px auto}
+nav,header,.row,.tabs,.hud,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.row,.hud{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,41px);font-weight:600;letter-spacing:-.055em;line-height:1.18}h2{font-size:19px;letter-spacing:-.03em}p,small{color:#546773}
+.k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#156962;font-weight:730;margin-bottom:5px}
+nav a,footer a,a{color:#11615d;text-underline-offset:3px}nav{gap:16px}nav a:first-child{font-weight:660}
+.layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(324px,1fr);gap:15px;margin-top:20px}
+section,aside{background:white;border:1px solid #d2dad8;border-radius:13px;min-width:0;overflow:hidden}
+button,select,input{font:inherit;accent-color:#106861;cursor:pointer}
+button,select{background:#fff;border:1px solid #ccdad7;padding:7px 11px;border-radius:7px;color:inherit;font-weight:560}
+button[aria-pressed=true],#play{color:white;background:#135d59;border-color:#135d59}
+button:hover{border-color:#317d75}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #df982d}
+.tabs{gap:6px;padding:12px}.stage{position:relative;background:radial-gradient(ellipse at 56% 40%,#304654,#0a1a26 86%);color:#eff5f2}
+canvas{display:block;width:100%;height:clamp(380px,35vw,570px);touch-action:none;cursor:grab}
+.hud{position:absolute;left:16px;right:16px;top:14px;pointer-events:none;font-size:12px;color:#cee0e4}
+.hud.bottom{top:auto;bottom:13px}.hud button{pointer-events:auto;background:#192c38;border:1px solid #48616b;font-size:12px}
+.pad,aside{padding:17px}#frame,#sample{display:block;width:100%;margin:12px 0}#plug{max-width:100%;width:100%;margin:8px 0}
+output,strong,b,td{font-variant-numeric:tabular-nums}output{font-weight:620}.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.numbers>div{background:#ecf4f1;border-radius:7px;padding:9px 10px}.numbers b{display:block;font-size:20px;letter-spacing:-.04em}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;margin:13px 0}td,th{padding:5px 1px;border-bottom:1px solid #e5ece9}td:first-child,th:first-child{text-align:left}
+.bad{background:#fff0df;color:#953918;font-weight:620}.warn{padding:10px 12px;border-left:3px solid #b77332;background:#fff4e7;color:#78451a;border-radius:3px;font-size:13px}
+aside a{display:inline-block;margin-top:9px}.block{border-top:1px solid #d8e0de;padding-top:13px;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}.micro{font-size:12px}#facts{padding:10px 0}.tools{display:flex;gap:7px;flex-wrap:wrap}
+footer{margin:18px auto;font-size:12px;color:#5a676d}#roadpanel{margin-top:12px}#roadpanel span{font-size:12px;color:#557075}
+@media(max-width:1000px){.layout,.two{grid-template-columns:100%}canvas{height:clamp(295px,53vw,480px)}.tabs{padding:10px}nav{gap:10px}}
+@media(max-width:550px){main{width:95%;margin-top:13px}.numbers b{font-size:16px}.hud{font-size:11px}.hud button,button{padding:6px 8px}.pad,aside{padding:13px}.numbers>div{padding:8px}.stage canvas{height:308px}.hud.bottom span{max-width:78%}.micro{overflow-wrap:anywhere}#choice{max-width:100%}}
+</style></head>
+<body><main><header><div><div class="k">01 &nbsp; / &nbsp; 993 &nbsp; · &nbsp; Swiss 1PF316 &nbsp; · &nbsp; AWD</div><h1>911 Turbo <span style="color:#63817f">3.6</span></h1></div>
+<nav><a href="index.html">Engine &amp; wiring</a><a href="index.html#electrics">Circuit search</a><a href="index.html#fit">Hose checks</a><a href="Vehicle.usdz">USDZ</a><a href="README.md">Evidence</a></nav></header>
+<div class="layout"><section><div class="tabs" id="views"></div>
+<div class="stage"><div class="hud"><div class="tools"><button id="orbit">Perspective</button><button id="top">Top</button><button id="side">Side</button><button id="under">Below</button></div><span id="count"></span></div>
+<canvas tabindex="0" id="view" aria-label="Vehicle assembly. Drag or use arrow keys to orbit. Use plus or minus to zoom."></canvas>
+<div class="hud bottom"><span id="sceneTitle"></span><button id="reset">Reset view</button></div></div>
+<div class="pad"><div class="row"><label for="frame"><b>Suspension and steering sweep</b></label><output id="pose"></output></div>
+<input type="range" min="0" max="120" value="0" id="frame">
+<div class="row"><div class="tools"><button id="play">Play sweep</button><button id="neutral">Neutral</button><button id="lock">Lock</button><button id="bump">Bump</button></div><label><input type="checkbox" id="ghost"> Ghost body</label></div>
+<p id="caption" style="margin-top:12px"></p>
+</div></section>
+<aside><div class="k">02 &nbsp; / &nbsp; Model checks</div><h2>Wheel and shaft geometry</h2>
+<div class="numbers"><div><small>Left · mm</small><b id="left"></b></div><div><small>Right · mm</small><b id="right"></b></div><div><small>Rack · mm</small><b id="rack"></b></div></div>
+<table aria-label="Wheel geometry"><thead><tr><th>Corner</th><th>Camber °</th><th>Heading °</th><th>CV °</th><th>Δ mm</th></tr></thead><tbody id="wheel"></tbody></table>
+<p class="micro">Outer CV angle and change in shaft span. Left and right commands apply to both axles. The extremes exceed the comparison stroke.</p>
+<table aria-label="Estimated clearances in mm"><thead><tr><th>Gap · mm</th><th>FL</th><th>FR</th><th>RL</th><th>RR</th></tr></thead><tbody id="gaps"></tbody></table>
+<p class="warn" id="warning"></p>
+<a href="../993-turbo-damper-20261229/index.html">Independent axle controls and limits ↗</a>
+<div class="block"><label for="plug" class="k">Connector location</label><select id="plug"></select><p id="location" class="micro"></p>
+<div id="contacts" aria-label="Cavity evidence" class="tools" style="flex-wrap:wrap;display:flex;gap:5px"></div>
+<p class="micro">Teal has a reference, amber has comparisons only and grey is untraced. Numbers are a lookup index across variants.</p>
+<a id="trace" href="index.html#electrics">Look up terminals ↗</a></div></aside></div>
+<div class="two"><section class="pad"><div class="row"><div><div class="k">03 &nbsp; / &nbsp; Six-speed G64.51</div><h2>Acceleration replay</h2></div><button id="drive">Play pull</button></div>
+<div class="numbers" id="roadpanel"></div><label for="sample">Elapsed time &nbsp;<output id="time"></output></label>
+<input type="range" id="sample" min="0" value="0"><p class="micro" id="pull"></p>
+<a href="road.csv">445 samples</a> · <a href="drive_compare.csv">Gear comparison</a> · <a href="index.html#bench">Engine curves</a></section>
+<section class="pad"><div class="row"><div><div class="k">04 &nbsp; / &nbsp; Assembly evidence</div><h2>System register</h2></div><select id="choice" aria-label="System evidence"></select></div>
+<p id="facts"></p><p id="origin" class="micro"></p><p class="warn" style="margin-top:10px">Estimated engine placement leaves a 13 mm lateral difference per carrier side. The exterior has no surveyed inner skin. Electrical paths show regions only.</p></section></div>
+<footer><nav><a href="vehicle.json">Model</a><a href="travel.csv">Sweep</a><a href="corridors.csv">Loom guides</a><a href="circuits.csv">Circuit register</a><a href="terminals.csv">Cavity coverage</a><a href="continuous.csv">Engine gaps</a><a href="wheel_guides.csv">Tyre sweep</a><a href="vehicle_pairs.csv">Route gaps</a><a href="../993-turbo-20261226/body/993-Turbo-3D.html">Body reconstruction</a></nav><span>Photo reference © Valder137 · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Reconstructed, private study</span></footer>
+</main><script>
+const car=DATA;
+const $=k=>document.getElementById(k),c=$('view'),gl=c.getContext('webgl2',{antialias:true,alpha:true})
+const modes={
+ 'Exterior':['Exterior Wheels Brakes','Photo reconstruction · 1997 museum car','The shell and mirrors are reconstructed from photographs. Wheel positions follow the suspension sweep.'],
+ 'Cutaway':['Wheels Brakes Engine RunningGear Powertrain Cabin Chassis Electrics Fluid Loom Plugs','Body removed · packaging study','The gold symbols mark estimated body attachment references. The installation is provisional and the interior volumes are illustrative.'],
+ 'Drivetrain':['Powertrain Engine Electrics Brakes RunningGear Fluid','M64/60 · G64.51 · AWD','The crank, valves, rods, clutch and both shafts use the same review timeline. It shows one slow engine cycle over the sweep. Engine speed is independent of road time.'],
+ 'Suspension':['Lips Chassis Brakes RunningGear Powertrain','Estimated carrier, spring and rim geometry','Coral bands show the estimated wheel lips. Rim gaps use the reference wheel dimensions even when wheels are hidden.'],
+ 'Electrical':['Electrics Loom Plugs','25 connector markers · estimated harness paths','Gold lines mark body loom corridors. Teal markers represent connectors. The selected plug is white. Select a plug to look up the recorded terminals.'],
+ 'Engine bay':['Engine Electrics Powertrain RunningGear Fluid','Rear packaging · engine and transaxle','The display transformation aligns the engine bracket midpoint with the estimated P16 pair. The engine-only view retains the separate oil and controller schematics.']}
+let mode='Exterior',az,el,zoom,drag,play=0,roadPlay=0
+function home(){az=mode==='Engine bay'?-0.8:.53;el=mode==='Electrical'?.93:.34;zoom=1}
+const array=(s,T)=>new T((Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),v=>v.charCodeAt(0))).buffer)
+const poses=car.poses.map(s=>array(s,Float32Array))
+const objects=[],uniform={}
+if(gl){
+ const program=gl.createProgram()
+ function shader(type,src){
+  const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(sh)
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
+  gl.attachShader(program,sh)
+ }
+ shader(gl.VERTEX_SHADER,`
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 normal;layout(location=2) in vec3 tint;
+ uniform mat4 model;uniform mat3 camera;uniform vec3 scale,centre;
+ out vec3 n,colour;
+ void main(){
+   vec3 p=(model*vec4(pos,1.)).xyz;
+   gl_Position=vec4((camera*(p-centre))*scale,1.);
+   n=camera*transpose(inverse(mat3(model)))*normal;
+   colour=tint;
+ }`)
+ shader(gl.FRAGMENT_SHADER,`
+ in vec3 n,colour;uniform float opacity;out vec4 pixel;
+ void main(){
+   vec3 v=normalize(n);if(v.z<0.)v=-v;
+   vec3 l=normalize(vec3(-.32,.78,.66));
+   float light=.56+.52*max(0.,dot(v,l))+.10*v.y;
+   float spec=pow(max(0.,dot(v,normalize(l+vec3(0,0,1)))),34.);
+   pixel=vec4(colour*light+.19*spec+.10*pow(1.-v.z,3.)*vec3(.65,.8,1.),opacity);
+ }`)
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ for(const k of ['model','camera','scale','centre','opacity'])uniform[k]=gl.getUniformLocation(program,k)
+ function upload(s,k,type){
+  const v=array(s,Uint8Array),target=k===3?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER
+  gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,v,gl.STATIC_DRAW)
+  if(k!==3){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,type,k!==0,0,0)}
+  return v.byteLength
+ }
+ for(const o of car.objects){
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao)
+  upload(o.p,0,gl.FLOAT);upload(o.n,1,gl.BYTE)
+  if(o.paint)upload(o.paint,2,gl.UNSIGNED_BYTE)
+  const count=upload(o.f,3)/4
+  objects.push({kind:o.kind,name:o.name,frame:o.frame,count,vao,rgb:o.rgb.match(/../g).map(x=>parseInt(x,16)/255)})
+ }
+ car.objects=null;gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+}else $('sceneTitle').textContent='WebGL 2 unavailable. Use the USDZ link to inspect the assembly.'
+function draw(){
+ if(!gl)return
+ const d=Math.min(2,devicePixelRatio),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d)
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ const a=Math.cos(az),b=Math.sin(az),u=Math.cos(el),v=Math.sin(el)
+ const rear=mode==='Engine bay',ghost=$('ghost').checked,t=+$('frame').value
+ const width=rear?2050:4560,height=rear?1320:1480+Math.abs(v)*(1350+1700*Math.abs(b))
+ const s=zoom*Math.min(.96*w/width,(h-69*d)/height)
+ gl.uniformMatrix3fv(uniform.camera,false,[a,-b*v,b*u,b,a*v,-a*u,0,u,v])
+ gl.uniform3fv(uniform.centre,rear?[-2510,0,445]:[-1197,0,mode==='Exterior'?601:490])
+ gl.uniform3f(uniform.scale,2*s/w,2*s/h,-1/5200)
+ const enabled=modes[mode][0].split(' ')
+ const chosen=$('plug').value.replace('/','_')
+ let count=0
+ function render(o){
+  const transforms=poses[o.frame],i=transforms.length>16?16*t:0
+  gl.uniformMatrix4fv(uniform.model,false,transforms,i,16)
+  gl.bindVertexArray(o.vao)
+  gl.vertexAttrib3fv(2,o.kind==='Plugs'&&o.name===chosen?[1,1,1]:o.rgb)
+  gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0);count++
+ }
+ gl.uniform1f(uniform.opacity,1)
+ for(const o of objects)if(enabled.includes(o.kind)&&!(ghost&&o.kind==='Exterior'))render(o)
+ if(ghost){
+  gl.enable(gl.BLEND);gl.depthMask(false);gl.uniform1f(uniform.opacity,.15)
+  for(const o of objects)if(o.kind==='Exterior')render(o)
+  gl.depthMask(true);gl.disable(gl.BLEND)
+ }
+ $('count').textContent=count+' meshes'
+ $('sceneTitle').textContent=modes[mode][1]
+}
+function choose(k){
+ mode=k;home()
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.textContent===k)
+ $('ghost').checked=k==='Electrical'
+ $('caption').textContent=modes[mode][2]
+ draw()
+}
+for(const k in modes){
+ const b=document.createElement('button');b.textContent=k;b.onclick=()=>choose(k);$('views').append(b)
+}
+$('ghost').onchange=draw
+for(const [key,x,y] of [['top',0,Math.PI/2],['side',0,0],['under',0,-Math.PI/2]]){
+ $(key).onclick=()=>{az=x;el=y;zoom=1;draw()}
+}
+$('reset').onclick=$('orbit').onclick=()=>{home();draw()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el]}
+c.onlostpointercapture=()=>drag=null
+function turn(x,y,z){az=x;el=Math.min(Math.PI/2,Math.max(-Math.PI/2,y));zoom=Math.max(.4,Math.min(6,z));draw()}
+c.onpointermove=e=>{if(drag)turn(drag[2]-(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.008,zoom)}
+c.onwheel=e=>{e.preventDefault();turn(az,el,zoom*Math.exp(-.001*e.deltaY))}
+c.onkeydown=e=>{
+ if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return
+ e.preventDefault()
+ if(e.key==='Home')return $('reset').click()
+ turn(az+.1*((e.key==='ArrowLeft')-(e.key==='ArrowRight')),el+.1*((e.key==='ArrowUp')-(e.key==='ArrowDown')),zoom*(e.key==='-'?.9:e.key==='+'||e.key==='='?1.1:1))
+}
+function cell(row,s,bad=false){const td=row.insertCell();td.textContent=s;if(bad)td.className='bad'}
+function update(){
+ const {frame,left,right,rack,corners}=car.motion[+$('frame').value]
+ $('pose').textContent='Frame '+frame+' / 600'
+ $('left').textContent=left;$('right').textContent=right;$('rack').textContent=rack
+ $('wheel').replaceChildren();$('gaps').replaceChildren()
+ let flags=0
+ for(const [i,p] of corners.entries()){
+  const row=$('wheel').insertRow();cell(row,['FL','FR','RL','RR'][i])
+  for(const j of [0,2,3,4])cell(row,p[j]===null?'—':p[j].toFixed(2))
+ }
+ for(const [k,name] of [[5,'Tyre / lip'],[6,'Rim / links'],[7,'Arm / spring'],[8,'Stroke left']]){
+  const row=$('gaps').insertRow();cell(row,name)
+  for(const [j,p] of corners.entries()){
+    const val=k===8?(j<2?51.5:54.5)-Math.abs(p[k]):p[k]
+    if(val<0)flags++
+    cell(row,val.toFixed(1),val<0)
+  }
+ }
+ $('warning').textContent=flags+' negative results at this pose. Gaps are model estimates. Stroke uses a centred B8 comparison. No physical clearance approval.'
+ draw()
+}
+function stop(){cancelAnimationFrame(play);play=0;$('play').textContent='Play sweep'}
+$('play').onclick=()=>{
+ if(play)return stop()
+ const start=performance.now(),offset=+$('frame').value
+ function tick(now){
+  $('frame').value=(offset+Math.floor((now-start)/120))%121;update();play=requestAnimationFrame(tick)
+ }
+ $('play').textContent='Pause';play=requestAnimationFrame(tick)
+}
+$('frame').oninput=()=>{stop();update()}
+for(const [id,n] of [['neutral',0],['lock',6],['bump',96]])$(id).onclick=()=>{stop();$('frame').value=n;update()}
+for(const p of car.plugs)$('plug').add(new Option(p.name+' · '+p.system,p.name))
+function plug(){
+ const r=car.plugs.find(p=>p.name===$('plug').value)
+ $('location').textContent=r.contacts+' contacts · '+r.grid+' · '+r.area+' · '+r.variant
+ const path='index.html?plug='+encodeURIComponent(r.name)
+ $('trace').href=path+'#electrics'
+ $('contacts').replaceChildren()
+ for(const t of car.terminals.filter(t=>t.plug===r.name)){
+  const a=document.createElement('a')
+  a.href=path+'&contact='+t.contact+'#electrics'
+  a.textContent=t.contact
+  a.title=r.name+' / '+t.contact+' · '+t.status+' · '+t.rows+' records · '+t.variants
+  a.setAttribute('aria-label',a.title)
+  a.style.cssText='font-size:12px;display:grid;place-items:center;min-width:27px;height:26px;border-radius:5px;color:#162e36;background:'+({reference:'#bce8e1',comparison:'#f7d7a0',untraced:'#e4e8e9'})[t.status]
+  $('contacts').append(a)
+ }
+}
+$('plug').value='X60';plug()
+$('plug').onchange=()=>{plug();choose('Electrical')}
+for(const v of car.info.systems)$('choice').add(new Option(v.name,v.id))
+$('choice').onchange=()=>{
+ const r=car.info.systems.find(v=>v.id===$('choice').value)
+ $('facts').textContent=r.known+' '+r.missing
+ $('origin').textContent=r.source
+}
+$('choice').onchange()
+$('sample').max=car.drive.length-1
+function displayRoad(){
+ const r=car.drive[+$('sample').value]
+ $('roadpanel').replaceChildren()
+ for(const [label,text] of [['Gear',r.gear||'Shift'],['rpm',r.rpm?Math.round(r.rpm):'—'],['km/h',r.speed_kmh.toFixed(1)],['N·m',r.torque_Nm?.toFixed(1)??'—'],['kW',r.brake_kW?.toFixed(1)??'—'],['Distance · m',r.distance_m.toFixed(1)],
+  ['Wheel rpm',r.wheel_rpm.toFixed(0)],['Thrust · N',r.wheel_thrust_N.toFixed(0)],['Accel · m/s²',r.acceleration_m_s2.toFixed(2)],
+  ['K16 rpm',r.k16_proxy_rpm?.toFixed(0)??'—'],['Charge · °C',r.charge_C?.toFixed(1)??'—'],['Oil · L/min',r.assumed_supply_L_min?.toFixed(1)??'—'],
+  ['Tank · °C',r.reservoir_central_C?.toFixed(1)??'—'],['Return · °C',r.return_C?.toFixed(1)??'—'],['Oil heat · kW',r.oil_kW?.toFixed(1)??'—']]){
+  const el=document.createElement('div'),l=document.createElement('span'),v=document.createElement('b')
+  l.textContent=label;v.textContent=text;el.append(l,v);$('roadpanel').append(el)
+ }
+ $('time').textContent=r.time_s.toFixed(3)+' s'
+ $('pull').textContent='Separate road simulation · '+car.info.mass_kg+' kg · rolling start at 39.8 km/h. K16 speed, charge and oil values are central estimates. Thermal integration pauses during gear changes.'
+}
+function stopRoad(){cancelAnimationFrame(roadPlay);roadPlay=0;$('drive').textContent='Play pull'}
+$('sample').oninput=()=>{stopRoad();displayRoad()}
+$('drive').onclick=()=>{
+ if(roadPlay)return stopRoad()
+ let i=+$('sample').value
+ if(i===car.drive.length-1)i=0
+ const base=performance.now()-1000*car.drive[i].time_s
+ function tick(now){
+  while(i<car.drive.length-1&&car.drive[i+1].time_s<=(now-base)/1000)i++
+  $('sample').value=i;displayRoad()
+  if(i===car.drive.length-1)return stopRoad()
+  roadPlay=requestAnimationFrame(tick)
+ }
+ $('drive').textContent='Pause';roadPlay=requestAnimationFrame(tick)
+}
+displayRoad();choose('Exterior');update();new ResizeObserver(draw).observe(c)
+</script></body></html>

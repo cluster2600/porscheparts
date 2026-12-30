@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Reference envelope and flat-six diagram</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3f1f4;background:radial-gradient(ellipse at 45% 45%,#193747,#102532 75%);font:12px system-ui,sans-serif;overflow:hidden;height:100vh;display:grid;grid-template-rows:48px 1fr 32px}
+nav,footer{display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:6px}
+button{font:600 12px system-ui,sans-serif;color:#bfd2db;border:1px solid transparent;padding:6px 11px;background:none;cursor:pointer;border-radius:5px}
+button:hover{background:#203e50}
+button[aria-pressed=true]{background:#304d5d;color:white;border-color:#587584}
+:focus-visible{outline:2px solid #ff974e;outline-offset:-2px}
+footer{color:#bdd2da;font-size:11.5px}
+#readout{font:12px ui-monospace,monospace;color:#ffb27e;white-space:pre}
+#scene{width:100%;height:100%;min-height:0;display:block;user-select:none;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#scene.engine{cursor:default;touch-action:auto}
+@media(max-width:570px){#readout,#hint{display:none}nav,footer{justify-content:center;padding:0 5px}footer{font-size:11px}button{padding:7px 10px}}
+</style>
+<nav aria-label="Reference view">
+<div><button aria-pressed="true">Orbit</button><button>Plan</button><button>Side</button><button>M64/60</button></div>
+<span id="readout"></span>
+</nav>
+<svg xmlns="http://www.w3.org/2000/svg" id="scene" tabindex="0" role="img" aria-label="Reference envelope in millimetres. Origin under front axle. X forward, Y left, Z up. Drag or use arrow keys to orbit."></svg>
+<footer><span id="note"></span><span id="hint"></span></footer>
+<script>
+'use strict';
+// 993T-CH-1PF316-18, WKD 993 030 96 pp. 124, 129, 132 and ASTRA 1PF316.
+// The 3D view contains only published bounds and nominal tyre symbols.
+const front=923, rear=-3322, halfWidth=1795/2, height=1285, wheelbase=2272;
+const axles=[
+  {x:0,track:1411,width:225,aspect:40},
+  {x:-wheelbase,track:1504,width:285,aspect:30}
+];
+console.assert(front-rear===4245 && -rear-wheelbase===1050 && 2*halfWidth===1795);
+console.assert(axles.every(t=>t.track+t.width<=2*halfWidth));
+const scene=document.getElementById('scene'), buttons=[...document.querySelectorAll('button')];
+const note=document.getElementById('note'), hint=document.getElementById('hint');
+const orange='#ff995e', white='#e2f0f4', muted='#91b9c9', dark='#102532';
+let view=0, yaw=-0.44, elevation=0.38, drag=null, state=null;
+let markup='';
+function path(points,stroke,width=1,extra=''){
+  markup+='<path d="M'+points.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join(' L')+'" stroke="'+stroke+'" stroke-width="'+width+'" '+extra+'/>';
+}
+function text(x,y,t,color=white,size=11,anchor='middle'){
+  markup+='<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" font-family="Arial, sans-serif" font-weight="600" text-anchor="'+anchor+'">'+t+'</text>';
+}
+function frame(w,h){
+  const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(elevation),b=Math.sin(elevation);
+  const L=front-rear,W=2*halfWidth;
+  const k=Math.min((w-(w<500?58:78))/(L*Math.abs(c)+W*Math.abs(s)),(h-60)/(height*a+b*(L*Math.abs(s)+W*Math.abs(c))));
+  function proj(x,y,z=0){
+    x-=(front+rear)/2;
+    return [w/2+k*(x*c+y*s),h/2+k*((x*s-y*c)*b-(z-height/2)*a)];
+  }
+  function dim(p,q,t,highlight=false,offset=16){
+    let [x,y]=p,dx=q[0]-x,dy=q[1]-y;
+    const len=Math.hypot(dx,dy),size=w<500?10.5:11.5,box=t.length*size*.55+9;
+    if(len<box+6)return;
+    const sign=(x-w/2)*(-dy)+(y-h/2)*dx>0?1:-1;
+    const theta=Math.atan2(dy,dx)*180/Math.PI, color=highlight?orange:muted;
+    markup+='<g transform="translate('+x+' '+y+') rotate('+theta+')">';
+    const off=offset*sign;
+    path([[0,off],[len,off]],color,1);
+    for(let v of [0,len])path([[v,3*sign],[v,off+4*sign]],color,1);
+    markup+='<g transform="translate('+len/2+' '+off+') rotate('+(dx<0?180:0)+')"><rect x="'+(-box/2)+'" y="-8" width="'+box+'" height="16" rx="3" fill="'+dark+'"/>';
+    text(0,4,t,highlight?orange:white,size);
+    markup+='</g></g>';
+  }
+  // The ground-plane tracks remain separate from the nominal tyre radii.
+  markup+='<g fill="none" stroke-linejoin="round">';
+  for(let i=-9;i<=4;i++)path([proj(i*500,-2100),proj(i*500,2100)],'#376276',.65,'opacity=".52"');
+  for(let i=-4;i<=4;i++)path([proj(-4500,i*500),proj(2000,i*500)],'#376276',.65,'opacity=".52"');
+  const ring=z=>[proj(rear,-halfWidth,z),proj(front,-halfWidth,z),proj(front,halfWidth,z),proj(rear,halfWidth,z),proj(rear,-halfWidth,z)];
+  path(ring(0),muted,1.1,'fill="#6da3ba" fill-opacity=".1"');
+  path([proj(rear,0),proj(front,0)],muted,1,'stroke-dasharray="9 4 2 4"');
+  for(const {x,track} of axles){
+    path([proj(x,-track/2),proj(x,track/2)],orange,2);
+    path([proj(x-55,0),proj(x+55,0)],white,1.5);
+  }
+  let [ox,oy]=proj(0,0);
+  markup+='<circle cx="'+ox+'" cy="'+oy+'" r="4" stroke="'+orange+'" stroke-width="1.4" fill="'+dark+'"/>';
+  if(view!==1){
+    for(const [i,p] of ring(0).slice(0,4).entries())path([p,ring(height)[i]],muted,1,'stroke-dasharray="4 4" opacity=".8"');
+    path(ring(height),white,1.25,'fill="#7aa9bb" fill-opacity=".05"');
+    for(let [x,y] of ring(height).slice(0,4))markup+='<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="'+white+'"/>';
+  }
+  // Sort by distance along the view normal. Only the visible half of the tread is drawn.
+  const wheels=axles.flatMap(ax=>[-1,1].map(sign=>({...ax,y:sign*ax.track/2})));
+  wheels.sort((p,q)=>(p.x-q.x)*s-(p.y-q.y)*c);
+  const rim=18*25.4/2;
+  for(const {x,y,width,aspect} of wheels){
+    const r=rim+width*aspect/100, edge=width/2*(c>0?-1:1);
+    const angles=Array.from({length:33},(_,i)=>Math.atan2(s*a,b)+Math.PI*(i/32-.5));
+    const arc=d=>angles.map(t=>proj(x+r*Math.sin(t),y+edge*d,r*(1+Math.cos(t))));
+    const back=arc(-1);
+    path([...back,...arc(1).reverse(),back[0]],'#a2bfca',1,'fill="#375464"');
+    for(const d of [-.55,0,.55])path(arc(d),'#122e3f',1.1);
+    const [cx,cy]=proj(x,y+edge,r);
+    if(view===1)markup+='<path class="tread" data-radius="'+(k*r)+'" d="M'+cx+' '+cy+' v'+(-k*width)+'" stroke="'+orange+'" stroke-width="2"/>';
+    if(Math.abs(c*a)>.01){
+      markup+='<g transform="matrix('+[k*c,k*b*s,0,k*a,cx,cy].join(' ')+')">';
+      markup+='<circle r="'+r+'" fill="#1c3443" stroke="#bfdae3" stroke-width="7"/>';
+      markup+='<circle r="'+rim+'" fill="#102634" stroke="#c4d9e2" stroke-width="13"/>';
+      markup+='<circle r="'+(rim-32)+'" stroke="#6e95a5" stroke-width="5"/>';
+      markup+='<g class="phase"><path d="M0 -217 V217 M-217 0 H217" stroke="#628997" stroke-width="10"/><path d="M0 -217 V-46" stroke="'+orange+'" stroke-width="20"/><circle cy="-265" r="16" fill="'+orange+'"/></g>';
+      markup+='<circle r="40" fill="#203b4b" stroke="'+white+'" stroke-width="9"/></g>';
+    }
+  }
+  if(view===1||view===2||(Math.abs(c)>.65&&b>.22)){
+    const z=view===2?1030:height;
+    const [x,y]=proj(340,0,z),[u,v]=proj(760,0,z);
+    const theta=Math.atan2(v-y,u-x);
+    const size=Math.min(11,Math.hypot(u-x,v-y)*.32);
+    const tip=[u-size*Math.cos(theta),v-size*Math.sin(theta)];
+    const corner=sign=>[tip[0]-sign*size*.53*Math.sin(theta),tip[1]+sign*size*.53*Math.cos(theta)];
+    path([[x,y],[u,v]],orange,1.6);
+    path([corner(1),[u,v],corner(-1)],orange,1,'fill="'+orange+'"');
+    if(view!==0||w>540)text(x,y-7,'+X',orange,10);
+  }
+  const far=c>0?halfWidth:-halfWidth, farX=s>0?rear:front;
+  dim(proj(rear,far,height),proj(front,far,height),'4 245 mm');
+  const span=Math.abs(c)*wheelbase*k;
+  dim(proj(-wheelbase,-far),proj(0,-far),span>125?'2 272 wheelbase':'2 272',true);
+  if(view===1){
+    dim(proj(front,-halfWidth),proj(front,halfWidth),'1 795');
+    for(const {x,track} of axles){
+      const labelX=x+(x===0?-550:550);
+      dim(proj(labelX,-track/2),proj(labelX,track/2),track===1411?'1 411':'1 504',true,8);
+    }
+  } else {
+    const p=ring(0).slice(0,4),left=p.findIndex(pt=>pt[0]===Math.min(...p.map(u=>u[0])));
+    dim(p[left],ring(height)[left],'1 285');
+    if(view===2){
+      dim(proj(rear,0),proj(-wheelbase,0),'1 050');
+      dim(proj(0,0),proj(front,0),'923');
+      for(const {x,width,aspect} of axles)text(...proj(x,0,835),width+'/'+aspect+' ZR18',white,w<500?10:12);
+    }else if(w>540&&Math.abs(c)>.5)dim(proj(farX,-halfWidth,height),proj(farX,halfWidth,height),'1 795');
+  }
+  markup+='</g>';
+}
+function engine(){
+  markup+='<g fill="none">';
+  // Opposed pairs are a topology diagram. The bore and stroke alone are to scale.
+  text(250,29,'M64/60   ·   FLAT-SIX   /   3.6 L',white,15);
+  path([[250,41],[250,220]],muted,1,'stroke-dasharray="5 4"');
+  for(let y of [71,129,187]){
+    for(let sign of [-1,1]){
+      const x=250+sign*71;
+      markup+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="#254656" stroke="'+white+'" stroke-width="1.5"/>';
+      path([[x-sign*23,y],[250,y]],muted,1.5);
+      path([[x-sign*23,y],[x-sign*23-sign*35.144,y]],orange,4);
+      markup+='<circle cx="'+x+'" cy="'+y+'" r="2" fill="'+white+'"/>';
+    }
+  }
+  path([[156,71],[202,71]],orange,1.2);
+  path([[155,71],[126,71]],muted);
+  text(115,65,'100 mm',white,14,'end'); text(115,81,'BORE',muted,10,'end');
+  path([[280.4,129],[290,104],[375,104]],muted);
+  text(386,99,'76.4 mm',white,14,'start');text(386,115,'STROKE',muted,10,'start');
+  text(250,239,'FIRING ORDER     1   ›   6   ›   2   ›   4   ›   3   ›   5',orange,12);
+  markup+='<text id="piston" x="250" y="263" fill="'+white+'" text-anchor="middle" font-size="12" font-family="Arial, sans-serif"></text></g>';
+}
+const readout=document.getElementById('readout');
+function update(){
+  if(!state)return;
+  const {speed,rpm,gear,angle}=state;
+  readout.textContent=gear ? 'G'+gear+'   '+Math.round(speed)+' km/h   '+Math.round(rpm)+' rpm' : 'SHIFT   '+Math.round(speed)+' km/h';
+  for(const node of scene.querySelectorAll('.phase'))node.setAttribute('transform','rotate('+(angle*180/Math.PI%360)+')');
+  for(const mark of scene.querySelectorAll('.tread')){
+    mark.setAttribute('visibility',Math.cos(angle)>0?'visible':'hidden');
+    mark.setAttribute('transform','translate('+(Number(mark.dataset.radius)*Math.sin(angle))+' 0)');
+  }
+  const piston=document.getElementById('piston');
+  if(piston)piston.textContent=gear ? 'Mean piston speed  '+(2*.0764*rpm/60).toFixed(1)+' m/s' : 'Clutch open · RPM unknown';
+}
+function render(){
+  const w=scene.clientWidth,h=scene.clientHeight;
+  if(w<115||h<90)return;
+  markup='';
+  buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===view));
+  scene.classList.toggle('engine',view===3);
+  scene.setAttribute('viewBox',view===3?'0 0 500 280':'0 0 '+w+' '+h);
+  scene.setAttribute('aria-label',['3D envelope, X forward, Y left and Z up. Use arrow keys or drag to orbit.','Plan view, front track 1411 and rear track 1504 mm.','Side view of the 2272 mm wheelbase and nominal tyres.','Flat-six topology diagram. 100 mm bore and 76.4 mm stroke.'][view]);
+  note.textContent=view===3?'Engine diagram only · Vehicle mounting pose unknown':'Nominal tyres · Schematic spin · Hub heights unknown';
+  hint.textContent=['Drag to orbit','Ground projections · mm','DIN envelope · mm','WKD 993 030 96  /  124'][view];
+  if(view===3)engine();
+  else frame(w,h);
+  scene.innerHTML=markup;
+  update();
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+  view=i;
+  yaw=i===0?-.44:0;
+  elevation=i===0 ? .38 : i===1 ? Math.PI/2:0;
+  render();
+});
+function orbit(dx,dy){
+  if(view===3)return;
+  view=0;
+  yaw+=dx;
+  elevation=Math.min(Math.PI/2-.02,Math.max(.015,elevation+dy));
+  render();
+}
+scene.addEventListener('pointerdown',e=>{
+  if(view===3||!e.isPrimary||e.button!==0)return;
+  scene.setPointerCapture(e.pointerId);
+  drag=e;
+});
+scene.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  orbit((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.008);
+  drag=e;
+});
+scene.addEventListener('lostpointercapture',()=>drag=null);
+scene.addEventListener('keydown',e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
+  if(step&&view!==3){e.preventDefault();orbit(...step)}
+});
+window.addEventListener('message',e=>{
+  const t=e.data;
+  if(e.source!==window.parent||t?.type!=='twin'||![t.angle,t.speed,t.rpm,t.gear].every(Number.isFinite))return;
+  if(!Number.isInteger(t.gear)||t.gear<0||t.gear>6||t.speed<0||t.rpm<0)return;
+  state=t;
+  update();
+});
+new ResizeObserver(render).observe(scene);
+render();
+</script>
+</html>

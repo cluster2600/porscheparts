@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' about:; img-src data:; connect-src 'none'">
+<title>993 Turbo · Engineering replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#102532;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1296px;margin:auto;padding:28px 3% 24px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4.1vw,56px);line-height:1.08;letter-spacing:-.045em}h1 i{font-family:Georgia,serif;font-weight:400;color:#ae4a1d}h2{letter-spacing:-.03em;font-size:26px;line-height:1.2}h3{font-size:17px}small,.small,aside p,footer{color:#536571;font-size:13px}.tag{letter-spacing:.15em;text-transform:uppercase;font-family:ui-monospace,monospace;font-weight:600;font-size:11px;color:#146862;margin-bottom:6px}header,nav,.line,.heading,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px}header{align-items:end;margin-bottom:20px}.identity{text-align:right}.identity b{font-family:ui-monospace,monospace;font-size:13px}.identity p{font-size:13px;color:#54606b}
+#parts td,#parts th{text-align:left;vertical-align:top}#parts td:nth-child(2),#parts td:nth-child(3),#parts td:last-child{white-space:normal;min-width:145px;overflow-wrap:anywhere}#parts td:last-child{font:12px/1.4 ui-monospace,monospace;color:#146862}#parts table tbody tr:hover{background:#f3f7f6}#partSearch{font:inherit;padding:9px 12px;width:min(100%,370px);border:1px solid #b9c5c4;border-radius:5px}
+nav{flex-wrap:wrap;justify-content:start;border-bottom:1px solid #c1c9c5;margin-bottom:20px;gap:28px}button,select,.file{cursor:pointer;font:inherit;font-size:14px;border-radius:5px;border:1px solid #b9c5c4;padding:8px 12px;color:inherit;background:#fff}button:hover,.file:hover{background:#e4ece8}nav button{border:0;background:none;padding:9px 0 10px;font-weight:600;color:#596974;border-radius:0;border-bottom:3px solid transparent}nav button.active{border-color:#b95428;color:#102532}nav button:hover{background:transparent;color:#b95428}nav span{margin-left:auto;color:#52636b;font-size:12px}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #de834e;outline-offset:2px}
+[hidden]{display:none!important}.top{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px}iframe{display:block;border:0;background:#102532;width:100%;height:clamp(385px,33vw,472px);border-radius:8px}
+aside{display:flex;flex-direction:column;justify-content:space-around}.speed{font-size:66px;line-height:1;font-weight:600;letter-spacing:-.05em}.speed small{letter-spacing:0;font-size:16px}.gear{font-size:32px;line-height:1;background:#dfece7;color:#17625e;min-width:70px;text-align:center;border-radius:6px;padding:12px 10px}.stats,.pickers,.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats>div{border-top:1px solid #c9d1cd;padding-top:8px}.stats b{display:block;font-size:22px;letter-spacing:-.02em}.meter{height:5px;background:#d8dfda;border-radius:2px;overflow:hidden}.meter div{background:#c55320;height:100%}
+#play{background:#11645e;border:1px solid #11645e;color:white;font-weight:600;min-width:88px}.controls{margin:18px 0 15px}input[type=range]{flex:1;min-width:50px;accent-color:#12685d;cursor:pointer}.mono{font:13px ui-monospace,monospace}.panel{padding:17px 21px;background:white;border:1px solid #d4dcd8;border-radius:8px}canvas{cursor:crosshair;display:block;width:100%;height:174px;touch-action:pan-y}.graphbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.graphbar select{border:0;background:#eff3f1}.file{font-size:13px;padding:5px 10px}.accent{color:#ad481d}.intro{margin:9px 0 18px;max-width:83ch;color:#45585f}.pickers{grid-template-columns:repeat(4,1fr);gap:14px 18px}.pickers label{font-size:13px;color:#44575d}.pickers select{width:100%;margin-top:5px}.metrics{margin:20px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.metrics article{padding:15px 20px;border-left:3px solid #11645e;background:#e9efea}.metrics strong{display:block;font-size:29px}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}th,td{padding:10px 6px;border-bottom:1px solid #e1e6e1;white-space:nowrap}th{color:#49616b;font-size:12px}th:first-child,td:first-child{text-align:left}.table{overflow:auto;margin:10px 0 12px}.tiles{margin-top:20px;align-items:start}.tiles details{background:white;border:1px solid #d4dcd8;border-radius:7px;padding:14px 16px}.tiles summary{cursor:pointer;font-weight:600}.tiles summary small{float:right;font-weight:500;color:#996039}.tiles p{font-size:14px;margin-top:12px}.tiles small{display:inline-block;margin-top:2px}footer{margin-top:25px;border-top:1px solid #c5cdca;padding-top:14px;display:flex;justify-content:space-between;gap:15px}footer small{white-space:nowrap}a{color:#11645e}details>p{margin:8px 0}
+@media(max-width:880px){main{padding:20px 4%}.top{grid-template-columns:1fr;gap:16px}aside{gap:12px}.stats{grid-template-columns:repeat(3,1fr)}.speed{font-size:48px}.gear{font-size:24px}.pickers{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr}nav span{display:none}}
+@media(max-width:560px){main{padding:15px 12px}.identity{display:none}nav{gap:18px;margin-bottom:13px}nav button{font-size:13px}.controls{gap:6px;flex-wrap:wrap}.controls .mono{order:4;width:100%;text-align:center}#play{min-width:68px}.panel{padding:12px}iframe{height:370px}.stats{gap:10px}.stats b{font-size:18px}small,.small{font-size:12px}.metrics{grid-template-columns:1fr 1fr;gap:8px}.metrics article{padding:10px}.metrics strong{font-size:22px}.metrics article:last-child{grid-column:span 2}footer{display:block}.tiles summary small{display:block;float:none}.heading{align-items:start}h2{font-size:22px}}
+</style>
+<main>
+<header><div><div class="tag">Porsche 911 · Whole-car reference</div><h1>993 <i>Turbo</i></h1></div><div class="identity"><b>CH 1PF316 &nbsp; / &nbsp; 18″ SUMMER</b><p>M64/60 &nbsp; · &nbsp; G64.51 &nbsp; · &nbsp; AWD</p></div></header>
+<nav><button class="active" data-page="replay">Drive replay</button><button data-page="compare">Compare cases</button><button data-page="systems">20 systems</button><button data-page="parts">Engine parts</button><span>RTX 4080 &nbsp; / &nbsp; Offline simulation &nbsp; / &nbsp; 25 Dec 2026</span></nav>
+<section id="replay">
+<div class="top"><iframe title="Interactive vehicle reference frame and engine schematic" id="frame" sandbox="allow-scripts"></iframe>
+<aside><div class="tag">Simulated · 1,670 kg · Level road</div>
+<div class="line"><div class="speed"><span id="speed"></span> <small>km/h</small></div><b class="gear" id="gear"></b></div>
+<div class="meter"><div id="bar"></div></div>
+<div class="stats" id="stats"></div><p>Idealised traction limit and 0.25 s shifts at 6,250 rpm. The box marks the documented outside dimensions. Wheel heights and body contours are unmeasured.</p></aside></div>
+<div class="controls"><button id="play">Play</button><input aria-label="Elapsed seconds" type="range" min="0" step=".001" value="0" id="time"><span class="mono" id="clock"></span><select id="rate" aria-label="Playback rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="reset">Reset</button></div>
+<div class="panel"><div class="graphbar"><h3>Six-gear pull</h3><select id="channel" aria-label="Chart channel"><option value="2">Speed · km/h</option><option value="1">Engine · rpm</option><option value="5">Acceleration · m/s²</option><option value="7">Wheel force · N</option><option value="8">Air drag · N</option></select><small>39.8 to 255 km/h &nbsp; · &nbsp; 1,505 m</small></div>
+<canvas id="plot" aria-label="Simulated trace with five gear shifts. Select a time on the chart or use the slider."></canvas>
+<div class="graphbar"><small id="compareNote">Click the trace to seek. The orange bands mark open-clutch shifts.</small><button id="import" class="file">Compare local CSV</button><input id="upload" hidden type="file" accept=".csv"></div>
+<details class="small"><summary>How to compare a recorded pull</summary><p>Choose a local two-column CSV with header <code>time_s,speed_kmh</code> and increasing times from 0. Align time zero to the same rolling start. Only the overlapping time interval is plotted. The orange line shows your data. Nothing leaves the browser. Compare only compatible conditions.</p></details>
+</div></section>
+<section hidden id="compare">
+<div class="heading"><h2>Explore 6,561 scenarios</h2><button id="nominal">Restore nominal</button></div>
+<p class="intro">Each selection reads a computed GPU result. The drive starts in first at 4,500 rpm, then shifts five times to reach 255 km/h. The nominal replay stays fixed. These scenarios carry no probability weights.</p>
+<div class="pickers" id="pickers"></div>
+<div class="metrics"><article><small>Time to 255 km/h</small><strong id="seconds"></strong></article><article><small>Distance travelled</small><strong id="metres"></strong></article><article><small>Time change from nominal</small><strong id="delta"></strong></article></div>
+<div class="panel"><div class="heading"><h3>Fixed-gear sweeps</h3><small>4,500 to 5,750 rpm</small></div>
+<div class="table"><table><thead><tr><th>Gear</th><th>Speed · km/h</th><th>Time · s</th><th>Distance · m</th><th>Check · km/h</th><th>Model · s</th><th>Handbook · s</th></tr></thead><tbody id="sweeps"></tbody></table></div>
+<small>The last three columns show a shorter interval inside each gear. Gears 3–6 include an estimate from Porsche’s acceleration graph on p. 136. The ± allowance reflects legibility. The graph represents a half-load run with shifts. Its conditions are closest to the nominal case.</small></div>
+<p class="intro">The plot option uses approximate handbook torque readings. Anchored replaces the two rated points with the published specifications. Chord connects those rated points linearly. All three share the nodes at 4,000 rpm and below and at 6,000 rpm and above. Effective inertia adds a fraction of vehicle mass. Grip caps total drive force.</p>
+</section>
+<section hidden id="systems"><div class="heading"><h2>System evidence</h2><button id="expand">Expand all</button></div>
+<p class="intro">The model couples the engine torque curve, gearing, equivalent wheel rotation and longitudinal road loads. Other records document parts and constraints. Open any system to see what is known and what still needs measurement.</p>
+<p class="small">FR &nbsp; Porsche handbook WKD 993 030 96 &nbsp; · &nbsp; PET &nbsp; Porsche 993 parts catalogue &nbsp; · &nbsp; CH &nbsp; Swiss type approval 1PF316</p>
+<div id="tiles" class="tiles"></div></section>
+<section hidden id="parts">
+<h2>M64/60 engine parts</h2>
+<p class="intro">The research register lists 57 entries. Forty still lack interface data. A sourced field may cover just one dimension or fastener. “Manual” indicates a published specification. No installed part has been verified.</p>
+<div class="panel"><div class="graphbar"><input id="partSearch" type="search" aria-label="Filter engine register" placeholder="Search part, number or scene path"><small id="found" role="status">57 of 57 entries</small></div>
+<p class="small" style="margin-top:12px">Open the separate M64-layout.usda scene at /EngineAssembly/ and follow the paths in the last column. Positions and box markers are illustrative. A dash indicates an unknown part number.</p>
+<div class="table"><table><thead><tr><th>Register ID</th><th>Item</th><th>Candidate number</th><th>Identity</th><th>Dimensions</th><th>Interfaces</th><th>Loads</th><th>Engine scene paths</th></tr></thead><tbody id="bom"><!--ENGINE--></tbody></table></div></div></section>
+<footer><span>Reference model only. No measured vehicle telemetry is embedded. Geometry, installed fit and road behaviour remain unvalidated.</span><small>993T &nbsp; / &nbsp; 1PF316 &nbsp; / &nbsp; 18</small></footer></main>
+<script>
+const $=id=>document.getElementById(id), {rows,cases,inputs,systems,frame}=DATA;
+const duration=rows.at(-1)[3],seek=$('time'), plot=$('plot'), frameWindow=$('frame');
+let running=false,prev=0,channel=2,overlay=null;
+for(const btn of document.querySelectorAll('nav button'))btn.onclick=()=>{
+ stop();for(const sec of document.querySelectorAll('main>section'))sec.hidden=sec.id!==btn.dataset.page;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));render()
+};
+const labels=['Engine · rpm','Acceleration · m/s²','Distance · m','Torque map · Nm','Wheel force · N','Road load · N'];
+$('stats').innerHTML=labels.map((s,i)=>'<div><small>'+s+'</small><b id="v'+i+'"></b></div>').join('');
+function at(t){
+ let i=1;while(i<rows.length-1&&rows[i][3]<t)i++;
+ const a=rows[i-1],b=rows[i],k=Math.min(1,Math.max(0,(t-a[3])/(b[3]-a[3])));
+ let s=a.map((x,j)=>x+(b[j]-x)*k);s[0]=a[0];
+ if(k>=1)return b;
+ if(a[0]!==b[0] && k>0){
+  const coast=a[0]===0?a:b;
+  for(const j of [0,1,6,7])s[j]=coast[j];
+  s[5]=coast[5]*(s[8]+s[9])/(coast[8]+coast[9])
+ }
+ return s
+}
+function render(){
+ if($('replay').hidden)return;
+ const t=+seek.value,s=at(t),[g,n,v,,d,a,q,f,air,roll]=s;
+ $('speed').textContent=v.toFixed(1);$('gear').textContent=g?'G'+g:'Shift';
+ $('bar').style.width=(100*n/6720)+'%';
+ const fmt=x=>Math.round(x).toLocaleString('en-US');
+ [g?fmt(n):'—',a.toFixed(2),d.toFixed(1),g?q.toFixed(1):'—',fmt(f),fmt(air+roll)].forEach((x,i)=>$('v'+i).textContent=x);
+ $('clock').textContent=t.toFixed(2)+' / '+duration.toFixed(2)+' s';
+ frameWindow.contentWindow.postMessage({type:'twin',speed:v,gear:g,rpm:n,angle:d*2*Math.PI/1.94},'*');
+ draw(s)
+}
+frameWindow.onload=render;frameWindow.srcdoc=frame;
+seek.max=duration;seek.step='any';
+function stop(){running=false;$('play').textContent='Play'}
+function tick(now){
+ if(!running)return;
+ seek.value=Math.min(duration,+seek.value+(now-prev)*.001*(+$('rate').value));prev=now;render();
+ if(+seek.value>=duration-1e-7)stop();else requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(running)return stop();if(+seek.value>=duration-1e-7)seek.value=0;prev=performance.now();running=true;$('play').textContent='Pause';requestAnimationFrame(tick)};
+$('reset').onclick=()=>{stop();seek.value=0;render()};seek.oninput=()=>{stop();render()};
+$('channel').onchange=e=>{channel=+e.target.value;render()};
+plot.onclick=e=>{stop();seek.value=duration*(e.offsetX-48)/(plot.clientWidth-64);render()};
+function draw(s){
+ const w=plot.clientWidth,h=plot.clientHeight;if(w===0)return;
+ const r=window.devicePixelRatio||1,ctx=plot.getContext('2d');
+ if(plot.width!==Math.round(w*r)||plot.height!==Math.round(h*r)){plot.width=Math.round(w*r);plot.height=Math.round(h*r)}
+ ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+ const [bottom,top]={1:[0,6800],2:[0,280],5:[-2,10],7:[0,16000],8:[0,2400]}[channel];
+ const X=t=>48+t*(w-64)/duration,Y=a=>h-25-(a-bottom)*(h-42)/(top-bottom);
+ ctx.font='11px system-ui';ctx.textAlign='right';
+ for(let j=0;j<=4;j++){
+  let n=bottom+(top-bottom)*j/4;
+  ctx.fillStyle='#54656b';ctx.fillText(n,41,Y(n)+3);ctx.fillStyle='#e3e9e7';ctx.fillRect(48,Y(n),w-64,1)
+ }
+ ctx.textAlign='center';ctx.fillStyle='#54656b';
+ for(let t=0;t<=duration;t+=w<500?10:5)ctx.fillText(t+'s',X(t),h-6);
+ let first=0;
+ for(let i=1;i<=rows.length;i++){
+  if(i<rows.length && rows[i][0]===rows[first][0])continue;
+  const left=X(rows[first][3]),right=X(rows[Math.min(i,rows.length-1)][3]);
+  if(!rows[first][0]){ctx.fillStyle='#f6d4bb';ctx.fillRect(X(rows[first-1][3]),17,right-X(rows[first-1][3]),h-42)}
+  else if(right-left>19){ctx.fillStyle='#536571';ctx.fillText('G'+rows[first][0],(left+right)/2,11)}
+  first=i
+ }
+ ctx.save();ctx.beginPath();ctx.rect(48,16,w-64,h-40);ctx.clip();
+ ctx.strokeStyle='#146962';ctx.lineWidth=2.25;ctx.beginPath();
+ let start=true,previous;
+ for(const row of rows){
+  if(!row[0]&&channel===1){start=true;continue}
+  if(previous && row[0]!==previous[0] && (channel===5||channel===7)){
+   const edge=previous[0]?previous:row,coast=previous[0]?row:previous;
+   ctx.lineTo(X(edge[3]),Y(coast[channel]))
+  }
+  ctx[start?'moveTo':'lineTo'](X(row[3]),Y(row[channel]));start=false;previous=row
+ }
+ ctx.stroke();
+ if(channel===2 && overlay){ctx.beginPath();ctx.strokeStyle='#bf531b';ctx.lineWidth=1.7;for(const [t,v] of overlay)ctx.lineTo(X(t),Y(v));ctx.stroke()}
+ ctx.restore();ctx.fillStyle='#102532';ctx.fillRect(X(s[3]),15,1,h-39);
+ if(channel!==1||s[0]){ctx.beginPath();ctx.arc(X(s[3]),Y(s[channel]),4,0,7);ctx.fill()}
+}
+function parseCSV(raw){
+ const lines=raw.trim().split(/\r?\n/);if(lines.shift()!=='time_s,speed_kmh'||lines.length<2||lines.length>30000)throw Error();
+ let last=-1;
+ const result=lines.map(line=>{
+  const pair=line.trim().split(',');if(pair.length!==2||pair.some(x=>!/^\d+(\.\d+)?$/.test(x)))throw Error();
+  const [t,v]=pair.map(Number);if(t<=last||t>7200||v>280)throw Error();last=t;return [t,v]
+ });
+ if(result[0][0]!==0)throw Error();return result
+}
+$('import').onclick=()=>{if(overlay){overlay=null;$('import').textContent='Compare local CSV';$('compareNote').textContent='Comparison cleared.';render()}else $('upload').click()};
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>1e6)throw Error();overlay=parseCSV(await f.text());channel=2;$('channel').value=2;
+ $('compareNote').textContent='Orange · loaded speed trace ('+overlay.length+' points). Green · model.';$('import').textContent='Clear CSV';render()}
+ catch{$('compareNote').textContent='Use time_s,speed_kmh from 0 s, ascending time, 0–280 km/h, 2–30,000 points and ≤1 MB.'}
+ e.target.value=''
+};
+new ResizeObserver(render).observe(plot);
+const titles=['Mass · kg','Rolling circumference · m','Efficiency','Drag area · m²','Rolling coefficient','Extra inertia · mass fraction','Grip coefficient','Torque map'];
+const pickers=Object.values(inputs.grid).map((vs,i)=>{
+ const label=document.createElement('label');label.textContent=titles[i];
+ const sel=document.createElement('select');for(const v of vs)sel.add(new Option(v,v));
+ sel.selectedIndex=1;sel.onchange=compare;label.append(sel);$('pickers').append(label);return sel
+});
+function compare(){
+ const index=pickers.reduce((n,p)=>3*n+p.selectedIndex,0), c=cases[index],diff=c[0]-cases[3280][0];
+ $('seconds').textContent=c[0].toFixed(2)+' s';$('metres').textContent=c[1].toFixed(1)+' m';
+ $('delta').textContent=(diff>0?'+':'')+diff.toFixed(2)+' s';
+ const check=['—','—','1.5 ± 0.4','1.4 ± 0.4','1.5 ± 0.4','6.6 ± 0.8'];
+ $('sweeps').innerHTML=inputs.gear_ratios_including_final.map((q,i)=>{
+  const k=.06*Number(pickers[1].value)/q;
+  return '<tr>'+['G'+(i+1),(4500*k).toFixed(1)+'–'+(5750*k).toFixed(1),c[2+i*3].toFixed(2),c[3+i*3].toFixed(1),inputs.windows_kmh[i].join('–'),c[4+i*3].toFixed(2),check[i]].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('')
+}
+$('nominal').onclick=()=>{for(const p of pickers)p.selectedIndex=1;compare()};
+for(const item of systems){
+ const tile=document.createElement('details');tile.innerHTML='<summary>'+item.name+' <small>'+item.status+'</small></summary><p>'+item.known+'</p><p><b>Still needed</b> · '+item.missing+'</p><p><small>'+item.source+'</small></p>';
+ $('tiles').append(tile)
+}
+$('expand').onclick=()=>{let open=$('expand').textContent==='Expand all';for(const d of $('tiles').children)d.open=open;$('expand').textContent=open?'Collapse all':'Expand all'};
+$('partSearch').oninput=e=>{
+ const q=e.target.value.toLowerCase().replace(/\s+/g,'');let count=0;
+ for(const row of $('bom').rows){
+  row.hidden=!row.textContent.toLowerCase().replace(/\s+/g,'').includes(q);
+  if(!row.hidden)count++
+ }
+ $('found').textContent=count+' of 57 entries'
+};
+compare();render()
+</script></html>

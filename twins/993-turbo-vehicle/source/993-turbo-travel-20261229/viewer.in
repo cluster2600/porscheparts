@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Suspension travel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f0;color:#142832;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1470px,96%);margin:24px auto}header,.bar,.tabs,.key,.smallrow,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.bar,.smallrow,footer{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.045em;font-weight:590}h2{font-size:18px;letter-spacing:-.02em}h3{font-size:14px}
+.eyebrow{font-size:11px;font-weight:720;letter-spacing:.155em;color:#326965;text-transform:uppercase}
+a{color:#11625d;text-underline-offset:3px}nav a{margin-right:14px}p,small{color:#53636c}small{font-size:12px}
+button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #c6cfcd;border-radius:6px;background:white;padding:7px 12px}button:hover{background:#e1edeb}
+button[aria-pressed=true],#play{background:#135954;color:#fff;border-color:#135954}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #dc9038}
+#callout{margin:16px 0;background:#fff0dc;border-left:4px solid #be6321;padding:11px 15px;color:#70330a}
+.layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(365px,1fr);gap:16px}
+section,article{background:white;border:1px solid #d8dedb;border-radius:10px;overflow:hidden}
+.bar{padding:13px 16px}.tabs{gap:5px}#panel{position:relative;background:radial-gradient(ellipse at 50% 36%,#203d48,#0b202c);color:#e7f2f5}
+#scene{display:block;width:100%;height:clamp(340px,30vw,470px);touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+.key,.hud{font-size:12px;position:absolute;pointer-events:none;left:16px;right:16px;display:flex;align-items:center;gap:15px}
+.key{bottom:11px}.key span:before{display:inline-block;content:"";width:12px;height:3px;background:var(--c);margin-right:5px;vertical-align:middle}
+.hud{top:12px;justify-content:space-between;color:#bdd3dc;letter-spacing:.03em}
+.controls{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}input[type=range]{width:100%;margin:10px 0 0;accent-color:#136d66;cursor:pointer}
+output,.num,td{font-variant-numeric:tabular-nums}output{font-weight:600}label{font-size:13px}
+#commands{padding:0 16px 16px}#commands button,#commands select{font-size:13px}
+aside{background:white;border:1px solid #d8dedb;border-radius:10px;padding:17px}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13.5px}th,td{text-align:right;border-bottom:1px solid #edf0ef;padding:4px 3px}th:first-child{text-align:left;font-weight:450;color:#415660;width:49%}td{font:13.5px ui-monospace,SFMono-Regular,monospace}
+.warn{color:#b23415;font-weight:bold;background:#fff1e9}.note{padding-top:12px;font-size:12.5px}
+.summary{background:#f2f6f5;margin:3px 16px 16px;padding:14px;border-radius:6px}.summary .bar{padding:8px 0 0;gap:12px}.summary strong{font-size:18px;font-weight:570;display:block;font-variant-numeric:tabular-nums}
+.traces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.traces article{padding:13px}.traces canvas{width:100%;height:128px;display:block}
+#plotsTitle{padding:20px 0 10px}footer{border-top:1px solid #d0d8d7;margin-top:20px;padding:14px 0 6px;font-size:13px}.left{color:#07776e}.right{color:#965017}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.traces{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{font-size:13px}#scene{height:360px}}
+@media(max-width:560px){main{width:94%;margin-top:14px}#scene{height:300px}.controls{grid-template-columns:1fr;gap:10px}.traces{grid-template-columns:1fr}.controls input{margin:3px 0}#callout{font-size:13px}.key{gap:8px;font-size:11px}.hud{font-size:10px}.hud span:last-child{display:none}.bar{padding:10px}th,td{font-size:12px}.controls,#commands{padding-left:12px;padding-right:12px}nav{line-height:2}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">993 Turbo &nbsp; / &nbsp; AWD &nbsp; · &nbsp; Kinematic study</div><h1>Suspension &amp; driveline</h1></div>
+<nav><a href="../993-turbo-estimates-20261229/index.html">Static twin</a><a href="993-Travel.usdz">3D motion</a><a href="checkpoints.csv">Checkpoints</a><a href="README.md">Method</a></nav></header>
+<div id="callout"><strong>Estimated motion only.</strong> At rest the model shows overlap at the rear shaft and damper, and at the front rim and spring seat. The tyre openings are photo estimates. Travel and steering stops remain unmeasured.</div>
+<div class="layout">
+<section><div class="bar"><div class="tabs"><button id="front">Front axle</button><button id="rear">Rear axle</button></div>
+<div class="tabs"><button id="all">Whole car</button><button id="orbit">3D</button><button id="plan">Top</button><button id="end">End</button></div></div>
+<div id="panel"><div class="hud"><span id="scope"></span><span>Drag to rotate · forward +X</span></div>
+<canvas id="scene" tabindex="0" aria-label="Simulated wheel and linkage poses. Use arrow keys to orbit or choose a view."></canvas>
+<div class="key"><span style="--c:#69d5c6">Links</span><span style="--c:#ffbe64">Drive</span><span style="--c:#d2dbe2">Strut</span><span style="--c:#ffa1ae">Arch lip</span></div></div>
+<div class="controls">
+<label><span class="smallrow">Left travel <output id="lv"></output></span><input id="l" type="range" min="-80" max="80" step="2" value="0"></label>
+<label><span class="smallrow">Right travel <output id="rv"></output></span><input id="r" type="range" min="-80" max="80" step="2" value="0"></label>
+<label><span class="smallrow">Front rack <output id="sv"></output></span><input id="s" type="range" min="-60" max="60" step="2" value="0"></label></div>
+<div class="bar" id="commands"><div class="tabs"><select id="mode" aria-label="Travel coupling"><option value="1">Heave</option><option value="-1">Opposite</option><option value="0">Independent</option></select>
+<button id="play">Play travel</button><button id="reset">Neutral</button></div>
+<div class="tabs"><button id="cv">Peak outer CV</button><button id="risk">Closest lip</button></div></div>
+<div class="summary"><div class="eyebrow" id="overview"></div><div class="bar" id="numbers"></div></div>
+</section>
+<aside><div class="smallrow"><h2 id="title">Corner data</h2><small>° &nbsp; / &nbsp; mm</small></div>
+<table><thead><tr><th>Current state</th><th class="left">Left</th><th class="right">Right</th></tr></thead><tbody id="vals"></tbody></table>
+<p class="note" id="state"></p>
+<p class="note">Positive travel is bump. Positive rack turns left. Δ toe is the change from zero travel at the same rack position. Negative gaps flag model overlap.</p>
+<p class="note">Lip depth varies by ±15 mm in the two alternative cases. Shaft Δ is the required change in joint spacing. Available CV angle and plunge are unknown.</p>
+</aside>
+</div>
+<div id="plotsTitle" class="bar"><h2>Travel sweep at this rack setting</h2><small><b class="left">Left · solid</b> &nbsp; <b class="right">Right · dashed</b> &nbsp; / &nbsp; Dots mark current travel</small></div>
+<div class="traces"><article><h3>Camber · °</h3><canvas id="camber"></canvas></article>
+<article><h3>Δ toe-in · °</h3><canvas id="toe_delta"></canvas></article>
+<article><h3>Outer CV · °</h3><canvas id="outer_cv"></canvas></article>
+<article><h3>Tyre to lip · mm</h3><canvas id="lip"></canvas></article></div>
+<footer><p id="counts"></p><nav><a href="corners.csv">All samples</a><a href="linkage-comparison.csv">Original vs fitted</a><a href="rear-damper.csv">Damper study</a><a href="motion.json">Model data</a><a href="993-Travel.usdc">USDC</a></nav></footer>
+</main>
+<script>
+const model=__PACKET__;
+const $=id=>document.getElementById(id), canvas=$('scene');
+let ax=0, travel=[[0,0],[0,0]], rack=0, whole=false, az=.52, el=.30, action=0;
+const sign=i=>1-2*i,fmt=(v,d=2)=>Math.abs(v)<.5*10**-d?(0).toFixed(d):v.toFixed(d);
+function at(a,i,t=travel[a][i]){
+ const n=(t+80)/2+(a?0:81*(60+rack*sign(i))/2);
+ return model.axles[a].states[n]
+}
+function surface(c){
+ const ratio=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(c.width!==Math.round(w*ratio)||c.height!==Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}
+ const ctx=c.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);return [ctx,w,h]
+}
+const mix=(a,b,t)=>a.map((x,j)=>x+t*(b[j]-x));
+function draw(){
+ const [ctx,w,h]=surface(canvas),ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ const origin=whole?-1136:model.axles[ax].w.x_mm;
+ const scale=whole?Math.min((w-36)/3450,(h-70)/(970*ce+3190*se)):Math.min((w-32)/(1830*Math.abs(ca)+720*Math.abs(sa)),(h-66)/(825*ce+(715*Math.abs(ca)+1830*Math.abs(sa))*se));
+ function xy([x,y,z]){return [w/2+scale*((x-origin)*sa-y*ca),h/2+scale*((x-origin)*ca*se+y*sa*se-(z-345)*ce)]}
+ function line(list,c,th=1,dash=[]){
+   ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=c;ctx.lineWidth=th;ctx.lineCap='round';
+   list.forEach((v,i)=>{const p=xy(v);if(i)ctx.lineTo(...p);else ctx.moveTo(...p)});ctx.stroke();ctx.setLineDash([])
+ }
+ function dot(v,r,c){ctx.beginPath();ctx.arc(...xy(v),r,0,7);ctx.fillStyle=c;ctx.fill()}
+ function tube(a,b,r,c){
+   const size=Math.max(2,scale*2*r);line([a,b],'#091620',size+1.7);line([a,b],c,size);line([a,b],'#ffffff4f',size*.36)
+ }
+ const gray='#8399a9',mint='#52b6ac',gold='#e8a84c',ice='#c5d6de',pink='#ffa1ae';
+ const range=whole?1600:450;
+ for(let i=-range;i<=range;i+=100)line([[origin+i,-960,0],[origin+i,960,0]],'#739aaaa0',.35);
+ for(let i=-900;i<=900;i+=100)line([[origin-range,i,0],[origin+range,i,0]],'#739aaaa0',.35);
+ if(whole)tube(...model.centre,23,gold);
+ for(const a of (whole?[1,0]:[ax])){
+   const {w:spec,edge}=model.axles[a];
+   const diff=[at(a,0).inner[0],0,at(a,0).inner[2]];
+   tube([diff[0],-155,diff[2]],[diff[0],155,diff[2]],69,gray);
+   if(!a)tube(at(a,0).pins[2],at(a,1).pins[2].map((x,j)=>j===1?-x:x),15,mint);
+   for(const i of (sa>0?[1,0]:[0,1])){
+     const v=at(a,i),sg=sign(i),flip=([x,y,z])=>[x,sg*y,z];
+     const point=(ang,y,r)=>flip(v.R.map(([a,b,c],k)=>v.hub[k]+r*(a*Math.cos(ang)+c*Math.sin(ang))+b*y));
+     const rad=spec.diameter_mm/2,tw=spec.width_mm/2;
+     const circle=(y,r,color,size=1)=>line(Array.from({length:81},(_,j)=>point(j*Math.PI/40,y,r)),color,size);
+     for(const j of [-1,1]){
+       circle(j*(tw-29),rad,'#93adbf',1.2);circle(j*tw,rad-43,'#7493a3');
+       circle(j*spec.rim_mm/2,228.6,'#658191',1.1)
+     }
+     for(let j=0;j<32;j++){
+       const u=j*Math.PI/16;
+       line([point(u,-tw,rad-43),point(u,29-tw,rad),point(u,tw-29,rad),point(u,tw,rad-43)],'#9cb4c476',.9)
+     }
+     const pins=v.pins.map(flip),ends=v.ends.map(flip),foot=flip(v.foot),top=flip(v.top);
+     const shaftColor=v.shaft_damper<0?'#ff7e56':gold;
+     tube(flip(v.inner),flip(v.outer),16,shaftColor);
+     for(const p of [v.inner,v.outer]){dot(flip(p),51*scale,shaftColor);dot(flip(p),31*scale,'#80582c')}
+     for(let j=0;j<pins.length;j++){
+       tube(pins[j],ends[j],a?18:j===2?13:23,mint);dot(pins[j],Math.max(2,20*scale),ice);
+       line([ends[j],flip(v.hub)],gray,Math.max(2,15*scale))
+     }
+     line([foot,flip(v.hub)],gray,Math.max(2,23*scale));
+     tube(foot,top,22,gray);
+     const seat=.37*model.axles[a].shock/v.shock,cap=1-.07*model.axles[a].shock/v.shock;
+     const [x,y,z]=top.map((n,j)=>(n-foot[j])/v.shock),d=Math.hypot(y,z);
+     const u=[0,z/d,-y/d],b=[-d,x*y/d,x*z/d];
+     const spring=Array.from({length:161},(_,j)=>{
+       const angle=j*Math.PI/10;
+       return mix(foot,top,seat+(cap-seat)*j/160).map((p,k)=>p+60*(u[k]*Math.cos(angle)+b[k]*Math.sin(angle)))
+     });
+     line(spring,ice,Math.max(1.3,11*scale));
+     for(const t of [seat,cap]){
+       const perch=Array.from({length:41},(_,j)=>mix(foot,top,t).map((p,k)=>p+76*(u[k]*Math.cos(j*Math.PI/20)+b[k]*Math.sin(j*Math.PI/20))));
+       line(perch,!a&&t===seat?'#ff926d':ice,Math.max(1.8,11*scale))
+     }
+     dot(top,Math.max(3,scale*31),ice);
+     line(edge.map(flip),pink,1.8,[5,4]);
+     if(v.lip<0){dot(flip(v.closest),7,'#ff724d');dot(flip(v.closest),3,'#fff')}
+     if(!whole){ctx.fillStyle='#e8faf8';ctx.font='600 12px system-ui';ctx.textAlign='center';
+       const p=xy(flip([spec.x_mm,735,735]));ctx.fillText(i?'R':'L',p[0],Math.max(41,p[1]))}
+   }
+ }
+}
+function plot(field){
+ const [ctx,w,h]=surface($(field)), values=[0,1].map(i=>model.travel.map(t=>at(ax,i,t)[field]));
+ let lo=Math.min(0,...values.flat()),hi=Math.max(.001,...values.flat());
+ const x=t=>40+(w-55)*(t+80)/160,y=v=>14+(h-42)*(hi-v)/(hi-lo);
+ ctx.font='10px system-ui';ctx.fillStyle='#536871';ctx.textAlign='right';
+ for(const v of new Set([lo,hi,0])){
+   ctx.strokeStyle=v?'#e1e6e5':'#a5b4b7';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x(-80),y(v));ctx.lineTo(x(80),y(v));ctx.stroke();
+   if(!v||Math.abs(y(v)-y(0))>11)ctx.fillText(fmt(v,Math.abs(v)<2?2:1),35,y(v)+3)
+ }
+ ctx.textAlign='center';for(const t of [-80,0,80])ctx.fillText(t===0?'0 mm':String(t),x(t),h-7);
+ for(const i of [0,1]){
+   ctx.strokeStyle=ctx.fillStyle=i?'#b26122':'#007d72';ctx.setLineDash(i?[5,5]:[]);ctx.lineWidth=2;ctx.beginPath();
+   values[i].forEach((v,j)=>ctx.lineTo(x(model.travel[j]),y(v)));ctx.stroke();
+   ctx.beginPath();ctx.arc(x(travel[ax][i]),y(at(ax,i)[field]),i?3:5,0,7);ctx.fill()
+ }
+ ctx.setLineDash([])
+}
+function update(){
+ const pair=[at(ax,0),at(ax,1)],steering=!ax&&rack!==0, name=ax?'Rear':'Front';
+ for(const [key,value] of [['l',travel[ax][0]],['r',travel[ax][1]],['s',rack]]){
+   $(key).value=value;$(key+'v').textContent=(value>0?'+':'')+value+' mm'
+ }
+ for(const [id,val] of [['front',!ax],['rear',!!ax],['all',whole]])$(id).setAttribute('aria-pressed',val);
+ $('scope').textContent=(whole?'AWD · FRONT + REAR':name.toUpperCase()+' AXLE')+'   /   '+(rack?Math.abs(rack/60*100).toFixed(0)+'% '+(rack>0?'LEFT':'RIGHT'):'CENTRED');
+ $('title').textContent=name+' axle';
+ const {peak,worst,plunge}=model.axles[ax];
+ $('overview').textContent=name+' axle  /  full model range';
+ $('numbers').innerHTML=[['Peak outer CV',fmt(peak.value,1)+'°'],['Shaft Δ range',fmt(plunge[0].value,1)+' to +'+fmt(plunge[1].value,1)+' mm'],['Minimum lip gap',fmt(worst.value,1)+' mm']].map(([key,val])=>'<div><small>'+key+'</small><strong>'+val+'</strong></div>').join('');
+ const fields=[['Camber','camber'],[steering?'Heading (+ left)':'Toe-in','yaw'],['Δ toe-in','toe_delta'],['Inner CV','inner_cv'],['Outer CV','outer_cv'],['Shaft span','shaft'],['Shaft Δ','plunge'],['Damper compression','compression'],['Tyre / lip','lip'],['Lip 15 mm inward','lip_minus15'],['Lip 15 mm outward','lip_plus15'],['Tyre / strut','tyre_strut'],['Tyre / arms','tyre_arm'],['Barrel / suspension','rim_suspension'],['Shaft / arm','shaft_arm'],['Shaft / damper','shaft_damper'],['CV / arm','cv_arm'],['CV / damper','cv_damper'],['Drive / spring','drive_spring']];
+ $('vals').innerHTML=fields.map(([label,k],j)=>'<tr><th scope="row">'+label+'</th>'+pair.map((v,i)=>{
+   const val=k==='yaw'?v.yaw*(steering?sign(i):-1):v[k];
+   return '<td class="'+(j>=8&&val<0?'warn':'')+'">'+fmt(val,j<5?2:1)+(j<5?'°':'')+'</td>'
+ }).join('')+'</tr>').join('');
+ $('state').textContent=(steering?'Steered headings include the static toe setting.':'Total toe-in '+fmt(-pair[0].yaw-pair[1].yaw)+'°.')+' Closest drive pair on the left is '+pair[0].nearest_drive+'.';
+ draw();for(const key of ['camber','toe_delta','outer_cv','lip'])plot(key)
+}
+function pause(){cancelAnimationFrame(action);action=0;$('play').textContent='Play travel'}
+function move(i,t){travel[ax][i]=t;if(+$('mode').value)travel[ax][1-i]=t*+$('mode').value;update()}
+for(const [i,id] of ['l','r'].entries())$(id).oninput=()=>{pause();move(i,+$(id).value)};
+$('mode').onchange=()=>{pause();move(0,travel[ax][0])};
+$('s').oninput=()=>{pause();rack=+$('s').value;update()};
+$('reset').onclick=()=>{pause();travel=[[0,0],[0,0]];rack=0;update()};
+$('play').onclick=()=>{
+ if(action){pause();return}
+ $('play').textContent='Pause';
+ const start=performance.now(),offset=Math.asin(travel[ax][0]/80);
+ function step(now){const t=2*Math.round(40*Math.sin((now-start)*.001+offset));if(t!==travel[ax][0])move(0,t);action=requestAnimationFrame(step)}
+ action=requestAnimationFrame(step)
+};
+for(const [i,id] of ['front','rear'].entries())$(id).onclick=()=>{pause();ax=i;whole=false;if(travel[i][1]!==travel[i][0]*+$('mode').value)$('mode').value='0';update()};
+$('all').onclick=()=>{whole=!whole;update()};
+for(const [id,a,e] of [['orbit',.52,.30],['plan',0,Math.PI/2],['end',0,0]])$(id).onclick=()=>{az=a;el=e;draw()};
+for(const [id,key] of [['cv','peak'],['risk','worst']])$(id).onclick=()=>{
+ pause();const peak=model.axles[ax][key];
+ if(!ax)rack=peak.rack;$('mode').value='1';move(0,peak.travel)
+};
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,az,el]};
+canvas.onpointermove=e=>{if(drag){az=drag[2]+.009*(e.clientX-drag[0]);el=Math.max(0,Math.min(Math.PI/2,drag[3]+.009*(e.clientY-drag[1])));draw()}};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();az+=.12*((e.key==='ArrowLeft')-(e.key==='ArrowRight'));el=Math.max(0,Math.min(Math.PI/2,el+.12*((e.key==='ArrowUp')-(e.key==='ArrowDown'))));draw()}};
+$('counts').textContent='81 travel positions · 61 rack settings · 10,044 corner records · fixed centre span 1,413 mm';
+window.addEventListener('resize',update);update()
+</script></body></html>
