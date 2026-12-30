@@ -1,0 +1,88 @@
+{
+  "status": "Permitted only for a new unmachined concept under ADR 0026",
+  "study_sha256": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+  "pet_sha256": "8eeecc759ae3f3caba6a4f9b47ea91012f9fde5f9e2c9df89a312f0fbb23b291",
+  "manufacturing_authorized": false,
+  "original_dimensions": {
+    "tube_opening": null,
+    "bolt_bore": null,
+    "tube_size": null,
+    "sheet_thickness": null,
+    "fold_depth": null
+  },
+  "measurement_plan_dimensions_filled": [],
+  "nominal_mm": {
+    "span": 748,
+    "upper_pair_apart": 139.5,
+    "lower_pair_apart": 136,
+    "rows_apart": 58.5,
+    "group_above_tube_middle": 3,
+    "group_sideways": 0,
+    "middle_to_tube_line": 19,
+    "arms_lean_from_centre": 130
+  },
+  "nominal_landing_centres_mm": [
+    [
+      -69.75,
+      32.25
+    ],
+    [
+      69.75,
+      32.25
+    ],
+    [
+      -68.0,
+      -26.25
+    ],
+    [
+      68.0,
+      -26.25
+    ]
+  ],
+  "nominal_margins_mm": {
+    "landing_blend_to_taper": 10.25,
+    "landing_blend_to_lip": 5.75,
+    "landing_blend_to_bend": 46.25,
+    "between_row_blends": 30.5,
+    "between_paired_blends": 108,
+    "bend_run": 204.0,
+    "end_stock_to_field_x": 17.0,
+    "end_stock_to_field_z": 12
+  },
+  "corner_count": 256,
+  "corner_order_msb_first": [
+    "span",
+    "upper_pair_apart",
+    "lower_pair_apart",
+    "rows_apart",
+    "group_above_tube_middle",
+    "group_sideways",
+    "middle_to_tube_line",
+    "arms_lean_from_centre"
+  ],
+  "corners_with_lower_pair_wider": 64,
+  "minimum_margins_mm": {
+    "landing_blend_to_taper": 0.75,
+    "landing_blend_to_lip": 2.75,
+    "landing_blend_to_bend": 22.75,
+    "between_row_blends": 28.5,
+    "between_paired_blends": 105,
+    "bend_run": 185.0,
+    "end_stock_to_field_x": 11.0,
+    "end_stock_to_field_z": 9
+  },
+  "basis": "Each margin is the minimum of affine functions of the eight input lengths. Its minimum on the closed box occurs at a vertex. Clearances are for stock footprints only. Local blends may overlap the inner fillet.",
+  "new_stock_design_mm": {
+    "central_half_width": 56,
+    "arm_half_width": 31,
+    "web_centre": 6,
+    "web_arm": 4,
+    "lip": 4,
+    "depth_centre": 22,
+    "depth_end": 10,
+    "landing_radius": 12,
+    "landing_back_z": -9,
+    "end_radius": 19,
+    "end_half_length": 36
+  }
+}

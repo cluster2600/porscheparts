@@ -1,0 +1,128 @@
+{
+  "retained_stl_sha256": "4b7b159d66edf1a4a4d0980673e0197d35f2e4941e930b4b9be6da5af48cf2e0",
+  "study_sha256": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+  "reference_h8_sha256": "0485ba783a6855e62c761eed4746a2030e982afb5da46d93e47e87e3876fbd8a",
+  "scope": "Fixed independent 1.5 mm occupancy, identical clamps and tractions. Increments do not bound continuum error.",
+  "E_MPa": 70000.0,
+  "nu": 0.33,
+  "manufacturing_authorized": false,
+  "levels": [
+    {
+      "pitch_mm": 1.5,
+      "cells": 169792,
+      "nodes": 217125,
+      "occupancy_sha256": "a36bd24eb555b52ec7d893d53b56072191b0a2e9574422642d597fcb7cbfee42",
+      "free_dofs": 649737,
+      "split_nodes": 0,
+      "cases": {
+        "gravity": {
+          "work_Nmm": 894.4573639710942,
+          "strain_energy_Nmm": 447.22867996907297,
+          "displacement_max_mm": 1.4489877361874122,
+          "reaction_N": [
+            -1.5106083495197709e-07,
+            1999.9999968178588,
+            1.5779924531500455e-06
+          ],
+          "reaction_moment_about_O_Nmm": [
+            37999.999792256385,
+            1.2031596270389855e-06,
+            1.0718402336351573e-05
+          ],
+          "relative_error": {
+            "energy": 4.508821094262316e-09,
+            "force": 1.7775704868682605e-09,
+            "moment": 2.6354722352139716e-10,
+            "free_residual": 2.588466498312548e-10,
+            "reference_work": 1.9516610549885627e-12
+          }
+        },
+        "combined": {
+          "work_Nmm": 5115.9202471850695,
+          "strain_energy_Nmm": 2557.9601152901687,
+          "displacement_max_mm": 3.2408454644373967,
+          "reaction_N": [
+            -3.4783852242981084e-08,
+            3999.9999936468366,
+            3.173306126313946e-06
+          ],
+          "reaction_moment_about_O_Nmm": [
+            75999.99958547583,
+            -5.28385498910211e-06,
+            849999.9998289616
+          ],
+          "relative_error": {
+            "energy": 3.245698043663481e-09,
+            "force": 6.226014618366841e-10,
+            "moment": 9.961932653659462e-11,
+            "free_residual": 8.726104835891474e-11,
+            "reference_work": 1.2803091919977305e-12
+          }
+        }
+      }
+    },
+    {
+      "pitch_mm": 0.75,
+      "cells": 1358336,
+      "nodes": 1546277,
+      "occupancy_sha256": "68c89adc2e52a8b95ec0a7c2bf2eef81d09d80f80f1695b3c66d92f96365b42f",
+      "free_dofs": 4632729,
+      "split_nodes": 0,
+      "cases": {
+        "gravity": {
+          "work_Nmm": 915.1219803180704,
+          "strain_energy_Nmm": 457.560985203201,
+          "displacement_max_mm": 1.4888559787224827,
+          "reaction_N": [
+            -1.6231889077289452e-07,
+            1999.9999906288774,
+            3.3953890472560033e-06
+          ],
+          "reaction_moment_about_O_Nmm": [
+            37999.999511047,
+            -1.129189240600681e-05,
+            5.128872726345435e-05
+          ],
+          "relative_error": {
+            "energy": 1.0830980556875147e-08,
+            "force": 4.984289962701609e-09,
+            "moment": 6.23021466443461e-10,
+            "free_residual": 1.0662936797262265e-09,
+            "galerkin": 5.999171524259876e-09
+          },
+          "work_change_pct": 2.3102964075595755,
+          "relative_increment_energy_norm_pct": 15.02706746976524,
+          "iterations": 21,
+          "recursive_residual": 9.011117606291649e-10
+        },
+        "combined": {
+          "work_Nmm": 5223.575033318438,
+          "strain_energy_Nmm": 2611.787496275268,
+          "displacement_max_mm": 3.326204575962214,
+          "reaction_N": [
+            4.432216940131184e-07,
+            3999.9999813110817,
+            6.877973632413159e-06
+          ],
+          "reaction_moment_about_O_Nmm": [
+            75999.99902556778,
+            -4.8388837967650034e-05,
+            849999.9995367336
+          ],
+          "relative_error": {
+            "energy": 7.80459774585296e-09,
+            "force": 1.7462392380071652e-09,
+            "moment": 2.399044940122205e-10,
+            "free_residual": 3.9284364497442974e-10,
+            "galerkin": 4.314519638375995e-09
+          },
+          "work_change_pct": 2.1043093115574507,
+          "relative_increment_energy_norm_pct": 14.355978427625596,
+          "iterations": 21,
+          "recursive_residual": 3.430850444514817e-10
+        }
+      },
+      "max_restriction_error_N": 3.552713678800501e-15
+    }
+  ]
+}
