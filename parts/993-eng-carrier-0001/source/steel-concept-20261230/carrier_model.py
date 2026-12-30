@@ -33,6 +33,7 @@ DESIGN = {              # concept design variables
     "blend": 10.0, "closed_back": False, "back_t": 2.0, "back_from": 135.0, "mount_height": 0.0,
     "pad_blend": 0.0,   # half-length of a rounding of the outline where the pad meets the arms; 0 keeps the corner
 }
+FOLD_REACH = 2.5        # sheet thicknesses either side of a fold line in which no stress is quoted
 UNIT_STEPS = [
     Step("FY", [("bracket", "ref", 2, -1000.0)]),      # 1 kN down, in the plane of the pad
     Step("FZ", [("bracket", "ref", 3, 1000.0)]),       # 1 kN front to back, through the pad
@@ -53,6 +54,8 @@ def parameters(**changes) -> dict:
         raise ValueError("the pad must end before the arms start to lean")
     if not 0.0 <= p["pad_blend"] < p["pad_half_length"]:
         raise ValueError("the rounding of the outline must stay inside the pad")
+    if 0.0 < p["pad_blend"] < FOLD_REACH * p["t"]:
+        raise ValueError("a rounding shorter than the reach of a fold line is still a crease")
     if p["closed_back"] and p["back_from"] < p["pad_half_length"] + p["pad_blend"]:
         raise ValueError("the back plate must start on the tapered part")
     return p
@@ -262,18 +265,24 @@ def station_table(p: dict) -> dict[str, float]:
             "arm_mid": 0.5 * (p["lean_from"] + p["x_end"]), "arm_outer": p["x_end"] - 40.0}
 
 
-def on_fold_line(x, y, zeta, p: dict, t: float, reach: float = 2.5):
+def on_fold_line(x, y, zeta, p: dict, t: float, reach: float = FOLD_REACH):
     """Nodes within `reach` sheet thicknesses of a line where two pieces of sheet meet at an angle.
 
     Flat coordinates. Three families of lines: the folds between the web and the folded edges;
     the creases where the edge of the pad meets the edge of an arm (the outline turns there, so two
     flat pieces of the same folded edge meet; a rounded outline has no such crease); and, with a
     closed back, the joints between the folded edges and the back plate, where that plate exists.
+
+    The reach is a distance across the line. In the web and in a back plate it is tested along y,
+    and the outline slopes on the arms, so the band is taken wider by that slope everywhere: it
+    is never narrower than the reach, and up to 0.6 % wider on the pad.
     """
     r = reach * t
     out = np.zeros(len(x), dtype=bool)
     for side in (-1, 1):
-        near_edge = np.abs(y - edge_y(x, p, side)) <= r
+        pad = p["group_up"] + side * p["pad_height"] / 2
+        slope = (side * p["tip_height"] / 2 - pad) / (p["x_end"] - p["pad_half_length"])
+        near_edge = np.abs(y - edge_y(x, p, side)) <= r * math.hypot(1.0, slope)
         out |= near_edge & (zeta >= -r)
         if p.get("pad_blend", 0.0) <= 0:
             out |= near_edge & (np.abs(np.abs(x) - p["pad_half_length"]) <= r)
@@ -290,9 +299,12 @@ def stress_report(frd: dict, p: dict, thickness: dict[str, float], strip: float 
     near_bolt = np.zeros(len(x), dtype=bool)
     for cx, cy in bolt_centres(p):
         near_bolt |= np.hypot(x - cx, y - cy) <= p["washer"] / 2 + 2 * t
+    near_bolt &= zeta >= -t         # a washer sits on the web: deeper down a folded edge nothing is under one
     joint = np.abs(x) >= p["x_end"] - p["joint_strip"] - 10.0
     junction = on_fold_line(x, y, zeta, p, t)
     admissible = ~(near_bolt | joint)
+    # Nodes of a folded edge below the web. Off the folds they are the part of an edge a station can read.
+    on_edge = (zeta < -t) & (np.minimum(np.abs(y - edge_y(x, p, -1)), np.abs(y - edge_y(x, p, 1))) <= t / 2 + 0.1)
     stations = station_table(p)
     out = []
     for step in frd["steps"]:
@@ -312,7 +324,8 @@ def stress_report(frd: dict, p: dict, thickness: dict[str, float], strip: float 
                     "von_mises_MPa": float(vm[mask].max()) if mask.any() else None,
                     "von_mises_off_fold_MPa": float(vm[top]) if top is not None else None,
                     "off_fold_at_flat_mm": [round(float(v), 1) for v in flat[top]] if top is not None else None,
-                    "nodes": int(mask.sum()), "nodes_off_fold": int(smooth.sum())}
+                    "nodes": int(mask.sum()), "nodes_off_fold": int(smooth.sum()),
+                    "nodes_off_fold_on_edges": int((smooth & on_edge).sum())}
         field = ok & admissible
         peak = int(np.argmax(np.where(field, vm, -1.0)))
         entry["field_peak"] = {"von_mises_MPa": float(vm[peak]), "at_flat_mm": [float(v) for v in flat[peak]],
