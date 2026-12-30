@@ -1,0 +1,92 @@
+{
+  "schema": "993-eng-carrier-steel-concept-plan/1",
+  "date": "2026-12-30",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "frozen before the first production run; concept study only",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "question": "Which folded steel section carries the corrected load directions with the bend of the bar, and how much do the photo estimates and the idealised joints move the answer?",
+  "interface_inputs": {
+    "source": "parts/993-eng-carrier-0001/source/web-geometry-20261223/study-inputs.json",
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "use": "span, bolt pattern and bend start from the study values and are covered over their stated ranges, one at a time",
+    "not_used": "no other length of the original part: sheet thickness, depth of the folded edges, tube sizes and openings stay unknown"
+  },
+  "design_variables_are_not_readings": "Sheet thickness, flange depth, outline and joints below are choices of this concept. None describes the original part.",
+  "model": {
+    "element": "CalculiX S6 shell on the mid-surface, linear statics, one solver thread",
+    "material": {"E_MPa": 210000, "nu": 0.3, "density_kg_m3": 7850, "tag": "ASSUMPTION (handbook steel; grade not selected)"},
+    "bracket": "the mesh nodes under the four washers move as one rigid body; it cannot pitch or yaw because engine and gearbox hold it; loads act on it",
+    "mounts": "the last strip of each arm moves as one rigid body about a point on the tube axis; that point is supported in translation and free in rotation",
+    "unit_cases": {
+      "FY": "1 kN down, in the plane of the pad",
+      "FZ": "1 kN front to back, through the thickness of the pad",
+      "FX": "1 kN along the bar",
+      "MZ": "1 kN.m about the direction of the four bolts (crank direction)"
+    }
+  },
+  "sizes_mm": [8, 4, 2],
+  "variants": {
+    "A_fold20": {"flange": 20.0},
+    "B_fold40": {"flange": 40.0},
+    "C_fold40_boxed_arms": {"flange": 40.0, "closed_back": true},
+    "D_fold40_edges_towards_tubes": {"flange": 40.0, "bow": -19.0},
+    "E_fold40_2p5": {"flange": 40.0, "t": 2.5}
+  },
+  "variant_notes": {
+    "A_fold20": "open folded sheet, 3 mm, edges 20 mm deep",
+    "B_fold40": "open folded sheet, 3 mm, edges 40 mm deep, edges pointing away from the end tubes",
+    "C_fold40_boxed_arms": "as B, with a 2 mm plate closing the back of each arm from 135 mm outwards",
+    "D_fold40_edges_towards_tubes": "as B, with the bar bent the other way, so the edges point towards the end tubes",
+    "E_fold40_2p5": "as B in 2.5 mm sheet"
+  },
+  "support_and_range_variants": ["B_fold40", "C_fold40_boxed_arms"],
+  "support_and_range_size_mm": 4,
+  "mount_stiffness_N_per_mm": [200, 500, 2000],
+  "mount_stiffness_tag": "ASSUMPTION (declared bounds, equal in the three directions; no stiffness of the 993 mounts is registered)",
+  "interface_cover": {
+    "span": [740, 760],
+    "bolt_upper": [137.5, 142.5],
+    "bolt_lower": [133, 139],
+    "bolt_rows": [56.5, 60.5],
+    "group_up": [1, 5],
+    "group_side": [8],
+    "bow": [16, 22],
+    "lean_from": [116, 145]
+  },
+  "idealisation_checks": {
+    "washer": [11, 26],
+    "joint_strip": [4, 16],
+    "blend": [5, 20],
+    "mount_height": [30],
+    "tube_offset": [10, 17.5]
+  },
+  "criteria": {
+    "benchmarks": {
+      "strip_ratio_within": 0.01,
+      "channel_torsion_within": 0.04,
+      "channel_offset_twist_within": 0.03,
+      "channel_twist_through_shear_centre_at_most": 0.02,
+      "meaning": "ratios of the finite-element result to the closed form; the shear-centre case is relative to the twist the same force gives in the plane of the web"
+    },
+    "equilibrium_relative_residual_at_most": 1e-6,
+    "convergence": {
+      "compliance_change_below": 0.01,
+      "compliance_rule": "for every unit case, from 8 to 4 mm and from 4 to 2 mm",
+      "station_stress_change_below": 0.05,
+      "station_rule": "largest von Mises stress in a strip of 4 mm either side of a named station, away from fold lines, washers and end joints, from 4 to 2 mm",
+      "otherwise": "the value is reported as not converged and is not compared with any limit"
+    },
+    "never_quoted": "a peak on a fold line, under a washer or in an idealised end joint (AGENTS.md; docs/AGENT_TOOL_GUIDE.md section 5)",
+    "screening_limits": "parts/993-eng-carrier-0001/evidence/acceptance-criteria.json, unchanged; a pass is a screening result only"
+  },
+  "independent_checks": [
+    "support reactions and the holding moment of the bracket from statics",
+    "bending stress at the middle of an arm from beam theory on the section actually meshed",
+    "a second model with solid elements, planned and not part of this run"
+  ],
+  "limits": "No specimen was measured. The interfaces are assumptions and photo estimates. Joints are idealised: no weld, bolt, tube or contact is modelled. Linear statics only. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}
