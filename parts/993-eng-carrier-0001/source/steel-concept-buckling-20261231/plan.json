@@ -1,0 +1,120 @@
+{
+  "schema": "993-eng-carrier-steel-concept-buckling-plan/1",
+  "date": "2026-12-31",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "frozen before the first production run; concept study only",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "follows": {
+    "studies": [
+      "parts/993-eng-carrier-0001/source/steel-concept-20261230",
+      "parts/993-eng-carrier-0001/source/steel-concept-sizing-20261231"
+    ],
+    "why": "The study of 30 December lists the buckling of the folded edges in compression as not done. The sizing study makes the edges deeper, and a deeper edge is more slender."
+  },
+  "question": "At what multiple of each load does the ideal elastic model of each candidate of the sizing study buckle, and in which part of the sheet?",
+  "interface_inputs": {
+    "source": "parts/993-eng-carrier-0001/source/web-geometry-20261223/study-inputs.json",
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "use": "span, bolt pattern and start of the bend of the bar at the study values, through the model of the study of 30 December; their stated ranges are not covered again here",
+    "not_used": "no other length of the original part: sheet thickness, depth of the folded edges, bend radii, tube sizes and openings stay unknown"
+  },
+  "design_variables_are_not_readings": "Sheet thickness, depth of the folded edges, outline and joints are choices of this concept. None describes the original part.",
+  "reused_sources_sha256": {
+    "shellfe.py": "a0645dd87317a601de5e503ba63c497915e7377b77e3d07f086f8636f382983b",
+    "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49"
+  },
+  "load_cases": {
+    "file": "parts/993-eng-carrier-0001/source/steel-concept-20261230/loads-v2.json",
+    "sha256": "cbb37be7ff5fd3d10f088123a69a94f3de9955112c3c172e052ce8d113594b62"
+  },
+  "model": {
+    "element": "CalculiX S6 shell (six-node triangle), one solver thread",
+    "procedure": "linear buckling (*BUCKLE): the load is applied once to the unloaded model, and the factors by which it must be multiplied for the model to lose its stiffness are computed; the six lowest factors are kept",
+    "material": {"E_MPa": 210000, "nu": 0.3, "tag": "ASSUMPTION (handbook steel; grade not selected)"},
+    "sheet": "the shell model of the study of 30 December, unchanged: the open folded section B with the outline G of its addendum (rounded over 30 mm either side of the pad end), folded along sharp lines; the bends are not drawn",
+    "bracket": "the nodes of the web within a washer radius of the four bolt centres move as one rigid body; it cannot pitch or yaw; loads act on it",
+    "mounts": "the last 8 mm of each arm move as one rigid body about a point on the tube axis; that point is supported in translation and free in rotation, and the right one is free along the bar (the support called roller in that study)"
+  },
+  "variants": {
+    "t3_d40": {"t": 3.0, "edge_depth": 40.0, "pad_blend": 30.0},
+    "t3_d50": {"t": 3.0, "edge_depth": 50.0, "pad_blend": 30.0},
+    "t3_d60": {"t": 3.0, "edge_depth": 60.0, "pad_blend": 30.0},
+    "t4_d40": {"t": 4.0, "edge_depth": 40.0, "pad_blend": 30.0},
+    "t4_d50": {"t": 4.0, "edge_depth": 50.0, "pad_blend": 30.0},
+    "t4_d60": {"t": 4.0, "edge_depth": 60.0, "pad_blend": 30.0},
+    "t5_d40": {"t": 5.0, "edge_depth": 40.0, "pad_blend": 30.0},
+    "t5_d50": {"t": 5.0, "edge_depth": 50.0, "pad_blend": 30.0},
+    "t5_d60": {"t": 5.0, "edge_depth": 60.0, "pad_blend": 30.0}
+  },
+  "variant_notes": "The nine candidates of the sizing study: sheet of 3, 4 and 5 mm, edges 40, 50 and 60 mm deep, measured from the mid-plane of the web.",
+  "mesh": {
+    "mesher": "Gmsh, six-node triangles, the settings of the shell model of the study of 30 December",
+    "levels": {
+      "coarse": {"size_mm": 6.0},
+      "fine": {"size_mm": 4.0}
+    }
+  },
+  "solver": {"modes": 6, "accuracy": 0.0001},
+  "loads": {
+    "unit": "each of the four unit loads of the earlier studies, in both senses: 1 kN down and up, 1 kN front to back and back to front, 1 kN along the bar either way, 1 kN.m about the crank direction either way; eight loads",
+    "cases": "every load case of loads-v2.json with more than one component, at the nominal and at the highest load, with every combination of signs the case asks for",
+    "single_component_cases": "a load case with one component is not run: its factor is the factor of the unit load in the same sense times the unit load over the load of the case"
+  },
+  "runs": {
+    "what": "every candidate at both levels under every load, the coarse level first, one at a time",
+    "kept": "per run the deck and the output file with the factors, with their SHA-256, and a record; the result file with the mode shapes is read for where the first mode is largest and is then deleted",
+    "fingerprint": "SHA-256 over the hashes of the run script, of the two reused sources, of this plan and of loads-v2.json, the versions of solver and mesher and the settings of the run",
+    "failed": "a run that fails is reported as failed and is not replaced"
+  },
+  "reading": {
+    "factor": "the lowest of the six factors of a run; the solver returns positive factors only, so each sense of a load is a run of its own",
+    "where": "the node at which the first mode is largest, by its position before the bar is bent: in the web, or in the upper or the lower folded edge",
+    "load_case_factor": "for a load case, the smallest factor over its combinations of signs, at each load level",
+    "no_stress": "no stress is read in this study"
+  },
+  "comparisons": {
+    "candidates": "for every load, the factor of every candidate at the fine level and its ratio to that of t3_d40",
+    "load_cases": "for every candidate and load case, the factor at the nominal and at the highest load, and the smallest factor of each tier",
+    "below_one": "a factor below 1 means that the ideal model buckles before the load of the case is reached; every such case is named",
+    "no_limit": "no buckling criterion is registered for this part, so the factors are reported and compared with no limit"
+  },
+  "criteria": {
+    "convergence": {
+      "factor_change_below": 0.05,
+      "rule": "the factor of a run from the coarse to the fine level, taken on the value of the fine level",
+      "otherwise": "the factor is reported as not converged and is left out of the smallest factor of its tier"
+    },
+    "flat_plate": {
+      "first_factor_within": 0.05,
+      "at_level": "fine",
+      "rule": "for each sheet thickness, at the mesh size of the fine level: the first factor of the flat plate against the closed form",
+      "otherwise": "no factor is quoted for that thickness"
+    },
+    "combined_loads": {
+      "rule": "for every load case with more than one component, the factor of the run must not be below the lower bound from its components alone: one over the sum, over the components, of the component over the load at which the model buckles under that component alone in the same sense. The loads at which a linear model buckles enclose a convex region, so the true factor cannot be below this bound.",
+      "tolerance": 0.01,
+      "otherwise": "the run is reported as inconsistent and its factor is not quoted"
+    }
+  },
+  "flat_plate": {
+    "width_over_thickness": 40,
+    "what": "a square plate 40 thicknesses wide, simply supported on its four edges and pressed evenly on two opposite edges, meshed at both sizes with the settings of the carrier; the closed form is four times pi squared times the bending stiffness of the plate over its width squared"
+  },
+  "independent_checks": [
+    "the flat plate against its closed form, for each sheet thickness and both mesh sizes",
+    "the lower bound for every load case with more than one component"
+  ],
+  "seen_before_this_plan": [
+    "The results of the study of 30 December and of the bend-radius study: stresses only. The sizing study was frozen and its runs had been started when this plan was frozen; none of its results had been read.",
+    "A pilot outside the repository with the shell model of the study of 30 December (3 mm sheet, edges 40 mm deep, outline G) at 6 mm: lowest factor per unit load 28.5 front to back (28.4 at 4 mm), 103.5 back to front, 113.2 down, 111.7 up, 350 and 380 along the bar either way, 68.6 for the couple either way. A run took 20 s at 6 mm and 41 s at 4 mm.",
+    "The flat plate, first in that pilot (0.977 of the closed form for 3 mm sheet at 6 mm) and then with the run script of this plan, to try it: 0.976 to 0.977 of the closed form for the three thicknesses at both mesh sizes of this plan. The value does not move with the mesh size. The closed form leaves out shear deformation, which by a hand estimate lowers the factor of a plate 40 thicknesses wide by a little under 1 %; the rest of the gap is not explained. The limit of 5 % on the flat plate was set knowing these numbers.",
+    "One trial of the run script for t5_d60 at 8 mm, a size outside this plan, under the unit loads only: lowest factors 371.5 down, 367.8 up, 134.1 front to back, 686.1 back to front, 1530 and 1871 along the bar, 263.8 and 262.7 for the couple; 9 to 12 s per run.",
+    "One trial of the whole run path on a copy of this folder with a trial plan (t5_d60 at 10 mm, a size outside this plan, and one candidate that cannot be built), to try the paths of the run script not tried before. Seen for t5_d60 at 10 mm: lowest factor per unit load 373 down, 370 up, 135 front to back, 688 back to front, 1530 and 1880 along the bar, 263 and 262 for the couple; lowest factor of each load case at the nominal / the highest load: launch in first gear 79.8 / 53.2, cornering at 1 g 197 / 119, braking at 1 g 93.3 / 50.7, clutch engagement in first gear 38.0 / 24.2, kerb at 3 g sideways 145 / 87.5, 3 g fore and aft 42.1 / 22.1. In 24 of its 32 runs the first mode was largest at the free edge of a folded edge, in the other 8 in the web.",
+    "The runs of this plan were counted, not run: 32 loads for each of nine candidates at two levels, 576 runs."
+  ],
+  "limits": "No specimen was measured. The interfaces are assumptions and photo estimates. A buckling factor of the ideal elastic model is not a collapse load: the sheet is taken as perfectly flat and straight and as elastic at any stress, so yielding, imperfections and residual stress from the bending are not in it; at the load at which the ideal model buckles, the stress may be far above any yield stress. The folds are sharp lines, not bends. Joints are idealised: no weld, bolt, tube or contact is modelled. One support and the study values of the interfaces only. No buckling criterion is registered, so nothing here says that a candidate is stable enough. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}
