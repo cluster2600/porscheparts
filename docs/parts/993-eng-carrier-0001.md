@@ -27,6 +27,13 @@ before the first run. Its [results](../../parts/993-eng-carrier-0001/source/stee
 compare concepts on assumed interfaces and idealised joints. They support no claim of fit,
 strength or fatigue life.
 
+A [bend-radius study](../../parts/993-eng-carrier-0001/source/steel-concept-bend-radius-20261231/README.md)
+of 31 December 2026 draws the folds of one of those sections as bends of an assumed inside
+radius, as a solid, again with its plan frozen before the first run. Its
+[results](../../parts/993-eng-carrier-0001/source/steel-concept-bend-radius-20261231/RESULTS.md)
+read the stress in the bends, which the study of 30 December leaves out. They support no
+claim of fit, strength or fatigue life either.
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)
