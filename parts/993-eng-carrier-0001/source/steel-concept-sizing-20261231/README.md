@@ -1,0 +1,231 @@
+# Sizing study of the steel concept of the Turbo carrier — 31 December 2026
+
+> [!CAUTION]
+> Concept study only. No specimen of 993 115 021 53 has been measured or scanned, D01 to
+> D09 stay open, and the part stays `safety_critical` and `concept`. The interfaces are the
+> assumptions and photo estimates of
+> [the corrected inputs](../web-geometry-20261223/README.md), used as
+> [decision 0026](../../../../docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md)
+> allows. Sheet thickness, edge depth and the inside radius of the bends are choices of this
+> concept: none describes the original part. "Meets the screening" refers to declared
+> screening limits on a placeholder yield. Nothing here supports fit, strength, fatigue life
+> or manufacture.
+
+**State: read.** The plan was frozen before the first production run. Every planned run
+ran, every frozen limit on the model is met, and the stresses were read by a script
+written after the freeze. The study has not been reviewed independently yet.
+
+## The question
+
+With the folds drawn as bends, which combinations of sheet thickness and edge depth bring
+every comparison with a screening limit below the limit, at the nominal and at the highest
+load, and at what mass?
+
+## Why this study
+
+The [bend-radius study](../steel-concept-bend-radius-20261231/README.md) draws the folds of
+one section of the concept as bends: 3 mm sheet with edges 40 mm deep. At the highest load
+that section is above a screening limit in three load cases. That study does not say what
+thickness or depth would bring them below.
+
+## Model
+
+Nine candidates: sheet of 3, 4 and 5 mm, each with edges 40, 50 and 60 mm deep. A candidate
+is named by the two numbers: 4/50 is 4 mm sheet with edges 50 mm deep.
+
+- **Sheet.** The open folded section B of the
+  [study of 30 December](../steel-concept-20261230/README.md) with the outline G of its
+  addendum, rounded over 30 mm either side of the pad end. The edge depth is measured from
+  the middle of the web to the free edge.
+- **Bends.** Every fold is a bend with an inside radius of one and a half sheet
+  thicknesses: 4.5, 6 and 7.5 mm.
+- **Solid.** Built by [bend_model.py](../steel-concept-bend-radius-20261231/bend_model.py)
+  of the bend-radius study, used as it is. Ten-node tetrahedra (C3D10), linear statics,
+  CalculiX 2.24 on one thread, meshes from Gmsh 5.0.0. Steel with E = 210,000 MPa, a
+  Poisson's ratio of 0.3 and 7850 kg/m³ is an assumption; no grade is selected.
+- **Mesh.** Two levels: 4 mm with two elements through the sheet in a bend, and 3 mm with
+  three. With the inside radius in proportion to the sheet, the bends of the three
+  thicknesses are meshed in the same proportions.
+- **Bracket, mounts, loads and interfaces** are those of the two earlier studies. The
+  stated ranges of the interfaces are not covered again here.
+- **Mass** is the volume of the drawn solid at 7850 kg/m³. Tubes, welds and fasteners are
+  not in it.
+
+The candidate 3/40 is the run "G, 4.5 mm" of the bend-radius study, made again by this
+study's run script.
+
+## Frozen before the first production run
+
+`plan.json` has SHA-256 `72555f1f20c3a1372b5b63fbd20926e83137e872388035fde543cf0bad57611f`.
+[sizing_model.py](sizing_model.py), which builds, meshes and runs, has SHA-256
+`04e0b1331266fcbd999f431f624e9dd41b7becf51bfb7971ced1ffd29fabb04e`. It reads the travel of
+the bracket and the balance of forces only. Every run record carries a fingerprint of
+both files, of the five sources reused from the two earlier studies, of the tool versions
+and of its own settings.
+
+The plan fixes, among other things:
+
+- what is left out when a stress is read, as in the bend-radius study. The zone around a
+  washer grows with the sheet: 16, 18 and 20 mm from a bolt centre for 3, 4 and 5 mm sheet,
+  down to one sheet thickness below the middle of the web;
+- the stations, their strips and the three parts of a strip;
+- a value counts as converged when it changes by less than 5 % from the coarse to the
+  fine level, and the travel of the bracket by less than 1 %;
+- the bent strip: for each sheet thickness, at the fine level, the mean stress on its
+  inside surface must be within 10 % of the exact value, or the three candidates of that
+  thickness are undecided;
+- when a candidate meets the screening, when it does not, and when it is undecided;
+- a comparison within 5 % of its limit is listed as close, and does not change a verdict;
+- the load cases and screening limits of the study of 30 December, unchanged.
+
+The plan also lists what had been seen before it was frozen: the results of the two
+earlier studies; a beam estimate of the section at the pad edge, used to choose the three
+thicknesses and depths so that the grid has candidates on both sides of it; the meshes of
+all planned runs; one trial of the run script at a size outside the plan, whose stress
+field was deleted unopened; and the bent strip at the three thicknesses.
+
+## How the stresses are read
+
+`summarise.py --work` reads the result file of every run, checks its SHA-256 against the
+run record, and writes what it reads to
+[results/readings-coarse.json](results/readings-coarse.json) and
+[results/readings-fine.json](results/readings-fine.json). Everything else follows from the
+committed files and is rebuilt by `summarise.py --check`.
+
+The reader takes its functions from
+[the reader of the bend-radius study](../steel-concept-bend-radius-20261231/summarise.py):
+the same left-out zones, regions, stations and rule for the load cases, as the plan asks.
+The summary records the SHA-256 of that file, and `--check` fails when it changes.
+
+The plan leaves these points open. They were settled when the script was written, after
+the freeze and before it read a result:
+
+- **Close to a limit** is judged for a stress and for the travel of the bracket alike.
+- **Undecided.** The plan names two reasons: a station value that is not converged and
+  lies above the limit, and a failed run. The script adds two cases the plan does not
+  word: no station value of a case is converged, or the travel of the bracket under a
+  unit load of a service case is not converged.
+- **The values per station of the load cases** are not committed a second time. They
+  follow from the readings, and `--check` rebuilds them.
+- **Bent strip.** Had the strip missed its limit for a thickness, the script would stop
+  before writing the page: the page has no layout that leaves out the bends of one
+  thickness.
+
+## What the runs show
+
+All numbers are in [RESULTS.md](RESULTS.md). The list below is the one that page starts
+with, word for word: `summarise.py --check` and a test fail when the two differ. The
+text after it gives no number of its own.
+
+<!-- in-short:begin -->
+
+- 18 of 18 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.012 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.2 % to 2.9 % below the exact value.
+- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level.
+- At the nominal load 9 of 9 candidates meet the screening (lightest first: 3/40, 3/50, 3/60, 4/40, 4/50, 5/40, 4/60, 5/50, 5/60), 0 do not and 0 are undecided. The lightest that meets it is 3/40: 2.56 kg of sheet. Of those that meet it, 3/50, 3/60 do so with a comparison within 5 % of its limit.
+- At the highest load 5 of 9 candidates meet the screening (lightest first: 4/40, 4/50, 5/40, 5/50, 5/60), 4 do not (3/40, 3/50, 3/60, 4/60) and 0 are undecided. The lightest that meets it is 4/40: 3.38 kg of sheet, against 2.56 kg for 3/40. Of those that meet it, 4/40, 4/50 do so with a comparison within 5 % of its limit.
+- At the highest load the stress nearest to its limit, or furthest above it, is that of: rough road down (3/40, 3/50, 3/60, 4/40, 4/50, 4/60, 5/40, 5/50, 5/60).
+- Station values of 5/40 (the thickest sheet with the edges of the reference) as a multiple of those of 3/40: 1 kN down: 0.451 to 0.626; 1 kN front to back: 0.545 to 0.597; 1 kN along the bar: 0.541 to 0.666; 1 kN·m about the crank direction: 0.455 to 0.622.
+- Station values of 3/60 (the deepest edges with the sheet of the reference) as a multiple of those of 3/40: 1 kN down: 0.795 to 1.06; 1 kN front to back: 0.541 to 0.618; 1 kN along the bar: 0.526 to 0.91; 1 kN·m about the crank direction: 0.881 to 0.997.
+- 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
+- The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14 to 20 mm from the nearest bolt centre.
+- 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
+
+<!-- in-short:end -->
+
+How to read that list:
+
+- **A verdict is narrow.** It compares the largest converged station value of each load
+  case with a screening limit, and the travel of the bracket with its limit. The largest
+  stress of the field is reported without a limit, as in the two earlier studies; under
+  most unit loads it sits in the upper bend, a short way from a bolt. Joints, welds, bolts
+  and fatigue are outside a verdict.
+- **The limits are placeholders.** The abuse limit is a placeholder yield stress and no
+  grade is selected. With another yield stress the verdicts change.
+- **A verdict that rests on a close comparison is not settled.** The bent strip shows
+  that this mesh reads the stress on the inside of a bend a few per cent low, and a value
+  may change by almost 5 % between the two mesh levels and still count as converged. A
+  comparison closer to its limit than that could come out on the other side with a finer
+  mesh. RESULTS.md lists every such comparison as close. At the highest load the verdict
+  of every candidate in 4 mm sheet rests on one, on one side of the limit or the other.
+  At the nominal load so does that of the two candidates in 3 mm sheet with the deeper
+  edges.
+- **What governs.** In every candidate the comparison nearest to its limit is the same
+  load case, and its value sits in a bend at the pad edge. Deeper edges leave that value
+  about where it is, or raise it; a thicker sheet lowers it.
+- **Lightest of nine.** The mass is that of the sheet alone, and the grid has three
+  thicknesses and three depths.
+- **Stability is not examined.** A deeper or thinner edge is more slender.
+- A fine mesh holds an element of poor quality. RESULTS.md shows which; no value was read
+  at one of its nodes.
+
+## Departures and additions
+
+- The runs departed from the plan in nothing: every planned run ran at its planned size,
+  none failed and none was replaced.
+- The points the plan leaves open, and how they were settled, are listed under "How the
+  stresses are read".
+- The script was tried while the fine runs were still going, on the coarse runs alone,
+  with the coarse level standing in for the fine one. That showed coarse-level values
+  before the fine level existed. Its output was discarded. After that trial only wording
+  and the layout of one table of the page were changed, and one test was widened to a case
+  that does not occur in these runs. No rule that decides a value or a verdict was touched.
+- The readings are committed as two files, one per mesh level: a single file would be
+  larger than the repository accepts. The plan names no file for them.
+
+## Not done
+
+- Buckling. A deeper or thinner edge is more slender; whether it stays stable is not
+  examined here.
+- A bend as it is made: thinning, residual stress and work hardening from the bending,
+  and how a deeper edge would be formed along a rounded outline.
+- Any thickness or depth between the three of each, or outside them; another section,
+  outline or pad height.
+- Welds, bolts, tubes and contact; fatigue. The fatigue screening value of the criteria
+  file is not applied.
+- The ranges of the interfaces, the supports on springs or with both ends held: one
+  support and the study values only.
+- Convergence beyond two mesh levels.
+
+## Files
+
+| File | What it does |
+|---|---|
+| [plan.json](plan.json) | candidates, mesh levels, reading rules, criteria and limits, frozen first |
+| [sizing_model.py](sizing_model.py) | builds every candidate with the model of the bend-radius study, meshes it, runs CalculiX, fingerprints every run; reads no stress |
+| [summarise.py](summarise.py) | reads the stresses by the plan, writes `results/` and RESULTS.md, and checks them |
+| [results/runs.json](results/runs.json) | the run records: mesh, travel, balance of forces, hashes of the kept files |
+| [results/readings-coarse.json](results/readings-coarse.json), [results/readings-fine.json](results/readings-fine.json) | what was read from the stress fields, per mesh level |
+| [results/strip-check.json](results/strip-check.json) | the bent strip at the three thicknesses |
+| [results/summary.json](results/summary.json) | verdicts, tables and checks derived from those |
+| [RESULTS.md](RESULTS.md) | the tables |
+
+The five sources reused from the two earlier studies are `bend_model.py` and
+`strip_check.py` of the bend-radius study and `shellfe.py`, `carrier_model.py` and
+`solid_check.py` of the study of 30 December; the plan holds their hashes. Solver output
+and stress fields stay outside Git. The run records hold the SHA-256 of every result file
+and of the node positions; no test can check those hashes.
+
+## Run it again
+
+```bash
+python sizing_model.py WORK/runs                     # 18 runs, one at a time
+python sizing_model.py WORK/strip --strip
+python summarise.py --work WORK/runs --strip WORK/strip/strip-check.json
+python summarise.py --check                          # rebuilds summary and page from results/ and compares
+```
+
+The 18 runs took 2 h 12 min on one solver thread each, with another study running beside
+them; the solver time of every run is in RESULTS.md. The fine level is run with a memory
+cap of 22 GB for the solver. The result files and node positions the readings were taken
+from take 4.7 GB and stay outside Git.
+
+`--check` needs no solver and no extra package. It cannot rebuild the two files of
+readings, which need the stress fields. The tests tie the readings to the committed runs
+as far as that goes without the fields: every reading must sit in the strip of its
+station, outside the left-out zones and in the region its position gives; a station value
+must be the largest of the values of its three parts, and no value may exceed the largest
+value of its field; a load case with one component must be its unit load scaled, at the
+same node, and the others must lie between two bounds from their unit loads. That a
+reading is the largest value of its strip is confirmed only by `summarise.py --work`, with
+the fields. The numbers of the bent strip are taken as the run script wrote them; the
+tests check its exact solution and its verdict.
