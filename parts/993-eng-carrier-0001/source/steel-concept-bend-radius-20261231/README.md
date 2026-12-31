@@ -11,10 +11,12 @@
 > manufacture.
 
 **State: run and summarised.** [plan.json](plan.json) and the run script were frozen in
-commit `587943e3`, before any run at a planned size and before any stress of this model
-was read. The nine runs of the plan ran once, from that commit, and all finished. The
-stresses were read afterwards by [summarise.py](summarise.py), which was written from the
-plan. The tables are in [RESULTS.md](RESULTS.md).
+commit `587943e3`, before the first production run and before any stress of this model
+was read. One solve at a planned size had been made before that, for its cost; the plan
+lists it, and its stress field was deleted unopened. The nine runs of the plan ran once,
+from that commit, and all finished. The stresses were read afterwards by
+[summarise.py](summarise.py), which was written from the plan. The tables are in
+[RESULTS.md](RESULTS.md).
 
 ## The question
 
@@ -32,8 +34,9 @@ Drawing the bend in that shell model would not answer it. Before this plan, a st
 through a quarter turn was run with shell elements, outside the repository, against the
 exact solution for a curved bar in pure bending. On the inside surface of the bend the
 shell elements returned 0.73, 0.80 and 0.84 of the exact stress for inside radii of 3, 4.5
-and 6 mm, whatever the mesh size. Solid elements returned it. This study therefore models
-the sheet as a solid.
+and 6 mm, whatever the mesh size. Solid elements came within 2 to 8 % of it at the two
+sizes this study uses in the bends, and within 1 % at 0.5 mm. This study therefore models
+the sheet as a solid. Its limit of 10 % on the bent strip was set knowing those numbers.
 
 ## Model
 
@@ -69,7 +72,7 @@ An outline with a sharp corner (A to E of the study of 30 December) is not model
 bend cannot follow a sharp corner of the outline without a relief cut, which is a design
 decision outside this study. The closed back of C is not modelled either.
 
-## Frozen before the first run
+## Frozen before the first production run
 
 `plan.json` has SHA-256 `d9a200de695cdd09b12a6c266bae35f73936eda12f41289ca4cac184c0a7a04d`.
 [bend_model.py](bend_model.py), which builds, meshes and runs, has SHA-256
@@ -80,8 +83,9 @@ versions and of its own settings.
 
 The plan fixes, among other things:
 
-- what is left out when a stress is read: the washers and the last 18 mm of the sheet at
-  each end, as on 30 December, and nothing at a fold;
+- what is left out when a stress is read, as on 30 December: nodes within 16 mm of a bolt
+  centre and no deeper than 3 mm below the middle of the web, and the last 18 mm of the
+  sheet at each end; nothing is left out at a fold;
 - the stations and their strips, and the three parts of a strip: flat web, bend and
   folded edge;
 - a value counts as converged when it changes by less than 5 % from the coarse to the
@@ -120,58 +124,73 @@ its first run:
   signs that gives the largest value at the fine level. Its change is that of the same
   combination from the coarse level.
 - **Extra level.** The unit loads are read; the load cases are not.
+- **Radius.** A value is compared between the radii when it is converged at 3 mm and at
+  6 mm, the two values the plan names. The value at 4.5 mm is shown beside them.
+- **Shell model.** A ratio is judged against 0.95 and 1.05 as computed, not as printed.
+  The plan asks for the shell value with its zone at 2, 2.5 and 3 sheet thicknesses, so
+  every station gives three ratios and the ranges cover all three. The range at 2.5
+  thicknesses, the zone the shell study itself reads with, is given beside them.
+- **Bent strip.** Had the strip missed its limit for a radius, the script would stop
+  before writing the page: the page has no layout that leaves out the bends of one radius.
 
 ## What the runs show
 
-All numbers are in [RESULTS.md](RESULTS.md), which starts with a short list.
+All numbers are in [RESULTS.md](RESULTS.md). The list below is the one that page starts
+with, word for word: `summarise.py --check` and a test fail when the two differ. The
+text after it gives no number of its own.
 
-- **The frozen limits are met.** The balance of forces closes within 3e-07 and the volume
-  of every mesh is within 0.011 % of the drawn solid. The bent strip meets its limit for
-  the three radii: at 1 mm in the bend its mean inside-surface stress is 2.1 to 4.4 % low.
-- **The values are converged.** 127 of the 128 station values per unit load change by
-  less than 5 % from the coarse to the fine level. The one that does not is the right pad
-  edge of G with 3 mm under the couple (5.4 %). With 0.75 mm in the bends no station value
-  of G with 4.5 mm moves by more than 1.6 %.
-- **Front to back, the drawn bend changes nothing.** This is the weak direction of the
-  study of 30 December. The station value still sits on the free edge of a folded edge, at
-  all 32 stations, and the two models agree: every ratio lies between 0.977 and 1.03.
-- **Under the down load and the couple, the largest stress is in a bend.** That is so at
-  26 of 32 stations under the down load and at 30 of 32 under the couple. Under the down
+<!-- in-short:begin -->
+
+- 9 of 9 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.011 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.1 % to 4.4 % below the exact value.
+- 127 of 128 station values per unit load changed by less than 5 % from the coarse to the fine level (not G, 3 mm, 1 kN·m about the crank direction, pad edge right (5.4 %)); at the extra level no station value of G, 4.5 mm moved by more than 1.6 %.
+- Where the station value sits, over the 4 runs at the fine level: 1 kN down: 26 in a bend, 0 in a folded edge, 6 in the flat web; 1 kN front to back: 0 in a bend, 32 in a folded edge, 0 in the flat web; 1 kN along the bar: 3 in a bend, 16 in a folded edge, 13 in the flat web; 1 kN·m about the crank direction: 30 in a bend, 0 in a folded edge, 2 in the flat web.
+- Station value over that of the shell model of 30 December, same outline, with the zone that model leaves out around a fold at 2 to 3 sheet thicknesses (in brackets: at 2.5, as that study reads it): 1 kN down: 1.02 to 1.59 (1.02 to 1.52); 1 kN front to back: 0.977 to 1.03 (0.977 to 1.03); 1 kN along the bar: 0.958 to 1.1 (0.958 to 1.1); 1 kN·m about the crank direction: 1.04 to 1.24 (1.04 to 1.24). 178 of 381 ratios lie between 0.95 and 1.05.
+- Outline rounded over 30 mm: 3 of 31 station values depend on the inside radius (pad edge left under 1 kN down; pad edge right under 1 kN down; pad edge left under 1 kN·m about the crank direction); they differ by 6.4 % to 7.8 % between the smallest and the largest radius. Of the values per part of a strip, 27 of 92 do.
+- Outline rounded over 15 mm instead of 30 mm, inside radius 4.5 mm: station value at the pad edge, as a multiple: 1 kN down: 1.09 to 1.12; 1 kN front to back: 1.21; 1 kN along the bar: 1.01 to 1.2; 1 kN·m about the crank direction: 1.08 to 1.1.
+- 15 of 80 comparisons with a screening limit are above it; 6 come out differently from the shell model of the same outline, all above here and below there. Above at the highest load in every run: rough road down, launch first gear, fore aft 3g. 12 comparisons lie within 5 % of their limit.
+- The largest stress in the field sits in a bend in 12 of 16 pairs of run and unit load, 16 to 21 mm from the nearest bolt centre; the bracket is rigid within 10 mm of each centre, and nodes within 16 mm of it are left out only down to 3 mm below the middle of the web.
+- Under 1 kN·m about the crank direction that largest stress lies 3.4 to 5.6 mm below the middle of the web and 16.5 to 16.6 mm from a bolt centre in the 4 runs. Under 1 kN front to back it sits in a bend in 2 of 4 runs (G, 3 mm: 1.14 times the largest station value †; G, 4.5 mm: 1.02 times the largest station value).
+- 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
+
+<!-- in-short:end -->
+
+How to read the list:
+
+- **Front to back, the drawn bend changes nothing at the stations.** This is the weak
+  direction of the study of 30 December. The station value sits on the free edge of a
+  folded edge at every station, and the two models agree there. This holds for the
+  station values of section B with the two rounded outlines. It does not hold for the
+  whole field: in two of the four runs the largest front-to-back stress is in the upper
+  bend beside the upper bolts, above every station value.
+- **Under the down load and the couple, the largest stress is in a bend.** Under the down
   load it sits on the inside surface of the bend at the pad edge and where the arms start
   to lean, in all four runs. Under the couple it does so at the pad edge; where the arms
   start to lean it is on the inside surface in two runs and on the outside surface in the
-  other two. The station values are 1.02 to 1.59 times those of the shell model under the
-  down load and 1.04 to 1.24 times under the couple. The largest ratios are at the pad edge
-  under the down load, 1.34 to 1.59. The shell model left out the place where the stress
-  is highest.
-- **The radius matters little at the stations.** 3 of 31 station values depend on it: the
-  pad edge under the down load, both sides, and its left side under the couple. They fall
-  by 6 to 8 % from 3 to 6 mm. Of the values per part of a strip, 27 of 92 depend on it.
-- **The outline matters at the pad edge.** With the outline rounded over 15 mm instead of
-  30 mm the station value at the pad edge is 1.21 times as high front to back, and 1.08 to
-  1.12 times under the down load and the couple.
-- **Screening limits.** 15 of 80 comparisons are above their limit. Three cases are above
-  it at the highest load in all four runs: rough road down, launch in first gear and 3 g
-  fore and aft. Six comparisons come out differently from the shell model of the same
-  outline, all above here and below there: launch in first gear at the highest load in all
-  four runs, and for the 15 mm outline also rough road down at the nominal load and clutch
-  engagement at the highest load. The limits are declared screening values on a placeholder
-  yield; a value below one is a screening result only.
+  other two. The station values are above those of the shell model, most of all at the
+  pad edge under the down load. The shell model left out the place where the stress is
+  highest.
+- **The radius matters little at the stations.** The station values that depend on it
+  are at the pad edge, and they fall as the radius grows.
+- **The outline matters at the pad edge**, most of all front to back.
+- **Screening limits.** The limits are declared screening values on a placeholder yield;
+  a value below one is a screening result only. RESULTS.md lists, under the tables of the
+  load cases, the comparisons above a limit, those close to one, and those that come out
+  differently from the shell model of the same outline.
 
-**The largest stress in the field is read at the border of a left-out zone.** In 12 of
-the 16 pairs of run and unit load it sits in the upper bend beside the upper bolts, 16 to
-21 mm from a bolt centre. Nodes within 16 mm of a bolt centre are left out, and the
-bracket is rigid within 10 mm. Under the couple it is 16.5 to 16.6 mm away in all four
-runs, so it sits at the border of that zone and would move with its width, as the station
-values of 30 December moved with the zone around a fold. How much of it comes from the
+**The largest stress in the field sits beside the upper bolts.** In most pairs of run and
+unit load it is in the upper bend there. Nodes within 16 mm of a bolt centre are left
+out, but only down to 3 mm below the middle of the web, and the bracket is rigid within
+10 mm. Under the couple the largest value lies just outside that radius and below that
+depth in all four runs; the list gives both distances. How much of it comes from the
 rigid patch of the bracket is not known. The plan reports this value and compares it with
 nothing. The stations are not in that position: the nearest strip of a station starts
 26 mm from a bolt centre.
 
-What this means for the study of 30 December: its stresses front to back stand. Its
-station values under the down load and the couple are lower than the stress in the folds
-it left out, by up to the ratios above. Its comparison of the five sections is not
-repeated here; only B with a rounded outline is modelled.
+What this means for the study of 30 December: its station values front to back stand,
+for section B with a rounded outline. Its station values under the down load and the
+couple are lower than the stress in the folds it left out, by the ratios in the list. Its
+comparison of the five sections is not repeated here; only B with a rounded outline is
+modelled.
 
 ## Departures and additions
 
@@ -189,15 +208,29 @@ repeated here; only B with a rounded outline is modelled.
   the distance of the largest value in the field from the nearest bolt centre, and the
   list of cases in which a larger station value is not compared because it is not
   converged. None is a comparison the plan names.
-- The reading rules did not change after the first reading.
+- **Corrected after an independent review of the first summary** (commit `a160bfab`).
+  That version judged agreement with the shell model on the ratio as printed, with four
+  digits, and so counted four ratios between 1.0501 and 1.0503 as agreement: 182 of 381,
+  and 44 of 96 along the bar. Judged as computed, 178 and 40 agree. No stress and no
+  comparison with a limit changed.
+- The first README said that the largest stress in the field sits at the border of the
+  zone left out around a washer and would move with its width. That was not shown. The
+  zone is also limited in depth, and the four values under the couple lie below that
+  limit. The page now gives that depth for every such value.
+- Also added after the review, to say what the values are: the range of the shell ratios
+  at 2.5 thicknesses, and the list of comparisons within 5 % of their limit. The radius
+  comparison now needs convergence at 3 and 6 mm only, as the plan words it; before, it
+  needed it at 4.5 mm as well. No count changed with that.
+- The rules by which a stress is read did not change after the first reading.
 
 ## Not done
 
 - A bend as it is made: thinning, residual stress and work hardening from the bending,
   and how an edge that follows a rounded outline would be formed.
 - Welds, bolts, tubes and contact; buckling of the edges in compression; fatigue.
-- A stress beside a washer that does not depend on the width of the zone left out around
-  it: the largest value in the field is read at the border of that zone.
+- A stress beside the bolts that is free of the rigid patch of the bracket: the largest
+  value in the field lies beside the upper bolts, just outside the zone left out around a
+  washer.
 - Any sheet thickness, edge depth or section other than B; a sharp corner of the outline
   with a relief cut; the closed back of C.
 - The ranges of the interfaces, the supports on springs or with both ends held: one
@@ -232,14 +265,19 @@ python summarise.py --work WORK/runs --strip WORK/strip/strip-check.json
 python summarise.py --check                          # rebuilds summary and page from results/ and compares
 ```
 
-The solver takes 8 to 12 minutes for a run at the fine level, on one thread; the one run
-whose memory was measured, G with 4.5 mm, used 8.7 GB. The extra level took 21 minutes
-under a cap of 22 GB. The kept files of the nine runs take 3.4 GB.
+The solver takes 8 to 12 minutes for a run at the fine level, on one thread. Memory was
+measured once, in the solve of G with 4.5 mm at the fine level that the plan lists as made
+before the freeze: 8.7 GB. The extra level took 21 minutes under a cap of 22 GB. The kept
+files of the nine runs take 3.6 GB.
 
 `--check` needs no solver and no extra package. It cannot rebuild `results/readings.json`,
 which needs the stress fields. The tests tie the readings to the committed runs as far as
 that goes without the fields. Every reading must sit in the strip of its station, outside
-the left-out zones and in the region its position gives. A load case with one component
-must be its unit load scaled, at the same node. The others must lie between two bounds
-from their unit loads. That a reading is the largest value of its strip is confirmed only
-by `summarise.py --work`, with the fields.
+the left-out zones and in the region its position gives. A station value must be the
+largest of the values of its three parts, and no value may exceed the largest value of
+its field. A load case with one component must be its unit load scaled, at the same node.
+The others must lie between two bounds from their unit loads. That a reading is the
+largest value of its strip is confirmed only by `summarise.py --work`, with the fields.
+The numbers of the bent strip in `results/strip-check.json` are taken as
+`strip_check.py` wrote them; the tests check its exact solution and its verdict, not its
+finite-element values, which that script reproduces in a few minutes.

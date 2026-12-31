@@ -5,10 +5,20 @@ summarise.py --work read from them, and is tied to the committed runs only this 
 - by the SHA-256 of the result file and of the node positions each run of the readings names;
 - every reading sits where the plan allows one: in the strip of its station, outside the left-out
   zones, in the region its position gives, and its mark for a poor element follows the record;
+- the readings agree with each other: a station value is the largest of the values of its three
+  parts, at the same node; no value exceeds the largest value of its field; a node has one
+  position and one region wherever it is read in a run;
 - a load case with one component is the unit load scaled, at the same node; a load case with
   several components lies between two bounds from the unit loads.
 That a reading is the largest value of its strip or of its region is confirmed only by
-summarise.py --work, with the fields.
+summarise.py --work, with the fields. The same holds for the extra level, which these tests tie
+to its record by hash, by position and by the checks above, and for no more.
+
+Also outside these tests:
+- the finite-element values of results/strip-check.json are taken as strip_check.py wrote them;
+  the tests check the exact solution, the rows the plan asks for and the verdict drawn from them;
+- of README.md, only the list it shares with RESULTS.md is compared with the results. The rest of
+  its text is prose and is not checked against anything.
 """
 import ast
 import hashlib
@@ -54,9 +64,9 @@ def summarise():
     return loaded
 
 
-def constant(script: str, name: str):
+def constant(script: str, name: str, folder: Path = STUDY):
     """A table written as a literal at the top of a script, without importing the script."""
-    for node in ast.parse((STUDY / script).read_text(encoding="utf-8")).body:
+    for node in ast.parse((folder / script).read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
             return ast.literal_eval(node.value)
     raise AssertionError(f"{script} has no {name}")
@@ -181,6 +191,11 @@ class CarrierBendRadius(unittest.TestCase):
                 self.assertEqual(record["elements_below_quality"], len(record["poor_elements"]))
                 self.assertTrue(all(element["quality"] < 0.1 and len(element["nodes"]) == 10 for element in record["poor_elements"]))
                 self.assertEqual(record["min_element_quality_sicn"] < 0.1, bool(record["poor_elements"]))
+                # The travel per unit load is what the bracket moved in the direction of the load, over the load.
+                for c, case in record["cases"].items():
+                    moved = case["bracket_u_mm"] if case["load"]["kind"].startswith("force") else case["bracket_rot_rad"]
+                    self.assertAlmostEqual(case["compliance"] / (moved[case["load"]["dof"] - 1] / case["load"]["value"]), 1.0,
+                                           places=6, msg=c)
         self.assertIs(summary["runs"]["equilibrium"]["ok"], True)
         self.assertIs(summary["runs"]["mesh_volume"]["ok"], True)
         # Statics: the reactions and the moment the bracket holds, in every run.
@@ -201,13 +216,24 @@ class CarrierBendRadius(unittest.TestCase):
                 variant = plan["variants"][name.split("__")[0]]
                 self.assertEqual(p["pad_blend"], variant["pad_blend"])
                 self.assertEqual((p["t"], p["flange"], p["closed_back"]), (3.0, 40.0, False))
+                # Every parameter is the one the frozen model of 30 December declares; only the rounding of the
+                # outline is set by the variant.
+                expected = dict(constant("carrier_model.py", "INTERFACE", BASE), **constant("carrier_model.py", "DESIGN", BASE))
+                expected["pad_blend"] = variant["pad_blend"]
+                expected["x_tube"] = expected["span"] / 2
+                expected["x_end"] = expected["x_tube"] - expected["joint_radius"]
+                self.assertEqual(p, expected)
 
     def test_every_reading_sits_where_the_plan_allows(self):
         plan, runs, readings = read("plan.json"), read("results/runs.json"), read("results/readings.json")
         records = {record["name"]: record for record in runs["runs"]}
         self.assertEqual(set(readings["runs"]), set(records))
+        module = summarise()
         strip = readings["rules"]["strip_mm_either_side"]
         line = readings["rules"]["on_a_line_mm"]
+        # The rules the readings name are those of the script, and the strip is the one the plan words.
+        self.assertEqual((strip, line), (module.STRIP, module.ON_A_LINE))
+        self.assertEqual(strip, 4.0)
         seen = marked = 0
         for name, run in readings["runs"].items():
             record, p = records[name], run["parameters"]
@@ -259,6 +285,37 @@ class CarrierBendRadius(unittest.TestCase):
                     seen += 1
                     marked += bool(at.get("at_poor_element"))
         self.assertGreater(seen, 3000)
+
+    def test_readings_agree_with_each_other(self):
+        readings = read("results/readings.json")
+        stations = fields = 0
+        for name, run in readings["runs"].items():
+            # A node has one position and one region wherever it is read in a run.
+            places = {}
+            for what, station, at in readings_of(run):
+                here = (at["at_flat_mm"], at["region"], at["across_mm"])
+                self.assertEqual(places.setdefault(at["node"], here), here, (name, what, station))
+            for c, state in run["unit"].items():
+                top = state["field_peak"]["von_mises_MPa"]
+                for station, at in state["stations"].items():
+                    with self.subTest(run=name, unit_load=c, station=station):
+                        parts = [part for part in at["regions"].values() if part]
+                        largest = max(parts, key=lambda part: part["von_mises_MPa"])
+                        # The station value is the largest of the values of the parts of its strip, at the same node.
+                        self.assertEqual(at["value"], largest)
+                        self.assertEqual(at["regions"][at["value"]["region"]], at["value"])
+                        # Nothing read in a strip exceeds the largest value of the field.
+                        self.assertTrue(all(part["von_mises_MPa"] <= top for part in parts))
+                        stations += 1
+            for case_name, case in run.get("cases", {}).items():
+                for bound, combinations in case.items():
+                    for combination in combinations:
+                        top = combination["field_peak"]["von_mises_MPa"]
+                        with self.subTest(run=name, case=case_name, bound=bound, signs=combination["signs"]):
+                            self.assertTrue(all(at["von_mises_MPa"] <= top for at in combination["stations"].values()))
+                            fields += 1
+        self.assertEqual(stations, len(readings["runs"]) * len(UNIT) * 8)
+        self.assertGreater(fields, 200)
 
     def test_combined_load_cases_are_tied_to_the_unit_loads(self):
         runs, readings = read("results/runs.json"), read("results/readings.json")
@@ -340,6 +397,13 @@ class CarrierBendRadius(unittest.TestCase):
         summary, page = module.from_committed()
         self.assertEqual(module.text_of(summary), (STUDY / "results/summary.json").read_text(encoding="utf-8"))
         self.assertEqual(page, (STUDY / "RESULTS.md").read_text(encoding="utf-8"))
+        # The README quotes the list the page starts with, word for word, and nothing else from the results.
+        readme = (STUDY / "README.md").read_text(encoding="utf-8")
+        items = module.short_list(page)
+        self.assertGreaterEqual(len(items), 8)
+        self.assertEqual(module.readme_with(readme, page), readme)
+        quoted = readme.split(module.MARKS[0], 1)[1].split(module.MARKS[1], 1)[0]
+        self.assertEqual([line for line in quoted.split("\n") if line], items)
         self.assertIs(summary["plan_is_the_file_as_it_is"], True)
         self.assertEqual(set(summary["sources_are_the_files_as_they_are"].values()), {True})
         self.assertEqual({row["stress_file_is_the_recorded_one"] for row in summary["runs"]["rows"]}, {True})
@@ -398,7 +462,8 @@ class CarrierBendRadius(unittest.TestCase):
                 rows = [(line, entries)] + [(line["regions"][r], [e["regions"][r] for e in entries]) for r in REGIONS]
                 for got, items in rows:
                     with self.subTest(unit_load=c, station=station):
-                        self.assertEqual(got["compared"], all(item["converged"] for item in items))
+                        # Compared when converged at the two radii the plan names: the smallest and the largest.
+                        self.assertEqual(got["compared"], items[0]["converged"] and items[-1]["converged"])
                         if got["compared"]:
                             low, high = items[0]["fine_MPa"], items[-1]["fine_MPa"]
                             self.assertEqual(got["depends_on_radius"], abs(low - high) / max(low, high) > module.DEPENDS)
@@ -414,6 +479,7 @@ class CarrierBendRadius(unittest.TestCase):
         shell = json.loads((ROOT / summary["shell_model"]["file"]).read_text(encoding="utf-8"))["rounded_outline"]
         self.assertEqual(summary["shell_model"]["reaches_in_thicknesses"], [2.0, 2.5, 3.0])
         ratios = agree = 0
+        by_load = {c: [] for c in UNIT}
         for variant, block in summary["shell_model"]["variants"].items():
             theirs = shell["reach_scan"]["variants"][block["shell_variant"]]["unit"]
             for c in UNIT:
@@ -425,12 +491,21 @@ class CarrierBendRadius(unittest.TestCase):
                         self.assertEqual(row["shell_model_MPa"], theirs[c]["stations_MPa"][station])
                         self.assertEqual(row["compared"], entry["converged"])
                         if row["compared"]:
-                            for ratio, value, ok in zip(row["ratio"], row["shell_model_MPa"], row["agreement"]):
-                                self.assertAlmostEqual(ratio, entry["fine_MPa"] / value, places=3)
+                            for shown, value, ok in zip(row["ratio"], row["shell_model_MPa"], row["agreement"]):
+                                ratio = entry["fine_MPa"] / value
+                                self.assertAlmostEqual(shown, ratio, places=3)
+                                # Agreement is judged on the ratio as it is, not on the rounded one the summary shows.
                                 self.assertEqual(ok, module.AGREEMENT[0] <= ratio <= module.AGREEMENT[1])
+                                by_load[c].append(ratio)
                                 ratios += 1
                                 agree += ok
         self.assertEqual((ratios, agree), (summary["shell_model"]["ratios"], summary["shell_model"]["ratios_in_agreement"]))
+        for c, values in by_load.items():
+            part = summary["shell_model"]["by_unit_load"][c]
+            inside = sum(module.AGREEMENT[0] <= ratio <= module.AGREEMENT[1] for ratio in values)
+            self.assertEqual((part["ratios"], part["ratios_in_agreement"]), (len(values), inside), c)
+            self.assertEqual((part["lowest_ratio"], part["highest_ratio"]),
+                             (float(f"{min(values):.4g}"), float(f"{max(values):.4g}")), c)
 
     def test_bent_strip_follows_its_closed_form(self):
         plan, strip, summary = read("plan.json"), read("results/strip-check.json"), read("results/summary.json")

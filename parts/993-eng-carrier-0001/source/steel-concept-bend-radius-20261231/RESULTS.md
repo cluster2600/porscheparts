@@ -20,14 +20,16 @@ folded edges that look at each other, and the inside surface of a bend.
 
 ## In short
 
-- 9 of 9 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met.
-- 127 of 128 station values per unit load changed by less than 5 % from the coarse to the fine level; at the extra level no station value of G, 4.5 mm moved by more than 1.6 %.
+- 9 of 9 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.011 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.1 % to 4.4 % below the exact value.
+- 127 of 128 station values per unit load changed by less than 5 % from the coarse to the fine level (not G, 3 mm, 1 kN·m about the crank direction, pad edge right (5.4 %)); at the extra level no station value of G, 4.5 mm moved by more than 1.6 %.
 - Where the station value sits, over the 4 runs at the fine level: 1 kN down: 26 in a bend, 0 in a folded edge, 6 in the flat web; 1 kN front to back: 0 in a bend, 32 in a folded edge, 0 in the flat web; 1 kN along the bar: 3 in a bend, 16 in a folded edge, 13 in the flat web; 1 kN·m about the crank direction: 30 in a bend, 0 in a folded edge, 2 in the flat web.
-- Station value over that of the shell model of 30 December, same outline: 1 kN down: 1.02 to 1.59; 1 kN front to back: 0.977 to 1.03; 1 kN along the bar: 0.958 to 1.1; 1 kN·m about the crank direction: 1.04 to 1.24. 182 of 381 ratios lie between 0.95 and 1.05.
-- Outline rounded over 30 mm: 3 of 31 station values depend on the inside radius (pad edge left under 1 kN down; pad edge right under 1 kN down; pad edge left under 1 kN·m about the crank direction).
-- 15 of 80 comparisons with a screening limit are above it; 6 come out differently from the shell model of the same outline.
-- The largest stress in the field sits in a bend in 12 of 16 pairs of run and unit load, 16 to 21 mm from the nearest bolt centre; the bracket is rigid within 10 mm of each centre.
-- 0 of the values in the tables were read at a node of an element of poor quality.
+- Station value over that of the shell model of 30 December, same outline, with the zone that model leaves out around a fold at 2 to 3 sheet thicknesses (in brackets: at 2.5, as that study reads it): 1 kN down: 1.02 to 1.59 (1.02 to 1.52); 1 kN front to back: 0.977 to 1.03 (0.977 to 1.03); 1 kN along the bar: 0.958 to 1.1 (0.958 to 1.1); 1 kN·m about the crank direction: 1.04 to 1.24 (1.04 to 1.24). 178 of 381 ratios lie between 0.95 and 1.05.
+- Outline rounded over 30 mm: 3 of 31 station values depend on the inside radius (pad edge left under 1 kN down; pad edge right under 1 kN down; pad edge left under 1 kN·m about the crank direction); they differ by 6.4 % to 7.8 % between the smallest and the largest radius. Of the values per part of a strip, 27 of 92 do.
+- Outline rounded over 15 mm instead of 30 mm, inside radius 4.5 mm: station value at the pad edge, as a multiple: 1 kN down: 1.09 to 1.12; 1 kN front to back: 1.21; 1 kN along the bar: 1.01 to 1.2; 1 kN·m about the crank direction: 1.08 to 1.1.
+- 15 of 80 comparisons with a screening limit are above it; 6 come out differently from the shell model of the same outline, all above here and below there. Above at the highest load in every run: rough road down, launch first gear, fore aft 3g. 12 comparisons lie within 5 % of their limit.
+- The largest stress in the field sits in a bend in 12 of 16 pairs of run and unit load, 16 to 21 mm from the nearest bolt centre; the bracket is rigid within 10 mm of each centre, and nodes within 16 mm of it are left out only down to 3 mm below the middle of the web.
+- Under 1 kN·m about the crank direction that largest stress lies 3.4 to 5.6 mm below the middle of the web and 16.5 to 16.6 mm from a bolt centre in the 4 runs. Under 1 kN front to back it sits in a bend in 2 of 4 runs (G, 3 mm: 1.14 times the largest station value †; G, 4.5 mm: 1.02 times the largest station value).
+- 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
 ## What ran
 
@@ -249,11 +251,11 @@ Station value of this model over the station value of the shell model of the sam
 The shell model reads no stress within a zone around each fold line; its value is taken with that zone at 2 / 2.5 / 3 sheet thicknesses. Each cell gives the ratio at 2.5 thicknesses and, in brackets, the ratios at 2 and 3.
 A ratio between 0.95 and 1.05 is called agreement; no limit is set on it.
 
-- 182 of 381 ratios are in agreement; they run from 0.958 to 1.59.
-- 1 kN down: 24 of 96 in agreement, from 1.02 to 1.59.
-- 1 kN front to back: 96 of 96 in agreement, from 0.977 to 1.03.
-- 1 kN along the bar: 44 of 96 in agreement, from 0.958 to 1.1.
-- 1 kN·m about the crank direction: 18 of 93 in agreement, from 1.04 to 1.24.
+- 178 of 381 ratios are in agreement. All 381 run from 0.958 to 1.59; with the zone at 2.5 thicknesses, as the shell study reads it, from 0.958 to 1.52.
+- 1 kN down: 24 of 96 in agreement; all 96 run from 1.02 to 1.59, and from 1.02 to 1.52 at 2.5 thicknesses.
+- 1 kN front to back: 96 of 96 in agreement; all 96 run from 0.977 to 1.03, and from 0.977 to 1.03 at 2.5 thicknesses.
+- 1 kN along the bar: 40 of 96 in agreement; all 96 run from 0.958 to 1.1, and from 0.958 to 1.1 at 2.5 thicknesses.
+- 1 kN·m about the crank direction: 18 of 93 in agreement; all 93 run from 1.04 to 1.24, and from 1.04 to 1.24 at 2.5 thicknesses.
 - Shell values: [steel-concept-20261230/results/summary.json](../steel-concept-20261230/results/summary.json), SHA-256 `52b1ba5bdc65cc17b262bba31e20cad7f89d2cb79241eb3a0beefc0e32be5ad5`.
 
 1 kN down:
@@ -393,6 +395,7 @@ The last two columns give the same reading of the shell model of the same outlin
 | impact 11g | retention | — | 736 | pad edge right, folded edge | — | 1,446 | pad edge right, folded edge | — | 743 | 1,460 |
 
 - 80 comparisons with a limit; 15 are above it: rough road down, nominal load, F, 4.5 mm; rough road down, highest load, G, 3 mm; rough road down, highest load, G, 4.5 mm; rough road down, highest load, G, 6 mm; rough road down, highest load, F, 4.5 mm; launch first gear, highest load, G, 3 mm; launch first gear, highest load, G, 4.5 mm; launch first gear, highest load, G, 6 mm; launch first gear, highest load, F, 4.5 mm; braking 1g, highest load, F, 4.5 mm; clutch engagement first gear, highest load, F, 4.5 mm; fore aft 3g, highest load, G, 3 mm; fore aft 3g, highest load, G, 4.5 mm; fore aft 3g, highest load, G, 6 mm; fore aft 3g, highest load, F, 4.5 mm.
+- Comparisons within 5 % of their limit, the change allowed between the two mesh levels (12): rough road down, nominal load, G, 3 mm (136 against 140); rough road down, nominal load, F, 4.5 mm (143 against 140); launch first gear, highest load, G, 4.5 mm (145 against 140); launch first gear, highest load, G, 6 mm (141 against 140); braking 1g, highest load, G, 3 mm (136 against 140); braking 1g, highest load, G, 4.5 mm (136 against 140); braking 1g, highest load, G, 6 mm (136 against 140); clutch engagement first gear, highest load, G, 3 mm (337 against 350); clutch engagement first gear, highest load, F, 4.5 mm (354 against 350); fore aft 3g, highest load, G, 3 mm (354 against 350); fore aft 3g, highest load, G, 4.5 mm (354 against 350); fore aft 3g, highest load, G, 6 mm (353 against 350).
 - Comparisons whose outcome differs between the runs: rough road down, nominal load (G, 3 mm: below, G, 4.5 mm: below, G, 6 mm: below, F, 4.5 mm: above); braking 1g, highest load (G, 3 mm: below, G, 4.5 mm: below, G, 6 mm: below, F, 4.5 mm: above); clutch engagement first gear, highest load (G, 3 mm: below, G, 4.5 mm: below, G, 6 mm: below, F, 4.5 mm: above).
 - Comparisons whose outcome differs from the shell model of the same outline: launch first gear, highest load, G, 3 mm (above here, below in the shell model); launch first gear, highest load, G, 4.5 mm (above here, below in the shell model); launch first gear, highest load, G, 6 mm (above here, below in the shell model); rough road down, nominal load, F, 4.5 mm (above here, below in the shell model); launch first gear, highest load, F, 4.5 mm (above here, below in the shell model); clutch engagement first gear, highest load, F, 4.5 mm (above here, below in the shell model).
 - Cases in which a station value larger than the one in the table is not compared, because it changed by 5 % or more between the levels: cornering 1g, nominal load, G, 3 mm (35.9 MPa at pad edge right, changed by 6.3 %); cornering 1g, highest load, G, 3 mm (59.4 MPa at pad edge right, changed by 6.3 %); kerb 3g sideways, nominal load, G, 3 mm (50.1 MPa at pad edge right, changed by 8.3 %); kerb 3g sideways, highest load, G, 3 mm (82.9 MPa at pad edge right, changed by 8.3 %).
@@ -437,25 +440,26 @@ Station value at the extra level, with its change from the fine level:
 ## Largest stress in the field
 
 The largest von Mises stress per unit load at any node that is not left out, at the fine level, with its change from the coarse level. Reported, not compared with a limit.
+The last two columns place it against the bracket, which is rigid within 10 mm of each bolt centre: nodes within 16 mm of a bolt centre are left out, but only down to 3 mm below the middle of the web.
 
-| Run | Unit load | MPa | Change from the coarse level | Where | From the nearest bolt centre, mm |
-|---|---|---|---|---|---|
-| G, 3 mm | 1 kN down | 23.5 | 3.0 % | upper bend, inside surface, 55° from the web, 83 mm from the middle of the bar | 20.7 |
-| G, 3 mm | 1 kN front to back | 68.3 † | 5.6 % | upper bend, inside surface, 55° from the web, 83 mm from the middle of the bar | 20.7 |
-| G, 3 mm | 1 kN along the bar | 7.57 † | 7.5 % | upper bend, inside surface, 68° from the web, 77 mm from the middle of the bar | 18.1 |
-| G, 3 mm | 1 kN·m about the crank direction | 92.9 | 1.8 % | upper bend, inside surface, 68° from the web, 71 mm from the middle of the bar | 16.6 |
-| G, 4.5 mm | 1 kN down | 21.7 | 1.1 % | upper bend, inside surface, 50° from the web, 77 mm from the middle of the bar | 17.3 |
-| G, 4.5 mm | 1 kN front to back | 60.9 | 0.8 % | upper bend, inside surface, 50° from the web, 82 mm from the middle of the bar | 19.7 |
-| G, 4.5 mm | 1 kN along the bar | 6.96 | 0.4 % | upper bend, inside surface, 61° from the web, 78 mm from the middle of the bar | 18.2 |
-| G, 4.5 mm | 1 kN·m about the crank direction | 84 | 3.1 % | upper bend, inside surface, 68° from the web, 72 mm from the middle of the bar | 16.6 |
-| G, 6 mm | 1 kN down | 20.9 | 0.2 % | upper bend, inside surface, 46° from the web, 79 mm from the middle of the bar | 17.5 |
-| G, 6 mm | 1 kN front to back | 59.4 | 0.3 % | upper folded edge, inner face, at its free edge, 94 mm from the middle of the bar | 29.4 |
-| G, 6 mm | 1 kN along the bar | 7.04 | 0.7 % | web, inner face, 20 mm inside the lower outline, 84 mm from the middle of the bar | 16.3 |
-| G, 6 mm | 1 kN·m about the crank direction | 75.3 | 2.2 % | upper bend, inside surface, 72° from the web, 71 mm from the middle of the bar | 16.5 |
-| F, 4.5 mm | 1 kN down | 22 | 1.0 % | upper bend, inside surface, 41° from the web, 81 mm from the middle of the bar | 18.8 |
-| F, 4.5 mm | 1 kN front to back | 71.8 | 0.3 % | upper folded edge, inner face, at its free edge, 99 mm from the middle of the bar | 33.2 |
-| F, 4.5 mm | 1 kN along the bar | 7.27 | 0.4 % | upper folded edge, inner face, at its free edge, 99 mm from the middle of the bar | 33.2 |
-| F, 4.5 mm | 1 kN·m about the crank direction | 81.1 | 0.8 % | upper bend, inside surface, 74° from the web, 70 mm from the middle of the bar | 16.6 |
+| Run | Unit load | MPa | Change from the coarse level | Where | From the nearest bolt centre, mm | Below the middle of the web, mm |
+|---|---|---|---|---|---|---|
+| G, 3 mm | 1 kN down | 23.5 | 3.0 % | upper bend, inside surface, 55° from the web, 83 mm from the middle of the bar | 20.7 | 2.8 |
+| G, 3 mm | 1 kN front to back | 68.3 † | 5.6 % | upper bend, inside surface, 55° from the web, 83 mm from the middle of the bar | 20.7 | 2.8 |
+| G, 3 mm | 1 kN along the bar | 7.57 † | 7.5 % | upper bend, inside surface, 68° from the web, 77 mm from the middle of the bar | 18.1 | 3.4 |
+| G, 3 mm | 1 kN·m about the crank direction | 92.9 | 1.8 % | upper bend, inside surface, 68° from the web, 71 mm from the middle of the bar | 16.6 | 3.4 |
+| G, 4.5 mm | 1 kN down | 21.7 | 1.1 % | upper bend, inside surface, 50° from the web, 77 mm from the middle of the bar | 17.3 | 3.1 |
+| G, 4.5 mm | 1 kN front to back | 60.9 | 0.8 % | upper bend, inside surface, 50° from the web, 82 mm from the middle of the bar | 19.7 | 3.1 |
+| G, 4.5 mm | 1 kN along the bar | 6.96 | 0.4 % | upper bend, inside surface, 61° from the web, 78 mm from the middle of the bar | 18.2 | 3.8 |
+| G, 4.5 mm | 1 kN·m about the crank direction | 84 | 3.1 % | upper bend, inside surface, 68° from the web, 72 mm from the middle of the bar | 16.6 | 4.3 |
+| G, 6 mm | 1 kN down | 20.9 | 0.2 % | upper bend, inside surface, 46° from the web, 79 mm from the middle of the bar | 17.5 | 3.3 |
+| G, 6 mm | 1 kN front to back | 59.4 | 0.3 % | upper folded edge, inner face, at its free edge, 94 mm from the middle of the bar | 29.4 | 40.0 |
+| G, 6 mm | 1 kN along the bar | 7.04 | 0.7 % | web, inner face, 20 mm inside the lower outline, 84 mm from the middle of the bar | 16.3 | 1.5 |
+| G, 6 mm | 1 kN·m about the crank direction | 75.3 | 2.2 % | upper bend, inside surface, 72° from the web, 71 mm from the middle of the bar | 16.5 | 5.6 |
+| F, 4.5 mm | 1 kN down | 22 | 1.0 % | upper bend, inside surface, 41° from the web, 81 mm from the middle of the bar | 18.8 | 2.6 |
+| F, 4.5 mm | 1 kN front to back | 71.8 | 0.3 % | upper folded edge, inner face, at its free edge, 99 mm from the middle of the bar | 33.2 | 40.0 |
+| F, 4.5 mm | 1 kN along the bar | 7.27 | 0.4 % | upper folded edge, inner face, at its free edge, 99 mm from the middle of the bar | 33.2 | 40.0 |
+| F, 4.5 mm | 1 kN·m about the crank direction | 81.1 | 0.8 % | upper bend, inside surface, 74° from the web, 70 mm from the middle of the bar | 16.6 | 4.7 |
 
 ## What this does not show
 

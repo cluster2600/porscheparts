@@ -429,7 +429,7 @@ def radius_block(plan: dict, conv: dict) -> dict:
 
                 def line(items, kind):
                     row = {"fine_MPa": [item["fine_MPa"] if item else None for item in items],
-                           "compared": all(usable(item) for item in items)}
+                           "compared": usable(items[0]) and usable(items[-1])}      # the plan compares the two ends
                     if row["compared"]:
                         row["difference_between_the_ends"] = sig(spread(row["fine_MPa"]), 3)
                         row["depends_on_radius"] = spread(row["fine_MPa"]) > DEPENDS
@@ -478,6 +478,8 @@ def shell_block(plan: dict, conv: dict, shell: dict, shell_sha256: str) -> dict:
            "agreement_between": list(AGREEMENT), "shell_mesh_mm": min(next(iter(rounded["convergence"].values()))["sizes_mm"]),
            "variants": {}}
     by_load = {c: [] for c in UNIT}
+    own = {c: [] for c in UNIT}                 # the ratios with the zone as wide as the shell study itself reads it
+    middle = len(scan["reaches_in_thicknesses"]) // 2
     for variant, v in plan["variants"].items():
         name = SHELL_OUTLINE[v["pad_blend"]]
         block = {"shell_variant": name, "travel": {}, "cases": {}}
@@ -497,18 +499,24 @@ def shell_block(plan: dict, conv: dict, shell: dict, shell_sha256: str) -> dict:
                 row = {"this_model_MPa": entry["fine_MPa"], "shell_model_MPa": values,
                        "compared": usable(entry) and theirs and all(values)}
                 if row["compared"]:
-                    row["ratio"] = [sig(entry["fine_MPa"] / value, 4) for value in values]
-                    row["agreement"] = [AGREEMENT[0] <= r <= AGREEMENT[1] for r in row["ratio"]]
-                    by_load[c] += row["ratio"]
+                    ratios = [entry["fine_MPa"] / value for value in values]
+                    row["ratio"] = [sig(r, 4) for r in ratios]
+                    row["agreement"] = [AGREEMENT[0] <= r <= AGREEMENT[1] for r in ratios]    # judged before rounding
+                    by_load[c] += ratios
+                    own[c].append(ratios[middle])
                 rows[station] = row
             block["cases"][c] = rows
 
-    def count(ratios: list) -> dict:
+    def count(ratios: list, at_own: list) -> dict:
         return {"ratios": len(ratios), "ratios_in_agreement": sum(AGREEMENT[0] <= r <= AGREEMENT[1] for r in ratios),
-                "lowest_ratio": min(ratios, default=None), "highest_ratio": max(ratios, default=None)}
+                "lowest_ratio": sig(min(ratios), 4) if ratios else None,
+                "highest_ratio": sig(max(ratios), 4) if ratios else None,
+                "lowest_ratio_at_the_reach_of_that_study": sig(min(at_own), 4) if at_own else None,
+                "highest_ratio_at_the_reach_of_that_study": sig(max(at_own), 4) if at_own else None}
 
-    out.update(count([r for ratios in by_load.values() for r in ratios]))
-    out["by_unit_load"] = {c: count(ratios) for c, ratios in by_load.items()}
+    out["reach_of_that_study_in_thicknesses"] = scan["reaches_in_thicknesses"][middle]
+    out.update(count([r for ratios in by_load.values() for r in ratios], [r for ratios in own.values() for r in ratios]))
+    out["by_unit_load"] = {c: count(by_load[c], own[c]) for c in UNIT}
     return out
 
 
@@ -649,6 +657,8 @@ def build(plan: dict, runs_doc: dict, readings: dict, strip: dict, loads: dict, 
         "inside_radius_tag": plan["inside_radius_tag"],
         "sheet": next((record["sheet"] for record in runs_doc["runs"] if record.get("status") == "ok"), None),
         "left_out": left_out,
+        "middle_line": p and {"at_the_pad_mm": p["group_up"], "pad_half_length_mm": p["pad_half_length"],
+                              "sheet_half_length_mm": p["x_end"]},
         "runs": runs_block(plan, runs_doc, readings), "bent_strip": strips,
         "bend_stress_quoted_for_radius_mm": quoted, "convergence": conv,
         "radius": radius_block(plan, conv), "outline": outline_block(plan, conv),
@@ -671,6 +681,24 @@ def from_committed() -> tuple[dict, str]:
     summary = build(plan, load(RESULTS / "runs.json"), load(RESULTS / "readings.json"), load(RESULTS / "strip-check.json"),
                     loads, load(ROOT / CRITERIA), load(ROOT / SHELL_SUMMARY), current_hashes())
     return summary, page(summary, plan, loads)
+
+
+MARKS = ("<!-- in-short:begin -->", "<!-- in-short:end -->")
+
+
+def short_list(text: str) -> list[str]:
+    """The list the page starts with: the items of its section "In short"."""
+    lines = text.split("\n")
+    start = lines.index("## In short") + 1
+    end = next(i for i in range(start, len(lines)) if lines[i].startswith("## "))
+    return [line for line in lines[start:end] if line.startswith("- ")]
+
+
+def readme_with(readme: str, text: str) -> str:
+    """README.md with that list between its two marks, so that the README quotes no number of its own."""
+    head, rest = readme.split(MARKS[0], 1)
+    tail = rest.split(MARKS[1], 1)[1]
+    return head + MARKS[0] + "\n\n" + "\n".join(short_list(text)) + "\n\n" + MARKS[1] + tail
 
 
 # --- the page ---------------------------------------------------------------------------------
@@ -713,12 +741,16 @@ def value_cell(entry: dict | None, key: str = "fine_MPa") -> str:
     return "—" if not entry else num(entry[key]) + marks(entry)
 
 
-def where(entry: dict | None, t: float, depth: float) -> str:
+def where(entry: dict | None, t: float, depth: float, line: dict | None = None) -> str:
     """Where a value sits, in words, from its position before the bar is bent."""
     if not entry:
         return "—"
     x, y, z = entry["at_flat_mm"]
-    side = "upper" if y > 0 else "lower"
+    middle = 0.0            # the line half-way between the two outlines, the rounding of its corner left aside
+    if line:
+        pad, end = line["pad_half_length_mm"], line["sheet_half_length_mm"]
+        middle = line["at_the_pad_mm"] * min(1.0, max(0.0, (end - abs(x)) / (end - pad)))
+    side = "upper" if y > middle else "lower"
     if entry["region"] == "bend":
         through = entry["bend_depth"]
         face = "inside surface" if through <= 0.05 else "outside surface" if through >= 0.95 else f"{100 * through:.0f} % through the sheet"
@@ -734,6 +766,9 @@ def where(entry: dict | None, t: float, depth: float) -> str:
 
 def page(summary: dict, plan: dict, loads: dict) -> str:
     conv, runs, strips = summary["convergence"], summary["runs"], summary["bent_strip"]
+    if not all(strips["met"].values()):
+        # The tables below would still print the values in the bends of that radius. The plan says they are not quoted.
+        raise SystemExit("the bent strip missed its limit for a radius: this page is not written for that case")
     variants = [v for v in plan["variants"] if conv[v]["complete"]]
     sheet_t, edge_depth = summary["sheet"]["t_mm"], summary["sheet"]["edge_depth_mm"]
     shown = plan["mesh"]["extra_level"]["variant"] if plan["mesh"]["extra_level"]["variant"] in variants else variants[0]
@@ -794,11 +829,11 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
                    f"{row['inside_mean']:.3f} ({row['inside_min']:.3f} to {row['inside_max']:.3f})",
                    f"{row['outside_mean']:.3f}", f"{row['legs'][0]:.3f} to {row['legs'][1]:.3f}"] for row in strips["rows"]])
     judged = [row for row in strips["rows"] if row["bend_size_mm"] == strips["judged_at_bend_size_mm"]]
-    short, top = [1 - row["inside_mean"] for row in judged], [row["inside_max"] - 1 for row in judged]
+    low, top = [1 - row["inside_mean"] for row in judged], [row["inside_max"] - 1 for row in judged]
     out += [f"The limit of the plan is {pct(strips['limit'], 0)} on that mean at {strips['judged_at_bend_size_mm']:g} mm in the bend. "
             + " ".join(f"Radius {radius} mm: {'met' if ok else 'not met, so no stress in a bend is quoted for it'}."
                        for radius, ok in strips["met"].items()),
-            f"At that size the mean on the inside surface of the strip comes out {pct(min(short))} to {pct(max(short))} below the exact value, "
+            f"At that size the mean on the inside surface of the strip comes out {pct(min(low))} to {pct(max(low))} below the exact value, "
             f"and its highest node {pct(min(top))} to {pct(max(top))} above it.", ""]
 
     # Convergence
@@ -855,7 +890,7 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
             if outline:
                 line = outline[0]["cases"][c][station]
                 row.append(num(line.get("ratio")) if line["compared"] else "not compared")
-            row.append(where(conv[shown]["cases"][c]["stations"][station], sheet_t, edge_depth))
+            row.append(where(conv[shown]["cases"][c]["stations"][station], sheet_t, edge_depth, summary["middle_line"]))
             rows.append(row)
         out += table(head, rows)
         out += ["Largest value in each part of the strip: flat web / bend / folded edge.", ""]
@@ -895,10 +930,14 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
             f"{' / '.join(f'{r:g}' for r in reaches)} sheet thicknesses. Each cell gives the ratio at {reaches[middle]:g} thicknesses and, "
             f"in brackets, the ratios at {reaches[0]:g} and {reaches[-1]:g}.",
             f"A ratio between {AGREEMENT[0]:g} and {AGREEMENT[1]:g} is called agreement; no limit is set on it.", "",
-            f"- {shell['ratios_in_agreement']} of {shell['ratios']} ratios are in agreement; they run from "
-            f"{num(shell['lowest_ratio'])} to {num(shell['highest_ratio'])}.",
-            *[f"- {UNIT_TEXT[c][0].upper() + UNIT_TEXT[c][1:]}: {part['ratios_in_agreement']} of {part['ratios']} in agreement, "
-              f"from {num(part['lowest_ratio'])} to {num(part['highest_ratio'])}." for c, part in shell["by_unit_load"].items()],
+            f"- {shell['ratios_in_agreement']} of {shell['ratios']} ratios are in agreement. All {shell['ratios']} run from "
+            f"{num(shell['lowest_ratio'])} to {num(shell['highest_ratio'])}; with the zone at {reaches[middle]:g} thicknesses, as the "
+            f"shell study reads it, from {num(shell['lowest_ratio_at_the_reach_of_that_study'])} to "
+            f"{num(shell['highest_ratio_at_the_reach_of_that_study'])}.",
+            *[f"- {UNIT_TEXT[c][0].upper() + UNIT_TEXT[c][1:]}: {part['ratios_in_agreement']} of {part['ratios']} in agreement; "
+              f"all {part['ratios']} run from {num(part['lowest_ratio'])} to {num(part['highest_ratio'])}, and from "
+              f"{num(part['lowest_ratio_at_the_reach_of_that_study'])} to {num(part['highest_ratio_at_the_reach_of_that_study'])} "
+              f"at {reaches[middle]:g} thicknesses." for c, part in shell["by_unit_load"].items()],
             f"- Shell values: [{shell['file'].split('/')[-3]}/results/summary.json](../{shell['file'].split('/')[-3]}/results/summary.json), "
             f"SHA-256 `{shell['sha256']}`.", ""]
     for c in UNIT:
@@ -943,7 +982,7 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
         out += [f"### {label(plan, v)}", ""]
         out += table(["Case", "Tier", "Limit, MPa", "Nominal load, MPa", "At", "Against the limit", "Highest load, MPa", "At",
                       "Against the limit", "Shell model, nominal", "Shell model, highest"], rows)
-    differ, above, compared = [], [], 0
+    differ, above, close, compared = [], [], [], 0
     for case in loads["cases"]:
         for bound in BOUNDS:
             verdicts = {v: cases["variants"][v]["cases"][case["name"]][bound].get("verdict") for v in variants}
@@ -951,6 +990,11 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
             for v, verdict in verdicts.items():
                 if verdict == "above":
                     above.append(f"{case['name'].replace('_', ' ')}, {BOUND_TEXT[bound]} load, {label(plan, v)}")
+                if verdict in ("below", "above"):
+                    value = cases["variants"][v]["cases"][case["name"]][bound]["largest_converged"]["von_mises_MPa"]
+                    if abs(value / limits[case["tier"]] - 1) < rule["station_stress_change_below"]:
+                        close.append(f"{case['name'].replace('_', ' ')}, {BOUND_TEXT[bound]} load, {label(plan, v)} "
+                                     f"({num(value)} against {limits[case['tier']]:g})")
             if len(set(verdicts.values())) > 1:
                 differ.append(f"{case['name'].replace('_', ' ')}, {BOUND_TEXT[bound]} load ("
                               + ", ".join(f"{label(plan, v)}: {verdict}" for v, verdict in verdicts.items()) + ")")
@@ -972,6 +1016,8 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
                     larger.append(f"{case['name'].replace('_', ' ')}, {BOUND_TEXT[bound]} load, {label(plan, v)} "
                                   f"({num(more['von_mises_MPa'])} MPa at {station_text(more['station'])}, changed by {pct(more['change'])})")
     out += [f"- {compared} comparisons with a limit; {len(above)} are above it" + (": " + "; ".join(above) + "." if above else "."),
+            f"- Comparisons within {pct(rule['station_stress_change_below'], 0)} of their limit, the change allowed between the "
+            f"two mesh levels ({len(close)}): " + ("; ".join(close) + "." if close else "none."),
             "- Comparisons whose outcome differs between the runs: " + ("; ".join(differ) + "." if differ else "none."),
             "- Comparisons whose outcome differs from the shell model of the same outline: " + ("; ".join(other) + "." if other else "none."),
             "- Cases in which a station value larger than the one in the table is not compared, because it changed by "
@@ -1012,15 +1058,20 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
     # Field
     out += ["## Largest stress in the field", "",
             "The largest von Mises stress per unit load at any node that is not left out, at the fine level, with its change from "
-            "the coarse level. Reported, not compared with a limit.", ""]
+            "the coarse level. Reported, not compared with a limit.",
+            f"The last two columns place it against the bracket, which is rigid within {summary['left_out']['bracket_rigid_within_mm']:g} mm "
+            f"of each bolt centre: nodes within {summary['left_out']['under_washers_within_mm']:g} mm of a bolt centre are left out, "
+            f"but only down to {summary['left_out']['under_washers_no_deeper_than_mm']:g} mm below the middle of the web.", ""]
     rows = []
     for v in variants:
         for c in UNIT:
             entry = conv[v]["cases"][c]["field_peak"]
             rows.append([label(plan, v), UNIT_TEXT[c], value_cell(entry), pct(entry["change"]),
-                         where(entry, sheet_t, edge_depth) + f", {abs(entry['at_flat_mm'][0]):.0f} mm from the middle of the bar",
-                         num(entry["from_the_nearest_bolt_centre_mm"])])
-    out += table(["Run", "Unit load", "MPa", "Change from the coarse level", "Where", "From the nearest bolt centre, mm"], rows)
+                         where(entry, sheet_t, edge_depth, summary["middle_line"])
+                         + f", {abs(entry['at_flat_mm'][0]):.0f} mm from the middle of the bar",
+                         num(entry["from_the_nearest_bolt_centre_mm"]), f"{-entry['at_flat_mm'][2]:.1f}"])
+    out += table(["Run", "Unit load", "MPa", "Change from the coarse level", "Where", "From the nearest bolt centre, mm",
+                  "Below the middle of the web, mm"], rows)
 
     out += ["## What this does not show", "", plan["limits"], ""]
 
@@ -1039,31 +1090,74 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
     peaks = [conv[v]["cases"][c]["field_peak"] for v in variants for c in UNIT]
     near = [peak["from_the_nearest_bolt_centre_mm"] for peak in peaks if peak["region"] == "bend"]
     met = runs["equilibrium"]["ok"] and runs["mesh_volume"]["ok"] and all(strips["met"].values())
+    deep = [-conv[v]["cases"]["MZ"]["field_peak"]["at_flat_mm"][2] for v in variants]
+    beside = [conv[v]["cases"]["MZ"]["field_peak"]["from_the_nearest_bolt_centre_mm"] for v in variants]
+    beyond = []
+    for v in variants:
+        state = conv[v]["cases"]["FZ"]
+        if state["field_peak"]["region"] == "bend":
+            highest = max(entry["fine_MPa"] for entry in state["stations"].values())
+            beyond.append(f"{label(plan, v)}: {num(state['field_peak']['fine_MPa'] / highest)} times the largest station value"
+                          + marks(state["field_peak"]))
     short = ["## In short", "",
              f"- {runs['ok']} of {runs['total']} planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh "
-             f"and on the bent strip are {'all met' if met else 'not all met: see the next two sections'}.",
+             f"and on the bent strip are {'all met' if met else 'not all met: see the next two sections'}: the balance closes within "
+             f"{num(runs['equilibrium']['worst'])}, the volume of every mesh is within {pct(runs['mesh_volume']['worst'], 3)} of the drawn "
+             f"solid, and the mean stress on the inside surface of the bent strip is {pct(min(low))} to {pct(max(low))} below the "
+             "exact value.",
              f"- {stations_ok} of {stations_total} station values per unit load changed by less than "
              f"{pct(rule['station_stress_change_below'], 0)} from the coarse to the fine level"
+             + (f" (not {'; '.join(missed)})" if missed else "")
              + (f"; at the extra level no station value of {label(plan, extra['variant'])} moved by more than "
                 f"{pct(extra['largest_change_of_a_station_value'])}." if extra["ran"] else "."),
              f"- Where the station value sits, over the {len(variants)} runs at the fine level: "
              + "; ".join(f"{UNIT_TEXT[c]}: {sits[c]['bend']} in a bend, {sits[c]['edge']} in a folded edge, {sits[c]['web']} in the flat web"
                          for c in UNIT) + ".",
-             "- Station value over that of the shell model of 30 December, same outline: "
-             + "; ".join(f"{UNIT_TEXT[c]}: {num(part['lowest_ratio'])} to {num(part['highest_ratio'])}"
-                         for c, part in shell["by_unit_load"].items())
+             "- Station value over that of the shell model of 30 December, same outline, with the zone that model leaves out "
+             f"around a fold at {reaches[0]:g} to {reaches[-1]:g} sheet thicknesses (in brackets: at {reaches[middle]:g}, as that "
+             "study reads it): "
+             + "; ".join(f"{UNIT_TEXT[c]}: {num(part['lowest_ratio'])} to {num(part['highest_ratio'])} "
+                         f"({num(part['lowest_ratio_at_the_reach_of_that_study'])} to "
+                         f"{num(part['highest_ratio_at_the_reach_of_that_study'])})" for c, part in shell["by_unit_load"].items())
              + f". {shell['ratios_in_agreement']} of {shell['ratios']} ratios lie between {AGREEMENT[0]:g} and {AGREEMENT[1]:g}."]
     for blend, block in radius.items():
         names = [f"{station_text(station)} under {UNIT_TEXT[c]}" for c in UNIT for station, line in block["cases"][c].items()
                  if line["compared"] and line["depends_on_radius"]]
+        moved = [line["difference_between_the_ends"] for c in UNIT for line in block["cases"][c].values()
+                 if line["compared"] and line["depends_on_radius"]]
         short.append(f"- Outline rounded over {blend} mm: {block['station_values_that_depend']} of {block['station_values_compared']} "
-                     "station values depend on the inside radius" + (" (" + "; ".join(names) + ")." if names else "."))
+                     "station values depend on the inside radius"
+                     + (f" ({'; '.join(names)}); they differ by {pct(min(moved))} to {pct(max(moved))} between the smallest and the "
+                        "largest radius. " if names else ". ")
+                     + f"Of the values per part of a strip, {block['region_values_that_depend']} of {block['region_values_compared']} do.")
+    for block in outline:
+        parts = []
+        for c in UNIT:
+            ratios = [line["ratio"] for station, line in block["cases"][c].items() if station.startswith("pad_edge") and line["compared"]]
+            if ratios:
+                least, most = num(min(ratios)), num(max(ratios))
+                parts.append(f"{UNIT_TEXT[c]}: {least}" + ("" if least == most else f" to {most}"))
+        if parts:
+            wide, narrow = (plan["variants"][v]["pad_blend"] for v in block["variants"])
+            short.append(f"- Outline rounded over {narrow:g} mm instead of {wide:g} mm, inside radius {block['inside_radius_mm']:g} mm: "
+                         "station value at the pad edge, as a multiple: " + "; ".join(parts) + ".")
+    always = [case["name"].replace("_", " ") for case in loads["cases"]
+              if all(cases["variants"][v]["cases"][case["name"]][BOUNDS[-1]].get("verdict") == "above" for v in variants)]
     short += [f"- {len(above)} of {compared} comparisons with a screening limit are above it; {len(other)} come out differently from "
-              "the shell model of the same outline.",
+              "the shell model of the same outline"
+              + (f", all above here and below there" if other and all("above here" in text for text in other) else "")
+              + f". Above at the {BOUND_TEXT[BOUNDS[-1]]} load in every run: {', '.join(always) if always else 'none'}. "
+              f"{len(close)} comparisons lie within {pct(rule['station_stress_change_below'], 0)} of their limit.",
               f"- The largest stress in the field sits in a bend in {len(near)} of {len(peaks)} pairs of run and unit load"
               + (f", {min(near):.0f} to {max(near):.0f} mm from the nearest bolt centre; the bracket is rigid within "
-                 f"{summary['left_out']['bracket_rigid_within_mm']:g} mm of each centre." if near else "."),
-              f"- {marked} of the values in the tables were read at a node of an element of poor quality.", ""]
+                 f"{summary['left_out']['bracket_rigid_within_mm']:g} mm of each centre, and nodes within "
+                 f"{summary['left_out']['under_washers_within_mm']:g} mm of it are left out only down to "
+                 f"{summary['left_out']['under_washers_no_deeper_than_mm']:g} mm below the middle of the web." if near else "."),
+              f"- Under {UNIT_TEXT['MZ']} that largest stress lies {min(deep):.1f} to {max(deep):.1f} mm below the middle of the web "
+              f"and {min(beside):.1f} to {max(beside):.1f} mm from a bolt centre in the {len(variants)} runs. Under {UNIT_TEXT['FZ']} it "
+              f"sits in a bend in {len(beyond)} of {len(variants)} runs" + (f" ({'; '.join(beyond)})." if beyond else "."),
+              f"- {marked} of the values read (station, region, field and load-case values) sit at a node of an element of "
+              "poor quality.", ""]
     out[in_short:in_short] = short
     return "\n".join(out)
 
@@ -1081,13 +1175,16 @@ def main() -> None:
             problems.append("results/summary.json does not follow from the committed runs and readings")
         if text != (HERE / "RESULTS.md").read_text(encoding="utf-8"):
             problems.append("RESULTS.md does not follow from the summary")
+        readme = (HERE / "README.md").read_text(encoding="utf-8")
+        if readme_with(readme, text) != readme:
+            problems.append("README.md does not carry the list RESULTS.md starts with")
         if not summary["plan_is_the_file_as_it_is"]:
             problems.append("plan.json changed after the runs")
         if not all(summary["sources_are_the_files_as_they_are"].values()):
             problems.append("a source changed after the runs")
         if problems:
             raise SystemExit("; ".join(problems))
-        print("summary and page follow from the committed runs and readings")
+        print("summary, page and the list in the README follow from the committed runs and readings")
         return
     if not args.work or not args.strip:
         parser.error("--work with --strip, or --check, is required")
@@ -1102,6 +1199,8 @@ def main() -> None:
     summary, text = from_committed()
     (RESULTS / "summary.json").write_text(text_of(summary), encoding="utf-8")
     (HERE / "RESULTS.md").write_text(text, encoding="utf-8")
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    (HERE / "README.md").write_text(readme_with(readme, text), encoding="utf-8")
     print(f"runs {summary['runs']['total']} ok {summary['runs']['ok']} failed {len(summary['runs']['failed'])}")
     for name in ("runs.json", "readings.json", "strip-check.json", "summary.json"):
         print(name, (RESULTS / name).stat().st_size, "bytes")
