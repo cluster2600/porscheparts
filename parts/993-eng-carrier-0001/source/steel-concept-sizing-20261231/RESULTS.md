@@ -31,6 +31,8 @@ half sheet thicknesses. Stresses are von Mises stresses in MPa. Positions are th
 - Station values of 3/60 (the deepest edges with the sheet of the reference) as a multiple of those of 3/40: 1 kN down: 0.795 to 1.06; 1 kN front to back: 0.541 to 0.618; 1 kN along the bar: 0.526 to 0.91; 1 kN·m about the crank direction: 0.881 to 0.997.
 - 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
 - The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14 to 20 mm from the nearest bolt centre.
+- Under the load cases the largest stress in the field is 1 to 1.4 times the largest converged station value of its case, which is what the screening compares. No verdict uses it. Of the candidates that meet the screening, 3/40, 3/50, 3/60 at the nominal load and 4/40, 4/50 at the highest load have such a value above the screening limit of its tier in at least one case.
+- From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. What that does to the stresses of those candidates is not examined.
 - 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
 ## Which candidates meet the screening
@@ -278,6 +280,7 @@ Travel of the bracket per unit load as a multiple of that of 3/40:
 
 The largest von Mises stress per unit load at any node that is not left out, at the fine level, with its change from the coarse level. Reported, not compared with a limit.
 The bracket is rigid within 10 mm of each bolt centre. Nodes within 16 mm, 18 mm, 20 mm of a bolt centre (for 3, 4, 5 mm sheet) are left out, but only down to one sheet thickness below the middle of the web.
+From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. The plan did not look at this. It was found after the runs, and what it does to the stresses of those candidates is not examined ([README.md](README.md), "Departures and additions").
 
 | Candidate | Unit load | MPa | Change from the coarse level | Where | From the nearest bolt centre, mm | Below the middle of the web, mm |
 |---|---|---|---|---|---|---|
@@ -317,6 +320,53 @@ The bracket is rigid within 10 mm of each bolt centre. Nodes within 16 mm, 18 mm
 | 5/60 | 1 kN front to back | 18.2 | 2.6 % | upper bend, inside surface, 55° from the web, 81 mm from the middle of the bar | 18.1 | 5.7 |
 | 5/60 | 1 kN along the bar | 2.98 | 0.2 % | web, outer face, 41 mm inside the lower outline, 131 mm from the middle of the bar | 68.3 | -2.5 |
 | 5/60 | 1 kN·m about the crank direction | 39.9 | 2.0 % | upper bend, inside surface, 64° from the web, 69 mm from the middle of the bar | 15 | 6.7 |
+
+### Under the load cases
+
+The same value under every load case, at the fine level, for the combination of signs that gives the largest value. In brackets: that value over the largest converged station value of the same case, which is what the screening compares.
+The plan reports the largest stress in the field per unit load and compares it with nothing. The two tables below were added after the results had been read ([README.md](README.md), "Departures and additions"). No verdict uses them.
+
+#### Field at the nominal load
+
+| Case | Tier | Limit of the tier for a station value, MPa | 3/40 | 3/50 | 3/60 | 4/40 | 4/50 | 4/60 | 5/40 | 5/50 | 5/60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| static 1g | reference | — | 34.5 (1.21) | 35.4 (1.19) | 35.7 (1.19) | 22.2 (1.22) | 22.2 (1.22) | 22.2 (1.16) | 16.7 (1.3) | 15.9 (1.24) | 15.5 (1.19) |
+| rough road down | service | 140 | 155 (1.21) | 159 (1.19) | 161 (1.19) | 99.7 (1.22) | 99.8 (1.22) | 100 (1.16) | 75 (1.3) | 71.5 (1.24) | 69.9 (1.19) |
+| rough road up | service | 140 | 86.2 (1.21) | 88.4 (1.19) | 89.4 (1.19) | 55.4 (1.22) | 55.5 (1.22) | 55.5 (1.16) | 41.7 (1.3) | 39.7 (1.24) | 38.8 (1.19) |
+| launch first gear | service | 140 | 134 (1.32) | 136 (1.3) | 141 (1.33) | 83.8 (1.29) | 84.1 (1.3) | 86 (1.28) | 62.8 (1.36) | 60.8 (1.33) | 60.1 (1.31) |
+| cornering 1g | service | 140 | 44.3 (1.32) | 43.9 (1.26) | 43.6 (1.26) | 27.9 (1.33) | 27.4 (1.3) | 27.1 (1.24) | 20.7 † (1.27) | 19.6 (1.34) | 18.7 (1.27) |
+| braking 1g | service | 140 | 88 (1.23) | 81.2 (1.29) | 75.8 (1.27) | 55.4 (1.08) | 49 (1.29) | 45.6 (1.27) | 40.1 (1.01) | 33.9 (1.16) | 31 (1.28) |
+| shock 6g down | abuse | 350 | 207 (1.21) | 212 (1.19) | 214 (1.19) | 133 (1.22) | 133 (1.22) | 133 (1.16) | 100 (1.3) | 95.4 (1.24) | 93.2 (1.19) |
+| shock 4g up | abuse | 350 | 138 (1.21) | 141 (1.19) | 143 (1.19) | 88.6 (1.22) | 88.7 (1.22) | 88.9 (1.16) | 66.7 (1.3) | 63.6 (1.24) | 62.1 (1.19) |
+| clutch engagement first gear | abuse | 350 | 247 (1.26) | 252 (1.24) | 256 (1.25) | 157 (1.26) | 157 (1.25) | 157 (1.21) | 118 (1.33) | 113 (1.28) | 111 (1.24) |
+| kerb 3g sideways | abuse | 350 | 65.6 (1.4) | 62.9 (1.36) | 61.6 (1.37) | 40.5 (1.2) | 38.5 (1.3) | 38.1 (1.35) | 29.3 (1.11) | 27.2 (1.18) | 25.8 (1.23) |
+| fore aft 3g | abuse | 350 | 200 (1.1) | 176 (1.29) | 159 (1.26) | 130 (1) | 106 (1.14) | 95.2 (1.26) | 100 (1) | 72.3 (1.01) | 64.3 (1.18) |
+| impact 11g | retention | — | 624 (1.02) | 527 (1.23) | 465 (1.25) | 433 (1) | 320 (1.06) | 276 (1.22) | 332 (1) | 233 (1) | 187 (1.08) |
+
+#### Field at the highest load
+
+| Case | Tier | Limit of the tier for a station value, MPa | 3/40 | 3/50 | 3/60 | 4/40 | 4/50 | 4/60 | 5/40 | 5/50 | 5/60 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| static 1g | reference | — | 57 (1.21) | 58.5 (1.19) | 59.1 (1.19) | 36.6 (1.22) | 36.7 (1.22) | 36.7 (1.16) | 27.6 (1.3) | 26.3 (1.24) | 25.7 (1.19) |
+| rough road down | service | 140 | 257 (1.21) | 263 (1.19) | 266 (1.19) | 165 (1.22) | 165 (1.22) | 165 (1.16) | 124 (1.3) | 118 (1.24) | 116 (1.19) |
+| rough road up | service | 140 | 143 (1.21) | 146 (1.19) | 148 (1.19) | 91.6 (1.22) | 91.7 (1.22) | 91.9 (1.16) | 68.9 (1.3) | 65.7 (1.24) | 64.2 (1.19) |
+| launch first gear | service | 140 | 185 (1.28) | 189 (1.26) | 193 (1.28) | 117 (1.27) | 117 (1.27) | 118 (1.23) | 88.1 (1.34) | 84.6 (1.3) | 83 (1.26) |
+| cornering 1g | service | 140 | 73.3 (1.32) | 72.7 (1.26) | 72.1 (1.26) | 46.2 (1.33) | 45.3 (1.3) | 44.8 (1.24) | 34.2 † (1.27) | 32.4 (1.34) | 30.9 (1.27) |
+| braking 1g | service | 140 | 163 (1.2) | 149 (1.29) | 138 (1.27) | 103 (1.06) | 89.7 (1.25) | 83.1 (1.27) | 75.7 (1.01) | 62 (1.12) | 56.3 (1.28) |
+| shock 6g down | abuse | 350 | 342 (1.21) | 351 (1.19) | 355 (1.19) | 220 (1.22) | 220 (1.22) | 220 (1.16) | 165 (1.3) | 158 (1.24) | 154 (1.19) |
+| shock 4g up | abuse | 350 | 228 (1.21) | 234 (1.19) | 236 (1.19) | 147 (1.22) | 147 (1.22) | 147 (1.16) | 110 (1.3) | 105 (1.24) | 103 (1.19) |
+| clutch engagement first gear | abuse | 350 | 408 (1.28) | 416 (1.26) | 424 (1.28) | 258 (1.27) | 257 (1.27) | 260 (1.23) | 194 (1.34) | 186 (1.3) | 183 (1.26) |
+| kerb 3g sideways | abuse | 350 | 109 (1.4) | 104 (1.36) | 102 (1.37) | 66.9 (1.2) | 63.6 (1.3) | 63.1 (1.35) | 48.5 (1.11) | 45.1 (1.18) | 42.6 (1.23) |
+| fore aft 3g | abuse | 350 | 384 (1.09) | 336 (1.28) | 303 (1.26) | 252 (1) | 203 (1.13) | 181 (1.25) | 194 (1) | 139 (1.01) | 122 (1.16) |
+| impact 11g | retention | — | 1,225 (1.02) | 1,036 (1.23) | 913 (1.25) | 850 (1) | 629 (1.06) | 543 (1.22) | 653 (1) | 458 (1) | 366 (1.08) |
+
+- Over the largest converged station value of its case: 1 to 1.4 times, in 214 converged values.
+- 203 of 216 values sit in a bend (203 of them in the upper one), 15 to 20 mm from the nearest bolt centre and 0.1 to 3.7 mm from the zone left out around a washer; 13 sit in a folded edge and 0 in the flat web.
+- Larger than the screening limit of its tier at the nominal load: 3/40: rough road down (155 against 140); 3/50: rough road down (159 against 140); 3/60: rough road down (161 against 140), launch first gear (141 against 140).
+- Larger than the screening limit of its tier at the highest load: 3/40: rough road down (257 against 140), rough road up (143 against 140), launch first gear (185 against 140), braking 1g (163 against 140), clutch engagement first gear (408 against 350), fore aft 3g (384 against 350); 3/50: rough road down (263 against 140), rough road up (146 against 140), launch first gear (189 against 140), braking 1g (149 against 140), shock 6g down (351 against 350), clutch engagement first gear (416 against 350); 3/60: rough road down (266 against 140), rough road up (148 against 140), launch first gear (193 against 140), shock 6g down (355 against 350), clutch engagement first gear (424 against 350); 4/40: rough road down (165 against 140); 4/50: rough road down (165 against 140); 4/60: rough road down (165 against 140).
+- Of these, in a case whose largest converged station value is below that limit at the nominal load: 3/40: rough road down; 3/50: rough road down; 3/60: rough road down, launch first gear.
+- Of these, in a case whose largest converged station value is below that limit at the highest load: 3/40: rough road up, braking 1g, clutch engagement first gear; 3/50: rough road up, braking 1g, shock 6g down, clutch engagement first gear; 3/60: rough road up, shock 6g down, clutch engagement first gear; 4/40: rough road down; 4/50: rough road down.
+- Values that changed by 5 % or more between the levels, compared with nothing: 5/40, cornering 1g, nominal load (20.7 MPa, changed by 5.4 %); 5/40, cornering 1g, highest load (34.2 MPa, changed by 5.4 %).
 
 ## What this does not show
 

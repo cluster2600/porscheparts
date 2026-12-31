@@ -128,6 +128,8 @@ text after it gives no number of its own.
 - Station values of 3/60 (the deepest edges with the sheet of the reference) as a multiple of those of 3/40: 1 kN down: 0.795 to 1.06; 1 kN front to back: 0.541 to 0.618; 1 kN along the bar: 0.526 to 0.91; 1 kN·m about the crank direction: 0.881 to 0.997.
 - 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
 - The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14 to 20 mm from the nearest bolt centre.
+- Under the load cases the largest stress in the field is 1 to 1.4 times the largest converged station value of its case, which is what the screening compares. No verdict uses it. Of the candidates that meet the screening, 3/40, 3/50, 3/60 at the nominal load and 4/40, 4/50 at the highest load have such a value above the screening limit of its tier in at least one case.
+- From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. What that does to the stresses of those candidates is not examined.
 - 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
 <!-- in-short:end -->
@@ -139,6 +141,21 @@ How to read that list:
   stress of the field is reported without a limit, as in the two earlier studies; under
   most unit loads it sits in the upper bend, a short way from a bolt. Joints, welds, bolts
   and fatigue are outside a verdict.
+- **The largest stress is not at a station.** RESULTS.md gives the largest stress of the
+  field under every load case, beside the station value the screening compares. In most
+  cases it sits in the upper bend beside a bolt, next to the zone left out around a
+  washer: the reading stops there, so its size depends on how the bolted joint is
+  idealised. The plan compares it with nothing and no verdict uses it. A reader should
+  still know that it lies above a screening limit in candidates that meet the screening:
+  in the three in 3 mm sheet at the nominal load, and in the two in 4 mm sheet that meet
+  it at the highest load. "Meets the screening" says nothing about that place.
+- **In 5 mm sheet the washers have no flat seat.** The bends of the three candidates in
+  5 mm sheet begin closer to a bolt than the zone the model holds rigid around it. The
+  model therefore ties the start of each bend to the bracket, and a washer of the size
+  assumed would sit partly on the bend. What that does to the stresses of those three
+  candidates is not examined, and they are the ones that clear the screening by the
+  widest margin. A tighter bend, a smaller washer or a taller pad would give the seat;
+  none is in the grid.
 - **The limits are placeholders.** The abuse limit is a placeholder yield stress and no
   grade is selected. With another yield stress the verdicts change.
 - **A verdict that rests on a close comparison is not settled.** The bent strip shows
@@ -171,6 +188,20 @@ How to read that list:
   that does not occur in these runs. No rule that decides a value or a verdict was touched.
 - The readings are committed as two files, one per mesh level: a single file would be
   larger than the repository accepts. The plan names no file for them.
+- After the results had been read, two tables were added to RESULTS.md and one line to
+  the list above: the largest stress in the field under every load case, beside the
+  station value the screening compares. The plan reports that value per unit load and
+  compares it with nothing. The reader had stored it for every load case at the first
+  read, so the tables follow from the committed readings, and no stress field was opened
+  again. They were added because the verdicts alone do not show how much larger the
+  stress beside the upper bolts is. No rule that decides a value or a verdict was
+  touched, and no verdict changed.
+- A flaw of the plan, found after the runs. The plan sets the inside radius of a bend to
+  one and a half sheet thicknesses and did not look at the room that leaves beside the
+  bolts. In 5 mm sheet it leaves too little: see "In 5 mm sheet the washers have no flat
+  seat" above. The page and the list above now give the flat web between a bolt centre
+  and the nearest bend for each sheet thickness, from the parameters of the runs. The
+  frozen plan and run script are unchanged, and the three candidates were not run again.
 
 ## Not done
 

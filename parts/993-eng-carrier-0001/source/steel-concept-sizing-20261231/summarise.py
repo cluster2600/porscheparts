@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -363,6 +364,97 @@ def field_block(plan: dict, conv: dict) -> dict:
             for variant in plan["variants"]}
 
 
+def washer_zone_gap(p: dict, at: list) -> float:
+    """Distance from a position to the zone left out around the nearest washer (plan.json, reading.left_out)."""
+    beside = B.nearest_bolt(p, at) - (p["washer"] / 2 + 2 * p["t"])
+    below = -at[2] - p["t"]
+    return math.hypot(max(beside, 0.0), max(below, 0.0))
+
+
+def case_field_block(plan: dict, loads: dict, detail: dict, readings: dict, cases: dict) -> dict:
+    """The largest stress in the field under every load case, beside the station value the screening compares.
+
+    Added after the results had been read (README.md, "Departures and additions"). The plan reports this value per
+    unit load and compares it with nothing. Nothing here enters a verdict.
+    """
+    fine = list(plan["mesh"]["levels"])[-1]
+    out = {"what_this_is": "For every load case, load level and candidate: the largest von Mises stress at any node that is "
+                           "not left out, for the combination of signs that gives the largest value at the fine level, beside "
+                           "the largest converged station value of the same case. Added after the results had been read. The "
+                           "plan compares station values only, and no verdict uses a value of this table",
+           "cases": {}}
+    for case in loads["cases"]:
+        name = case["name"]
+        row = {"tier": case["tier"], "limit_MPa": cases["limits_MPa"].get(case["tier"])}
+        for bound in BOUNDS:
+            cells = {}
+            for variant in plan["variants"]:
+                block = detail["variants"][variant]
+                if block is None:
+                    cells[variant] = None
+                    continue
+                run = readings["runs"][B.run_name(variant, fine)]
+                read = max((entry["field_peak"] for entry in run["cases"][name][bound]), key=lambda peak: peak["von_mises_MPa"])
+                cell = dict(block["cases"][name][bound]["field_peak"])
+                if cell["fine_MPa"] != read["von_mises_MPa"]:
+                    raise SystemExit(f"{variant}, {name}, {bound}: the largest stress in the field is not the one of the readings")
+                station = cases["cases"][name][bound][variant]["von_mises_MPa"]
+                cell.update({"at_flat_mm": read["at_flat_mm"],
+                             "from_the_nearest_bolt_centre_mm": round(B.nearest_bolt(run["parameters"], read["at_flat_mm"]), 1),
+                             "from_the_zone_left_out_around_a_washer_mm":
+                                 round(washer_zone_gap(run["parameters"], read["at_flat_mm"]), 1),
+                             "largest_converged_station_value_MPa": station,
+                             "over_that_station_value": sig(cell["fine_MPa"] / station, 4) if station else None})
+                if row["limit_MPa"] is not None:
+                    cell["above_the_limit_of_its_tier"] = B.usable(cell) and cell["fine_MPa"] > row["limit_MPa"]
+                cells[variant] = cell
+            row[bound] = cells
+        out["cases"][name] = row
+    return out
+
+
+def seat_block(plan: dict, readings: dict) -> dict:
+    """Flat web between a bolt centre and the nearest bend, against the zone the model holds rigid around a bolt.
+
+    Added after the results had been read, from the parameters of the runs alone. The plan sets the inside radius
+    to one and a half sheet thicknesses and does not look at the room that leaves beside the bolts.
+    """
+    fine = list(plan["mesh"]["levels"])[-1]
+    out = {}
+    for variant, v in plan["variants"].items():
+        run = readings["runs"].get(B.run_name(variant, fine))
+        if not run:
+            continue
+        p = run["parameters"]
+        bolts = [(p["group_side"] + sx * span / 2, p["group_up"] + sy * p["bolt_rows"] / 2)
+                 for sy, span in ((1, p["bolt_upper"]), (-1, p["bolt_lower"])) for sx in (-1, 1)]
+        if any(abs(cx) > p["pad_half_length"] - p["pad_blend"] for cx, _ in bolts):
+            raise SystemExit(f"{variant}: a bolt sits beside the rounded part of the outline; the flat seat is not written for that")
+        outline = min(p["pad_height"] / 2 - abs(cy - p["group_up"]) for _, cy in bolts)
+        bend = outline - (p["t"] / 2 + v["inside_radius"])
+        entry = {"t_mm": p["t"], "inside_radius_mm": v["inside_radius"], "from_a_bolt_centre_to_the_outline_mm": sig(outline),
+                 "flat_web_from_a_bolt_centre_to_the_nearest_bend_mm": sig(bend),
+                 "held_rigid_within_mm": p["washer"] / 2,
+                 "rigid_zone_reaches_into_a_bend_by_mm": sig(max(0.0, p["washer"] / 2 - bend))}
+        if out.setdefault(f"t{p['t']:g}", entry) != entry:
+            raise SystemExit(f"{variant}: the flat seat differs between two candidates of one sheet thickness")
+    return out
+
+
+def seat_text(seat: dict) -> tuple[str, bool]:
+    """The flat seat in words, and whether a rigid zone reaches into a bend."""
+    tight = [entry for entry in seat.values() if entry["rigid_zone_reaches_into_a_bend_by_mm"] > 0]
+    text = ("From a bolt centre to where the nearest bend begins there are "
+            + ", ".join(f"{entry['flat_web_from_a_bolt_centre_to_the_nearest_bend_mm']:g} mm" for entry in seat.values())
+            + " of flat web (for " + ", ".join(f"{entry['t_mm']:g}" for entry in seat.values()) + " mm sheet). "
+            + (" ".join(f"In {entry['t_mm']:g} mm sheet that is less than the {entry['held_rigid_within_mm']:g} mm the model "
+                        f"holds rigid around a bolt: the rigid zone reaches up to "
+                        f"{entry['rigid_zone_reaches_into_a_bend_by_mm']:g} mm into the bends, and a washer of "
+                        f"{2 * entry['held_rigid_within_mm']:g} mm has no flat seat." for entry in tight)
+               if tight else "That is more than the model holds rigid around a bolt."))
+    return text, bool(tight)
+
+
 def build(plan: dict, runs_doc: dict, readings: dict, strip: dict, loads: dict, criteria: dict, bend_runs: dict,
           bend_readings: dict, hashes: dict) -> tuple[dict, dict]:
     """The summary that is committed, and the values per station it is drawn from (rebuilt, not committed)."""
@@ -408,6 +500,8 @@ def build(plan: dict, runs_doc: dict, readings: dict, strip: dict, loads: dict, 
         "thickness_and_depth": scaling_block(plan, conv),
         "bend_radius_study": repeat_block(plan, records, readings, bend_runs, bend_readings, hashes),
         "field": field_block(plan, conv),
+        "field_under_load_cases": case_field_block(plan, loads, detail, readings, cases),
+        "flat_seat": seat_block(plan, readings),
     }
     return summary, {"convergence": conv, "load_cases": detail}
 
@@ -708,7 +802,10 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
             f"The bracket is rigid within {left['bracket_rigid_within_mm']:g} mm of each bolt centre. Nodes within "
             + ", ".join(f"{value:g} mm" for value in left["under_washers_within_mm"].values())
             + " of a bolt centre (for " + ", ".join(f"{float(key[1:]):g}" for key in left["under_washers_within_mm"])
-            + " mm sheet) are left out, but only down to one sheet thickness below the middle of the web.", ""]
+            + " mm sheet) are left out, but only down to one sheet thickness below the middle of the web."]
+    seat, tight = seat_text(summary["flat_seat"])
+    out += [seat + (" The plan did not look at this. It was found after the runs, and what it does to the stresses of those "
+                    "candidates is not examined ([README.md](README.md), \"Departures and additions\")." if tight else ""), ""]
     rows = []
     for variant in done:
         v = plan["variants"][variant]
@@ -720,6 +817,73 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
                          num(entry["from_the_nearest_bolt_centre_mm"]), f"{-entry['at_flat_mm'][2]:.1f}"])
     out += table(["Candidate", "Unit load", "MPa", "Change from the coarse level", "Where", "From the nearest bolt centre, mm",
                   "Below the middle of the web, mm"], rows)
+
+    # The same value under the load cases: an addition, the plan reports it per unit load only
+    under = summary["field_under_load_cases"]["cases"]
+    out += ["### Under the load cases", "",
+            "The same value under every load case, at the fine level, for the combination of signs that gives the largest value. "
+            "In brackets: that value over the largest converged station value of the same case, which is what the screening "
+            "compares.",
+            "The plan reports the largest stress in the field per unit load and compares it with nothing. The two tables below "
+            "were added after the results had been read ([README.md](README.md), \"Departures and additions\"). No verdict "
+            "uses them.", ""]
+    for bound in BOUNDS:
+        rows = []
+        for case in loads["cases"]:
+            row = under[case["name"]]
+            line = [case_text(case["name"]), row["tier"], num(row["limit_MPa"])]
+            for variant in variants:
+                cell = row[bound][variant]
+                line.append("—" if not cell else B.value_cell(cell) + (f" ({num(cell['over_that_station_value'])})"
+                                                                       if cell["over_that_station_value"] else ""))
+            rows.append(line)
+        out += [f"#### Field at the {B.BOUND_TEXT[bound]} load", ""]
+        out += table(["Case", "Tier", "Limit of the tier for a station value, MPa"] + [tag(plan, variant) for variant in variants],
+                     rows)
+    field_cells = [(variant, case["name"], bound, under[case["name"]][bound][variant]) for case in loads["cases"]
+                   for bound in BOUNDS for variant in variants if under[case["name"]][bound][variant]]
+    field_ratios = [cell["over_that_station_value"] for _, _, _, cell in field_cells
+                    if cell["over_that_station_value"] and B.usable(cell)]
+    in_bend = [cell for _, _, _, cell in field_cells if cell["region"] == "bend"]
+    elsewhere = [sum(cell["region"] == name for _, _, _, cell in field_cells) for name in ("edge", "web")]
+    middle = summary["middle_line"]
+    reach = middle["sheet_half_length_mm"] - middle["pad_half_length_mm"]
+    upper = sum(cell["at_flat_mm"][1] > middle["at_the_pad_mm"]
+                * min(1.0, max(0.0, (middle["sheet_half_length_mm"] - abs(cell["at_flat_mm"][0])) / reach)) for cell in in_bend)
+    out += [f"- Over the largest converged station value of its case: {num(min(field_ratios))} to {num(max(field_ratios))} "
+            f"times, in {len(field_ratios)} converged values." if field_ratios else "- No value is converged.",
+            f"- {len(in_bend)} of {len(field_cells)} values sit in a bend"
+            + (f" ({upper} of them in the upper one)"
+               f", {min(cell['from_the_nearest_bolt_centre_mm'] for cell in in_bend):.0f} to "
+               f"{max(cell['from_the_nearest_bolt_centre_mm'] for cell in in_bend):.0f} mm from the nearest bolt centre and "
+               f"{num(min(cell['from_the_zone_left_out_around_a_washer_mm'] for cell in in_bend))} to "
+               f"{num(max(cell['from_the_zone_left_out_around_a_washer_mm'] for cell in in_bend))} mm from the zone left out "
+               "around a washer" if in_bend else "")
+            + f"; {elsewhere[0]} sit in a folded edge and {elsewhere[1]} in the flat web."]
+    for bound in BOUNDS:
+        lines = []
+        for variant in variants:
+            hits = [f"{case_text(name)} ({num(cell['fine_MPa'])} against {under[name]['limit_MPa']:g})"
+                    for other, name, level, cell in field_cells
+                    if other == variant and level == bound and cell.get("above_the_limit_of_its_tier")]
+            if hits:
+                lines.append(f"{tag(plan, variant)}: " + ", ".join(hits))
+        out += [f"- Larger than the screening limit of its tier at the {B.BOUND_TEXT[bound]} load: "
+                + ("; ".join(lines) + "." if lines else "nothing.")]
+    for bound in BOUNDS:
+        lines = []
+        for variant in variants:
+            hits = [case_text(name) for other, name, level, cell in field_cells
+                    if other == variant and level == bound and cell.get("above_the_limit_of_its_tier")
+                    and cases["cases"][name][bound][variant]["verdict"] == "below"]
+            if hits:
+                lines.append(f"{tag(plan, variant)}: " + ", ".join(hits))
+        out += [f"- Of these, in a case whose largest converged station value is below that limit at the {B.BOUND_TEXT[bound]} "
+                "load: " + ("; ".join(lines) + "." if lines else "none.")]
+    loose = [f"{tag(plan, variant)}, {case_text(name)}, {B.BOUND_TEXT[bound]} load ({num(cell['fine_MPa'])} MPa, changed by "
+             f"{pct(cell['change'])})" for variant, name, bound, cell in field_cells if not cell["converged"]]
+    out += [f"- Values that changed by {pct(rule['station_stress_change_below'], 0)} or more between the levels, compared with "
+            "nothing: " + ("; ".join(loose) + "." if loose else "none."), ""]
 
     out += ["## What this does not show", "", plan["limits"], ""]
 
@@ -787,9 +951,22 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
                 marked += entry["at_poor_element"] + sum(part["at_poor_element"] for part in entry["regions"].values() if part)
         for row in detail["load_cases"]["variants"][variant]["cases"].values():
             marked += sum(entry["at_poor_element"] for bound in BOUNDS for entry in row[bound]["stations"].values())
+    marked += sum(cell["at_poor_element"] for _, _, _, cell in field_cells)
+    flagged = [f"{names(plan, hit)} at the {B.BOUND_TEXT[bound]} load" for bound in BOUNDS
+               for hit in [[variant for variant in summary["lightest"][bound]["meets"]
+                            if any(cell.get("above_the_limit_of_its_tier") for other, _, level, cell in field_cells
+                                   if other == variant and level == bound)]] if hit]
     short += [f"- The largest stress in the field sits in a bend in {len(near)} of {len(peaks)} pairs of candidate and unit load"
-              + (f", {min(near):.0f} to {max(near):.0f} mm from the nearest bolt centre." if near else "."),
-              f"- {marked} of the values read (station, region, field and load-case values) sit at a node of an element of "
+              + (f", {min(near):.0f} to {max(near):.0f} mm from the nearest bolt centre." if near else ".")]
+    if field_ratios:
+        short += [f"- Under the load cases the largest stress in the field is {num(min(field_ratios))} to "
+                  f"{num(max(field_ratios))} times the largest converged station value of its case, which is what the screening "
+                  "compares. No verdict uses it. "
+                  + ("Of the candidates that meet the screening, " + " and ".join(flagged) + " have such a value above the "
+                     "screening limit of its tier in at least one case." if flagged else
+                     "No candidate that meets the screening has such a value above the screening limit of its tier.")]
+    short += [f"- {seat}" + (" What that does to the stresses of those candidates is not examined." if tight else "")]
+    short += [f"- {marked} of the values read (station, region, field and load-case values) sit at a node of an element of "
               "poor quality.", ""]
     out[in_short:in_short] = short
     return "\n".join(out)
