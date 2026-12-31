@@ -1,0 +1,2660 @@
+{
+ "schema": "993-eng-carrier-solid-check/1",
+ "plan_sha256": "e29d68f61c67bd100cbb0d1a7097da3215ee89fe2ef007819634f88e5cf293dd",
+ "study_plan_sha256": "ea7961ebb0c31518e42990c9601ba734f37d166169cc09d67fc0bb06633adf3b",
+ "sources_sha256": {
+  "solid_check.py": "0527ee24b7ce7f768db441ff669e9d11d19caeca9199cfc8bbd8250dde77245c",
+  "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
+  "shellfe.py": "a0645dd87317a601de5e503ba63c497915e7377b77e3d07f086f8636f382983b"
+ },
+ "solver": "CalculiX 2.24",
+ "mesher": "Gmsh 5.0.0",
+ "variant": "B_fold40",
+ "strip": [
+  {
+   "status": "ok",
+   "size_mm": 4,
+   "nodes": 2533,
+   "elements": 1168,
+   "min_element_quality_sicn": 0.44321885274396233,
+   "strip_mm": {
+    "free_length": 120.0,
+    "width": 12.0,
+    "thickness": 3.0
+   },
+   "solve": {
+    "wall_s": 0.41,
+    "deck_sha256": "ef8885c98c34e708ebde68969adecddf64bd2a2d447c95886d40ec9d847142bb"
+   },
+   "cases": {
+    "axial": {
+     "model_mm": 0.01587302,
+     "beam_theory_mm": 0.015873015873015872,
+     "ratio": 1.0000002600000002
+    },
+    "through_the_thickness": {
+     "model_mm": 10.16133,
+     "beam_theory_mm": 10.162539682539682,
+     "ratio": 0.9998809665125578
+    },
+    "in_the_plane": {
+     "model_mm": 6.387089,
+     "beam_theory_mm": 6.387301587301587,
+     "ratio": 0.9999667171968191
+    }
+   }
+  },
+  {
+   "status": "ok",
+   "size_mm": 3,
+   "nodes": 4109,
+   "elements": 1963,
+   "min_element_quality_sicn": 0.2408315754578757,
+   "strip_mm": {
+    "free_length": 120.0,
+    "width": 12.0,
+    "thickness": 3.0
+   },
+   "solve": {
+    "wall_s": 0.71,
+    "deck_sha256": "02cf24774b0f4f8ac04beed92f11a79fe12f182f3bb80a75907a9519a0e9e3ba"
+   },
+   "cases": {
+    "axial": {
+     "model_mm": 0.01587302,
+     "beam_theory_mm": 0.015873015873015872,
+     "ratio": 1.0000002600000002
+    },
+    "through_the_thickness": {
+     "model_mm": 10.16158,
+     "beam_theory_mm": 10.162539682539682,
+     "ratio": 0.9999055666625016
+    },
+    "in_the_plane": {
+     "model_mm": 6.387146,
+     "beam_theory_mm": 6.387301587301587,
+     "ratio": 0.9999756411530817
+    }
+   }
+  },
+  {
+   "status": "ok",
+   "size_mm": 2,
+   "nodes": 7572,
+   "elements": 3588,
+   "min_element_quality_sicn": 0.22945634851208832,
+   "strip_mm": {
+    "free_length": 120.0,
+    "width": 12.0,
+    "thickness": 3.0
+   },
+   "solve": {
+    "wall_s": 1.45,
+    "deck_sha256": "5febff4ed46ea792307580e778953cbd35cdfe65e6d86c6bf89380337fb4e3fe"
+   },
+   "cases": {
+    "axial": {
+     "model_mm": 0.01587302,
+     "beam_theory_mm": 0.015873015873015872,
+     "ratio": 1.0000002600000002
+    },
+    "through_the_thickness": {
+     "model_mm": 10.16188,
+     "beam_theory_mm": 10.162539682539682,
+     "ratio": 0.9999350868424342
+    },
+    "in_the_plane": {
+     "model_mm": 6.387171,
+     "beam_theory_mm": 6.387301587301587,
+     "ratio": 0.9999795551689862
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "status": "ok",
+   "size_mm": 4,
+   "nodes": 118019,
+   "elements": 58490,
+   "min_element_quality_sicn": 0.20019026066886808,
+   "mass_kg": 2.659352751109986,
+   "rigid_nodes": {
+    "bracket": 3082,
+    "mount_l": 1338,
+    "mount_r": 1353
+   },
+   "solve": {
+    "wall_s": 65.31,
+    "deck_sha256": "089e205c3ae9998f09bfe5c3806eaa7b261017ae03bc8150be7337c8e4f9f7ca"
+   },
+   "cases": {
+    "FY": {
+     "load": {
+      "kind": "force_N",
+      "dof": 2,
+      "value": -1000.0
+     },
+     "bracket_u_mm": [
+      0.0008125335,
+      -0.06291302,
+      0.002752157
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      8.926015e-08
+     ],
+     "bracket_holding_moment_Nmm": [
+      19000.0,
+      29.89241,
+      6.449977e-06
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003902612,
+       -1.443553e-05,
+       -0.000274074
+      ],
+      "rf_N": [
+       3.059016e-09,
+       500.0,
+       -0.03996312
+      ],
+      "rm_Nmm": [
+       -1.424215e-09,
+       -4.445559e-08,
+       1.752316e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.001619597,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003892453,
+       1.429175e-05,
+       0.0002740842
+      ],
+      "rf_N": [
+       -1.219499e-09,
+       500.0,
+       0.03996312
+      ],
+      "rm_Nmm": [
+       -2.72742e-08,
+       -5.207832e-08,
+       -8.045422e-09
+      ]
+     },
+     "compliance": 6.291302e-05,
+     "equilibrium": {
+      "force_residual_N": [
+       7.345499999999993e-11,
+       0.0,
+       -2.744013002931034e-09
+      ],
+      "moment_residual_Nmm": [
+       -2.8698195819742978e-08,
+       -3.821583081986546e-06,
+       6.622693035751581e-06
+      ],
+      "relative_force": 2.7449959922155788e-12,
+      "relative_moment": 2.041757507136928e-11
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 16.780166555450098,
+        "von_mises_off_fold_MPa": 13.313971759583184,
+        "off_fold_at_flat_mm": [
+         -101.8,
+         42.3,
+         -1.5
+        ],
+        "nodes": 1672,
+        "nodes_off_fold": 823,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 16.817588355641245,
+        "von_mises_off_fold_MPa": 13.857078354976409,
+        "off_fold_at_flat_mm": [
+         99.2,
+         42.6,
+         -1.5
+        ],
+        "nodes": 1642,
+        "nodes_off_fold": 810,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 14.248235063887035,
+        "von_mises_off_fold_MPa": 11.396319193275696,
+        "off_fold_at_flat_mm": [
+         -131.9,
+         48.6,
+         -7.6
+        ],
+        "nodes": 1295,
+        "nodes_off_fold": 1080,
+        "nodes_off_fold_on_edges": 491
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 14.24600088189468,
+        "von_mises_off_fold_MPa": 11.398500070568923,
+        "off_fold_at_flat_mm": [
+         127.5,
+         39.5,
+         -1.5
+        ],
+        "nodes": 1299,
+        "nodes_off_fold": 1081,
+        "nodes_off_fold_on_edges": 500
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 9.685447170528834,
+        "von_mises_off_fold_MPa": 8.039262357273277,
+        "off_fold_at_flat_mm": [
+         -241.1,
+         37.0,
+         -8.9
+        ],
+        "nodes": 1080,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 487
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 9.682639817815438,
+        "von_mises_off_fold_MPa": 8.045871186643485,
+        "off_fold_at_flat_mm": [
+         240.9,
+         37.0,
+         -8.9
+        ],
+        "nodes": 1078,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 482
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.406443187857345,
+        "von_mises_off_fold_MPa": 5.406443187857345,
+        "off_fold_at_flat_mm": [
+         -321.7,
+         0.6,
+         -1.5
+        ],
+        "nodes": 988,
+        "nodes_off_fold": 763,
+        "nodes_off_fold_on_edges": 493
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 5.3907471917527,
+        "von_mises_off_fold_MPa": 5.3907471917527,
+        "off_fold_at_flat_mm": [
+         321.4,
+         -0.3,
+         -1.5
+        ],
+        "nodes": 1028,
+        "nodes_off_fold": 789,
+        "nodes_off_fold_on_edges": 512
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 17.19871072328862,
+       "at_flat_mm": [
+        83.3451,
+        49.0,
+        -2.9932
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 14.196456403721918,
+       "at_flat_mm": [
+        -85.7733,
+        32.6979,
+        -1.5
+       ]
+      },
+      "overall_peak_MPa": 32.60940327577001
+     }
+    },
+    "FZ": {
+     "load": {
+      "kind": "force_N",
+      "dof": 3,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.04562669,
+      -0.002752157,
+      0.4508652
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      -1.609168e-07
+     ],
+     "bracket_holding_moment_Nmm": [
+      -3000.0,
+      -20.42359,
+      7.514133e-07
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -3.976259e-05,
+       -0.00194698,
+       -1.46904e-05
+      ],
+      "rf_N": [
+       1.75648e-07,
+       9.353312e-10,
+       -499.9727
+      ],
+      "rm_Nmm": [
+       -5.078081e-08,
+       -3.189662e-07,
+       -2.180914e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.09125516,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -4.599726e-05,
+       0.001947068,
+       1.463546e-05
+      ],
+      "rf_N": [
+       -5.944083e-08,
+       -3.563748e-09,
+       -500.0273
+      ],
+      "rm_Nmm": [
+       9.476875e-08,
+       -2.329282e-06,
+       -1.681674e-07
+      ]
+     },
+     "compliance": 0.0004508652,
+     "equilibrium": {
+      "force_residual_N": [
+       4.099370000000008e-09,
+       9.101341999999997e-10,
+       0.0
+      ],
+      "moment_residual_Nmm": [
+       9.392783795192372e-08,
+       -0.0031904403294902295,
+       -9.688796108000003e-07
+      ],
+      "relative_force": 4.199187857063518e-12,
+      "relative_moment": 8.519329289741773e-09
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 91.03410037112025,
+        "von_mises_off_fold_MPa": 33.25755965480145,
+        "off_fold_at_flat_mm": [
+         -100.5,
+         42.5,
+         1.5
+        ],
+        "nodes": 1672,
+        "nodes_off_fold": 823,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 91.12244528115872,
+        "von_mises_off_fold_MPa": 33.11450491368508,
+        "off_fold_at_flat_mm": [
+         102.2,
+         42.5,
+         1.5
+        ],
+        "nodes": 1642,
+        "nodes_off_fold": 810,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 48.81111793956129,
+        "von_mises_off_fold_MPa": 48.81111793956129,
+        "off_fold_at_flat_mm": [
+         -129.8,
+         -43.5,
+         -40.0
+        ],
+        "nodes": 1295,
+        "nodes_off_fold": 1080,
+        "nodes_off_fold_on_edges": 491
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 48.754829827399405,
+        "von_mises_off_fold_MPa": 48.754829827399405,
+        "off_fold_at_flat_mm": [
+         127.8,
+         -43.7,
+         -40.0
+        ],
+        "nodes": 1299,
+        "nodes_off_fold": 1081,
+        "nodes_off_fold_on_edges": 500
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 26.30753810146879,
+        "von_mises_off_fold_MPa": 26.30753810146879,
+        "off_fold_at_flat_mm": [
+         -240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1080,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 487
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 26.337669915093457,
+        "von_mises_off_fold_MPa": 26.337669915093457,
+        "off_fold_at_flat_mm": [
+         240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1078,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 482
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 12.143833216403676,
+        "von_mises_off_fold_MPa": 12.143833216403676,
+        "off_fold_at_flat_mm": [
+         -314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 988,
+        "nodes_off_fold": 763,
+        "nodes_off_fold_on_edges": 493
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 12.167969099378022,
+        "von_mises_off_fold_MPa": 12.167969099378022,
+        "off_fold_at_flat_mm": [
+         314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 1028,
+        "nodes_off_fold": 789,
+        "nodes_off_fold_on_edges": 512
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 91.12244528115872,
+       "at_flat_mm": [
+        99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 69.23084230875097,
+       "at_flat_mm": [
+        91.9267,
+        49.0,
+        -40.0
+       ]
+      },
+      "overall_peak_MPa": 91.12244528115872
+     }
+    },
+    "FX": {
+     "load": {
+      "kind": "force_N",
+      "dof": 1,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.009382766,
+      -0.0008125335,
+      0.04562669
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      4.263714e-07
+     ],
+     "bracket_holding_moment_Nmm": [
+      7.529875e-08,
+      -16706.01,
+      1.640432e-07
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -6.188273e-06,
+       -0.0002756793,
+       -3.967798e-06
+      ],
+      "rf_N": [
+       -1000.0,
+       -4.010695,
+       47.73531
+      ],
+      "rm_Nmm": [
+       -7.204124e-09,
+       -4.60685e-08,
+       -3.010596e-08
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.01387,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -3.977034e-06,
+       0.0001926016,
+       3.659058e-06
+      ],
+      "rf_N": [
+       -7.926105e-09,
+       4.010695,
+       -47.73531
+      ],
+      "rm_Nmm": [
+       1.131696e-08,
+       -2.840119e-07,
+       -2.230477e-08
+      ]
+     },
+     "compliance": 9.382766000000001e-06,
+     "equilibrium": {
+      "force_residual_N": [
+       -7.926105e-09,
+       1.0176508524750716e-09,
+       -4.51160886427715e-08
+      ],
+      "moment_residual_Nmm": [
+       7.941157775803731e-08,
+       0.0018795193209371064,
+       -0.00013991214564157417
+      ],
+      "relative_force": 4.581833921205551e-11,
+      "relative_moment": 5.032705587100532e-09
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 5.77195882491955,
+        "von_mises_off_fold_MPa": 5.476159605483691,
+        "off_fold_at_flat_mm": [
+         -103.6,
+         -36.6,
+         1.5
+        ],
+        "nodes": 1672,
+        "nodes_off_fold": 823,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 8.917981187807342,
+        "von_mises_off_fold_MPa": 2.878651343213458,
+        "off_fold_at_flat_mm": [
+         102.2,
+         42.5,
+         1.5
+        ],
+        "nodes": 1642,
+        "nodes_off_fold": 810,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 6.392802509139404,
+        "von_mises_off_fold_MPa": 6.392802509139404,
+        "off_fold_at_flat_mm": [
+         -130.3,
+         -2.1,
+         1.5
+        ],
+        "nodes": 1295,
+        "nodes_off_fold": 1080,
+        "nodes_off_fold_on_edges": 491
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 4.628855866256856,
+        "von_mises_off_fold_MPa": 4.628855866256856,
+        "off_fold_at_flat_mm": [
+         129.8,
+         48.8,
+         -40.0
+        ],
+        "nodes": 1299,
+        "nodes_off_fold": 1081,
+        "nodes_off_fold_on_edges": 500
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 4.7762197524316425,
+        "von_mises_off_fold_MPa": 4.6900893956771235,
+        "off_fold_at_flat_mm": [
+         -246.5,
+         -24.0,
+         1.5
+        ],
+        "nodes": 1080,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 487
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 2.455947232741935,
+        "von_mises_off_fold_MPa": 2.455947232741935,
+        "off_fold_at_flat_mm": [
+         240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1078,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 482
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.134945591946873,
+        "von_mises_off_fold_MPa": 5.134945591946873,
+        "off_fold_at_flat_mm": [
+         -321.4,
+         -9.6,
+         1.5
+        ],
+        "nodes": 988,
+        "nodes_off_fold": 763,
+        "nodes_off_fold_on_edges": 493
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 1.1136933444449781,
+        "von_mises_off_fold_MPa": 1.1136933444449781,
+        "off_fold_at_flat_mm": [
+         314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 1028,
+        "nodes_off_fold": 789,
+        "nodes_off_fold_on_edges": 512
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 8.917981187807342,
+       "at_flat_mm": [
+        99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 6.767682558134453,
+       "at_flat_mm": [
+        -83.4641,
+        -22.003,
+        -1.5
+       ]
+      },
+      "overall_peak_MPa": 12.417334544156411
+     }
+    },
+    "MZ": {
+     "load": {
+      "kind": "moment_Nmm",
+      "dof": 3,
+      "value": 1000000.0
+     },
+     "bracket_u_mm": [
+      0.0004263714,
+      -8.926015e-05,
+      -0.0001609168
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      0.0005060172
+     ],
+     "bracket_holding_moment_Nmm": [
+      7.026164e-07,
+      693.6445,
+      1000000.0
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.001691525,
+       -2.085623e-05,
+       -0.0002796247
+      ],
+      "rf_N": [
+       -3.73032e-09,
+       1336.898,
+       -0.9273322
+      ],
+      "rm_Nmm": [
+       -1.813578e-07,
+       -8.192292e-08,
+       4.280702e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       -1.338746e-05,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       0.001686558,
+       -2.187082e-05,
+       -0.0002795791
+      ],
+      "rf_N": [
+       8.416285e-10,
+       -1336.898,
+       0.9273322
+      ],
+      "rm_Nmm": [
+       4.747881e-07,
+       9.857002e-08,
+       5.174342e-07
+      ]
+     },
+     "compliance": 5.060171999999999e-10,
+     "equilibrium": {
+      "force_residual_N": [
+       7.597084999999995e-10,
+       -5.167885319679044e-08,
+       1.2286271999784049e-10
+      ],
+      "moment_residual_Nmm": [
+       9.960494935512543e-07,
+       1.436176194147265e-05,
+       0.2960009368835017
+      ],
+      "relative_force": 1.935558306132592e-11,
+      "relative_moment": 2.96000937233589e-07
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 43.238326154633924,
+        "von_mises_off_fold_MPa": 35.41027252144493,
+        "off_fold_at_flat_mm": [
+         -96.2,
+         38.5,
+         1.5
+        ],
+        "nodes": 1672,
+        "nodes_off_fold": 823,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 42.62386530831877,
+        "von_mises_off_fold_MPa": 34.99343453979129,
+        "off_fold_at_flat_mm": [
+         96.2,
+         -32.2,
+         1.5
+        ],
+        "nodes": 1642,
+        "nodes_off_fold": 810,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 38.96282385257618,
+        "von_mises_off_fold_MPa": 31.04252505732992,
+        "off_fold_at_flat_mm": [
+         -132.0,
+         39.0,
+         1.5
+        ],
+        "nodes": 1295,
+        "nodes_off_fold": 1080,
+        "nodes_off_fold_on_edges": 491
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 39.02259730970734,
+        "von_mises_off_fold_MPa": 30.94228463933333,
+        "off_fold_at_flat_mm": [
+         130.8,
+         38.8,
+         1.5
+        ],
+        "nodes": 1299,
+        "nodes_off_fold": 1081,
+        "nodes_off_fold_on_edges": 500
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 27.64459951955289,
+        "von_mises_off_fold_MPa": 22.225606144492033,
+        "off_fold_at_flat_mm": [
+         -241.1,
+         37.0,
+         -8.9
+        ],
+        "nodes": 1080,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 487
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 27.65812751285797,
+        "von_mises_off_fold_MPa": 22.309462969043043,
+        "off_fold_at_flat_mm": [
+         241.4,
+         -34.2,
+         -8.4
+        ],
+        "nodes": 1078,
+        "nodes_off_fold": 860,
+        "nodes_off_fold_on_edges": 482
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 14.414128600637731,
+        "von_mises_off_fold_MPa": 14.382403759323699,
+        "off_fold_at_flat_mm": [
+         -321.7,
+         0.6,
+         -1.5
+        ],
+        "nodes": 988,
+        "nodes_off_fold": 763,
+        "nodes_off_fold_on_edges": 493
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 14.391867976483352,
+        "von_mises_off_fold_MPa": 14.340088425781325,
+        "off_fold_at_flat_mm": [
+         321.4,
+         -0.3,
+         -1.5
+        ],
+        "nodes": 1028,
+        "nodes_off_fold": 789,
+        "nodes_off_fold_on_edges": 512
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 67.57725510624056,
+       "at_flat_mm": [
+        -60.8953,
+        -41.3903,
+        -1.5
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 57.22860417925749,
+       "at_flat_mm": [
+        -82.0808,
+        -34.1399,
+        1.5
+       ]
+      },
+      "overall_peak_MPa": 179.85104992501655
+     }
+    }
+   },
+   "seconds": 72.2
+  },
+  {
+   "status": "ok",
+   "size_mm": 3,
+   "nodes": 193438,
+   "elements": 96064,
+   "min_element_quality_sicn": 0.16601975402161825,
+   "mass_kg": 2.6593511568236607,
+   "rigid_nodes": {
+    "bracket": 3183,
+    "mount_l": 2173,
+    "mount_r": 2173
+   },
+   "solve": {
+    "wall_s": 126.41,
+    "deck_sha256": "2935eb88318f2bde6af0f5d827a47018a724b83ee6276af46b579582b2304ac3"
+   },
+   "cases": {
+    "FY": {
+     "load": {
+      "kind": "force_N",
+      "dof": 2,
+      "value": -1000.0
+     },
+     "bracket_u_mm": [
+      0.0008100018,
+      -0.06292445,
+      0.002721561
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      1.599835e-07
+     ],
+     "bracket_holding_moment_Nmm": [
+      19000.0,
+      14.58084,
+      2.45595e-06
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003905676,
+       -1.4302e-05,
+       -0.0002741338
+      ],
+      "rf_N": [
+       -2.326235e-09,
+       500.0,
+       -0.01949311
+      ],
+      "rm_Nmm": [
+       2.901987e-08,
+       -1.075071e-08,
+       -2.666627e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.001617545,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003895734,
+       1.423291e-05,
+       0.0002741159
+      ],
+      "rf_N": [
+       3.022916e-10,
+       500.0,
+       0.01949311
+      ],
+      "rm_Nmm": [
+       9.135515e-08,
+       -2.833925e-08,
+       2.139106e-07
+      ]
+     },
+     "compliance": 6.292445e-05,
+     "equilibrium": {
+      "force_residual_N": [
+       1.1692505999999996e-09,
+       0.0,
+       8.791470017255332e-10
+      ],
+      "moment_residual_Nmm": [
+       1.2037526175845414e-07,
+       -6.357544885204902e-06,
+       2.3971369955688715e-06
+      ],
+      "relative_force": 1.4628897484921254e-12,
+      "relative_moment": 1.8145863744212106e-11
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 16.973981690589483,
+        "von_mises_off_fold_MPa": 13.703039165525936,
+        "off_fold_at_flat_mm": [
+         -99.7,
+         42.6,
+         -1.5
+        ],
+        "nodes": 2637,
+        "nodes_off_fold": 1268,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 16.88949867486303,
+        "von_mises_off_fold_MPa": 13.909203281876664,
+        "off_fold_at_flat_mm": [
+         97.6,
+         42.9,
+         -1.5
+        ],
+        "nodes": 2586,
+        "nodes_off_fold": 1218,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 14.267514166209125,
+        "von_mises_off_fold_MPa": 11.534634791818206,
+        "off_fold_at_flat_mm": [
+         -127.5,
+         49.1,
+         -7.5
+        ],
+        "nodes": 2212,
+        "nodes_off_fold": 1840,
+        "nodes_off_fold_on_edges": 805
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 14.19445216901276,
+        "von_mises_off_fold_MPa": 11.545953550620364,
+        "off_fold_at_flat_mm": [
+         126.1,
+         49.2,
+         -7.6
+        ],
+        "nodes": 2185,
+        "nodes_off_fold": 1802,
+        "nodes_off_fold_on_edges": 810
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 9.695834576897855,
+        "von_mises_off_fold_MPa": 8.297746916975912,
+        "off_fold_at_flat_mm": [
+         -240.1,
+         37.1,
+         -7.6
+        ],
+        "nodes": 1907,
+        "nodes_off_fold": 1519,
+        "nodes_off_fold_on_edges": 857
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 9.687261260150777,
+        "von_mises_off_fold_MPa": 8.270104473485105,
+        "off_fold_at_flat_mm": [
+         240.2,
+         37.1,
+         -7.7
+        ],
+        "nodes": 1902,
+        "nodes_off_fold": 1535,
+        "nodes_off_fold_on_edges": 855
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.406428554740463,
+        "von_mises_off_fold_MPa": 5.406428554740463,
+        "off_fold_at_flat_mm": [
+         -322.0,
+         2.4,
+         -1.5
+        ],
+        "nodes": 1729,
+        "nodes_off_fold": 1343,
+        "nodes_off_fold_on_edges": 859
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 5.462838112717702,
+        "von_mises_off_fold_MPa": 5.405934751501601,
+        "off_fold_at_flat_mm": [
+         321.9,
+         1.1,
+         -1.5
+        ],
+        "nodes": 1738,
+        "nodes_off_fold": 1357,
+        "nodes_off_fold_on_edges": 858
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 17.474127627925437,
+       "at_flat_mm": [
+        -90.6116,
+        47.9691,
+        -1.5
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 14.361951610799105,
+       "at_flat_mm": [
+        84.5989,
+        39.6098,
+        -1.5
+       ]
+      },
+      "overall_peak_MPa": 32.00308067861905
+     }
+    },
+    "FZ": {
+     "load": {
+      "kind": "force_N",
+      "dof": 3,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.04562094,
+      -0.002721561,
+      0.4508563
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      -2.995393e-08
+     ],
+     "bracket_holding_moment_Nmm": [
+      -3000.0,
+      -200.7407,
+      1.158264e-06
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -4.220841e-05,
+       -0.001946792,
+       -1.455025e-05
+      ],
+      "rf_N": [
+       -3.709127e-08,
+       1.857804e-09,
+       -499.7316
+      ],
+      "rm_Nmm": [
+       3.972502e-07,
+       -1.057604e-06,
+       -5.959007e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.09124638,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -4.467535e-05,
+       0.001947517,
+       1.453412e-05
+      ],
+      "rf_N": [
+       -3.279874e-08,
+       4.931154e-09,
+       -500.2684
+      ],
+      "rm_Nmm": [
+       1.062786e-08,
+       -1.194766e-06,
+       1.740795e-07
+      ]
+     },
+     "compliance": 0.00045085629999999996,
+     "equilibrium": {
+      "force_residual_N": [
+       3.006731e-08,
+       1.076729999999992e-10,
+       0.0
+      ],
+      "moment_residual_Nmm": [
+       2.7888813747267704e-07,
+       0.02249641972593963,
+       1.67620567e-06
+      ],
+      "relative_force": 3.0067502791403027e-11,
+      "relative_moment": 6.007145701495288e-08
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 88.86574448941997,
+        "von_mises_off_fold_MPa": 33.66502118300807,
+        "off_fold_at_flat_mm": [
+         -103.5,
+         42.5,
+         1.5
+        ],
+        "nodes": 2637,
+        "nodes_off_fold": 1268,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 89.05454783473866,
+        "von_mises_off_fold_MPa": 33.10605256912107,
+        "off_fold_at_flat_mm": [
+         103.9,
+         42.5,
+         1.5
+        ],
+        "nodes": 2586,
+        "nodes_off_fold": 1218,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 49.135655588038496,
+        "von_mises_off_fold_MPa": 49.135655588038496,
+        "off_fold_at_flat_mm": [
+         -126.7,
+         -43.8,
+         -40.0
+        ],
+        "nodes": 2212,
+        "nodes_off_fold": 1840,
+        "nodes_off_fold_on_edges": 805
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 49.21609863249555,
+        "von_mises_off_fold_MPa": 49.21609863249555,
+        "off_fold_at_flat_mm": [
+         126.7,
+         -43.8,
+         -40.0
+        ],
+        "nodes": 2185,
+        "nodes_off_fold": 1802,
+        "nodes_off_fold_on_edges": 810
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 26.31500705578165,
+        "von_mises_off_fold_MPa": 26.31500705578165,
+        "off_fold_at_flat_mm": [
+         -240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1907,
+        "nodes_off_fold": 1519,
+        "nodes_off_fold_on_edges": 857
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 26.352408101803146,
+        "von_mises_off_fold_MPa": 26.352408101803146,
+        "off_fold_at_flat_mm": [
+         240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1902,
+        "nodes_off_fold": 1535,
+        "nodes_off_fold_on_edges": 855
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 12.02889107029566,
+        "von_mises_off_fold_MPa": 12.02889107029566,
+        "off_fold_at_flat_mm": [
+         -315.0,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 1729,
+        "nodes_off_fold": 1343,
+        "nodes_off_fold_on_edges": 859
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 12.041232361430533,
+        "von_mises_off_fold_MPa": 12.041232361430533,
+        "off_fold_at_flat_mm": [
+         315.0,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 1738,
+        "nodes_off_fold": 1357,
+        "nodes_off_fold_on_edges": 858
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 89.05454783473866,
+       "at_flat_mm": [
+        99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 70.57918081717295,
+       "at_flat_mm": [
+        92.4635,
+        49.0,
+        -40.0
+       ]
+      },
+      "overall_peak_MPa": 89.27077903547162
+     }
+    },
+    "FX": {
+     "load": {
+      "kind": "force_N",
+      "dof": 1,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.009384018,
+      -0.0008100018,
+      0.04562094
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      4.383705e-07
+     ],
+     "bracket_holding_moment_Nmm": [
+      1.742537e-07,
+      -16689.73,
+      1.272942e-07
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -6.288559e-06,
+       -0.0002757338,
+       -3.970627e-06
+      ],
+      "rf_N": [
+       -1000.0,
+       -4.010695,
+       47.71354
+      ],
+      "rm_Nmm": [
+       5.618653e-08,
+       -1.514638e-07,
+       -8.574027e-08
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.01386888,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -3.935774e-06,
+       0.0001925479,
+       3.642649e-06
+      ],
+      "rf_N": [
+       -3.237847e-09,
+       4.010695,
+       -47.71354
+      ],
+      "rm_Nmm": [
+       1.504768e-10,
+       -1.988223e-07,
+       2.88161e-08
+      ]
+     },
+     "compliance": 9.384018e-06,
+     "equilibrium": {
+      "force_residual_N": [
+       -3.237847e-09,
+       -1.3458185676995527e-09,
+       6.324988532924181e-09
+      ],
+      "moment_residual_Nmm": [
+       2.3059071452280477e-07,
+       -0.0020804117993975524,
+       -0.00013993934362588334
+      ],
+      "relative_force": 7.231898834621254e-12,
+      "relative_moment": 5.567809395328559e-09
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 5.655982823257924,
+        "von_mises_off_fold_MPa": 5.456247324813613,
+        "off_fold_at_flat_mm": [
+         -103.0,
+         -35.7,
+         1.5
+        ],
+        "nodes": 2637,
+        "nodes_off_fold": 1268,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 8.704802633898323,
+        "von_mises_off_fold_MPa": 2.880565109558864,
+        "off_fold_at_flat_mm": [
+         103.9,
+         42.5,
+         1.5
+        ],
+        "nodes": 2586,
+        "nodes_off_fold": 1218,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 6.399530027758832,
+        "von_mises_off_fold_MPa": 6.399530027758832,
+        "off_fold_at_flat_mm": [
+         -131.0,
+         -2.5,
+         1.5
+        ],
+        "nodes": 2212,
+        "nodes_off_fold": 1840,
+        "nodes_off_fold_on_edges": 805
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 4.664717961099974,
+        "von_mises_off_fold_MPa": 4.664717961099974,
+        "off_fold_at_flat_mm": [
+         126.8,
+         49.2,
+         -40.0
+        ],
+        "nodes": 2185,
+        "nodes_off_fold": 1802,
+        "nodes_off_fold_on_edges": 810
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 4.7788642237386965,
+        "von_mises_off_fold_MPa": 4.700338755379152,
+        "off_fold_at_flat_mm": [
+         -247.2,
+         -24.6,
+         1.5
+        ],
+        "nodes": 1907,
+        "nodes_off_fold": 1519,
+        "nodes_off_fold_on_edges": 857
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 2.4548005834871045,
+        "von_mises_off_fold_MPa": 2.4548005834871045,
+        "off_fold_at_flat_mm": [
+         240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 1902,
+        "nodes_off_fold": 1535,
+        "nodes_off_fold_on_edges": 855
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.134318479638295,
+        "von_mises_off_fold_MPa": 5.134318479638295,
+        "off_fold_at_flat_mm": [
+         -321.1,
+         -10.8,
+         1.5
+        ],
+        "nodes": 1729,
+        "nodes_off_fold": 1343,
+        "nodes_off_fold_on_edges": 859
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 1.1002534762365945,
+        "von_mises_off_fold_MPa": 1.1002534762365945,
+        "off_fold_at_flat_mm": [
+         315.0,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 1738,
+        "nodes_off_fold": 1357,
+        "nodes_off_fold_on_edges": 858
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 8.704802633898323,
+       "at_flat_mm": [
+        99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 6.871169301931921,
+       "at_flat_mm": [
+        92.4635,
+        49.0,
+        -40.0
+       ]
+      },
+      "overall_peak_MPa": 12.729028524352005
+     }
+    },
+    "MZ": {
+     "load": {
+      "kind": "moment_Nmm",
+      "dof": 3,
+      "value": 1000000.0
+     },
+     "bracket_u_mm": [
+      0.0004383705,
+      -0.0001599835,
+      -2.995393e-05
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      0.0005067911
+     ],
+     "bracket_holding_moment_Nmm": [
+      3.973444e-07,
+      673.8811,
+      1000000.0
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.001700294,
+       -2.141351e-05,
+       -0.0002799961
+      ],
+      "rf_N": [
+       1.574171e-09,
+       1336.898,
+       -0.9009106
+      ],
+      "rm_Nmm": [
+       2.249422e-07,
+       2.488808e-07,
+       -4.185572e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       5.354723e-06,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       0.00170063,
+       -2.119489e-05,
+       -0.0002791753
+      ],
+      "rf_N": [
+       -2.766794e-10,
+       -1336.898,
+       0.9009106
+      ],
+      "rm_Nmm": [
+       -5.266998e-07,
+       3.242906e-09,
+       -3.983688e-07
+      ]
+     },
+     "compliance": 5.067911e-10,
+     "equilibrium": {
+      "force_residual_N": [
+       -1.3803939999999993e-10,
+       -2.0227162167429924e-08,
+       1.3821069844155431e-09
+      ],
+      "moment_residual_Nmm": [
+       9.558789315633476e-08,
+       -2.8523224102627864e-05,
+       0.29599918704479933
+      ],
+      "relative_force": 7.592796159723078e-12,
+      "relative_moment": 2.959991884190995e-07
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 44.06713851969855,
+        "von_mises_off_fold_MPa": 35.342270788562494,
+        "off_fold_at_flat_mm": [
+         -96.2,
+         36.2,
+         1.5
+        ],
+        "nodes": 2637,
+        "nodes_off_fold": 1268,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 43.893193199615816,
+        "von_mises_off_fold_MPa": 35.31862988291728,
+        "off_fold_at_flat_mm": [
+         96.2,
+         38.4,
+         1.5
+        ],
+        "nodes": 2586,
+        "nodes_off_fold": 1218,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 38.96211904733152,
+        "von_mises_off_fold_MPa": 31.33397257284579,
+        "off_fold_at_flat_mm": [
+         -130.4,
+         39.5,
+         1.5
+        ],
+        "nodes": 2212,
+        "nodes_off_fold": 1840,
+        "nodes_off_fold_on_edges": 805
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 38.90562295834288,
+        "von_mises_off_fold_MPa": 31.259391118967926,
+        "off_fold_at_flat_mm": [
+         131.3,
+         39.3,
+         1.5
+        ],
+        "nodes": 2185,
+        "nodes_off_fold": 1802,
+        "nodes_off_fold_on_edges": 810
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 27.705990112510488,
+        "von_mises_off_fold_MPa": 23.0662678506996,
+        "off_fold_at_flat_mm": [
+         -240.1,
+         37.1,
+         -7.6
+        ],
+        "nodes": 1907,
+        "nodes_off_fold": 1519,
+        "nodes_off_fold_on_edges": 857
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 27.696614626639914,
+        "von_mises_off_fold_MPa": 22.986613488932925,
+        "off_fold_at_flat_mm": [
+         240.2,
+         37.1,
+         -7.7
+        ],
+        "nodes": 1902,
+        "nodes_off_fold": 1535,
+        "nodes_off_fold_on_edges": 855
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 15.029377005173169,
+        "von_mises_off_fold_MPa": 14.384403667295175,
+        "off_fold_at_flat_mm": [
+         -322.0,
+         2.4,
+         -1.5
+        ],
+        "nodes": 1729,
+        "nodes_off_fold": 1343,
+        "nodes_off_fold_on_edges": 859
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 15.213803319805601,
+        "von_mises_off_fold_MPa": 14.38001531186726,
+        "off_fold_at_flat_mm": [
+         321.9,
+         1.1,
+         -1.5
+        ],
+        "nodes": 1738,
+        "nodes_off_fold": 1357,
+        "nodes_off_fold_on_edges": 858
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 74.36461026996736,
+       "at_flat_mm": [
+        64.2244,
+        -41.9934,
+        -1.5
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 58.14613756564422,
+       "at_flat_mm": [
+        80.3707,
+        -36.5639,
+        1.5
+       ]
+      },
+      "overall_peak_MPa": 197.28945704765053
+     }
+    }
+   },
+   "seconds": 138.9
+  },
+  {
+   "status": "ok",
+   "size_mm": 2,
+   "nodes": 409979,
+   "elements": 203738,
+   "min_element_quality_sicn": 0.15499690523529946,
+   "mass_kg": 2.659318902489428,
+   "rigid_nodes": {
+    "bracket": 4232,
+    "mount_l": 4523,
+    "mount_r": 4511
+   },
+   "solve": {
+    "wall_s": 376.74,
+    "deck_sha256": "d2518f61c89dff7b6886b4c06374024a9814c8f1c02ebdb148bf4d50b2314711"
+   },
+   "cases": {
+    "FY": {
+     "load": {
+      "kind": "force_N",
+      "dof": 2,
+      "value": -1000.0
+     },
+     "bracket_u_mm": [
+      0.0008120096,
+      -0.0628573,
+      0.002777968
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      -2.058163e-08
+     ],
+     "bracket_holding_moment_Nmm": [
+      19000.0,
+      -44.91523,
+      3.593753e-06
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003912881,
+       -1.439699e-05,
+       -0.0002739807
+      ],
+      "rf_N": [
+       3.669065e-09,
+       500.0,
+       0.0600471
+      ],
+      "rm_Nmm": [
+       1.113091e-07,
+       -4.07812e-07,
+       5.281506e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.001629465,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.0003921968,
+       1.45759e-05,
+       0.0002739581
+      ],
+      "rf_N": [
+       3.254967e-09,
+       500.0,
+       -0.0600471
+      ],
+      "rm_Nmm": [
+       -9.551054e-08,
+       -4.730694e-08,
+       3.276006e-07
+      ]
+     },
+     "compliance": 6.28573e-05,
+     "equilibrium": {
+      "force_residual_N": [
+       3.102957e-09,
+       0.0,
+       2.4930400105427353e-10
+      ],
+      "moment_residual_Nmm": [
+       1.579974195919931e-08,
+       4.7643766265537124e-07,
+       4.470261046662927e-06
+      ],
+      "relative_force": 3.1129559310710886e-12,
+      "relative_moment": 1.2004471161345312e-11
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 18.619418257305362,
+        "von_mises_off_fold_MPa": 13.84382746876363,
+        "off_fold_at_flat_mm": [
+         -97.7,
+         42.9,
+         -1.5
+        ],
+        "nodes": 5300,
+        "nodes_off_fold": 2281,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 18.1268015253092,
+        "von_mises_off_fold_MPa": 13.847484598660508,
+        "off_fold_at_flat_mm": [
+         99.2,
+         42.8,
+         -1.5
+        ],
+        "nodes": 5326,
+        "nodes_off_fold": 2301,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 14.248081346523092,
+        "von_mises_off_fold_MPa": 11.484934727471073,
+        "off_fold_at_flat_mm": [
+         -126.3,
+         49.2,
+         -8.1
+        ],
+        "nodes": 4875,
+        "nodes_off_fold": 4011,
+        "nodes_off_fold_on_edges": 1913
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 14.267209374616142,
+        "von_mises_off_fold_MPa": 11.546733784467335,
+        "off_fold_at_flat_mm": [
+         126.7,
+         39.9,
+         -1.5
+        ],
+        "nodes": 4891,
+        "nodes_off_fold": 4021,
+        "nodes_off_fold_on_edges": 1902
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 9.698561114049213,
+        "von_mises_off_fold_MPa": 8.221520111745937,
+        "off_fold_at_flat_mm": [
+         -240.4,
+         37.0,
+         -8.0
+        ],
+        "nodes": 4244,
+        "nodes_off_fold": 3367,
+        "nodes_off_fold_on_edges": 1894
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 9.708984062812474,
+        "von_mises_off_fold_MPa": 8.22625150394142,
+        "off_fold_at_flat_mm": [
+         240.4,
+         37.0,
+         -8.0
+        ],
+        "nodes": 4260,
+        "nodes_off_fold": 3408,
+        "nodes_off_fold_on_edges": 1910
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.464924366525894,
+        "von_mises_off_fold_MPa": 5.394608612153167,
+        "off_fold_at_flat_mm": [
+         -321.9,
+         -1.5,
+         -1.5
+        ],
+        "nodes": 3844,
+        "nodes_off_fold": 2993,
+        "nodes_off_fold_on_edges": 1907
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 5.4376705983771565,
+        "von_mises_off_fold_MPa": 5.400121492006488,
+        "off_fold_at_flat_mm": [
+         321.8,
+         -0.8,
+         -1.5
+        ],
+        "nodes": 3853,
+        "nodes_off_fold": 3002,
+        "nodes_off_fold_on_edges": 1889
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 18.619418257305362,
+       "at_flat_mm": [
+        -97.4134,
+        48.1713,
+        -1.5
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 14.805039747200247,
+       "at_flat_mm": [
+        84.7155,
+        37.9434,
+        -1.5
+       ]
+      },
+      "overall_peak_MPa": 35.51299159055722
+     }
+    },
+    "FZ": {
+     "load": {
+      "kind": "force_N",
+      "dof": 3,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.04562528,
+      -0.002777968,
+      0.450962
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      2.245441e-08
+     ],
+     "bracket_holding_moment_Nmm": [
+      -3000.0,
+      -3.320594,
+      1.163745e-06
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -4.419764e-05,
+       -0.001947481,
+       -1.472257e-05
+      ],
+      "rf_N": [
+       -1.396757e-07,
+       2.494204e-09,
+       -499.9956
+      ],
+      "rm_Nmm": [
+       -9.16857e-07,
+       -4.279826e-06,
+       -1.323548e-06
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.09124864,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -4.296103e-05,
+       0.001947407,
+       1.473687e-05
+      ],
+      "rf_N": [
+       1.401335e-07,
+       4.211882e-09,
+       -500.0044
+      ],
+      "rm_Nmm": [
+       -2.833028e-07,
+       -5.515902e-06,
+       -1.458962e-07
+      ]
+     },
+     "compliance": 0.00045096199999999996,
+     "equilibrium": {
+      "force_residual_N": [
+       6.778130999999982e-09,
+       -9.014800000000001e-10,
+       0.0
+      ],
+      "moment_residual_Nmm": [
+       -1.3275755463837413e-06,
+       -0.029403787048067898,
+       3.3808577200000005e-07
+      ],
+      "relative_force": 6.837815882543252e-12,
+      "relative_moment": 7.851597490317293e-08
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 95.76405465612334,
+        "von_mises_off_fold_MPa": 33.63385923414128,
+        "off_fold_at_flat_mm": [
+         -100.2,
+         42.8,
+         1.5
+        ],
+        "nodes": 5300,
+        "nodes_off_fold": 2281,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 95.75261817763993,
+        "von_mises_off_fold_MPa": 33.470332315724036,
+        "off_fold_at_flat_mm": [
+         99.3,
+         42.8,
+         1.5
+        ],
+        "nodes": 5326,
+        "nodes_off_fold": 2301,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 48.67024059616947,
+        "von_mises_off_fold_MPa": 48.67024059616947,
+        "off_fold_at_flat_mm": [
+         -126.8,
+         -43.8,
+         -40.0
+        ],
+        "nodes": 4875,
+        "nodes_off_fold": 4011,
+        "nodes_off_fold_on_edges": 1913
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 48.66186552721882,
+        "von_mises_off_fold_MPa": 48.66186552721882,
+        "off_fold_at_flat_mm": [
+         126.8,
+         -43.8,
+         -40.0
+        ],
+        "nodes": 4891,
+        "nodes_off_fold": 4021,
+        "nodes_off_fold_on_edges": 1902
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 26.330962022427002,
+        "von_mises_off_fold_MPa": 26.330962022427002,
+        "off_fold_at_flat_mm": [
+         -240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 4244,
+        "nodes_off_fold": 3367,
+        "nodes_off_fold_on_edges": 1894
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 26.323901941748588,
+        "von_mises_off_fold_MPa": 26.323901941748588,
+        "off_fold_at_flat_mm": [
+         240.9,
+         -34.3,
+         -40.0
+        ],
+        "nodes": 4260,
+        "nodes_off_fold": 3408,
+        "nodes_off_fold_on_edges": 1910
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 12.162610717513429,
+        "von_mises_off_fold_MPa": 12.162610717513429,
+        "off_fold_at_flat_mm": [
+         -314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 3844,
+        "nodes_off_fold": 2993,
+        "nodes_off_fold_on_edges": 1907
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 12.166070153503147,
+        "von_mises_off_fold_MPa": 12.166070153503147,
+        "off_fold_at_flat_mm": [
+         314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 3853,
+        "nodes_off_fold": 3002,
+        "nodes_off_fold_on_edges": 1889
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 95.76405465612334,
+       "at_flat_mm": [
+        -99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 68.8910665842299,
+       "at_flat_mm": [
+        -91.9267,
+        49.0,
+        -40.0
+       ]
+      },
+      "overall_peak_MPa": 98.96149658375624
+     }
+    },
+    "FX": {
+     "load": {
+      "kind": "force_N",
+      "dof": 1,
+      "value": 1000.0
+     },
+     "bracket_u_mm": [
+      0.009366628,
+      -0.0008120096,
+      0.04562528
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      4.379932e-07
+     ],
+     "bracket_holding_moment_Nmm": [
+      -5.123254e-08,
+      -16809.89,
+      2.685575e-07
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -6.108701e-06,
+       -0.0002752149,
+       -3.982514e-06
+      ],
+      "rf_N": [
+       -1000.0,
+       -4.010695,
+       47.87419
+      ],
+      "rm_Nmm": [
+       -1.299741e-07,
+       -6.056213e-07,
+       -1.824494e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       0.01385811,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -3.649654e-06,
+       0.0001927556,
+       3.669253e-06
+      ],
+      "rf_N": [
+       2.387212e-08,
+       4.010695,
+       -47.87419
+      ],
+      "rm_Nmm": [
+       -3.069281e-08,
+       -6.722681e-07,
+       -1.041766e-08
+      ]
+     },
+     "compliance": 9.366628e-06,
+     "equilibrium": {
+      "force_residual_N": [
+       2.387212e-08,
+       -1.6227899024556791e-09,
+       -7.251529154927994e-09
+      ],
+      "moment_residual_Nmm": [
+       -2.1189944732213917e-07,
+       0.004119175675441511,
+       -0.00013985269333716133
+      ],
+      "relative_force": 2.5001924634849268e-11,
+      "relative_moment": 1.1005638341763694e-08
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 6.022636890385689,
+        "von_mises_off_fold_MPa": 5.457936081326437,
+        "off_fold_at_flat_mm": [
+         -103.6,
+         -36.3,
+         1.5
+        ],
+        "nodes": 5300,
+        "nodes_off_fold": 2281,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 9.400978144638163,
+        "von_mises_off_fold_MPa": 2.9135287498368223,
+        "off_fold_at_flat_mm": [
+         101.9,
+         42.7,
+         1.5
+        ],
+        "nodes": 5326,
+        "nodes_off_fold": 2301,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 6.3953047147659206,
+        "von_mises_off_fold_MPa": 6.3953047147659206,
+        "off_fold_at_flat_mm": [
+         -130.7,
+         1.3,
+         1.5
+        ],
+        "nodes": 4875,
+        "nodes_off_fold": 4011,
+        "nodes_off_fold_on_edges": 1913
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 4.612998504413193,
+        "von_mises_off_fold_MPa": 4.612998504413193,
+        "off_fold_at_flat_mm": [
+         127.9,
+         49.0,
+         -40.0
+        ],
+        "nodes": 4891,
+        "nodes_off_fold": 4021,
+        "nodes_off_fold_on_edges": 1902
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 4.784673581464952,
+        "von_mises_off_fold_MPa": 4.69160708197784,
+        "off_fold_at_flat_mm": [
+         -247.2,
+         -23.7,
+         1.5
+        ],
+        "nodes": 4244,
+        "nodes_off_fold": 3367,
+        "nodes_off_fold_on_edges": 1894
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 2.4643459684255618,
+        "von_mises_off_fold_MPa": 2.4643459684255618,
+        "off_fold_at_flat_mm": [
+         240.4,
+         -33.6,
+         -40.0
+        ],
+        "nodes": 4260,
+        "nodes_off_fold": 3408,
+        "nodes_off_fold_on_edges": 1910
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 5.127010820272016,
+        "von_mises_off_fold_MPa": 5.127010820272016,
+        "off_fold_at_flat_mm": [
+         -321.6,
+         -11.8,
+         1.5
+        ],
+        "nodes": 3844,
+        "nodes_off_fold": 2993,
+        "nodes_off_fold_on_edges": 1907
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 1.117207967809028,
+        "von_mises_off_fold_MPa": 1.117207967809028,
+        "off_fold_at_flat_mm": [
+         314.3,
+         -28.1,
+         -40.0
+        ],
+        "nodes": 3853,
+        "nodes_off_fold": 3002,
+        "nodes_off_fold_on_edges": 1889
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 9.400978144638163,
+       "at_flat_mm": [
+        99.9203,
+        49.0,
+        -40.0
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 6.744230767217613,
+       "at_flat_mm": [
+        -84.0648,
+        -25.3797,
+        -1.5
+       ]
+      },
+      "overall_peak_MPa": 14.398303040825438
+     }
+    },
+    "MZ": {
+     "load": {
+      "kind": "moment_Nmm",
+      "dof": 3,
+      "value": 1000000.0
+     },
+     "bracket_u_mm": [
+      0.0004379932,
+      2.058163e-05,
+      2.245441e-05
+     ],
+     "bracket_rot_rad": [
+      0.0,
+      0.0,
+      0.0005029892
+     ],
+     "bracket_holding_moment_Nmm": [
+      -4.560304e-08,
+      680.4887,
+      1000000.0
+     ],
+     "mount_l": {
+      "u_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       -0.00165988,
+       -2.079018e-05,
+       -0.0002798264
+      ],
+      "rf_N": [
+       -1.365817e-08,
+       1336.898,
+       -0.9097442
+      ],
+      "rm_Nmm": [
+       7.214803e-07,
+       -1.035802e-06,
+       1.977618e-07
+      ]
+     },
+     "mount_r": {
+      "u_mm": [
+       -1.284461e-05,
+       0.0,
+       0.0
+      ],
+      "rot_rad": [
+       0.001664419,
+       -2.170504e-05,
+       -0.0002796283
+      ],
+      "rf_N": [
+       -3.59264e-10,
+       -1336.898,
+       0.9097442
+      ],
+      "rm_Nmm": [
+       2.270852e-07,
+       -1.323352e-07,
+       -5.906035e-07
+      ]
+     },
+     "compliance": 5.029892e-10,
+     "equilibrium": {
+      "force_residual_N": [
+       -2.0898400000000038e-10,
+       -2.8569047572091222e-08,
+       -2.7029267712919136e-10
+      ],
+      "moment_residual_Nmm": [
+       9.029645298141986e-07,
+       3.6965531592159095e-05,
+       0.2959995652199723
+      ],
+      "relative_force": 1.0699711267172367e-11,
+      "relative_moment": 2.959995675295464e-07
+     },
+     "stress": {
+      "stations": {
+       "pad_edge_left": {
+        "x_mm": -100.0,
+        "von_mises_MPa": 45.9865512237752,
+        "von_mises_off_fold_MPa": 34.98495764185025,
+        "off_fold_at_flat_mm": [
+         -96.1,
+         35.1,
+         1.5
+        ],
+        "nodes": 5300,
+        "nodes_off_fold": 2281,
+        "nodes_off_fold_on_edges": 0
+       },
+       "pad_edge_right": {
+        "x_mm": 100.0,
+        "von_mises_MPa": 45.01329964440843,
+        "von_mises_off_fold_MPa": 34.98337117185351,
+        "off_fold_at_flat_mm": [
+         96.1,
+         37.6,
+         1.5
+        ],
+        "nodes": 5326,
+        "nodes_off_fold": 2301,
+        "nodes_off_fold_on_edges": 0
+       },
+       "lean_start_left": {
+        "x_mm": -130.0,
+        "von_mises_MPa": 38.93816904817949,
+        "von_mises_off_fold_MPa": 31.313939177162236,
+        "off_fold_at_flat_mm": [
+         -133.1,
+         39.3,
+         1.5
+        ],
+        "nodes": 4875,
+        "nodes_off_fold": 4011,
+        "nodes_off_fold_on_edges": 1913
+       },
+       "lean_start_right": {
+        "x_mm": 130.0,
+        "von_mises_MPa": 39.042916765001415,
+        "von_mises_off_fold_MPa": 31.382480504734914,
+        "off_fold_at_flat_mm": [
+         132.0,
+         39.5,
+         1.5
+        ],
+        "nodes": 4891,
+        "nodes_off_fold": 4021,
+        "nodes_off_fold_on_edges": 1902
+       },
+       "arm_mid_left": {
+        "x_mm": -244.0,
+        "von_mises_MPa": 27.57797360261076,
+        "von_mises_off_fold_MPa": 22.762235166565233,
+        "off_fold_at_flat_mm": [
+         -240.4,
+         37.0,
+         -8.0
+        ],
+        "nodes": 4244,
+        "nodes_off_fold": 3367,
+        "nodes_off_fold_on_edges": 1894
+       },
+       "arm_mid_right": {
+        "x_mm": 244.0,
+        "von_mises_MPa": 27.608203159786022,
+        "von_mises_off_fold_MPa": 22.774750517113922,
+        "off_fold_at_flat_mm": [
+         240.4,
+         37.0,
+         -8.0
+        ],
+        "nodes": 4260,
+        "nodes_off_fold": 3408,
+        "nodes_off_fold_on_edges": 1910
+       },
+       "arm_outer_left": {
+        "x_mm": -318.0,
+        "von_mises_MPa": 15.140263038639224,
+        "von_mises_off_fold_MPa": 14.36006749504808,
+        "off_fold_at_flat_mm": [
+         -321.9,
+         -1.5,
+         -1.5
+        ],
+        "nodes": 3844,
+        "nodes_off_fold": 2993,
+        "nodes_off_fold_on_edges": 1907
+       },
+       "arm_outer_right": {
+        "x_mm": 318.0,
+        "von_mises_MPa": 15.038716452839356,
+        "von_mises_off_fold_MPa": 14.372912595467307,
+        "off_fold_at_flat_mm": [
+         321.8,
+         -0.8,
+         -1.5
+        ],
+        "nodes": 3853,
+        "nodes_off_fold": 3002,
+        "nodes_off_fold_on_edges": 1889
+       }
+      },
+      "field_peak": {
+       "von_mises_MPa": 78.51826191121846,
+       "at_flat_mm": [
+        -66.433,
+        -42.3679,
+        -1.5
+       ],
+       "on_fold_line": true
+      },
+      "field_peak_off_fold": {
+       "von_mises_MPa": 57.132018703006636,
+       "at_flat_mm": [
+        -80.0951,
+        -36.8532,
+        1.5
+       ]
+      },
+      "overall_peak_MPa": 208.4271805386656
+     }
+    }
+   },
+   "seconds": 409.1
+  }
+ ]
+}
