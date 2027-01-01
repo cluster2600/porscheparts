@@ -19,6 +19,17 @@ same day; what they found, and what was changed for it, is listed under "Departu
 additions". That is not a review by an engineer, and it changes nothing in the caution
 above.
 
+**Read further on 1 January 2027.** The
+[pad-height study](../steel-concept-pad-height-20270101/README.md) runs 4/40 and 5/40
+again and compares with the screening limits what the sheet carries in the bends beside
+the bolts, which this study prints as the largest stress of the field and uses in no
+verdict. Compared that way, 4/40 lies above the service limit at the highest load under
+each of three idealisations of the bolted joint; 5/40 stays below its limits as far as
+it is read, and that study leaves it undecided, as it leaves 4/40 at the nominal load,
+because the zone in which nothing is read hides a part of their bends. The verdicts
+below are those of this study's plan: they compare the eight stations. The other seven
+candidates were not read that way.
+
 ## The question
 
 With the folds drawn as bends, which combinations of sheet thickness and edge depth bring
