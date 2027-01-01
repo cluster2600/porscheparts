@@ -8,6 +8,7 @@ word of draw.py for what they can work out themselves:
 - every length of the record is worked out here from study-inputs.json, from the plan of the pad-height study and
   from the constants of carrier_model.py, read with ast;
 - the candidates, the one drawn and the masses are taken here from the summary of the pad-height study;
+- what the sheet says of that study's screening is set against its plan, its summary and its README;
 - every length stands on the sheet in the words the record gives, and no number stands on the sheet that the
   record does not hold;
 - the sheet, the record and the README say what the drawing is not;
@@ -18,7 +19,7 @@ word of draw.py for what they can work out themselves:
 - the holes, the sections and the outline stand on the sheet where the scale puts them;
 - the folder holds the four files and nothing else.
 
-No test can see whether the sheet reads well. It was looked at as a picture on 1 January 2027.
+No test can see whether the sheet reads well. Its author looked at it as a picture on 1 January 2027.
 """
 from __future__ import annotations
 
@@ -43,7 +44,9 @@ READ = {"carrier_model.py": BASE / "carrier_model.py", "bend_model.py": BEND / "
         "study-inputs.json": INPUTS, "plan.json": PAD / "plan.json", "summary.json": PAD / "results" / "summary.json"}
 DECISION = "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md"
 ASSUMED, PHOTO, CHOSEN = "assumption", "estimate from photographs (decision 0026)", "choice of this concept"
-FLAG = {ASSUMED: "(A)", PHOTO: "(P)", CHOSEN: "(C)"}
+FROM_ASSUMED = "follows from the assumption and a choice of this concept"
+FROM_PHOTO = "follows from an estimate from photographs (decision 0026) and a choice of this concept"
+FLAG = {ASSUMED: "(A)", PHOTO: "(P)", CHOSEN: "(C)", FROM_ASSUMED: "(A+C)", FROM_PHOTO: "(P+C)"}
 JOINTS = ("hole", "washer", "face")
 BOUND = "max"                # the highest load
 PROBE = 0.05                 # mm either side of a drawn line
@@ -91,6 +94,11 @@ def texts(svg: str) -> list[str]:
     """What the sheet says, text by text."""
     found = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
     return [text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&") for text in found]
+
+
+def flowed(text: str) -> str:
+    """A text without its line breaks and indents."""
+    return " ".join(text.split())
 
 
 def times_said(words: str, said: list[str]) -> int:
@@ -144,7 +152,17 @@ class ConceptDrawingTests(unittest.TestCase):
         self.assertEqual(record, (HERE / "dimensions.json").read_text(encoding="utf-8"))
         self.assertEqual(self.draw.with_table(self.readme, listed), self.readme)
         self.assertIn(listed, self.readme)
-        self.assertEqual(len(listed.splitlines()), len(self.record["dimensions"]) + 2)
+        self.assertEqual(sum(line.startswith("|") for line in listed.splitlines()), len(self.record["dimensions"]) + 2)
+        # Under the table: what the registered inputs say of their estimates, word for word.
+        photo = self.inputs["photo_estimates"]
+        said_there = [photo["status"], photo["margin"], photo["scale"], photo["cover"], photo["replaced_by"],
+                      photo["bolt_pattern"]["not_settled"], photo["bend"]["not_settled"], self.inputs["span"]["assumption"]]
+        for words in said_there:
+            self.assertEqual(listed.count(words), 1, words)
+        self.assertEqual(self.record["photo_estimates"],
+                         {"status": photo["status"], "scale": photo["scale"], "margin": photo["margin"],
+                          "cover": photo["cover"], "replaced_by": photo["replaced_by"],
+                          "not_settled": [photo["bolt_pattern"]["not_settled"], photo["bend"]["not_settled"]]})
         self.assertEqual(self.record["generated_by"], (HERE / "draw.py").relative_to(ROOT).as_posix())
 
     def test_record_names_the_files_as_they_are(self) -> None:
@@ -166,11 +184,12 @@ class ConceptDrawingTests(unittest.TestCase):
         self.assertEqual(set(estimates) | {"span"}, set(face))
         expected = {key: face[key] for key in face}
         half, blend = design["pad_half_length"], v["pad_blend"]
-        expected.update({"sheet_length": face["span"] - 2 * design["joint_radius"], "end_gap": design["joint_radius"],
+        gap, over = design["joint_radius"], design["blend"]
+        expected.update({"sheet_length": face["span"] - 2 * gap, "end_gap": gap,
                          "pad_length": 2 * half, "rounding": [half - blend, half + blend],
                          "pad_height": v["pad_height"], "tip_height": design["tip_height"],
-                         "bolt_hole": design["bolt_hole"],
-                         "lean_sets_in": [face["lean_from"] - design["blend"], face["lean_from"] + design["blend"]],
+                         "bolt_hole": design["bolt_hole"], "lean_blend": over,
+                         "lean_sets_in": [face["lean_from"] - over, face["lean_from"] + over],
                          "sheet_thickness": v["t"], "edge_depth": v["edge_depth"],
                          "inside_radius": v["inside_radius"]})
         self.assertEqual(len(self.rows), len(self.record["dimensions"]))
@@ -182,18 +201,31 @@ class ConceptDrawingTests(unittest.TestCase):
         self.assertEqual(self.rows["span"]["origin"], ASSUMED)
         self.assertEqual(self.rows["span"]["range_mm"], inputs["span"]["study_range_mm"])
         self.assertEqual(self.rows["span"]["source"], inputs["span"]["source"])
+        self.assertEqual(self.rows["span"]["source_note"], inputs["span"]["assumption"])
+        self.assertIn("not verified", inputs["span"]["assumption"])
         for key, entry in estimates.items():
             row = self.rows[key]
             self.assertEqual(entry["study"], face[key], key)
             self.assertEqual(row["origin"], PHOTO, key)
             self.assertEqual((row["estimate_mm"], row["margin_mm"], row["cover_mm"]),
                              (entry["estimate"], entry["margin"], entry["cover"]), key)
-        for key in set(expected) - set(face):
+        # Two lengths follow from a value that is not a choice: they say so, and how far they move with it.
+        low, high = inputs["span"]["study_range_mm"]
+        lean = estimates["lean_from"]["cover"]
+        follows = {"sheet_length": (FROM_ASSUMED, ["span", "end_gap"], [low - 2 * gap, high - 2 * gap]),
+                   "lean_sets_in": (FROM_PHOTO, ["lean_from", "lean_blend"], [lean[0] - over, lean[1] + over])}
+        for key, (origin, parents, moves) in follows.items():
+            row = self.rows[key]
+            self.assertEqual((row["origin"], row["follows_from"], row["over_the_range_mm"]), (origin, parents, moves), key)
+            self.assertEqual(self.rows[parents[0]]["origin"], {FROM_ASSUMED: ASSUMED, FROM_PHOTO: PHOTO}[origin])
+            self.assertEqual(self.rows[parents[1]]["origin"], CHOSEN)
+        for key in set(expected) - set(face) - set(follows):
             self.assertEqual(self.rows[key]["origin"], CHOSEN, key)
             self.assertEqual(set(self.rows[key]), {"id", "what", "value_mm", "origin", "on_the_sheet"}, key)
         self.assertEqual(photo["decision"], DECISION)
         self.assertTrue((ROOT / DECISION).is_file())
-        self.assertEqual(self.record["origins"], {"A": ASSUMED, "P": PHOTO, "C": CHOSEN})
+        self.assertEqual(self.record["origins"],
+                         {"A": ASSUMED, "P": PHOTO, "C": CHOSEN, "A+C": FROM_ASSUMED, "P+C": FROM_PHOTO})
 
     def test_candidates_are_those_the_pad_height_study_finds_to_meet(self) -> None:
         found = self.summary["lightest"][BOUND]
@@ -207,17 +239,66 @@ class ConceptDrawingTests(unittest.TestCase):
         self.assertEqual(sorted(self.summary["candidates"][meets[0]][BOUND]["joints"]), sorted(JOINTS))
         listed = self.record["candidates"]
         self.assertEqual([row["name"] for row in listed], meets)
+        self.assertEqual(tuple(self.summary["joints"]), JOINTS)
         for row in listed:
             v, c = self.plan["variants"][row["name"]], self.summary["candidates"][row["name"]]
+            near = [joint for joint in JOINTS if c[BOUND]["joints"][joint]["close"]]
+            self.assertEqual(bool(near), row["name"] in found["meets_with_a_close_comparison"], row["name"])
             self.assertEqual(row, {"name": row["name"], "t_mm": v["t"], "pad_height_mm": v["pad_height"],
                                    "edge_depth_mm": v["edge_depth"], "inside_radius_mm": v["inside_radius"],
                                    "pad_blend_mm": v["pad_blend"], "mass_kg": c["mass_kg"],
                                    "screening_at_the_highest_load": "meets",
-                                   "a_comparison_is_close_to_its_limit":
-                                       row["name"] in found["meets_with_a_close_comparison"]})
+                                   "joints_with_a_comparison_close_to_its_limit": near})
         lightest = min(listed, key=lambda row: row["mass_kg"])["name"]
         self.assertEqual(self.record["drawn"], lightest)
         self.assertEqual(found["lightest"], lightest)
+
+    def test_what_the_sheet_says_of_the_screening_is_what_the_pad_height_study_says(self) -> None:
+        said, record, plan = self.said, self.record, self.plan
+        screening = record["screening"]
+        # What that study lists as close to a limit: the figure of its plan, and every value listed lies within it.
+        rule = re.search(r"a comparison whose value lies within (\d+(?:\.\d+)?) % of its limit", json.dumps(plan))
+        percent = float(rule.group(1))
+        self.assertEqual(screening, {"close_means_within_percent_of_a_limit": percent, "joints": list(JOINTS),
+                                     "limits_of_the_pad_height_study": plan["limits"]})
+        drawn = next(row for row in record["candidates"] if row["name"] == record["drawn"])
+        for row in record["candidates"]:
+            for joint in JOINTS:
+                for entry in self.summary["candidates"][row["name"]][BOUND]["joints"][joint]["close"]:
+                    self.assertLessEqual(abs(entry["value"] / entry["limit"] - 1), percent / 100, (row["name"], joint))
+        # The candidate drawn: under each joint a comparison is close, and the study does not call that settled.
+        self.assertEqual(drawn["joints_with_a_comparison_close_to_its_limit"], list(JOINTS))
+        study = flowed((PAD / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("A verdict that rests on a comparison this close is not settled.", study)
+        self.assertEqual(sum("the pad-height study does not call its verdict settled." in text for text in said), 1)
+        cell = f"verdict not settled: within {short(percent)} % of a limit under each of the three joints"
+        self.assertEqual(said.count(cell), sum(row["joints_with_a_comparison_close_to_its_limit"] == list(JOINTS)
+                                               for row in record["candidates"]))
+        readme = flowed(self.readme)
+        self.assertIn(f"under each of the three joints one comparison lies within {short(percent)} % of its limit", readme)
+        for joint in JOINTS:
+            close = self.summary["candidates"][drawn["name"]][BOUND]["joints"][joint]["close"]
+            self.assertEqual(len(close), 1, joint)
+        # The two notes on the screening, each part against the words of the study.
+        limits = plan["limits"]
+        for words in ("Linear statics only.", "The screening limits are declared values on a placeholder yield",
+                      "One support and the study values of the interfaces only.",
+                      "Buckling of these candidates is not examined",
+                      "the fatigue screening value of the criteria file is not applied"):
+            self.assertIn(words, limits)
+        self.assertIn("none of the three joints is the real joint", self.summary["what_this_is"])
+        for words in ("Impact 11g has no screening limit and is compared with nothing",
+                      "lie above the placeholder yield in every candidate"):
+            self.assertIn(words, study)
+        for words in ("linear statics, declared limits on a placeholder yield, one support, the study values of (A) and "
+                      "(P) only. None of its three joints is the real joint.",
+                      "impact 11g has no limit and is compared with nothing: in that model its stress lies above the "
+                      "placeholder yield in both candidates.",
+                      "Buckling of these candidates is not examined; no fatigue value is applied."):
+            self.assertEqual(sum(words in text for text in said), 1, words)
+        self.assertEqual(len(record["candidates"]), 2)          # "both candidates"
+        self.assertIn("no tube, inner plate or weld", record["mass_is"])
+        self.assertEqual(said.count("mass, sheet alone"), 1)
 
     def test_sheet_prints_the_record_and_no_other_number(self) -> None:
         said = self.said
@@ -225,38 +306,41 @@ class ConceptDrawingTests(unittest.TestCase):
             words = row["on_the_sheet"]
             self.assertEqual(times_said(words, said), 1, words)
             self.assertIn(FLAG[row["origin"]], words)
-            shown = row["cover_mm"] if row["id"] == "group_side" else several(row["value_mm"])
+            shown = several(row["value_mm"])
+            if row["id"] == "group_side":       # drawn at the study value; the sheet gives the estimate and its range
+                shown = [row["estimate_mm"], row["margin_mm"]] + row["cover_mm"]
+                self.assertEqual(row["value_mm"], 0)
             self.assertEqual(sorted(re.findall(NUMBER, words.replace("4 \u00d7", ""))),
                              sorted(short(value) for value in shown), words)
         holes = 4
         self.assertIn(f"{holes} \u00d7 \u00d8{short(self.design['bolt_hole'])} (C)", said)
         # The table: a row of six texts for each candidate, and the one drawn named under it.
-        close = 0
+        percent = self.record["screening"]["close_means_within_percent_of_a_limit"]
         for row in self.record["candidates"]:
             name = f"{short(row['t_mm'])}/{short(row['pad_height_mm'])}"
             start = said.index(name)
             self.assertEqual(said[start:start + 5], [name, short(row["t_mm"]), short(row["pad_height_mm"]),
                                                      short(row["inside_radius_mm"]), f"{row['mass_kg']:.2f} kg"])
-            self.assertEqual(said[start + 5], "one comparison is close to its limit"
-                             if row["a_comparison_is_close_to_its_limit"] else "")
-            close += row["a_comparison_is_close_to_its_limit"]
-        self.assertEqual(said.count("one comparison is close to its limit"), close)
+            near = row["joints_with_a_comparison_close_to_its_limit"]
+            self.assertIn(len(near), (0, len(JOINTS)), "the words for some of the joints are not pinned here")
+            self.assertEqual(said[start + 5], f"verdict not settled: within {short(percent)} % of a limit under each "
+                                              "of the three joints" if near else "")
         drawn = f"{short(self.variant['t'])}/{short(self.variant['pad_height'])}"
-        self.assertEqual(sum(text.startswith(f"Drawn: {drawn}, the lightest of them.") for text in said), 1)
+        self.assertEqual(sum(text.startswith(f"Drawn: {drawn}, the lightest of them") for text in said), 1)
         moved = self.record["the_bend_moves_a_free_edge_along_the_bar_by_mm"]
         self.assertEqual(sum(f"by up to {moved:.1f} along the bar" in text for text in said), 1)
-        taller = f"a pad taller than {short(self.design['pad_height'])} is not known"
-        self.assertEqual(sum(taller in text for text in said), 1)
         # No other number: every number of a text is one the record holds, but for what names the sheet itself.
         allowed = {short(value) for row in self.record["dimensions"] for value in several(row["value_mm"])}
-        allowed |= {short(value) for value in self.rows["group_side"]["cover_mm"]}
+        aside = self.rows["group_side"]
+        allowed |= {short(value) for value in aside["cover_mm"] + [aside["estimate_mm"], aside["margin_mm"]]}
         for row in self.record["candidates"]:
             allowed |= {short(row["t_mm"]), short(row["pad_height_mm"]), short(row["inside_radius_mm"]),
                         f"{row['mass_kg']:.2f}"}
-        allowed |= {f"{moved:.1f}", short(self.design["pad_height"]), str(holes)}
+        allowed |= {f"{moved:.1f}", short(percent), str(holes)}
         scale = f"1:{short(1 / self.record['sheet']['long_views_scale'])}"
         self.assertEqual(scale, "1:2.5")
-        names = (self.record["part_number"], "decision 0026", scale, "1:1", "993 Turbo", "A3", "1 January 2027")
+        names = (self.record["part_number"], "decision 0026", scale, "1:1", "993 Turbo", "A3", "1 January 2027",
+                 "D01 to D09", "impact 11g")
         for text in said:
             rest = re.sub(r"^\d+\. ", "", text)
             for phrase in names:
@@ -269,17 +353,32 @@ class ConceptDrawingTests(unittest.TestCase):
     def test_sheet_and_record_say_what_the_drawing_is_not(self) -> None:
         said = self.said
         for words in ("CONCEPT \u2013 NOT FOR MANUFACTURE", "Supports no claim of fit, strength, fatigue life or manufacture.",
-                      "The geometry the concept studies model. No specimen has been measured or scanned."):
+                      "One candidate of the pad-height study, as its model draws it. No specimen has been measured or "
+                      "scanned."):
             self.assertEqual(said.count(words), 1, words)
         for words in ("Not designed and not drawn: the end tubes, their openings, the inner plates and the welds",
                       "Meeting a screening is not a proof of strength.",
                       "allowed for concept studies only by decision 0026",
-                      "The first admitted measurement or scan replaces them.",
+                      "a margin is the scatter of the fit to the photographs, not a tolerance.",
+                      "The first admitted measurement or scan replaces the (A) and (P) values.",
+                      "This sheet is not geometry meant to fit, checks no measurement or scan, and fills none of the "
+                      "dimensions D01 to D09 of the measurement plan.",
+                      "It is drawn on the middle of the bar, where the studies start; sideways the photographs give",
+                      "Lengths along the bar are projections on the plane of the pad, not developed lengths.",
+                      "Whether the car leaves room for the pad is not known, at this height or at any other: the studies "
+                      "do not examine it.",
+                      "the crosses: assumed centres of the end tubes, which are not designed",
                       "Which way the flat side faces on the car is not established."):
             self.assertEqual(sum(words in text for text in said), 1, words)
         record = self.record
         self.assertIs(record["manufacturing_authorized"], False)
-        self.assertIs(record["fills_measurement_plan_dimensions"], False)
+        self.assertEqual(record["fills_measurement_plan_dimensions"], [])
+        self.assertEqual(self.inputs["fills_measurement_plan_dimensions"], [])
+        decision = flowed((ROOT / DECISION).read_text(encoding="utf-8"))
+        self.assertIn("D01 to D09", decision)
+        self.assertIn("as geometry meant to fit", decision)
+        self.assertEqual(record["not_known"], ["whether the car leaves room for the pad, at this height or at any other: "
+                                               "the studies do not examine it"])
         self.assertEqual((record["part_id"], record["part_number"]), (self.plan["part_id"], self.plan["part_number"]))
         self.assertEqual((record["safety_class"], record["catalogue_status"]), ("safety_critical", "concept"))
         self.assertIs(self.summary["manufacturing_authorized"], False)
@@ -290,12 +389,19 @@ class ConceptDrawingTests(unittest.TestCase):
         for words in ("> Concept only, not for manufacture. No specimen of 993 115 021 53 has been measured or",
                       "It is not a manufacturing drawing and not geometry meant to fit, and nothing",
                       "on it supports a claim of fit, strength, fatigue life or manufacture.",
-                      "Meeting a\n  screening is not a proof of strength",
                       f"points {PROBE} mm either side of the drawn outline"):
             self.assertIn(words, self.readme)
-        for name, text in (("the sheet", " ".join(said)), ("the README", self.readme)):
+        for words in ("Meeting a screening is not a proof of strength.",
+                      "that study does not call its verdict settled",
+                      "None of its three joints is the real joint.",
+                      "This is not a review by an engineer, and no engineer has seen the sheet.",
+                      "where Gmsh is missing the test is skipped"):
+            self.assertIn(words, flowed(self.readme))
+        # A label may stand only where it is denied: the inputs say of the span that its link is "not verified".
+        for name, text in (("the sheet", " ".join(said)), ("the README", flowed(self.readme))):
             for label in LABELS:
-                self.assertIsNone(re.search(rf"\b{label}\b", text, re.IGNORECASE), (name, label))
+                self.assertIsNone(re.search(rf"(?<!\bnot )\b{label}\b", text, re.IGNORECASE), (name, label))
+        self.assertEqual(len(re.findall(r"\bnot verified\b", self.readme)), 1)
         for link in re.findall(r"\]\(([^)#]+)\)", self.readme):
             self.assertTrue((HERE / link).resolve().exists(), link)
 
@@ -369,7 +475,7 @@ class ConceptDrawingTests(unittest.TestCase):
                 finally:
                     gmsh.finalize()
                 self.assertEqual(wrong, [], row["name"])
-                self.assertGreater(asked[0], 900, row["name"])
+                self.assertGreater(asked[0], 1000, row["name"])
                 self.assertAlmostEqual(info["volume_drawn_mm3"] * DENSITY, row["mass_kg"], places=5, msg=row["name"])
         finally:
             sys.path[:] = path
@@ -453,6 +559,18 @@ class ConceptDrawingTests(unittest.TestCase):
             wide, high, _, _ = box(d)
             self.assertAlmostEqual(wide, v["edge_depth"] + t / 2, places=3)
             self.assertAlmostEqual(high, high_wanted, places=3)
+        # Where the two sections are cut: A-A on the pad, B-B at the left end of the sheet. Their arrows point to
+        # the right, the way both sections are seen, so B-B cannot be marked at the right end.
+        marks = sorted({float(x1) for x1, x2 in re.findall(r'<line class="cutline" x1="([^"]+)" y1="[^"]+" x2="([^"]+)"',
+                                                           self.svg) if x1 == x2})
+        wanted_marks = sorted([draw.FRONT[0] + scale * draw.AT_A, draw.FRONT[0] - scale * length / 2])
+        self.assertEqual(len(marks), 2)
+        for got, want in zip(marks, wanted_marks):
+            self.assertAlmostEqual(got, want, places=3)
+        self.assertEqual(len(re.findall(r'<line class="cutline"', self.svg)), 4)
+        self.assertLess(abs(draw.AT_A), design["pad_half_length"] - v["pad_blend"])
+        self.assertEqual(sum(text == "B-B (1:1), at the end of the sheet" for text in self.said), 1)
+        self.assertEqual(sum(text == "A-A (1:1), through the pad" for text in self.said), 1)
 
     def test_folder_holds_the_drawing_and_nothing_else(self) -> None:
         names = sorted(path.name for path in HERE.iterdir() if path.name != "__pycache__")

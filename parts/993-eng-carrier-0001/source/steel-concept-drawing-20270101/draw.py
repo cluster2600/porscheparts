@@ -22,6 +22,7 @@ import ast
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -39,7 +40,11 @@ SVG, DIMS, README = HERE / "concept-drawing.svg", HERE / "dimensions.json", HERE
 START, END = "<!-- dimensions: written by draw.py -->", "<!-- end of dimensions -->"
 TAKEN = ("INTERFACE", "DESIGN", "FOLD_REACH", "parameters", "edge_y", "centreline", "bow", "bolt_centres")
 ASSUMED, PHOTO, CHOSEN = "assumption", "estimate from photographs (decision 0026)", "choice of this concept"
-FLAG = {ASSUMED: "A", PHOTO: "P", CHOSEN: "C"}
+FROM_ASSUMED = "follows from the assumption and a choice of this concept"
+FROM_PHOTO = "follows from an estimate from photographs (decision 0026) and a choice of this concept"
+FLAG = {ASSUMED: "A", PHOTO: "P", CHOSEN: "C", FROM_ASSUMED: "A+C", FROM_PHOTO: "P+C"}
+JOINTS = ("hole", "washer", "face")    # the three idealisations of the bolted joint of the pad-height study
+CLOSE = r'"close": "a comparison whose value lies within (\d+(?:\.\d+)?) % of its limit'   # in its plan
 BOUND = "max"                    # the load level of the summary the table is taken at: the highest load
 SHEET = (420.0, 297.0)           # A3, mm
 LONG = 0.4                       # the two long views, 1:2.5; the sections are 1:1
@@ -190,19 +195,28 @@ def read() -> dict:
     if summary["plan_sha256"] != sha256(READ["plan.json"]):
         raise ValueError("the summary of the pad-height study was not written from its plan as it is")
     found = summary["lightest"][BOUND]
+    if tuple(summary["joints"]) != JOINTS:
+        raise ValueError("the pad-height study no longer runs the three joints the sheet names")
+    close = re.search(CLOSE, READ["plan.json"].read_text(encoding="utf-8"))
+    if not close:
+        raise ValueError("the plan of the pad-height study no longer says what it lists as close to a limit")
     rows = []
     for name in found["meets"]:
         v, c = plan["variants"][name], summary["candidates"][name]
         if (c["t_mm"], c["pad_height_mm"]) != (v["t"], v["pad_height"]) or c[BOUND]["verdict"] != "meets":
             raise ValueError(f"{name}: plan and summary of the pad-height study do not agree")
+        near = [joint for joint in JOINTS if c[BOUND]["joints"][joint]["close"]]
+        if bool(near) != (name in found["meets_with_a_close_comparison"]):
+            raise ValueError(f"{name}: the summary of the pad-height study does not agree with itself on what is close")
         rows.append({"name": name, "t_mm": v["t"], "pad_height_mm": v["pad_height"], "edge_depth_mm": v["edge_depth"],
                      "inside_radius_mm": v["inside_radius"], "pad_blend_mm": v["pad_blend"], "mass_kg": c["mass_kg"],
                      "screening_at_the_highest_load": c[BOUND]["verdict"],
-                     "a_comparison_is_close_to_its_limit": name in found["meets_with_a_close_comparison"]})
+                     "joints_with_a_comparison_close_to_its_limit": near})
     drawn = next(row for row in rows if row["name"] == found["lightest"])
     p = m["parameters"](pad_blend=drawn["pad_blend_mm"], t=drawn["t_mm"], flange=drawn["edge_depth_mm"],
                         pad_height=drawn["pad_height_mm"])
-    return {"m": m, "plan": plan, "summary": summary, "inputs": inputs, "candidates": rows, "drawn": drawn, "p": p}
+    return {"m": m, "plan": plan, "summary": summary, "inputs": inputs, "candidates": rows, "drawn": drawn, "p": p,
+            "close_percent": float(close.group(1))}
 
 
 def dimensions(data: dict) -> list[dict]:
@@ -211,7 +225,8 @@ def dimensions(data: dict) -> list[dict]:
     photo = inputs["photo_estimates"]
     bolts, bend, span = photo["bolt_pattern"]["values_mm"], photo["bend"]["values_mm"], inputs["span"]
     rows = [{"id": "span", "what": "between the centres of the two end tubes", "value_mm": span["study_value_mm"],
-             "origin": ASSUMED, "range_mm": span["study_range_mm"], "source": span["source"]}]
+             "origin": ASSUMED, "range_mm": span["study_range_mm"], "source": span["source"],
+             "source_note": span["assumption"]}]
     estimates = (("bolt_upper", bolts["upper_pair_apart"], "between the centres of the upper pair of bolt holes"),
                  ("bolt_lower", bolts["lower_pair_apart"], "between the centres of the lower pair of bolt holes"),
                  ("bolt_rows", bolts["rows_apart"], "between the two rows of bolt holes"),
@@ -228,37 +243,47 @@ def dimensions(data: dict) -> list[dict]:
     for row in rows:
         if float(row["value_mm"]) != float(m["INTERFACE"][row["id"]]):
             raise ValueError(f"{row['id']}: carrier_model.py does not hold the study value of study-inputs.json")
-    xp, w, x0 = p["pad_half_length"], p["pad_blend"], p["lean_from"]
-    chosen = (("sheet_length", 2 * p["x_end"], "length of the sheet: it ends before each tube centre"),
-              ("end_gap", p["joint_radius"], "from each end of the sheet to the tube centre, left for the end joint"),
+    xp, w, x0, gap, over = p["pad_half_length"], p["pad_blend"], p["lean_from"], p["joint_radius"], p["blend"]
+    chosen = (("end_gap", gap, "from each end of the sheet to the tube centre, left for the end joint"),
               ("pad_length", 2 * xp, "length of the pad, between the corners its outline would have"),
               ("rounding", [xp - w, xp + w], "from the centre: where the outline is rounded, in a parabola"),
               ("pad_height", drawn["pad_height_mm"], "height of the pad, between the middles of the folded edges"),
               ("tip_height", p["tip_height"], "height at the ends of the sheet, between the middles of the edges"),
               ("bolt_hole", p["bolt_hole"], "diameter of the four bolt holes"),
-              ("lean_sets_in", [x0 - p["blend"], x0 + p["blend"]],
-               "from the centre: over this stretch the lean of an arm sets in, in a parabola"),
+              ("lean_blend", over, "either side of where the arms lean: over this the lean of an arm sets in"),
               ("sheet_thickness", drawn["t_mm"], "thickness of the sheet"),
               ("edge_depth", drawn["edge_depth_mm"], "depth of a folded edge, from the middle of the web"),
               ("inside_radius", drawn["inside_radius_mm"], "inside radius of the bends"))
     rows += [{"id": key, "what": what, "value_mm": value, "origin": CHOSEN} for key, value, what in chosen]
+    # Two lengths are neither read nor chosen: each follows from one of the values above and a choice.
+    low, high = span["study_range_mm"]
+    cover = bend["arms_lean_from_centre"]["cover"]
+    rows.append({"id": "sheet_length", "what": "length of the sheet along the pad: it ends before each tube centre",
+                 "value_mm": 2 * p["x_end"], "origin": FROM_ASSUMED, "follows_from": ["span", "end_gap"],
+                 "over_the_range_mm": [low - 2 * gap, high - 2 * gap]})
+    rows.append({"id": "lean_sets_in", "what": "from the centre: over this stretch the lean of an arm sets in, in a parabola",
+                 "value_mm": [x0 - over, x0 + over], "origin": FROM_PHOTO, "follows_from": ["lean_from", "lean_blend"],
+                 "over_the_range_mm": [cover[0] - over, cover[1] + over]})
     by_id = {row["id"]: row for row in rows}
     flag = {key: f"({FLAG[row['origin']]})" for key, row in by_id.items()}
     value = {key: row["value_mm"] for key, row in by_id.items()}
-    side = by_id["group_side"]["cover_mm"]
+    side, aside = by_id["group_side"]["cover_mm"], by_id["group_side"]
     words = {"span": f"{short(value['span'])} {flag['span']}",
              "bolt_upper": f"{short(value['bolt_upper'])} {flag['bolt_upper']}",
              "bolt_lower": f"{short(value['bolt_lower'])} {flag['bolt_lower']}",
              "bolt_rows": f"{short(value['bolt_rows'])} {flag['bolt_rows']}",
              "group_up": f"{short(value['group_up'])} {flag['group_up']} above the line through the tube centres",
-             "group_side": f"the photographs leave {short(side[0])} to {short(side[1])} sideways {flag['group_side']}",
+             "group_side": f"sideways the photographs give {short(aside['estimate_mm'])} \u00b1 "
+                           f"{short(aside['margin_mm'])} {flag['group_side']} towards one arm, and a study has to "
+                           f"cover {short(side[0])} to {short(side[1])}",
              "bow": f"{short(value['bow'])} {flag['bow']}",
              "lean_from": f"{short(value['lean_from'])} {flag['lean_from']}",
              "sheet_length": f"{short(value['sheet_length'])} {flag['sheet_length']}",
              "end_gap": f"{short(value['end_gap'])} {flag['end_gap']} before each tube centre",
              "pad_length": f"{short(value['pad_length'])} {flag['pad_length']}",
-             "rounding": f"rounded from {short(value['rounding'][0])} to {short(value['rounding'][1])} "
-                         f"{flag['rounding']}",
+             "rounding": f"outline rounded over {short(value['rounding'][0])} to {short(value['rounding'][1])} "
+                         f"from the centre {flag['rounding']}",
+             "lean_blend": f"{short(value['lean_blend'])} {flag['lean_blend']} either side of where the arms lean",
              "pad_height": f"H = {short(value['pad_height'])} {flag['pad_height']}",
              "tip_height": f"{short(value['tip_height'])} {flag['tip_height']}",
              "bolt_hole": f"4 \u00d7 \u00d8{short(value['bolt_hole'])} {flag['bolt_hole']}",
@@ -352,7 +377,7 @@ def front_view(sheet: Sheet, data: dict, words: dict) -> None:
         return (FRONT[0] + LONG * x, FRONT[1] - LONG * y)
 
     upper, lower = face(p, 1, 1), face(p, -1, -1)
-    sheet.text((14, 17), "Seen on the flat side, as drawn before the bar is bent (1:2.5)", "title")
+    sheet.text((14, 17), "Seen on the flat side (1:2.5)", "title")
     sheet.path(trace(upper, at) + " " + trace(lower[::-1], at, "L") + " Z", "edge")
     for side in (1, -1):
         sheet.joined([at(x, y) for x, y in where_the_bend_starts(p, r_i, side)], "thin")
@@ -366,7 +391,8 @@ def front_view(sheet: Sheet, data: dict, words: dict) -> None:
         sheet.cross(at(cx, cy), LONG * p["bolt_hole"] / 2 + 1.6)
     for side in (-1, 1):
         sheet.cross(at(side * xt, 0), 2.6)
-    sheet.text((at(xe, 0)[0] - 2.0, 88), "the crosses: centres of the end tubes, which are not designed", "note", "end")
+    sheet.text((at(xe, 0)[0] - 2.0, 88), "the crosses: assumed centres of the end tubes, which are not designed", "note",
+               "end")
     top, bottom = at(0, upper[4][1])[1], at(0, lower[4][1])[1]
     (ulx, uly), (urx, ury), (llx, lly), (lrx, lry) = (at(cx, cy) for cx, cy in holes)
     sheet.across(ulx, urx, 28, (uly, ury), words["bolt_upper"])
@@ -379,7 +405,8 @@ def front_view(sheet: Sheet, data: dict, words: dict) -> None:
     sheet.leader((llx - 1.7, lly + 1.5), (118, 90.5), words["bolt_hole"], "end")
     rounded = sampled(upper)[-1 - STEPS // 2 - 1][0]
     sheet.leader(at(*rounded), (222, 29), words["rounding"])
-    for x, name in ((AT_A, "A"), (xe, "B")):
+    # Both sections are seen the way their arrows point: along the bar, from its left end.
+    for x, name in ((AT_A, "A"), (-xe, "B")):
         y_top, y_bottom = at(x, height(upper, x))[1], at(x, height(lower, x))[1]
         for y, away in ((y_top, -1), (y_bottom, 1)):
             sx = at(x, 0)[0]
@@ -446,45 +473,64 @@ def cut(sheet: Sheet, data: dict, words: dict, origin: tuple, x: float, name: st
 
 
 def notes(data: dict, words: dict, moved: float) -> list[str]:
-    reference = data["m"]["DESIGN"]["pad_height"]
-    return [f"(A) assumption.   (P) estimate from two photographs, allowed for concept studies only by decision 0026."
-            "   (C) choice of this concept, not a reading of the original part.",
-            "Margins and ranges of (A) and (P) are in dimensions.json. The first admitted measurement or scan "
-            "replaces them.",
+    """The notes of the sheet. The last ones are kept short: they stand beside the title block."""
+    return ["(A) assumption.   (P) estimate from two photographs, allowed for concept studies only by decision 0026."
+            "   (C) choice of this concept, not a reading of the original part.   Two letters: the length follows "
+            "from both.",
+            "Margins and ranges of (A) and (P) are in dimensions.json; a margin is the scatter of the fit to the "
+            "photographs, not a tolerance. The first admitted measurement or scan replaces the (A) and (P) values.",
+            "This sheet is not geometry meant to fit, checks no measurement or scan, and fills none of the "
+            "dimensions D01 to D09 of the measurement plan.",
+            f"Centre of the bolt group: {words['group_up']}. It is drawn on the middle of the bar, where the studies "
+            f"start; {words['group_side']}.",
+            f"The sheet ends {words['end_gap']}. The lean of the arms sets in {words['lean_sets_in']} from the "
+            f"centre, in a parabola: {words['lean_blend']}.",
+            "Lengths along the bar are projections on the plane of the pad, not developed lengths. The bend also "
+            f"moves the free edges by up to {moved:.1f} along the bar, which the view on the flat side leaves out.",
+            "The screening of the pad-height study: linear statics, declared limits on a placeholder yield, one "
+            "support, the study values of (A) and (P) only. None of its three joints is the real joint.",
+            "Its load case impact 11g has no limit and is compared with nothing: in that model its stress lies above "
+            "the placeholder yield in both candidates. Buckling of these candidates is not examined; no fatigue "
+            "value is applied.",
+            "Not designed and not drawn: the end tubes, their openings, the inner plates and the welds; any other "
+            "hole; material, tolerances, finish.",
             "A height is given between the middles of the two folded edges, the depth of an edge from the middle of "
             "the web.",
             "Up in the view on the flat side is towards the engine mounts. Which way the flat side faces on the car "
             "is not established.",
-            f"Centre of the bolt group: {words['group_up']}, and on the middle of the bar "
-            f"({words['group_side']}).",
-            f"The sheet ends {words['end_gap']}. The lean of the arms sets in {words['lean_sets_in']} from the "
-            "centre, in a parabola.",
-            f"The bend moves the free edges by up to {moved:.1f} along the bar. The view on the flat side leaves that "
-            "out.",
-            "Not designed and not drawn: the end tubes, their openings, the inner plates and the welds; any other "
-            "hole; material, tolerances, finish.",
-            f"Whether the car leaves room for a pad taller than {short(reference)} is not known."]
+            "Whether the car leaves room for the pad is not known, at this height or at any other: the studies do "
+            "not examine it."]
+
+
+def close_words(near: list, percent: float) -> str:
+    """What the table says of a candidate whose verdict rests on a comparison the pad-height study lists as close."""
+    if not near:
+        return ""
+    where = "each of the three joints" if len(near) == len(JOINTS) else f"{len(near)} of the three joints"
+    return f"verdict not settled: within {short(percent)} % of a limit under {where}"
 
 
 def table(sheet: Sheet, data: dict, top: float) -> float:
     columns = (14, 40, 58, 78, 104, 132)
     sheet.text((14, top), "Candidates that meet the screening of the pad-height study at the highest load, under "
                           "each of its three idealisations of the bolted joint", "title")
-    for x, head in zip(columns, ("Sheet / pad", "t", "H", "inside radius", "mass of the model", "")):
+    for x, head in zip(columns, ("Sheet / pad", "t (C)", "H (C)", "inside radius (C)", "mass, sheet alone", "")):
         sheet.text((x, top + 5.5), head, "note")
     sheet.line((14, top + 6.8), (230, top + 6.8))
     y = top + 6.8
     for row in data["candidates"]:
         y += 4.6
         name = f"{short(row['t_mm'])}/{short(row['pad_height_mm'])}"
-        close = "one comparison is close to its limit" if row["a_comparison_is_close_to_its_limit"] else ""
         cells = (name, short(row["t_mm"]), short(row["pad_height_mm"]), short(row["inside_radius_mm"]),
-                 f"{row['mass_kg']:.2f} kg", close)
+                 f"{row['mass_kg']:.2f} kg",
+                 close_words(row["joints_with_a_comparison_close_to_its_limit"], data["close_percent"]))
         for x, cell in zip(columns, cells):
             sheet.text((x, y), cell, "note")
     drawn = data["drawn"]
-    sheet.text((14, y + 5.6), f"Drawn: {short(drawn['t_mm'])}/{short(drawn['pad_height_mm'])}, the lightest of them. "
-                              "Meeting a screening is not a proof of strength.", "note")
+    settled = ("; the pad-height study does not call its verdict settled."
+               if drawn["joints_with_a_comparison_close_to_its_limit"] else ".")
+    sheet.text((14, y + 5.6), f"Drawn: {short(drawn['t_mm'])}/{short(drawn['pad_height_mm'])}, the lightest of them"
+                              f"{settled} Meeting a screening is not a proof of strength.", "note")
     return y + 5.6
 
 
@@ -495,7 +541,7 @@ def title_block(sheet: Sheet, data: dict) -> None:
     sheet.text(((left + right) / 2, top + 9.5), "CONCEPT \u2013 NOT FOR MANUFACTURE", "warn", "middle")
     sheet.line((left, top + 13), (right, top + 13))
     lines = (f"{data['plan']['part_number']} \u2013 engine carrier, 993 Turbo \u2013 steel concept, folded sheet",
-             "The geometry the concept studies model. No specimen has been measured or scanned.",
+             "One candidate of the pad-height study, as its model draws it. No specimen has been measured or scanned.",
              "Supports no claim of fit, strength, fatigue life or manufacture.",
              "Scale 1:2.5, sections 1:1 \u2013 lengths in mm \u2013 first-angle arrangement \u2013 A3",
              "1 January 2027 \u2013 written by draw.py from the models and results of the studies")
@@ -529,43 +575,51 @@ def build() -> tuple[str, str, str]:
     sheet.add('<?xml version="1.0" encoding="UTF-8"?>')
     sheet.add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{num(width)}mm" height="{num(tall)}mm" '
               f'viewBox="0 0 {num(width)} {num(tall)}">')
-    sheet.add("<title>Steel concept of the engine carrier 993 115 021 53, as the concept studies model it. "
-              "Not for manufacture.</title>")
+    sheet.add("<title>Steel concept of the engine carrier 993 115 021 53: one candidate of the pad-height study, as "
+              "its model draws it. Not for manufacture.</title>")
     sheet.add(f"<style>{STYLE}</style>")
     sheet.add(f'<rect x="0" y="0" width="{num(width)}" height="{num(tall)}" fill="#fff"/>')
     sheet.add(f'<rect class="thin" x="10" y="10" width="{num(width - 20)}" height="{num(tall - 20)}"/>')
     front_view(sheet, data, words)
     moved = view_from_above(sheet, data, words)
     cut(sheet, data, words, CUT_A, AT_A, "A", "through the pad")
-    cut(sheet, data, words, CUT_B, data["p"]["x_end"], "B", "at the ends of the sheet")
+    cut(sheet, data, words, CUT_B, -data["p"]["x_end"], "B", "at the end of the sheet")
     y = table(sheet, data, 160.0) + 8.0
     for i, line in enumerate(notes(data, words, moved)):
         sheet.text((14, y + 4.7 * i), f"{i + 1}. {line}", "note")
     title_block(sheet, data)
     sheet.add("</svg>")
     svg = "\n".join(sheet.out) + "\n"
+    photo = data["inputs"]["photo_estimates"]
     record = {"schema": "993-eng-carrier-concept-drawing/1",
               "generated_by": GENERATED_BY,
               "part_id": data["plan"]["part_id"], "part_number": data["plan"]["part_number"],
               "safety_class": data["plan"]["safety_class"], "catalogue_status": data["plan"]["catalogue_status"],
-              "what_this_is": "a drawing of the geometry the concept studies model; not a manufacturing drawing, "
-                              "and not geometry meant to fit",
-              "manufacturing_authorized": False, "fills_measurement_plan_dimensions": False,
+              "what_this_is": "a drawing of one candidate of the pad-height study, as the models of the concept "
+                              "studies draw it; not a manufacturing drawing, and not geometry meant to fit",
+              "manufacturing_authorized": False, "fills_measurement_plan_dimensions": [],
               "read_sha256": {name: sha256(path) for name, path in READ.items()},
               "sheet": {"file": SVG.name, "size_mm": list(SHEET), "long_views_scale": LONG, "sections_scale": 1.0},
-              "origins": {FLAG[origin]: origin for origin in (ASSUMED, PHOTO, CHOSEN)},
+              "origins": {flag: origin for origin, flag in FLAG.items()},
+              "photo_estimates": {key: photo[key] for key in ("status", "scale", "margin", "cover", "replaced_by")}
+              | {"not_settled": [photo["bolt_pattern"]["not_settled"], photo["bend"]["not_settled"]]},
               "candidates": data["candidates"], "drawn": data["drawn"]["name"],
               "drawn_because": "the lightest candidate that meets the screening of the pad-height study at the "
                                "highest load under each of its three idealisations of the bolted joint",
+              "screening": {"close_means_within_percent_of_a_limit": data["close_percent"], "joints": list(JOINTS),
+                            "limits_of_the_pad_height_study": data["plan"]["limits"]},
+              "mass_is": "of the folded sheet alone, as drawn, at the density of the plan of the pad-height study; "
+                         "no tube, inner plate or weld",
               "dimensions": rows,
               "the_bend_moves_a_free_edge_along_the_bar_by_mm": moved,
               "not_designed_and_not_drawn": ["the end tubes, their openings, the inner plates and the welds",
                                              "any other hole of the original part",
                                              "material, tolerances and finish"],
-              "not_known": [f"whether the car leaves room for a pad taller than "
-                            f"{short(data['m']['DESIGN']['pad_height'])} mm"]}
+              "not_known": ["whether the car leaves room for the pad, at this height or at any other: the studies "
+                            "do not examine it"]}
     listed = ["| On the sheet | What it is | Value, mm | Where it comes from | Margin or range, mm |",
               "|---|---|---|---|---|"]
+    by_id = {row["id"]: row for row in rows}
     for row in rows:
         value = row["value_mm"]
         shown = " to ".join(short(v) for v in value) if isinstance(value, list) else short(value)
@@ -574,9 +628,24 @@ def build() -> tuple[str, str, str]:
         elif row["origin"] == PHOTO:
             more = (f"estimate {short(row['estimate_mm'])} \u00b1 {short(row['margin_mm'])}; "
                     f"{short(row['cover_mm'][0])} to {short(row['cover_mm'][1])} to be covered")
+        elif row["origin"] in (FROM_ASSUMED, FROM_PHOTO):
+            first = by_id[row["follows_from"][0]]
+            more = (f"within {short(row['over_the_range_mm'][0])} to {short(row['over_the_range_mm'][1])} over the "
+                    f"range of {short(first['value_mm'])} ({FLAG[first['origin']]})")
         else:
             more = ""
         listed.append(f"| {row['on_the_sheet']} | {row['what']} | {shown} | {row['origin']} | {more} |")
+    # What the registered inputs say of their own estimates, in their words.
+    listed += ["", "What [study-inputs.json](../web-geometry-20261223/study-inputs.json) says of its estimates, in its "
+                   "words:", "",
+               f"- *Status*: {photo['status']}.",
+               f"- *Margin, the \u00b1 above; it is not a tolerance*: {photo['margin']}.",
+               f"- *Scale*: {photo['scale']}.",
+               f"- *To be covered*: {photo['cover']}.",
+               f"- *Not settled, bolt pattern*: {photo['bolt_pattern']['not_settled']}.",
+               f"- *Not settled, bend*: {photo['bend']['not_settled']}. The sheet draws both arms alike.",
+               f"- *Replaced by*: {photo['replaced_by']}.",
+               f"- *The span*: {data['inputs']['span']['assumption']}"]
     return svg, json.dumps(record, indent=1, ensure_ascii=False) + "\n", "\n".join(listed) + "\n"
 
 

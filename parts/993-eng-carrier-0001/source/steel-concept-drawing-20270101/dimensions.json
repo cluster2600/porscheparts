@@ -5,9 +5,9 @@
  "part_number": "993 115 021 53",
  "safety_class": "safety_critical",
  "catalogue_status": "concept",
- "what_this_is": "a drawing of the geometry the concept studies model; not a manufacturing drawing, and not geometry meant to fit",
+ "what_this_is": "a drawing of one candidate of the pad-height study, as the models of the concept studies draw it; not a manufacturing drawing, and not geometry meant to fit",
  "manufacturing_authorized": false,
- "fills_measurement_plan_dimensions": false,
+ "fills_measurement_plan_dimensions": [],
  "read_sha256": {
   "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
   "bend_model.py": "8e1c5324c81d2a98aa24a8460abbdd3001792e1fa9f92a9f2d7fe69984def523",
@@ -27,7 +27,20 @@
  "origins": {
   "A": "assumption",
   "P": "estimate from photographs (decision 0026)",
-  "C": "choice of this concept"
+  "C": "choice of this concept",
+  "A+C": "follows from the assumption and a choice of this concept",
+  "P+C": "follows from an estimate from photographs (decision 0026) and a choice of this concept"
+ },
+ "photo_estimates": {
+  "status": "declared assumptions estimated from two photographs; not measurements; concept studies only",
+  "scale": "the photographs carry none; every value is proportional to the 748 mm of the span",
+  "margin": "2 sigma of 40 repeats with noise on the readings, the image centre and the lens; covers neither a wrong span nor a part that differs from the one photographed",
+  "cover": "the range a study has to cover: the estimate at both ends of the span range, plus and minus the margin, rounded outwards",
+  "replaced_by": "the first measurement or scan admitted under decision 0019 or 0024",
+  "not_settled": [
+   "group_sideways is measured away from the arm with the two small holes. Its margin leaves anything from about 1 to 8 mm, so a study starts from a centred group and covers the whole shift",
+   "Where the lean starts was read from two small holes that only one arm has; the other arm is assumed to be the same"
+  ]
  },
  "candidates": [
   {
@@ -39,7 +52,11 @@
    "pad_blend_mm": 30.0,
    "mass_kg": 3.81361869,
    "screening_at_the_highest_load": "meets",
-   "a_comparison_is_close_to_its_limit": true
+   "joints_with_a_comparison_close_to_its_limit": [
+    "hole",
+    "washer",
+    "face"
+   ]
   },
   {
    "name": "t5_h125",
@@ -50,11 +67,21 @@
    "pad_blend_mm": 30.0,
    "mass_kg": 4.71838407,
    "screening_at_the_highest_load": "meets",
-   "a_comparison_is_close_to_its_limit": false
+   "joints_with_a_comparison_close_to_its_limit": []
   }
  ],
  "drawn": "t4_h125",
  "drawn_because": "the lightest candidate that meets the screening of the pad-height study at the highest load under each of its three idealisations of the bolted joint",
+ "screening": {
+  "close_means_within_percent_of_a_limit": 5.0,
+  "joints": [
+   "hole",
+   "washer",
+   "face"
+  ],
+  "limits_of_the_pad_height_study": "No specimen was measured. The interfaces are assumptions and photo estimates. Sheet thickness, edge depth, pad height and inside radius are choices of the concept; whether the car leaves room for a taller pad is not known. The three joints are idealisations: no bolt, preload, contact or friction is modelled, what the face of the real bracket covers is not known, and the real joint need not lie between them in every respect. The zone around the bolted joint is left out in every run, so that under the two joints that leave the web between the bolts free, what that web carries is not read. A bend is modelled as drawn: no thinning, no residual stress and no work hardening from the bending; how an edge would be formed along a rounded outline is not examined. Buckling of these candidates is not examined; the buckling study covers a pad of 95 mm only. Joints at the ends are idealised: no weld, tube or contact is modelled. Linear statics only. Convergence is judged between two mesh levels. One support and the study values of the interfaces only. The screening limits are declared values on a placeholder yield, and the fatigue screening value of the criteria file is not applied. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+ },
+ "mass_is": "of the folded sheet alone, as drawn, at the density of the plan of the pad-height study; no tube, inner plate or weld",
  "dimensions": [
   {
    "id": "span",
@@ -66,6 +93,7 @@
     760
    ],
    "source": "catalog/measurements/MEAS-MANUAL-993-BODY-DRAWING-20261104.json",
+   "source_note": "The end tubes stand as far apart as the body's two engine support references (P16). That record gives no coordinates or axes, so this link is not verified.",
    "on_the_sheet": "748 (A)"
   },
   {
@@ -131,7 +159,7 @@
     0,
     8
    ],
-   "on_the_sheet": "the photographs leave 0 to 8 sideways (P)"
+   "on_the_sheet": "sideways the photographs give 4.5 ± 3.3 (P) towards one arm, and a study has to cover 0 to 8"
   },
   {
    "id": "bow",
@@ -160,13 +188,6 @@
    "on_the_sheet": "130 (P)"
   },
   {
-   "id": "sheet_length",
-   "what": "length of the sheet: it ends before each tube centre",
-   "value_mm": 716.0,
-   "origin": "choice of this concept",
-   "on_the_sheet": "716 (C)"
-  },
-  {
    "id": "end_gap",
    "what": "from each end of the sheet to the tube centre, left for the end joint",
    "value_mm": 16.0,
@@ -188,7 +209,7 @@
     130.0
    ],
    "origin": "choice of this concept",
-   "on_the_sheet": "rounded from 70 to 130 (C)"
+   "on_the_sheet": "outline rounded over 70 to 130 from the centre (C)"
   },
   {
    "id": "pad_height",
@@ -212,14 +233,11 @@
    "on_the_sheet": "4 × Ø11 (C)"
   },
   {
-   "id": "lean_sets_in",
-   "what": "from the centre: over this stretch the lean of an arm sets in, in a parabola",
-   "value_mm": [
-    120.0,
-    140.0
-   ],
+   "id": "lean_blend",
+   "what": "either side of where the arms lean: over this the lean of an arm sets in",
+   "value_mm": 10.0,
    "origin": "choice of this concept",
-   "on_the_sheet": "over 120 to 140 (C)"
+   "on_the_sheet": "10 (C) either side of where the arms lean"
   },
   {
    "id": "sheet_thickness",
@@ -241,6 +259,39 @@
    "value_mm": 6.0,
    "origin": "choice of this concept",
    "on_the_sheet": "R6 inside (C)"
+  },
+  {
+   "id": "sheet_length",
+   "what": "length of the sheet along the pad: it ends before each tube centre",
+   "value_mm": 716.0,
+   "origin": "follows from the assumption and a choice of this concept",
+   "follows_from": [
+    "span",
+    "end_gap"
+   ],
+   "over_the_range_mm": [
+    708.0,
+    728.0
+   ],
+   "on_the_sheet": "716 (A+C)"
+  },
+  {
+   "id": "lean_sets_in",
+   "what": "from the centre: over this stretch the lean of an arm sets in, in a parabola",
+   "value_mm": [
+    120.0,
+    140.0
+   ],
+   "origin": "follows from an estimate from photographs (decision 0026) and a choice of this concept",
+   "follows_from": [
+    "lean_from",
+    "lean_blend"
+   ],
+   "over_the_range_mm": [
+    106.0,
+    155.0
+   ],
+   "on_the_sheet": "over 120 to 140 (P+C)"
   }
  ],
  "the_bend_moves_a_free_edge_along_the_bar_by_mm": 3.105353581,
@@ -250,6 +301,6 @@
   "material, tolerances and finish"
  ],
  "not_known": [
-  "whether the car leaves room for a pad taller than 95 mm"
+  "whether the car leaves room for the pad, at this height or at any other: the studies do not examine it"
  ]
 }
