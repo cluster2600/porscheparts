@@ -11,7 +11,7 @@ import numpy as np
 import layers
 
 
-def screen(tri, frame, volume, height):
+def screen(tri, frame, volume, height, *, starts=None):
     if not (
         np.allclose(frame @ frame.T, np.eye(3), rtol=0, atol=1e-12)
         and abs(np.linalg.det(frame) - 1) < 1e-12
@@ -19,7 +19,7 @@ def screen(tri, frame, volume, height):
         raise ValueError("Expected proper rotation")
     # Uniform summation order is essential for bit-identical shared edge points.
     rotated = np.einsum("ijk,lk->ijl", tri.astype(float), frame, optimize=False)
-    out = layers.scan(rotated, "Z", height)
+    out = layers.scan(rotated, "Z", height, starts=starts)
     out["part_axes_in_build_frame"] = None
     out["axis"] = "build Z"
     out["part_to_build"] = frame.tolist()
@@ -46,7 +46,7 @@ def screen(tri, frame, volume, height):
     return out
 
 
-def run(folder, label):
+def run(folder, label, *, starts=None):
     source = folder / "retained.stl"
     receipt = json.loads((folder / "reread.json").read_bytes())
     data = json.loads((folder / "orientation.json").read_bytes())
@@ -58,7 +58,7 @@ def run(folder, label):
     tri = layers.mesh(source, receipt)
     volume = receipt["signed_volume_mm3"]
     layers.audit(tri, volume, receipt["surface_area_mm2"], 2)
-    out = screen(tri, np.asarray(row["part_to_build"]), volume, 0.06)
+    out = screen(tri, np.asarray(row["part_to_build"]), volume, 0.06, starts=starts)
     out.update(label=label, stl_sha256=digest)
     if not np.allclose(
         np.diff(out["bounds_mm"], axis=0)[0], row["envelope_mm"], rtol=1e-10

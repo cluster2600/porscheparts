@@ -1,6 +1,6 @@
 # 993 Turbo engine carrier in one PicoGK build
 
-**31 December 2026 · 993 115 021 53 · Unmachined concept**
+**1 January 2027 · 993 115 021 53 · Unmachined concept**
 
 A single PicoGK calculation produces the central web, four raised bolt landings,
 two tapered arms, return flanges and end stock. A nominal build and export
@@ -17,8 +17,8 @@ These timings exclude compilation, surface checks, slicing and mechanics.
 |---|---|---|
 | Can the entire blank be generated at once? | One closed shell and zero detected self-intersections at both nominal pitches. The fine build and repair both repeated byte for byte. | Keep the implicit source as the design master for this study. |
 | Which surface best preserves the design? | Twelve local edge collapses remove all 24 triangles below the quality screen. The two-way surface distance is bounded by 0.001565 mm. | Retain the local correction for slicing. |
-| Which orientation should we investigate? | At 75° tilt, changing roll from 180° to 177° reduces the largest new area by 64% but also shrinks the initial section. | Compare support designs at both angles. |
-| Has stiffness stabilized? | Two adjusted grids agree within 0.45% in work. Refining a single geometry still gives an 11.80% combined energy increment. | **No.** Keep the geometry fixed while refining further. |
+| Which orientation should we investigate? | At 75° tilt, changing roll from 180° to 177° reduces the largest new area by 64% but also shrinks the initial section. | Keep both poses for support design. The 72° trial saves height but has a larger peak. |
+| Has stiffness stabilized? | The combined energy increment falls from 11.80% to 3.03% after three coupled end refinements. Gravity still gives 3.36%. | **No.** Check wider regions on the same geometry. |
 
 ## What the mechanic is looking at
 
@@ -57,10 +57,14 @@ flowchart TD
     G --> N
     L --> N["Compare work across solids and energy within each series"]
     K --> R["Five full roll trials and a slab projection check"]
-    R --> P["Study report and offline viewer"]
+    R --> U["Probe vertical gaps at 40°, 45° and 50°"]
+    U --> W["Locate island starts and check nearby tilts"]
+    W --> P["Study report and offline viewer"]
     N --> S["Locate energy changes and check 27 point integration"]
     S --> T["Subdivide cells near the clamps to 0.375 mm"]
-    T --> P
+    T --> Y["Couple both ends to the complete carrier"]
+    Y --> Z["Refine clamp rims and compare nested fields"]
+    Z --> P
 ```
 
 The [generator](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/Program.cs)
@@ -161,6 +165,53 @@ yet the sum of new areas grows from 22,184 to 22,522 mm². The largest
 single step alone cannot select a support strategy. Retain 180° as the
 reference and 177° as a second candidate.
 
+### Where a vertical support path would land
+
+![Vertical paths to the lowest build plane and intersections with the part](carrier-span-20261230/support.png)
+
+The [ray calculation](carrier-span-20261230/support.json) follows each selected
+downward face to the next surface below or to the lowest plane of the part.
+An intercepted path would touch the stock again if extended straight down.
+The packed gap volume adds projected area times free length. This number
+describes empty space. A support design still needs contact points, member
+sizes and a removal path. No plate offset is assumed.
+
+| Roll / tilt / yaw | Height in mm | Layers | New islands | Peak new area in mm² | Packed gap at 45° in cm³ | At 50° in cm³ |
+|---|---:|---:|---:|---:|---:|---:|
+| [−135 / 0 / 45](carrier-span-20261230/diagonal.json) | 106.02 | 1,767 | 4 | 157.95 | 30.6 | 2,351.6 |
+| [−135 / 46 / 45](carrier-span-20261230/d46.json) | 605.08 | 10,085 | 1 | 9.13 | 891.7 | 1,233.8 |
+| [−135 / 49 / 45](carrier-span-20261230/d49.json) | 630.18 | 10,504 | 1 | 8.96 | 894.0 | 1,181.3 |
+| [180 / 60 / 0](carrier-span-20261230/i60.json) | 685.79 | 11,430 | 1 | 172.91 | 1,116.1 | 1,193.4 |
+| [180 / 71 / 0](carrier-span-20261230/i71.json) | 745.25 | 12,421 | 1 | 222.36 | 1,017.5 | 1,098.6 |
+| [180 / 72 / 0](carrier-span-20261230/i72.json) | 749.39 | 12,490 | 0 | 293.42 | 1,001.0 | 1,082.9 |
+| 180 / 75 / 0 | 760.51 | 12,676 | 0 | 142.25 | 964.6 | 1,049.0 |
+| 177 / 75 / 0 | 761.43 | 12,691 | 0 | 51.59 | 963.8 | 1,049.0 |
+
+**Why the flat position looks so attractive.** The 45° screen excludes faces
+exactly at the threshold. Including the ties raises the flat result from 30.6
+to **1,311.0 cm³** and includes 2,279.5 mm² of sampled projection inside the
+six fixture envelopes. A 148.79 mm² island first appears at layer 210 on the
+central lip. Three much smaller islands start on the negative-X arm. The
+linked records give a point inside each sampled section in both coordinate
+systems. These points locate the islands for inspection.
+
+**What changes near the upper end.** In the 46° trial a 1.57 mm² region first
+appears at layer 8,969 near X = 358.55 mm. It lacks a path back to the first
+section through layer 9,022. A similar region starts at layer 9,410 at 49°.
+With the inverted roll, the island lasts two layers at 71° and disappears
+in the 72° trial. This observation depends on the 60 µm layer sampling.
+The 72° pose saves 11.12 mm of height but more than doubles the peak new
+area compared with 75°.
+
+**Decision.** Keep 75° tilt as the reference for further support work.
+At 180° roll the longest sampled direct path is 728.2 mm. At 177° it is
+729.0 mm. The respective projected areas intercepted by the part are
+123.4 and 126.4 mm² at 45°. Neither trial hit a fixture envelope at any
+tested angle. The 0.125 mm grid can miss small features. The four
+0.25 mm offsets partition the same samples and provide a sensitivity check.
+The cone angles are study parameters. No machine-specific threshold has
+been selected.
+
 ### What changed in the mechanical calculation
 
 The study uses the same four load patches and two clamps as the original trial
@@ -245,7 +296,54 @@ relaxing the inherited solution inside the cut, using one child integration
 rule. New nodes supported entirely by held nodes also stay fixed. This can
 restrict additional edges. The model outside each cut cannot respond, so
 these values cannot substitute for a full-carrier convergence increment.
-The next refinement needs to couple the two end regions to the remainder.
+The following calculations release that cut.
+
+### Allowing the whole carrier to move
+
+![Actual right end mesh and energy increments for the four refinements](carrier-span-20261230/refinement.png)
+
+**The support rims still control this calculation.** The combined peak
+displacement changes by only 0.00377 mm in the last step. The change in the
+displacement gradients still amounts to a **3.03% energy increment**. The
+gravity case gives **3.36%**. Neither meets the two-step 1% criterion.
+
+| Where the mesh changes | Smallest nominal pitch in mm | H8 cells | Free displacement components | Work under gravity in N mm | Combined work in N mm | Gravity increment | Combined increment |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Whole carrier](carrier-span-20261230/fitted-nested.json) | 0.75 | 1,356,080 | 4,625,889 | 949.45 | 5,320.42 | 12.60% | 11.80% |
+| [Both mounts](carrier-span-20261230/coupled.json) | 0.375 | 1,518,648 | 5,090,838 | 953.67 | 5,339.68 | 6.65% | 6.01% |
+| [First rim band](carrier-span-20261230/rim.json) | 0.1875 | 1,620,120 | 5,355,540 | 955.79 | 5,349.33 | 4.70% | 4.25% |
+| [Second rim band](carrier-span-20261230/edge.json) | 0.09375 | 1,826,424 | 5,893,104 | 956.86 | 5,354.25 | 3.36% | 3.03% |
+
+The [first coupled calculation](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/coupled.py)
+uses exactly the 23,224 parent cells of the last local trial. Shared corners
+can now move. A new midpoint follows its two endpoints only where an adjoining
+coarse brick contains the whole edge. Face centres use four corner values.
+This avoids locking interior nodes just because each of their supporting
+corners also belongs to an unrefined brick. The combined squared correction
+is 19.258 N mm, compared with 18.527 N mm in the earlier restricted trial.
+
+The [two finer calculations](../../parts/993-eng-carrier-0001/source/picogk-span-20261230/rim.py)
+select cells by centre distance to the perimeter nodes of the fixed
+patches. The first band is 1.50 mm wide and the second 0.75 mm. We subdivide
+the actual perimeter so the edge of a refinement region cannot become a new
+clamp. All six patches remain in place. The drawing shows the right-hand
+531 mm² patch at Y = 36 mm. Both clamps are modelling assumptions.
+
+At each step we solve the previous space again using stiffness projected
+from the current child integration points. The two fields therefore use
+one quadrature rule within each comparison. In the last model, 101,062 nodes
+depend on neighbouring corners. We apply the transpose of the same constraint
+map to internal forces and check the six force and moment components, work,
+strain energy and the free residual. All relative checks are below 10⁻⁷.
+Independent integration of the correction agrees with the difference in
+work to within 10⁻⁷ of the finer work.
+
+Under combined load the work increases by just 0.092% in the last step.
+The energy ratio uses the **square root** of the change relative to the
+finer work. This explains why a small work change can coexist with a
+3.03% field correction. The centre and arms still have 0.75 mm elements.
+Refining only a shrinking band cannot establish convergence elsewhere.
+A wider comparison is needed before ranking material removal or strength.
 
 ## Original 6 mm study and comparison data
 

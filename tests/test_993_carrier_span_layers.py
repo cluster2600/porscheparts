@@ -83,7 +83,10 @@ class LayerTests(unittest.TestCase):
     def test_disconnected_then_rejoined(self):
         # A boundary-only contact in successive layers is not a link.
         tri = np.concatenate([walls(0, 0.25), walls(0.25, 0.75) + [1.0, 0.0, 0.0]])
-        r = layers.scan(tri, "Z", 0.25)
+        starts = []
+        r = layers.scan(tri, "Z", 0.25, starts=starts)
+        self.assertEqual([(k, z) for k, z, _ in starts], [(1, 0.125), (2, 0.375)])
+        self.assertEqual(starts[1][2].area, 1)
         self.assertEqual(r["unlinked_layer_ranges"], [[2, 3]])
         self.assertEqual(r["new_island_count"], 1)
         self.assertEqual(r["largest_added_footprints"][0]["area_mm2"], 1)

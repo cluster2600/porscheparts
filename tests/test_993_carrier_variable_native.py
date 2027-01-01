@@ -1,47 +1,19 @@
 """Check shared and cell-specific native stiffness against dense assembly."""
 
 import ctypes as ct
-import shutil
-import subprocess
 import sys
 import unittest
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import numpy as np
-
-SOURCE = (
-    Path(__file__).resolve().parents[1]
-    / "parts/993-eng-carrier-0001/source/picogk-span-20261230"
-)
+from carrier_native import SOURCE, library
 
 
-@unittest.skipUnless(
-    sys.platform == "darwin" and shutil.which("clang++"), "Apple Accelerate"
-)
 class VariableStiffness(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        folder = TemporaryDirectory()
-        cls.addClassCleanup(folder.cleanup)
-        for name in ("h8", "cycle"):
-            lib = Path(folder.name) / (name + ".dylib")
-            subprocess.run(
-                [
-                    "clang++",
-                    "-std=c++17",
-                    "-O3",
-                    "-dynamiclib",
-                    str(SOURCE / (name + ".cpp")),
-                    "-framework",
-                    "Accelerate",
-                    "-o",
-                    str(lib),
-                ],
-                check=True,
-            )
-            setattr(cls, name, ct.CDLL(str(lib)))
+        cls.h8 = library("h8")
+        cls.cycle = library("cycle")
 
     def check_solvers(self, variable):
         with (

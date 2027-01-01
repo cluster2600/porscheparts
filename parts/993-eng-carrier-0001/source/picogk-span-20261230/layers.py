@@ -153,7 +153,7 @@ def planes(tri, levels, axes):
         yield len(live), *section(tri[live][:, :, axes].astype(float), level)
 
 
-def scan(tri, axis, height):
+def scan(tri, axis, height, *, starts=None):
     axes = AXES[axis]
     box = np.array([tri.min((0, 1)), tri.max((0, 1))], float)
     if not np.isfinite(box).all() or not np.all(box[1] > box[0]):
@@ -172,6 +172,8 @@ def scan(tri, axis, height):
         if prev is None:
             initial = area
             base = len(shape.geoms)
+            if starts is not None:
+                starts.extend((k, levels[k - 1], part) for part in shape.geoms)
             linked = shape
         else:
             extra = shape.difference(prev).area
@@ -183,6 +185,9 @@ def scan(tri, axis, height):
             # Interior overlap of two polygons must have positive area.
             parts = sh.get_parts(shape)
             overlap = sh.relate_pattern(parts, prev, "T********")
+            if starts is not None and not overlap.all():
+                for part in parts[~overlap]:
+                    starts.append((k, levels[k - 1], part))
             islands += int((~overlap).sum())
             live = (
                 overlap

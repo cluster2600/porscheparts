@@ -95,10 +95,22 @@ python3 -B "$t/footprint.py" "$d" "$q/footprint.json" "$q/footprint.png"
 for roll in 179 177 174 170; do
     python3 -B "$t/roll.py" "$d" "$q/r$roll.json" "$roll"
 done
+python3 -B "$t/support_map.py" "$d" "$q/r177.json" "$q/support.json" "$q/support.png"
+python3 -B "$t/diagonal.py" "$d" "$q/diagonal.json"
+for angle in 46 49; do
+    python3 -B "$t/diagonal.py" "$d" "$q/d$angle.json" --tilt "$angle"
+done
+for angle in 60 71 72; do
+    python3 -B "$t/diagonal.py" "$d" "$q/i$angle.json" --tilt "$angle" --inverted
+done
 python3 -B "$t/direct.py" "$root/flat" "$h" "$cycle" "$q/flat-regular.json" --flat
 python3 -B "$t/fitted.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" nested --fields "$root/flat/fields"
 python3 -B "$t/localise.py" "$root/flat/fields" "$q/fitted-nested.json" "$q/localisation.json" "$q/localisation.png"
 python3 -B "$t/clamp.py" "$root/flat/fields" "$q/fitted-nested.json" "$h" "$q/clamp.json"
+python3 -B "$t/coupled.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/coupled.json" --fields "$root/flat/coupled"
+python3 -B "$t/rim.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/coupled.json" "$root/flat/coupled" "$q/rim.json" --fields "$root/flat/rim"
+python3 -B "$t/rim.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/rim.json" "$root/flat/rim" "$q/edge.json" --fields "$root/flat/edge" --level 3
+python3 -B "$t/refinement_plot.py" "$q" "$root/flat/edge"
 python3 -B "$t/fitted.py" "$root" "$h" "$cycle" "$q/fitted-direct.json" direct
 python3 -B "$t/render.py" "$root/flat/fine/retained.stl" "$q/studio.png"
 python3 -B "$t/figures.py" "$d" "$q"

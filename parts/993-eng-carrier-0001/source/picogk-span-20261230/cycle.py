@@ -35,7 +35,7 @@ def lower_blocks(cells, free, k):
     return ptr, (ids % n).astype(np.int32), blocks
 
 
-def native(lib, direct, middle, finest, rhs, dest):
+def native(lib, direct, middle, finest, rhs, dest, masters=None, weights=None):
     ptr, row, blocks = direct
     trace = np.zeros((2, 2))
     arrays = (*direct, *middle, *finest, rhs, dest, trace)
@@ -54,7 +54,7 @@ def native(lib, direct, middle, finest, rhs, dest):
     for cells, k, p, width, clamp in (middle, finest):
         require(
             cells.dtype == p.dtype == width.dtype == np.int32
-            and k.shape == (24, 24)
+            and k.shape == ((24, 24) if masters is None else (len(cells), 24, 24))
             and k.dtype == np.float64
             and clamp.dtype == np.bool_
             and p.shape == (len(width), 8)
@@ -63,8 +63,33 @@ def native(lib, direct, middle, finest, rhs, dest):
             "Native mesh",
         )
         dims.extend([len(p), len(cells)])
-    lib.three_level.argtypes = [ct.c_int] * len(dims) + [ct.c_void_p] * len(arrays)
-    status = lib.three_level(*dims, *(a.ctypes.data for a in arrays))
+    signature = [ct.c_int] * len(dims) + [ct.c_void_p] * len(arrays)
+    args = [*dims, *(a.ctypes.data for a in arrays)]
+    if masters is None:
+        kernel = lib.three_level
+    else:
+        require(
+            masters.shape == (len(masters), 4)
+            and masters.dtype == np.int32
+            and masters.flags.c_contiguous,
+            "Invalid hanging nodes",
+        )
+        kernel = lib.three_coupled
+        signature.extend([ct.c_int, ct.c_void_p])
+        args.extend([len(masters), masters.ctypes.data])
+    if weights is not None:
+        require(
+            masters is not None
+            and weights.shape == finest[2].shape
+            and weights.dtype == np.float64
+            and weights.flags.c_contiguous,
+            "Invalid interpolation weights",
+        )
+        kernel = lib.three_weighted
+        signature.append(ct.c_void_p)
+        args.append(weights.ctypes.data)
+    kernel.argtypes = signature
+    status = kernel(*args)
     require(status == 0 and np.isfinite(dest).all(), f"V-cycle refused ({status})")
     return trace
 

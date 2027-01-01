@@ -256,7 +256,9 @@ def stiffness(xyz, cells, order=2):
     return K, volume
 
 
-def recover(xyz, cells, fixed, rhs, u, guess=None, order=2):
+def recover(
+    xyz, cells, fixed, rhs, u, guess=None, order=2, constraints=None, original=None
+):
     """Independently reintegrate strain and internal forces from nodal fields."""
     _, _, lam, mu = h.brick(1.0, h.E, h.NU)
     internal = np.zeros_like(u)
@@ -290,6 +292,21 @@ def recover(xyz, cells, fixed, rhs, u, guess=None, order=2):
                         + lam * np.trace(strain, axis1=2, axis2=3) ** 2
                     )
                 ).sum()
+    if constraints is not None:
+        # Work-conjugate reduction of the independently recovered nodal forces.
+        m = constraints.shape[1]
+        ids = np.arange(m) if original is None else original
+        require(
+            not rhs[:, np.setdiff1d(np.arange(len(xyz)), ids)].any()
+            and all(
+                np.allclose(constraints @ v[ids], v, rtol=0, atol=1e-13) for v in u
+            ),
+            "Invalid hanging-node field",
+        )
+        internal = np.stack([constraints.T @ force for force in internal])
+        xyz, fixed, rhs, u = xyz[ids], fixed[ids], rhs[:, ids], u[:, ids]
+        if guess is not None:
+            guess = guess[:, ids]
     cases = {}
     for i, name in enumerate(NAMES):
         row = h.balance(xyz - [0, 0, 19], fixed, u[i], rhs[i], internal[i], energy[i])
