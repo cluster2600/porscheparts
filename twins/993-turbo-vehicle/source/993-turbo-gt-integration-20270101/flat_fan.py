@@ -7,7 +7,7 @@ import trimesh as tm
 from pxr import Usd, UsdGeom as G, Gf, Sdf
 from build import HERE, ROOT, attr, finish
 
-P02=HERE.parents[2]/'work/993-revision-20261221/v3-support/next'
+P02=HERE.parent/'993-revision-20261221/v3-support/next'
 SOURCE='48e396844954e67819561f52e6191e811c53a655b170a235f6cf179b0dcb1070'
 BOM='2f64b07572f53b30056611aee79b25d1717e2655c89859551aa0aad7da5a100a'
 BASE=ROOT+'/CoolingFan'
