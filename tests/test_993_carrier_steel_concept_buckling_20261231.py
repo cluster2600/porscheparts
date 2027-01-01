@@ -10,12 +10,24 @@ numbers against the solver output. The tests tie the records to the plan this fa
   unit loads of the same candidate and level, which a factor read from the wrong run or scaled
   wrongly would be likely to miss;
 - the flat plate is set against its closed form, computed here.
-Everything the summary and the page say beyond the records is recomputed here from the records.
 
-Also outside these tests: of README.md, only the list it shares with RESULTS.md is compared with
-the results.
+Recomputed here from the records, without the reader: the factor of every run and its change between
+the levels, the ratios to the reference candidate, the lower bound of every run of a load case and
+the smallest and the largest factor over it, the factor of every load case and the smallest of every
+tier, where the first mode is largest and how often the two levels agree on its part and on its
+side, how close the two lowest factors of a run lie, the mesh figures and the solver time of the
+table of runs, and every factor and ratio the tables of the page print, rounded once.
+Compared only with what summarise.py itself writes: the wording of the page, the words for the senses
+of the unit loads (which mount is held, which is pressed down) and the layout of the tables.
+
+Also outside these tests:
+- the node and element counts, the element quality and the solver times are taken as the run script
+  recorded them, like the factors;
+- of README.md, only the list it shares with RESULTS.md is compared with the results, and the
+  sentences these tests name.
 """
 import ast
+import decimal
 import hashlib
 import importlib.util
 import itertools
@@ -141,6 +153,58 @@ def rounded(value: float, digits: int) -> float:
     return float(f"{value:.{digits}g}")
 
 
+KEPT = 9            # figures the summary keeps of a value it derives; the page does the only rounding a reader sees
+
+
+def shown(value: float, digits: int = 3) -> str:
+    """A number as the page prints it: rounded once, from the value itself."""
+    return f"{value:,.0f}" if abs(value) >= 1000 else f"{value:.{digits}g}"
+
+
+def side_of(x: float) -> str:
+    return "middle" if f"{abs(x):.0f}" == "0" else "left" if x < 0 else "right"
+
+
+def half_way(value: float) -> bool:
+    """Whether a factor, as its record holds it, lies exactly half-way between two numbers as the page prints them:
+    three figures, whole numbers from 1,000 up."""
+    number = decimal.Decimal(repr(abs(value)))
+    step = decimal.Decimal(1) if number >= 1000 else decimal.Decimal(1).scaleb(number.adjusted() - 2)
+    return (number / step) % 1 == decimal.Decimal("0.5")
+
+
+def case_factor(case: dict, bound: str, fine: dict, unit: dict, tolerance: float):
+    """The factor of a load case at one load level and the run it comes from: the smallest over its combinations of
+    signs, of the runs that do not lie below their lower bound. A case with one component is its unit load, scaled."""
+    parts = components(case, bound)
+    found = []
+    for sign in sign_sets(case):
+        if len(parts) >= 2:
+            label = f"{case['name']}__{bound}__{tail(sign)}"
+            if lowest(fine[label]) / lower_bound(fine[label]["load"], fine, unit) >= 1 - tolerance:
+                found.append((lowest(fine[label]), label))
+        else:
+            (c, v), = parts.items()
+            value = v * sign.get(c, 1)
+            label = f"{c}{'+' if value * unit[c][2] > 0 else '-'}"
+            # One component: the unit load in the same sense times the unit load over the load of the case.
+            found.append((lowest(fine[label]) * abs(unit[c][2]) / abs(value), label))
+    return min(found, key=lambda item: item[0]) if found else (None, None)
+
+
+def tables_of(page: str) -> dict:
+    """The rows of every table of the page, by the text of its first header cell and the heading it stands under."""
+    out, heading, lines = {}, "", page.split("\n")
+    for k, line in enumerate(lines):
+        if line.startswith("#"):
+            heading = line.lstrip("# ").strip()
+        if line.startswith("|---"):
+            end = next(i for i in range(k, len(lines)) if not lines[i].startswith("|"))
+            head = [cell.strip() for cell in lines[k - 1].strip("|").split("|")]
+            out[heading, head[0]] = (head, [[cell.strip() for cell in row.strip("|").split("|")] for row in lines[k + 1:end]])
+    return out
+
+
 def lower_bound(load: dict, runs: dict, unit: dict) -> float:
     """One over the sum, over the components of a load, of the component over the load at which the model buckles
     under that component alone in the same sense."""
@@ -226,6 +290,23 @@ class CarrierBuckling(unittest.TestCase):
                 self.assertEqual(len({(r["nodes"], r["elements"], r["min_element_quality_sicn"]) for r in table[variant, level].values()}), 1)
                 sizes.append(next(iter(table[variant, level].values()))["nodes"])
             self.assertLess(sizes[0], sizes[1], variant)
+        # The table of runs: the mesh figures and the solver time of a candidate at a level, from its records. They
+        # are taken as the run script recorded them; no test can set them against anything else.
+        rows = {(row["variant"], row["level"]): row for row in summary["runs"]["rows"]}
+        self.assertEqual(list(rows), list(itertools.product(plan["variants"], LEVELS)))
+        for (variant, level), runs in table.items():
+            first, row = next(iter(runs.values())), rows[variant, level]
+            self.assertEqual((row["runs"], row["ok"], row["nodes"], row["elements"], row["rigid_nodes"], row["size_mm"]),
+                             (len(runs), len(runs), first["nodes"], first["elements"], first["rigid_nodes"],
+                              plan["mesh"]["levels"][level]["size_mm"]), (variant, level))
+            self.assertEqual(row["min_element_quality_sicn"], rounded(first["min_element_quality_sicn"], KEPT))
+            self.assertEqual(row["solve_s"], rounded(sum(record["solve"]["wall_s"] for record in runs.values()), KEPT))
+        every = [record for runs in table.values() for record in runs.values()]
+        self.assertEqual(summary["runs"]["runs_whose_first_factor_is_not_the_lowest"],
+                         sum(record["factors"][0] != min(record["factors"]) for record in every))
+        self.assertEqual(summary["runs"]["runs_with_a_factor_that_is_not_positive"],
+                         sum(any(factor <= 0 for factor in record["factors"]) for record in every))
+        self.assertEqual(summary["runs"]["factors_per_run"], [plan["solver"]["modes"]])
 
     def test_factors_and_convergence_follow_the_plan(self):
         plan, summary, table = read("plan.json"), read("results/summary.json"), records()
@@ -243,18 +324,24 @@ class CarrierBuckling(unittest.TestCase):
                 entry = rows[label]
                 before, after = lowest(coarse[label]), lowest(record)
                 with self.subTest(candidate=variant, load=label):
-                    self.assertEqual(entry["factor"], {"coarse": rounded(before, 5), "fine": rounded(after, 5)})
+                    # The factors are those of the records, not rounded; what is derived from them keeps nine figures.
+                    self.assertEqual(entry["factor"], {"coarse": before, "fine": after})
+                    self.assertEqual(entry["change"], rounded(change(before, after), KEPT))
                     self.assertEqual(entry["converged"], change(before, after) < rule)
                     ours = (lowest(table[reference, "coarse"][label]), lowest(table[reference, "fine"][label]))
                     both = entry["converged"] and change(*ours) < rule and (
                         entry["kind"] == "unit" or (entry["consistent"]["fine"] and summary["factors"][reference][label]["consistent"]["fine"]))
-                    self.assertEqual(entry["ratio_to_reference"], rounded(after / ours[1], 4) if both else None)
+                    self.assertEqual(entry["ratio_to_reference"], rounded(after / ours[1], KEPT) if both else None)
                 seen += 1
                 converged += entry["converged"]
                 if not entry["converged"]:
                     missed.append(label)
             state = summary["convergence"][variant]
             self.assertEqual((state["factors"], state["converged"]), (len(fine), len(fine) - len(missed)))
+            # The largest change of a candidate is chosen on the changes themselves, not on rounded ones.
+            changes = {label: change(lowest(coarse[label]), lowest(record)) for label, record in fine.items()}
+            worst = max(changes, key=changes.get)
+            self.assertEqual((state["largest_change_at"], state["largest_change"]), (worst, rounded(changes[worst], KEPT)))
             self.assertEqual([item["load"] for item in state["not_converged"]], missed)
             self.assertEqual(state["not_compared"], [])
         self.assertEqual(seen, 288)
@@ -263,21 +350,34 @@ class CarrierBuckling(unittest.TestCase):
         plan, summary, table = read("plan.json"), read("results/summary.json"), records()
         unit = unit_loads()
         tolerance = plan["criteria"]["combined_loads"]["tolerance"]
-        checked, inconsistent = 0, []
+        checked, inconsistent, ratios = 0, [], {}
         for (variant, level), runs in table.items():
             for label, record in runs.items():
                 if record["load"]["kind"] != "case":
                     continue
-                ratio = lowest(record) / lower_bound(record["load"], runs, unit)
+                bound = lower_bound(record["load"], runs, unit)
+                ratio = ratios[variant, label, level] = lowest(record) / bound
                 entry = summary["factors"][variant][label]
                 with self.subTest(candidate=variant, level=level, load=label):
                     self.assertGreaterEqual(len(record["load"]["cloads"]), 2)
-                    self.assertEqual(entry["over_lower_bound"][level], rounded(ratio, 4))
+                    self.assertEqual(entry["lower_bound"][level], rounded(bound, KEPT))
+                    self.assertEqual(entry["over_lower_bound"][level], rounded(ratio, KEPT))
                     self.assertEqual(entry["consistent"][level], ratio >= 1 - tolerance)
                 checked += 1
                 if ratio < 1 - tolerance:
                     inconsistent.append((variant, label, level))
         block = summary["lower_bound"]
+        # The smallest and the largest factor over its bound, chosen on the ratios themselves. Found by the review: chosen
+        # on rounded ratios, the page named the coarse level for a smallest value that belongs to the fine one.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        low, high = min(ratios, key=ratios.get), max(ratios, key=ratios.get)
+        for key, item in ((low, block["smallest_factor_over_its_bound"]), (high, block["largest_factor_over_its_bound"])):
+            self.assertEqual((item["variant"], item["load"], item["level"], item["over_lower_bound"]),
+                             (*key, rounded(ratios[key], KEPT)))
+        self.assertIn(f"Factor over bound: from {ratios[low]:.4g} ({plan['variants'][low[0]]['t']:g}/"
+                      f"{plan['variants'][low[0]]['edge_depth']:g}, ", page)
+        self.assertIn(f", {low[2]} level) to {ratios[high]:.4g}.", page)
+        self.assertIn(f"the lowest is at {ratios[low]:.4g} times its bound.", page)
         self.assertEqual((block["runs_of_a_load_case"], block["checked"], block["not_checked"]), (checked, checked, []))
         self.assertEqual(checked, 2 * 9 * 24)
         self.assertEqual([(item["variant"], item["load"], item["level"]) for item in block["inconsistent"]], inconsistent)
@@ -297,29 +397,21 @@ class CarrierBuckling(unittest.TestCase):
             for case in cases:
                 for bound in BOUNDS:
                     parts = components(case, bound)
-                    found = []
-                    for sign in sign_sets(case):
-                        if len(parts) >= 2:
-                            label = f"{case['name']}__{bound}__{tail(sign)}"
-                            if lowest(fine[label]) / lower_bound(fine[label]["load"], fine, unit) >= 1 - tolerance:
-                                found.append((lowest(fine[label]), label))
-                        else:
-                            (c, v), = parts.items()
-                            value = v * sign.get(c, 1)
-                            label = f"{c}{'+' if value * unit[c][2] > 0 else '-'}"
-                            # One component: the unit load in the same sense times the unit load over the load of the case.
-                            found.append((lowest(fine[label]) * abs(unit[c][2]) / abs(value), label))
-                    factor, label = min(found, key=lambda item: item[0])
+                    factor, label = case_factor(case, bound, fine, unit, tolerance)
                     cell = summary["load_cases"][case["name"]][bound][variant]
-                    with self.subTest(candidate=variant, case=case["name"], bound=bound):
-                        self.assertEqual(summary["load_cases"][case["name"]]["tier"], case["tier"])
-                        self.assertEqual((cell["factor"], cell["from_run"]), (rounded(factor, 4), label))
-                        self.assertEqual(cell["converged"], change(lowest(coarse[label]), lowest(fine[label])) < rule)
-                        self.assertEqual(cell["run_for_this_case"], len(parts) >= 2)
-                        self.assertEqual(cell["components"], list(parts))
                     scaled += len(parts) == 1
                     run += len(parts) >= 2
-                    if rounded(factor, 4) < 1:
+                    with self.subTest(candidate=variant, case=case["name"], bound=bound):
+                        self.assertEqual(summary["load_cases"][case["name"]]["tier"], case["tier"])
+                        self.assertEqual(cell["run_for_this_case"], len(parts) >= 2)
+                        self.assertEqual(cell["components"], list(parts))
+                        if factor is None:
+                            # No combination of signs can be quoted: the case has no factor. None is such in these runs.
+                            self.assertEqual((cell["factor"], cell["converged"]), (None, False))
+                            continue
+                        self.assertEqual((cell["factor"], cell["from_run"]), (rounded(factor, KEPT), label))
+                        self.assertEqual(cell["converged"], change(lowest(coarse[label]), lowest(fine[label])) < rule)
+                    if factor is not None and factor < 1:
                         below.append((variant, case["name"], bound))
         self.assertEqual((scaled + run, run), (9 * 12 * 2, 9 * 6 * 2))
         self.assertEqual(sorted((item["variant"], item["case"], item["bound"]) for item in summary["below_one"]), sorted(below))
@@ -332,7 +424,8 @@ class CarrierBuckling(unittest.TestCase):
             for bound in BOUNDS:
                 for variant in plan["variants"]:
                     cells = {name: summary["load_cases"][name][bound][variant] for name in names}
-                    usable = [(cell["factor"], name) for name, cell in cells.items() if cell["converged"]]
+                    usable = [(cell["factor"], name) for name, cell in cells.items()
+                              if cell["converged"] and cell["factor"] is not None]
                     best = min(usable, key=lambda item: item[0]) if usable else (None, None)
                     got = summary["tiers"][tier][bound][variant]
                     self.assertEqual((got["factor"], got["case"]), best, (tier, bound, variant))
@@ -340,7 +433,8 @@ class CarrierBuckling(unittest.TestCase):
 
     def test_first_mode_is_reported_as_recorded(self):
         plan, summary, table = read("plan.json"), read("results/summary.json"), records()
-        parts, same, seen = {}, 0, 0
+        module = summarise()
+        parts, same, seen, off_middle, flipped, gaps = {}, 0, 0, 0, [], []
         for (variant, level), runs in table.items():
             v = plan["variants"][variant]
             for label, record in runs.items():
@@ -353,19 +447,77 @@ class CarrierBuckling(unittest.TestCase):
                         self.assertEqual(mode["part"], "web")
                     elif z < -v["t"] - 0.06:
                         self.assertNotEqual(mode["part"], "web")
+                    # The upper edge lies above the middle of the bar and the lower edge below it, far from it: in these
+                    # records a point in the upper edge has y from 48 to 53 mm and one in the lower edge from -46 to -42.
+                    if mode["part"] != "web":
+                        self.assertEqual(mode["part"], "upper edge" if y > 0 else "lower edge")
+                        self.assertGreater(abs(y), 30.0)
                     # The result file holds the shell as a solid, half a sheet thickness either side of its mid-surface.
                     self.assertTrue(-v["edge_depth"] - v["t"] / 2 - 0.06 <= z <= v["t"] / 2 + 0.06 and abs(x) <= 374.0)
                     self.assertAlmostEqual(math.sqrt(sum(value ** 2 for value in mode["direction"])), 1.0, delta=0.02)
                     self.assertGreaterEqual(mode["blocks_in_result_file"], 2)
                     entry = summary["factors"][variant][label]["first_mode"]
                     self.assertEqual(entry["part"][level], mode["part"])
+                    self.assertEqual(entry["side"][level], side_of(x))
                 if level == "fine":
                     self.assertEqual(summary["factors"][variant][label]["first_mode"]["at_flat_mm"], mode["at_flat_mm"])
                     seen += 1
                     parts[mode["part"]] = parts.get(mode["part"], 0) + 1
-                    same += table[variant, "coarse"][label]["first_mode"]["part"] == mode["part"]
-        self.assertEqual(summary["first_mode"], {"runs": seen, "by_part": parts, "same_part_at_both_levels": same})
+                    before = table[variant, "coarse"][label]["first_mode"]
+                    same += before["part"] == mode["part"]
+                    # The side of the bar, where the point lies off the middle at both levels. Found by the review: the
+                    # page gave a side per unit load and did not say that the coarse level gives the other one in some runs.
+                    sides = (side_of(before["at_flat_mm"][0]), side_of(x))
+                    if "middle" not in sides:
+                        off_middle += 1
+                        if sides[0] != sides[1]:
+                            flipped.append((variant, label))
+                    # How far the second factor of the run lies above the one that is given
+                    two = sorted(record["factors"])[:2]
+                    gaps.append((two[1] / two[0] - 1, variant, label))
+                    self.assertEqual(summary["factors"][variant][label]["second_factor_above_the_first_by"],
+                                     rounded(two[1] / two[0] - 1, KEPT))
+        first = dict(summary["first_mode"])
+        self.assertEqual([(item["variant"], item["load"]) for item in first.pop("runs_with_the_other_side_at_the_coarse_level")],
+                         flipped)
+        self.assertEqual(first, {"runs": seen, "by_part": parts, "same_part_at_both_levels": same,
+                                 "off_the_middle_at_both_levels": off_middle, "other_side_at_the_coarse_level": len(flipped)})
         self.assertEqual(seen, 288)
+        self.assertGreater(len(flipped), 0)
+        gaps.sort()
+        values = [gap for gap, _, _ in gaps]
+        median = (values[len(values) // 2 - 1] + values[len(values) // 2]) / 2
+        widest = gaps[-1]
+        others = [gap for gap, variant, label in gaps if label == widest[2] and variant != widest[1]]
+        flips = [gap for gap, variant, label in gaps if (variant, label) in set(flipped)]
+        self.assertEqual(summary["two_lowest_factors"], {
+            "runs": seen, "median_gap": rounded(median, KEPT),
+            "runs_with_a_gap_below": {f"{limit:g}": sum(gap < limit for gap in values) for limit in module.CLOSE},
+            "widest_gap": {"variant": widest[1], "load": widest[2], "gap": rounded(widest[0], KEPT),
+                           "gap_of_the_other_candidates_under_that_load": [rounded(min(others), KEPT), rounded(max(others), KEPT)]},
+            "gap_where_the_coarse_level_gives_the_other_side": [rounded(min(flips), KEPT), rounded(max(flips), KEPT)]})
+        # The page says so where it gives a side, and the list it starts with carries the count.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        section = page.split("## Where the first mode is largest", 1)[1].split("\n## ", 1)[0]
+        self.assertIn(f"In {off_middle} runs the point lies off the middle of the bar at both levels, and in {len(flipped)} of "
+                      f"them the coarse level gives the other side: runs whose two lowest factors lie {100 * min(flips):.1f} % "
+                      f"to {100 * max(flips):.1f} % apart.", section)
+        self.assertIn(f"the second is {100 * median:.1f} % above the first at the median of the {seen} runs", section)
+        self.assertIn("which side the first mode favours is not a firm result", section)
+        self.assertIn(f"The widest gap is {100 * widest[0]:.0f} %, in {plan['variants'][widest[1]]['t']:g}/"
+                      f"{plan['variants'][widest[1]]['edge_depth']:g} under ", section)
+        self.assertIn(f"and the other side of the bar in {len(flipped)}:", "\n".join(module.short_list(page)))
+        # A point at the middle of the bar is printed as such, on neither side.
+        head, rows = tables_of(page)["Where the first mode is largest", "Unit load"]
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            label = next(key for key, text in module.UNIT_TEXT.items() if text == row[0])
+            for variant, text in zip(plan["variants"], row[1:]):
+                mode = table[variant, "fine"][label]["first_mode"]
+                side = side_of(mode["at_flat_mm"][0])
+                self.assertEqual(text, f"{mode['part']}, " + ("at the middle" if side == "middle" else
+                                                               f"{abs(mode['at_flat_mm'][0]):.0f} {side}"), (label, variant))
+        self.assertNotIn(", 0 right", section)
 
     def test_flat_plate_follows_its_closed_form(self):
         plan, plate, summary = read("plan.json"), read("results/plate-check.json"), read("results/summary.json")
@@ -385,12 +537,122 @@ class CarrierBuckling(unittest.TestCase):
                 self.assertAlmostEqual(row["first_over_exact"] / (row["factors"][0] / exact), 1.0, places=12)
                 self.assertAlmostEqual(row["load_N"] / b, 1.0, places=9)          # 1 N/mm on the pressed edge
                 self.assertEqual(row["factors"][0], min(row["factors"]))
-                self.assertEqual(got["first_over_closed_form"], rounded(row["factors"][0] / exact, 4))
+                self.assertEqual((got["first_over_closed_form"], got["closed_form_N_per_mm"], got["first_factor"]),
+                                 (rounded(row["factors"][0] / exact, KEPT), rounded(exact, KEPT), row["factors"][0]))
                 if row["level"] == rule["at_level"]:
                     met = abs(row["factors"][0] / exact - 1) <= rule["first_factor_within"]
                     self.assertEqual(plate["met"][f"t{t:g}"], met)
                     self.assertEqual(summary["flat_plate"]["met"][f"t{t:g}"], met)
         self.assertIs(summary["flat_plate"]["same_as_the_verdict_of_the_check"], True)
+
+    def test_numbers_on_the_page_are_rounded_once(self):
+        # Found by the review: the summary kept four or five figures of a factor or a ratio and the page printed three, so
+        # that 27 printed numbers were one off in their last figure and two tables disagreed about the same run. Every
+        # number of the tables is recomputed here from the run records, without the reader, and rounded once.
+        plan, table, module = read("plan.json"), records(), summarise()
+        unit, cases = unit_loads(), load_cases()
+        tolerance = plan["criteria"]["combined_loads"]["tolerance"]
+        self.assertEqual(module.KEPT, KEPT)
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        tables = tables_of(page)
+        variants = list(plan["variants"])
+        tags = [f"{v['t']:g}/{v['edge_depth']:g}" for v in plan["variants"].values()]
+        reference = module.REFERENCE
+        fine = {variant: table[variant, "fine"] for variant in variants}
+        labels = list(fine[reference])
+
+        def run_cell(variant: str, label: str) -> str:
+            return f"{shown(lowest(fine[variant][label]))} ({shown(lowest(fine[variant][label]) / lowest(fine[reference][label]))})"
+
+        # Every factor is converged and quoted in these runs, so that every cell carries a ratio and no mark.
+        self.assertEqual({state["converged"] for state in read("results/summary.json")["convergence"].values()}, {len(labels)})
+        cells = 0
+        head, rows = tables["Unit loads", "Unit load"]
+        self.assertEqual(head, ["Unit load"] + tags)
+        units = [label for label in labels if fine[reference][label]["load"]["kind"] == "unit"]
+        self.assertEqual([row[0] for row in rows], [module.UNIT_TEXT[label] for label in units])
+        for row, label in zip(rows, units):
+            for variant, text in zip(variants, row[1:]):
+                self.assertEqual(text, run_cell(variant, label), (label, variant))
+                cells += 1
+        head, rows = tables["Every run of a load case", "Run"]
+        runs = [label for label in labels if label not in units]
+        self.assertEqual((head, len(rows)), (["Run"] + tags, len(runs)))
+        for row, label in zip(rows, runs):
+            for variant, text in zip(variants, row[1:]):
+                self.assertEqual(text, run_cell(variant, label), (label, variant))
+                cells += 1
+        factor = {(case["name"], bound, variant): case_factor(case, bound, fine[variant], unit, tolerance)[0]
+                  for case in cases for bound in BOUNDS for variant in variants}
+        for bound, title in zip(BOUNDS, ("Nominal load", "Highest load")):
+            head, rows = tables[title, "Case"]
+            self.assertEqual((head[3:], [row[0] for row in rows]), (tags, [case["name"].replace("_", " ") for case in cases]))
+            for row, case in zip(rows, cases):
+                self.assertEqual(row[1:3], [case["tier"], "run" if len(components(case, bound)) >= 2 else "scaled"])
+                for variant, text in zip(variants, row[3:]):
+                    value = factor[case["name"], bound, variant]
+                    self.assertEqual(text, f"**{shown(value)}**" if value < 1 else shown(value), (case["name"], bound, variant))
+                    cells += 1
+        tiers = {}
+        for case in cases:
+            tiers.setdefault(case["tier"], []).append(case["name"])
+        head, rows = tables["Highest load", "Tier"]
+        self.assertEqual((head[2:], len(rows)), (tags, len(tiers) * len(BOUNDS)))
+        smallest = {}
+        for row, (tier, bound) in zip(rows, itertools.product(tiers, BOUNDS)):
+            self.assertEqual(row[:2], [tier, {"nominal": "nominal", "max": "highest"}[bound]])
+            for variant, text in zip(variants, row[2:]):
+                value, name = min((factor[name, bound, variant], name) for name in tiers[tier])
+                smallest[tier, bound, variant] = (value, name)
+                self.assertEqual(text, f"{shown(value)} ({name.replace('_', ' ')})", (tier, bound, variant))
+                cells += 1
+        self.assertEqual(cells, 9 * (8 + 24 + 2 * 12 + 2 * len(tiers)))
+        # The list the page starts with: both ends of each range, with the candidate and the case or the unit load.
+        short = module.short_list(page)
+        tag = dict(zip(variants, tags))
+        for tier in tiers:
+            if tier == "reference":
+                continue
+            ends = {variant: smallest[tier, "max", variant] for variant in variants}
+            low, high = min(ends, key=lambda name: ends[name][0]), max(ends, key=lambda name: ends[name][0])
+            self.assertIn(f"{tier} case at the highest load: from {shown(ends[low][0])} for {tag[low]} "
+                          f"({ends[low][1].replace('_', ' ')}) to {shown(ends[high][0])} for {tag[high]} "
+                          f"({ends[high][1].replace('_', ' ')}).", "\n".join(short))
+        for other in ("t5_d40", "t3_d60"):
+            ratios = {label: lowest(fine[other][label]) / lowest(fine[reference][label]) for label in units}
+            low, high = min(ratios, key=ratios.get), max(ratios, key=ratios.get)
+            self.assertIn(f"- Factors of {tag[other]} (", "\n".join(short))
+            self.assertIn(f"as a multiple of those of {tag[reference]}: from {shown(ratios[low])} ({module.UNIT_TEXT[low]}) to "
+                          f"{shown(ratios[high])} ({module.UNIT_TEXT[high]}).", "\n".join(short))
+        # The table of runs and the flat plate: from the records and from the closed form, rounded once.
+        head, rows = tables["What ran", "Candidate"]
+        for row, variant in zip(rows, variants):
+            pair = [table[variant, level] for level in LEVELS]
+            first = [next(iter(runs.values())) for runs in pair]
+            self.assertEqual(row, [tag[variant], " / ".join(f"{record['nodes']:,}" for record in first),
+                                   " / ".join(f"{record['elements']:,}" for record in first),
+                                   " / ".join(f"{record['min_element_quality_sicn']:.2g}" for record in first),
+                                   " / ".join(f"{len(runs)} of {len(runs)}" for runs in pair),
+                                   " / ".join(f"{sum(record['solve']['wall_s'] for record in runs.values()):.0f}" for runs in pair)])
+        plate, material = read("results/plate-check.json"), plan["model"]["material"]
+        head, rows = tables["Independent checks", "Sheet, mm"]
+        self.assertEqual(len(rows), len(plate["rows"]))
+        for row, line in zip(rows, plate["rows"]):
+            exact = (4 * math.pi ** 2 * material["E_MPa"] * line["t_mm"] ** 3 / (12 * (1 - material["nu"] ** 2))
+                     / line["width_mm"] ** 2)
+            self.assertEqual(row[-2:], [shown(exact, 4), f"{line['factors'][0] / exact:.3f}"], (line["t_mm"], line["level"]))
+        # What is left: a factor the solver printed exactly half-way between two numbers of three figures.
+        held = [lowest(record) for variant in variants for record in fine[variant].values()]
+        ties = sum(half_way(value) for value in held)
+        self.assertEqual((half_way(2.345), half_way(1185.5), half_way(1125.0), half_way(113.2075)), (True, True, False, False))
+        self.assertEqual([module.half_way(value) for value in (2.345, 1185.5, 1125.0, 113.2075)], [True, True, False, False])
+        line = next(text for text in page.split("## What ran", 1)[1].split("\n## ", 1)[0].split("\n")
+                    if text.startswith("- Numbers are rounded once."))
+        self.assertIn(f"{ties} of the {len(held)} factors" if ties else f"None of the {len(held)} factors", line)
+        self.assertEqual(line.count("printed as"), ties)
+        readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("Numbers are rounded once.", readme)
+        self.assertIn("Numbers rounded twice.", readme.split("## Departures and additions", 1)[1].split("## Not done", 1)[0])
 
     def test_summary_and_page_follow_from_the_committed_files(self):
         module = summarise()

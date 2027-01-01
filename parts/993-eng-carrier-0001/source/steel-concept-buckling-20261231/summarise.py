@@ -11,6 +11,9 @@ records them per run. This script was written after the plan was frozen. It open
 everything it reports follows from the run records and from the flat-plate check, by the rules of the
 plan. Neither mode needs a solver or an extra package.
 
+Numbers are rounded once. The run records hold the factors as the solver printed them. The summary keeps
+nine figures of what it derives, and the page prints a number from those.
+
 Concept study only. A buckling factor of the ideal elastic model is not a collapse load. No fit,
 strength, fatigue or manufacturing claim follows from a number here.
 """
@@ -34,6 +37,8 @@ BOUNDS = ("nominal", "max")
 BOUND_TEXT = {"nominal": "nominal", "max": "highest"}
 JOB_SETTINGS = ("name", "variant", "level", "pad_blend", "t", "edge_depth", "size", "load", "modes", "accuracy")
 REFERENCE = "t3_d40"            # plan.json, comparisons.candidates
+KEPT = 9                        # figures the summary keeps of a value it derives; the page does the only rounding a reader sees
+CLOSE = (0.02, 0.05)            # how close the two lowest factors of a run lie: counted at these gaps
 NOT_CONVERGED = "†"
 MARKS = ("<!-- in-short:begin -->", "<!-- in-short:end -->")
 # The senses of the unit loads. The left mount holds the bar along its length; the right mount is free along it.
@@ -82,6 +87,20 @@ def change(before: float, after: float) -> float:
     return abs(after - before) / abs(after)
 
 
+def half_way(value: float, figures: int = 3) -> bool:
+    """Whether a value as it is held sits exactly half-way between two numbers as num() prints them: `figures`
+    figures, and whole numbers from 1,000 up."""
+    digits = f"{abs(value):.15e}".split("e")[0].replace(".", "")
+    if abs(value) >= 1000:
+        figures = max(figures, len(str(int(abs(value)))))
+    return digits[figures] == "5" and set(digits[figures + 1:]) <= {"0"}
+
+
+def side_of(x: float) -> str:
+    """The side of the bar a point lies on, or the middle when its distance from the middle prints as 0 mm."""
+    return "middle" if f"{abs(x):.0f}" == "0" else "left" if x < 0 else "right"
+
+
 def sign_sets(case: dict) -> list[dict]:
     flips = [c for c in UNIT if c in case.get("run_both_signs_of", [])]
     return [dict(zip(flips, signs)) for signs in itertools.product((1, -1), repeat=len(flips))]
@@ -120,9 +139,9 @@ def runs_block(plan: dict, records: dict, stamp: dict) -> dict:
             row = {"variant": variant, "level": level, "size_mm": mesh["size_mm"], "runs": len(mine), "ok": len(ok)}
             if ok:
                 row.update({"nodes": ok[0]["nodes"], "elements": ok[0]["elements"],
-                            "min_element_quality_sicn": sig(ok[0]["min_element_quality_sicn"], 3),
+                            "min_element_quality_sicn": sig(ok[0]["min_element_quality_sicn"], KEPT),
                             "same_mesh_in_every_run": len({(r["nodes"], r["elements"]) for r in ok}) == 1,
-                            "rigid_nodes": ok[0]["rigid_nodes"], "solve_s": round(sum(r["solve"]["wall_s"] for r in ok), 1)})
+                            "rigid_nodes": ok[0]["rigid_nodes"], "solve_s": sig(sum(r["solve"]["wall_s"] for r in ok), KEPT)})
             rows.append(row)
     every = list(records.values())
     ok = [r for r in every if r.get("status") == "ok"]
@@ -145,9 +164,9 @@ def plate_block(plate: dict, plan: dict) -> dict:
         exact = 4 * math.pi ** 2 * material["E_MPa"] * t ** 3 / (12 * (1 - material["nu"] ** 2)) / b ** 2
         ratio = row["factors"][0] / exact
         rows.append({"t_mm": t, "width_mm": b, "size_mm": row["size_mm"], "level": row["level"], "nodes": row["nodes"],
-                     "elements": row["elements"], "edge_load_N_per_mm": sig(row["load_N"] / b, 6),
-                     "closed_form_N_per_mm": sig(exact, 6), "first_factor": sig(row["factors"][0], 6),
-                     "first_over_closed_form": sig(ratio, 4)})
+                     "elements": row["elements"], "edge_load_N_per_mm": sig(row["load_N"] / b, KEPT),
+                     "closed_form_N_per_mm": sig(exact, KEPT), "first_factor": row["factors"][0],
+                     "first_over_closed_form": sig(ratio, KEPT)})
         if row["level"] == rule["at_level"]:
             met[f"t{t:g}"] = bool(abs(ratio - 1) <= rule["first_factor_within"])
     wanted = sorted({f"t{v['t']:g}" for v in plan["variants"].values()})
@@ -176,7 +195,7 @@ def case_cell(case: dict, bound: str, rows: dict, values: dict, unit_value: dict
                 found.append((values[label][fine] * abs(unit_value[c]) / abs(value), label))
     if found:
         factor, label = min(found, key=lambda item: item[0])
-        out.update({"factor": sig(factor, 4), "converged": rows[label]["converged"], "from_run": label})
+        out.update({"factor": sig(factor, KEPT), "converged": rows[label]["converged"], "from_run": label})
     return out
 
 
@@ -197,7 +216,7 @@ def build(plan: dict, loads: dict, docs: dict, plate: dict, hashes: dict) -> dic
             kind, dof, value = this["cloads"][0]
             unit_value[this["unit"]], component_of[(kind, dof)] = value, this["unit"]
 
-    factors, raw = {}, {}
+    factors, raw, apart = {}, {}, {}
     for variant in plan["variants"]:
         pairs = {label: {level: by.get((variant, level), {}).get(label) for level in levels}
                  for label in by.get((variant, coarse), {})}
@@ -206,30 +225,38 @@ def build(plan: dict, loads: dict, docs: dict, plate: dict, hashes: dict) -> dic
         for label, pair in pairs.items():
             this, f = pair[coarse]["load"], values[label]
             both = f[coarse] is not None and f[fine] is not None
-            entry = {"kind": this["kind"], "factor": {level: sig(f[level], 5) for level in levels},
-                     "change": sig(change(f[coarse], f[fine]), 3) if both else None,
+            entry = {"kind": this["kind"], "factor": dict(f),       # as the run records hold them: not rounded here
+                     "change": sig(change(f[coarse], f[fine]), KEPT) if both else None,
                      "converged": bool(both and change(f[coarse], f[fine]) < crit["convergence"]["factor_change_below"])}
             if this["kind"] == "case":
                 entry.update({"case": this["case"], "bound": this["bound"], "signs": this["signs"]})
                 bound = {level: lower_bound(this["cloads"], {k: v[level] for k, v in values.items()}, unit_value, component_of)
                          for level in levels}
                 known = {level: f[level] is not None and bound[level] is not None for level in levels}
-                entry["lower_bound"] = {level: sig(bound[level], 5) for level in levels}
-                entry["over_lower_bound"] = {level: sig(f[level] / bound[level], 4) if known[level] else None for level in levels}
+                entry["lower_bound"] = {level: sig(bound[level], KEPT) for level in levels}
+                entry["over_lower_bound"] = {level: sig(f[level] / bound[level], KEPT) if known[level] else None
+                                             for level in levels}
                 entry["consistent"] = {level: bool(f[level] >= bound[level] * (1 - crit["combined_loads"]["tolerance"]))
                                        if known[level] else None for level in levels}
             else:
                 entry.update({"unit": this["unit"], "sense": this["sense"]})
             mode = {level: (pair[level] or {}).get("first_mode") for level in levels}
             entry["first_mode"] = {"part": {level: mode[level]["part"] if mode[level] else None for level in levels},
-                                   "at_flat_mm": mode[fine]["at_flat_mm"] if mode[fine] else None}
+                                   "at_flat_mm": mode[fine]["at_flat_mm"] if mode[fine] else None,
+                                   "side": {level: side_of(mode[level]["at_flat_mm"][0]) if mode[level] else None
+                                            for level in levels}}
+            # How far the second factor of the run lies above the one that is given: a close pair can change places
+            two = sorted(pair[fine]["factors"])[:2] if f[fine] is not None else None
+            entry["second_factor_above_the_first_by"] = sig(two[1] / two[0] - 1, KEPT) if two else None
+            if two:
+                apart[variant, label] = two[1] / two[0] - 1
             rows[label] = entry
         factors[variant], raw[variant] = rows, values
     for variant, rows in factors.items():
         for label, entry in rows.items():
             ours = factors.get(REFERENCE, {}).get(label)
             both = quoted(entry, fine) and entry["converged"] and quoted(ours, fine) and ours["converged"]
-            entry["ratio_to_reference"] = sig(raw[variant][label][fine] / raw[REFERENCE][label][fine], 4) if both else None
+            entry["ratio_to_reference"] = sig(raw[variant][label][fine] / raw[REFERENCE][label][fine], KEPT) if both else None
 
     convergence = {}
     for variant, rows in factors.items():
@@ -276,18 +303,39 @@ def build(plan: dict, loads: dict, docs: dict, plate: dict, hashes: dict) -> dic
                  for name, row in cases.items() for bound in BOUNDS for variant in plan["variants"]
                  if row[bound][variant]["factor"] is not None and row[bound][variant]["factor"] < 1]
 
-    parts, same, seen = {}, 0, 0
-    for rows in factors.values():
-        for entry in rows.values():
-            part = entry["first_mode"]["part"]
+    parts, same, seen, off_middle, other_side = {}, 0, 0, 0, []
+    for variant, rows in factors.items():
+        for label, entry in rows.items():
+            part, side = entry["first_mode"]["part"], entry["first_mode"]["side"]
             if part[fine] is None:
                 continue
             seen += 1
             parts[part[fine]] = parts.get(part[fine], 0) + 1
             same += part[coarse] == part[fine]
+            # The side of the bar, where the point lies off the middle at both levels
+            if side[coarse] in ("left", "right") and side[fine] in ("left", "right"):
+                off_middle += 1
+                if side[coarse] != side[fine]:
+                    other_side.append((variant, label))
+    # How close the two lowest factors of a run lie, at the fine level: what the side of a first mode is worth
+    gaps = sorted((gap, variant, label) for (variant, label), gap in apart.items())
+    pair_block = None
+    if gaps:
+        middle = len(gaps) // 2
+        widest = gaps[-1]
+        others = [gap for gap, variant, label in gaps if label == widest[2] and variant != widest[1]]
+        flips = [apart[key] for key in other_side]
+        pair_block = {"runs": len(gaps),
+                      "median_gap": sig(gaps[middle][0] if len(gaps) % 2 else (gaps[middle - 1][0] + gaps[middle][0]) / 2, KEPT),
+                      "runs_with_a_gap_below": {f"{limit:g}": sum(gap < limit for gap, _, _ in gaps) for limit in CLOSE},
+                      "widest_gap": {"variant": widest[1], "load": widest[2], "gap": sig(widest[0], KEPT),
+                                     "gap_of_the_other_candidates_under_that_load":
+                                         [sig(min(others), KEPT), sig(max(others), KEPT)] if others else None},
+                      "gap_where_the_coarse_level_gives_the_other_side":
+                          [sig(min(flips), KEPT), sig(max(flips), KEPT)] if flips else None}
 
     return {
-        "schema": "993-eng-carrier-steel-concept-buckling-summary/1",
+        "schema": "993-eng-carrier-steel-concept-buckling-summary/2",
         "generated_by": "parts/993-eng-carrier-0001/source/steel-concept-buckling-20261231/summarise.py",
         "part_id": plan["part_id"], "part_number": plan["part_number"], "safety_class": plan["safety_class"],
         "catalogue_status": plan["catalogue_status"],
@@ -306,7 +354,11 @@ def build(plan: dict, loads: dict, docs: dict, plate: dict, hashes: dict) -> dic
         "flat_plate_ran_with_the_stamp_of_the_runs": plate["stamp"] == stamp,
         "lower_bound": bound_block, "convergence": convergence, "factors": factors,
         "load_cases": cases, "tiers": tier_block, "below_one": below_one,
-        "first_mode": {"runs": seen, "by_part": parts, "same_part_at_both_levels": same},
+        "first_mode": {"runs": seen, "by_part": parts, "same_part_at_both_levels": same,
+                       "off_the_middle_at_both_levels": off_middle, "other_side_at_the_coarse_level": len(other_side),
+                       "runs_with_the_other_side_at_the_coarse_level": [{"variant": variant, "load": label}
+                                                                        for variant, label in other_side]},
+        "two_lowest_factors": pair_block,
     }
 
 
@@ -335,7 +387,7 @@ def short_list(text: str) -> list[str]:
 
 
 def readme_with(readme: str, text: str) -> str:
-    """README.md with that list between its two marks, so that the README quotes no number of its own."""
+    """README.md with that list between its two marks, so that what the README says the runs show is the page's list."""
     head, rest = readme.split(MARKS[0], 1)
     return head + MARKS[0] + "\n\n" + "\n".join(short_list(text)) + "\n\n" + MARKS[1] + rest.split(MARKS[1], 1)[1]
 
@@ -419,7 +471,19 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
             + (f" ({', '.join(runs['failed'])})." if runs["failed"] else "."),
             f"- Factors per run: {', '.join(str(n) for n in runs['factors_per_run'])}. Runs with a factor that is not positive: "
             f"{runs['runs_with_a_factor_that_is_not_positive']}. Runs whose first factor is not the lowest: "
-            f"{runs['runs_whose_first_factor_is_not_the_lowest']}.", ""]
+            f"{runs['runs_whose_first_factor_is_not_the_lowest']}."]
+    # Rounded once: what is left is a factor the solver printed exactly half-way between two numbers of three figures
+    held = [(variant, label, entry["factor"][fine]) for variant, rows in factors.items() for label, entry in rows.items()
+            if entry["factor"][fine] is not None]
+    ties = [f"{tag(plan, variant)}, {load_text(label, factors[variant][label])} ({value:g}, printed as {num(value)})"
+            for variant, label, value in held if half_way(value)]
+    out += ["- Numbers are rounded once. The run records hold the factors as the solver printed them, the summary keeps "
+            f"{KEPT} figures of what it derives from them, and this page prints from those. "
+            + (f"{len(ties)} of the {len(held)} factors of the {fine} level sit, as the solver printed them, exactly half-way "
+               "between two numbers as this page prints them (three figures, whole numbers from 1,000 up), and may be one "
+               "off in the last figure against the value the solver worked with: " + "; ".join(ties) + "." if ties else
+               f"None of the {len(held)} factors of the {fine} level sits, as the solver printed it, exactly half-way "
+               "between two numbers as this page prints them (three figures, whole numbers from 1,000 up)."), ""]
     rows = []
     for variant in variants:
         pair = [row for row in runs["rows"] if row["variant"] == variant]
@@ -473,7 +537,7 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
     # Unit loads
     out += ["## Unit loads", "",
             f"Factor on each unit load in each sense and, in brackets, its ratio to that of {tag(plan, REFERENCE)}. "
-            "A ratio is given when both factors are converged. A factor of 30 on 1 kN is a load of 30 kN.", ""]
+            "A ratio is given when both factors are quoted and converged. A factor of 30 on 1 kN is a load of 30 kN.", ""]
     out += table(["Unit load"] + [tag(plan, variant) for variant in variants],
                  [[UNIT_TEXT[label]] + [factor_cell(factors[variant].get(label), fine) for variant in variants]
                   for label in labels if label in UNIT_TEXT])
@@ -526,8 +590,27 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
     out += ["## Where the first mode is largest", "",
             f"By the position before the bar is bent. Over the {first['runs']} runs at the fine level the first mode is largest "
             + ", ".join(f"in the {part} in {count}" for part, count in sorted(first["by_part"].items())) + ". "
-            f"The coarse level gives the same part of the sheet in {first['same_part_at_both_levels']} of them.",
-            "Under the unit loads, with the distance from the middle of the bar in mm and the side:", ""]
+            f"The coarse level gives the same part of the sheet in {first['same_part_at_both_levels']} of them."]
+    pairs = summary["two_lowest_factors"]
+    if pairs:
+        widest, apart = pairs["widest_gap"], pairs["gap_where_the_coarse_level_gives_the_other_side"]
+        others = widest["gap_of_the_other_candidates_under_that_load"]
+        out += [f"The side of the bar is less firm than the part. In {first['off_the_middle_at_both_levels']} runs the point "
+                f"lies off the middle of the bar at both levels, and in {first['other_side_at_the_coarse_level']} of them the "
+                f"{coarse} level gives the other side"
+                + (f": runs whose two lowest factors lie {pct(apart[0])} to {pct(apart[1])} apart." if apart else "."),
+                "The two lowest factors of a run lie close together: the second is "
+                f"{pct(pairs['median_gap'])} above the first at the median of the {pairs['runs']} runs of the {fine} level, and "
+                + " and ".join(f"less than {pct(float(limit), 0)} above it in {count}"
+                               for limit, count in pairs["runs_with_a_gap_below"].items())
+                + ". With two factors that close, which side the first mode favours is not a firm result, and neither is "
+                  "its shape.",
+                f"The widest gap is {pct(widest['gap'], 0)}, in {tag(plan, widest['variant'])} under "
+                f"{load_text(widest['load'], factors[widest['variant']][widest['load']])}"
+                + (f"; the other candidates have {pct(others[0])} to {pct(others[1])} under that load, so that the mode that "
+                   f"gives the factor of {tag(plan, widest['variant'])} there may be of another kind than theirs. The mode "
+                   "shapes were not kept, and this was not looked into." if others else ".")]
+    out += ["Under the unit loads, with the distance from the middle of the bar in mm and the side:", ""]
     rows = []
     for label in labels:
         if label not in UNIT_TEXT:
@@ -536,7 +619,9 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
         for variant in variants:
             entry = factors[variant].get(label)
             at = entry and entry["first_mode"]["at_flat_mm"]
-            line.append(f"{entry['first_mode']['part'][fine]}, {abs(at[0]):.0f} {'left' if at[0] < 0 else 'right'}" if at else "—")
+            side = entry["first_mode"]["side"][fine] if at else None
+            line.append(f"{entry['first_mode']['part'][fine]}, "
+                        + ("at the middle" if side == "middle" else f"{abs(at[0]):.0f} {side}") if at else "—")
         rows.append(line)
     out += table(["Unit load"] + [tag(plan, variant) for variant in variants], rows)
 
@@ -580,7 +665,9 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
                          f"({UNIT_TEXT[high]}).")
     edges = sum(count for part, count in first["by_part"].items() if part != "web")
     short += [f"- The first mode is largest in a folded edge in {edges} of {first['runs']} runs at the fine level, and in the web "
-              f"in {first['by_part'].get('web', 0)}.",
+              f"in {first['by_part'].get('web', 0)}. The {coarse} level gives the same part in "
+              f"{first['same_part_at_both_levels']} of them, and the other side of the bar in "
+              f"{first['other_side_at_the_coarse_level']}: the two lowest factors of a run lie close together.",
               "- No buckling criterion is registered for this part: the factors are reported with no limit. A factor of the "
               "ideal elastic model is not a collapse load.", ""]
     out[in_short:in_short] = short
