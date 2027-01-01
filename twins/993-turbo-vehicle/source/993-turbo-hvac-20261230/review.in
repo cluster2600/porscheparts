@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>993 Turbo • Front climate study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f0;color:#172832;font:15px/1.42 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1350px;margin:auto;padding:24px}header,.bar,.key,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{padding-bottom:17px}a{color:#14675e;text-underline-offset:4px}h1{font-size:clamp(25px,3vw,39px);letter-spacing:-1.35px;margin:0;font-weight:650}h2{font-size:20px;letter-spacing:-.4px;margin:0}p{margin:8px 0 12px}small,.minor,figcaption{font-size:13px;color:#516270}.tag{font-size:11px;letter-spacing:1.6px;font-weight:750;text-transform:uppercase;color:#16685c}button,select{font:inherit;cursor:pointer;background:white;color:inherit;border:1px solid #c4cece;border-radius:7px;padding:9px 14px}button[aria-pressed=true]{background:#163b44;color:white;border-color:#163b44}button:hover{box-shadow:0 0 0 2px #73b5aa}button:focus-visible,select:focus-visible{outline:3px solid #107ab7}nav{gap:8px}#verdict{margin:15px 0;padding:12px 16px;background:#fff6e4;border-left:4px solid #c78335;color:#63421e}article{display:grid;grid-template-columns:1.12fr 1fr;gap:18px}.panel{background:white;border:1px solid #dae1e0;border-radius:13px;padding:19px;min-width:0}#plan{background:#152833;border-radius:9px;width:100%;margin:14px 0 5px;display:block}svg text{font:600 27px Arial;fill:white;paint-order:stroke;stroke:#132730;stroke-width:4px}#parts{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 14px}#parts button{font-size:13px;padding:6px 9px}i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:middle}.key{font-size:12px;color:#536672}.num{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:15px 0;border-bottom:1px solid #dbe2e2}.num b{display:block;letter-spacing:-.7px;font-size:24px}.num span{font-size:12px;color:#546774}.bad{color:#b04425}.good{color:#12685d}#section{width:100%;display:block;background:#f0f5f5;border-radius:7px}#section text{font:24px Arial;stroke:none;fill:#425b64}label{font-size:13px}input{accent-color:#12685d;width:100%;margin:10px 0}select{font-size:14px;padding:7px}hr{border:0;border-top:1px solid #dbe2e2;margin:16px 0}.gapline{margin:12px 0}.track{height:11px;background:#e2e9e8;border-radius:3px;position:relative;margin:8px 0}.track div{height:100%;background:#24746e;border-radius:3px}.track .mark{width:2px;height:19px;position:absolute;top:-4px;background:#9b421c}.text{font-size:14px}footer{font-size:13px;margin-top:15px}strong{font-weight:650}.spacing{margin:14px 0 6px} .legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.note{background:#eef5f3;border-radius:8px;padding:12px;margin-top:13px}#unit{font-size:14px;min-height:44px}#plan g[data-k]{cursor:pointer}#plan g[data-k]:hover rect{stroke:white;stroke-width:6} @media(max-width:850px){article{grid-template-columns:1fr}main{padding:13px}.panel{padding:13px}nav button{font-size:13px;padding:8px}.num b{font-size:21px}header{gap:5px}}
+</style>
+<main>
+<header><div><div class=tag>911 Turbo · MY97 &nbsp; / &nbsp; Engineering study</div><h1>Front heating &amp; cooling</h1></div><nav><a href="Vehicle.usdz">Full 3D twin</a><a href="Frunk.usdz">Cutaway</a><a href="README.md">Methods</a></nav></header>
+<nav id=modes aria-label="HVAC package"></nav>
+<div id=verdict role=status></div>
+<article><div class=panel>
+<div class=bar><h2>Front compartment</h2><span class=tag>Plan view · nose →</span></div>
+<svg id=plan viewBox="0 0 1300 1150" aria-label="Trial envelopes on the 964 underside scan"></svg>
+<div class=key><span><i style="background:#b2b7b9"></i>964 underside</span><span><i style="background:#677887"></i>Tank proxy</span><span><i style="background:#dea32b"></i>Lamp loom</span><span>Vehicle left ↑</span></div>
+<div id=parts></div><div id=unit></div>
+<div class=bar><strong>Longitudinal section</strong><label for=offset id=slice></label></div>
+<input id=offset aria-label="Lateral section station in mm" type=range min=-575 max=575 step=5 value=0>
+<svg id=section viewBox="0 0 1300 686" aria-label="993 outer skin and 964 upper scan returns at the selected slice"></svg>
+<p class=minor>Move the slider to inspect a slice. Plan overlaps can be at different heights. The blue line is the estimated 993 outer skin. Grey traces show the highest 964 scan return. Blank intervals have no data. No surveyed 993 inner panels are available.</p>
+</div>
+<div class=panel>
+<div class=bar><h2>Electrical budget</h2><label>Available <select id=amps><option>75</option><option>100</option><option selected>115</option><option>175</option><option>240</option></select> A</label></div>
+<p class=minor>14 V bus · 35 A other loads · battery discharge excluded from thermal run</p>
+<div class=num id=totals></div>
+<div id=budget></div>
+<p class=minor>115 A is the factory rating. Idle output can be much lower. The 75 and 100 A cases test reduced output. The 175 and 240 A cases assume those currents are actually available.</p>
+<hr>
+<h2>Cabin performance</h2>
+<p class=minor>Upper estimate at selected current. The vertical mark shows the load required to hold the target temperature.</p>
+<div id=results></div>
+<div class="note text" id=explain></div>
+<hr><h2>Clearances in the model</h2><div class=num id=clear></div>
+<p class=text id=gap></p>
+<a href="air_space.csv">Air space</a> · <a href="performance.md">Thermal assumptions</a> · <a href="revision.csv">Positions</a> · <a href="wheel_detail.csv">Wheel sweep</a>
+</div></article>
+<footer>Private model · All placements are estimates. The original heating and after-run cooling systems remain in the base car. The dashboard displays comparison data independently of the driving animation.</footer>
+</main>
+<script>
+const d=DATA_HERE, $=id=>document.getElementById(id),names={GTS:'ElectroKlima GTS',Split:'Siroco split',E_Duo:'E-DUO horizontal',E_Duo_V:'E-DUO upright'};
+let sys='GTS',item='Mk3',rows;
+function move(k){item=k;let b=d.layouts[sys][item];$('offset').value=5*Math.round((b[1]+b[4]/2)/5);draw()}
+function choose(s){sys=s;rows=d.fit.filter(r=>r.system==s);document.querySelectorAll('#modes button').forEach(e=>e.setAttribute('aria-pressed',e.textContent==names[s]));$('verdict').textContent=s=='GTS'?'Preferred development option. The trial reroutes the lamp loom and uses the spare-wheel space. Airflow and charging capacity still need verification.':s=='Split'?'Comparison only. Moving the BOREAL toward the right clears the 72 L tank sensitivity case by just 4.5 mm. The 92 L trial intersects.':'Rejected position. The E-DUO crosses the outer body, battery and converter. A sealed frunk cannot provide condenser airflow.';move(({GTS:'Mk3',Split:'Boreal',E_Duo:'Horizontal',E_Duo_V:'Vertical'})[s]);power()}
+function draw(){
+ const off=+$('offset').value,idx=(off+765)/5,parts=d.layouts[sys], revised=['GTS','Split'].includes(sys);
+ const path=d.route[+revised].map(p=>(p[0]+420)+','+(575-p[1])).join(' ');
+ let svg='<image href="data:image/png;base64,'+d.map+'" x="-2.5" y="-192.5" width="1305" height="1535" opacity=".49" preserveAspectRatio="none"/>';
+ svg+='<path d="M420 0V1150M0 575H1300" fill="none" stroke="#c9dedb" stroke-width="2" stroke-dasharray="10 10"/><ellipse cx="473" cy="557" rx="234" ry="346" fill="#526674" stroke="#a5c0cc" stroke-width="3"/><text x="473" y="560" text-anchor="middle">Fuel</text><rect x="943" y="1032" width="45" height="246" fill="#aa9c82"/><text x="914" y="1114" text-anchor="end">Oil cooler</text>';
+ let cut='';
+ for(let k of [...Object.keys(parts).filter(k=>k!=item),item]){
+  const [x,y,z,w,h,t]=parts[k],col='#'+d.colors[k],cx=x+420+w/2,cy=575-y-h/2;
+  svg+='<g data-k="'+k+'"><rect x="'+(x+420)+'" y="'+(575-y-h)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+col+'" stroke="'+(k==item?'white':'#aec9d1')+'" stroke-width="'+(k==item?6:2)+'" fill-opacity=".92"/><text text-anchor="middle" dominant-baseline="central" transform="translate('+cx+' '+cy+') rotate('+(h>w*1.21?-90:0)+')">'+(k=='Flash'?'Flash':d.labels[k])+'</text></g>';
+  if(y<=off&&off<=y+h)cut+='<rect fill="'+col+'" x="'+(x+420)+'" y="'+(870-z-t)+'" width="'+w+'" height="'+t+'" opacity=".85"/>';
+ }
+ $('plan').innerHTML=svg+'<polyline fill="none" points="'+path+'" stroke="#f6ba45" stroke-width="11" stroke-linejoin="round" pointer-events="none"/><path stroke="white" stroke-width="4" stroke-dasharray="22 11" d="M0 '+(575-off)+' h1300" pointer-events="none"/>';
+ $('parts').innerHTML=Object.keys(parts).map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===item)+'"><i style="background:#'+d.colors[k]+'"></i>'+d.labels[k]+'</button>').join('');
+ const r=rows.find(t=>t.part==item),mx=Number(r.mesh_gap_mm);
+ $('unit').innerHTML='<b>'+d.labels[item]+'</b> · '+parts[item].slice(3).join(' × ')+' mm · '+(mx>0?mx.toFixed(1)+' mm to '+r.nearest.split('/').pop():'Intersects '+r.contacts.split('|').join(', '))+'<br><span class=minor>'+r.donor_hits+' of '+r.columns+' underside samples returned a surface. Dimensions run along X, Y and Z.</span>';
+ $('slice').textContent='Y = '+off+' mm';
+ let sec='';
+ for(let v of [250,500,750])sec+='<path stroke="#ccd9da" stroke-dasharray="8 5" stroke-width="2" d="M0 '+(870-v)+' h1300"/><text x="8" y="'+(859-v)+'">'+v+'</text>';
+ let q=(off-18)/346;
+ if(Math.abs(q)<1){let f=Math.sqrt(1-q*q);sec+='<ellipse cx="473" cy="366" rx="'+(234*f)+'" ry="'+(123*f)+'" fill="#bdc8cd"/>'}
+ for(let [line,col] of [[d.tops[idx],'#216084'],[d.bottom[idx],'#59666c']]){
+ let prev=false,p='';line.forEach((z,i)=>{if(z>-900)p+=(prev?'L':'M')+5*i+' '+(870-z);prev=z>-900});
+ sec+='<path d="'+p+'" fill="none" stroke="'+col+'" stroke-width="5"/>'}
+ $('section').innerHTML=sec+cut;
+}
+function power(){
+ const name=sys=='E_Duo_V'?'E_Duo':sys, source=+$('amps').value, p=d.power[name], peak=Math.max(p.heat.total_A,p.cool.total_A),margin=source-peak;
+ const metric=(a,b,c='')=>'<div><b class="'+c+'">'+a+'</b><span>'+b+'</span></div>';
+ $('totals').innerHTML=metric(Math.round(p.heat.total_A)+' A','Car with heat')+metric(Math.round(p.cool.total_A)+' A','Car with A/C')+metric((margin>=0?'+':'')+Math.round(margin)+' A','Peak margin',margin>=0?'good':'bad');
+ $('budget').innerHTML='<p class="text '+(margin>=0?'good':'bad')+'">'+(margin>=0?'Full modelled input is within this supply.':'At peak demand, the controller must reduce output or draw from the battery.')+'</p>';
+ let out='';
+ for(let m of ['heat','cool']){
+ const w=p[m],v=w['bus'+source+'_thermal_W'],t=d.traces.find(r=>r.system==name&&r.mode==m&&r.available_A==source);
+ out+='<div class=gapline><div class="bar text"><strong>'+(m=='heat'?'Winter · −5 → 20 °C':'Summer · 35 → 24 °C')+'</strong><span class="'+(v<w.demand_W?'bad':'good')+'">'+(v/1000).toFixed(2)+' of '+(w.demand_W/1000).toFixed(2)+' kW</span></div><div class=track><div style="width:'+v/30+'%"></div><div class=mark style="left:'+w.demand_W/30+'%"></div></div><div class="legend minor"><span>After 1 hour · '+(+t.after_60min_C).toFixed(1)+' °C</span><span>'+(t.first_target_s?'Target in '+Math.round(t.first_target_s/60)+' min':'Target missed')+'</span></div></div>'}
+ $('results').innerHTML=out;
+ $('explain').textContent=name=='GTS'?'This assumes 300 m³/h and a heat pump coefficient of performance of 2.4. Holding the set points needs 34.7 °C heating air and 6.4 °C cooling air. The supplier reports 25 °C and 9 °C at unknown airflow.':'At 253 m³/h the BOREAL needs a 3.2 °C outlet to hold 24 °C. The study limits cooling air to 5 °C. Both 48 V options assume 90% converter efficiency.';
+ const tyre=Math.min(...d.wheel.filter(r=>r.system==sys&&r.stage==(sys.startsWith('E_')?'initial':'revised')).map(r=>+r.gap_mm));
+ const mm=v=>v.toFixed(1)+' mm',gap=Math.min(...rows.map(r=>+r.mesh_gap_mm));
+ $('clear').innerHTML=metric(mm(gap),'Nearest mesh')+metric(mm(tyre),'Tyre sweep')+metric(sys.startsWith('E_')?'Clash':sys=='Split'?'20 mm':'30 mm','Between units');
+ $('gap').textContent=sys=='GTS'?'The blower sits 12.3 mm from the outer body. A 15 mm inner panel allowance consumes that gap. A 50 mm straight duct also hits the headlamp housing. The 25 mm inset trial still needs an outside air path.':sys=='Split'?'The 8.8 mm outer gap at the BOREAL does not cover drains, seals or duct connections.':'Battery and converter positions are shared with the initial split trial. Neither E-DUO orientation has credible room ahead of the tank.';
+}
+for(let [k,n] of Object.entries(names)){let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(k);$('modes').append(b)}
+for(let a of ['plan','parts'])$(a).onclick=e=>{let g=e.target.closest('[data-k]');if(g)move(g.dataset.k)};
+$('offset').oninput=draw;$('amps').onchange=power;choose('GTS')
+</script></html>

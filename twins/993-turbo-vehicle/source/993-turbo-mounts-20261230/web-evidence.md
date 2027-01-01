@@ -1,0 +1,27 @@
+# Turbo engine supports · web evidence
+
+Scope is a MY97 M64/60 installation. No source below supplies a complete dimensioned mounting interface. The online sources were reviewed separately from the modeled shapes. The conclusions are for a reconstruction study only.
+
+## Engine to bracket
+
+[Porsche Technical Information 3/20 ENU 1001, pp.1–2](https://static.nhtsa.gov/odi/tsbs/2020/MC-10180465-0001.pdf#page=2) explicitly includes type 64/60. Porsche requires variant-specific adaptation of the studs on the carrier side of the crankcase when using the replacement case. It directs the technician to Workshop Manual I group 10. This supports a stud-based connection in this area and makes a Carrera-only bolt template insufficient. The bulletin's 993 101 005 10 case and PCG 100 993 10 kit describe service parts. The kit list is not an inventory of original bracket joints. Number of sites, stud protrusions, projection faces and axes remain open.
+
+[Sunset Porsche](https://www.sunsetporscheparts.com/oem-parts/porsche-engine-bracket-99311510352) corroborates bracket 993 115 103 52 for Turbo. The [Porsche Austrian catalogue, plate 109-00](https://www.porsche.at/media/Kwc_Basic_DownloadTag_Component/4740-45397-124814-downloadTag/default/f5000535/1779978391/kat017-d-911-98-katalog.pdf#page=115) and [local plate review](pdf-evidence.md) show the four upper holes separately from the two wing holes and two holes in the lower flange. Position 20 points to the wing. Four lower peripheral joints are a hypothesis only. Four additional projected studs on the bracket cannot be assigned from the exploded arrangement. No calibrated original bracket image or joint drawing was located.
+
+## Bracket to carrier and carrier to both mounts
+
+The [FVD 993 115 021 53 listing](https://www.fvd.net/en-us/shop/engine-suspension-bracket-carrier-993-turbo-99311502153~p248965) has four photographs. The following observations are from visual inspection of the four vendor images. No photo was copied into this package.
+
+- [Web side](https://www.fvd.net/~shop/FVD-ARTIKELBILDER/INTERNET/ORG/91084/image-thumb__91084__productGalleryImage/99311502153_1.52a8e0ed.jpg) and [flange side](https://www.fvd.net/~shop/FVD-ARTIKELBILDER/INTERNET/ORG/91085/image-thumb__91085__productGalleryImage/99311502153_2.d480bdc1.jpg) show a transverse tapered web, two large circular central openings, four much smaller holes around them, raised return edges on both sides of its height and two more small perforations on one wing. The projected pattern is consistent with the prior carrier photo study (`../../parts/993-eng-carrier-0001/source/web-geometry-20261223/README.md`). Perspective cannot establish the true pitches, bow, exact taper, flange orientation or symmetry.
+- [First end detail](https://www.fvd.net/~shop/FVD-ARTIKELBILDER/INTERNET/ORG/103458/image-thumb__103458__productGalleryImage/99311502153_3.25d77958.jpg) shows an opening with broad opposing flats. [Other face](https://www.fvd.net/~shop/FVD-ARTIKELBILDER/INTERNET/ORG/103459/image-thumb__103459__productGalleryImage/99311502153_4.28811328.jpg) shows a smaller round opening and a local inner reinforcing plate. Seams at the sleeve resemble welds. The precise internal transition, weld specification, alloy and coating cannot be recovered. The flats facing the mount and round end facing the retaining nut are a working interpretation.
+- [Dealer supersession](https://www.sunsetporscheparts.com/oem-parts/porsche-engine-carrier-99311502154) links suffix 54 to 53. Do not transfer dimensions from 54, Carrera 90, RS 41 or a tubular replacement. No listed shipping envelope was used as physical span.
+
+## Both mounts to body
+
+[Design911](https://www.design911.co.uk/parts/99337504909/) identifies 993 375 049 09 as a fluid-filled successor to 993 375 049 05 usable on either side. [Top](https://www.design911.co.uk/uploads/products/e549e493-94ea-4af1-a07e-31cf9d5bfd09/99337504909-1_1.jpg) and [bottom](https://www.design911.co.uk/uploads/products/e549e493-94ea-4af1-a07e-31cf9d5bfd09/99337504909-1_2.jpg) photographs of 09 show opposed ears, a short cylindrical housing with domed cap, a recessed lower annulus with radial ribs, and a central projecting stud emerging from a square-ended feature. The latter is consistent with the carrier recess, without establishing keyed fit. These are visual cues for 09. They cannot establish the 05 internals, ear spacing or stiffness.
+
+[URO aftermarket 09 specification](https://www.carid.com/uro-parts/product-mpn-99337504909.html) lists two 9 mm mounting holes and one stud with thread diameter listed as 12. These are comparison data only. Neither hole diameter nor stud dimensions were entered as measured original geometry. P16 and P22 provide full body spans. Symmetric interpretation leaves a 54 mm lateral separation per side between two different references. Transferring P22 to an M8 axis or reflecting it to infer the other hole would require independent evidence.
+
+## Disposition
+
+The catalogue establishes identities and part grouping. Manufacturer service information corroborates carrier-side studs. Photographs establish visual features only. The public evidence provides no metrology of all six mating pairs, body seat surfaces, bolt directions under load, loaded isolator dimensions, compliance curves or original tolerances. Retain the original interface contract (`../../twins/993-engine-mount-system-f0/interface-contract.json`) and keep unverified quantities unset.

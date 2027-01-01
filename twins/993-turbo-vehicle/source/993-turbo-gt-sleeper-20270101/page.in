@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>993 Turbo · Standard &amp; GT Sleeper</title>
+<style>
+:root{--ink:#1a2326;--mute:#526065;--accent:#a4351e;--soft:#e9eeee;--line:#d2d9d8;accent-color:var(--accent)}
+*{box-sizing:border-box}body{margin:0;background:#f7f8f6;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}main,header{max-width:1540px;margin:auto;padding:0 4vw}header,.spread,nav,.bar,.fields{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding-block:24px}b,h1,h2,strong{font-weight:600}h1,h2,p,h3{margin:0}h1{font-size:clamp(28px,3vw,45px);letter-spacing:-.052em;line-height:1.18}h1 span{font-style:italic;font-weight:400}h2{font-size:24px;letter-spacing:-.035em}h3{font-size:17px;line-height:1.35}p{color:var(--mute);margin-top:9px}small,.tag,dt{font:600 11px/1.55 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.105em;color:var(--mute)}.tag{color:var(--accent);margin-bottom:6px}button,a,input,select{font:inherit}button,select,input[type=search]{border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);padding:8px 14px}button,select{cursor:pointer}button{font-size:14px;font-weight:550}button:hover{background:var(--soft)}button[aria-pressed=true],button#play[aria-pressed=true]{background:var(--ink);color:white}button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible,select:focus-visible{outline:3px solid #be4b28;outline-offset:3px}a{color:var(--accent);text-underline-offset:4px}#variant{background:#e3e8e7;gap:3px;padding:4px;border-radius:9px}#variant button{padding:10px 19px;border:0;background:none}#variant [aria-pressed=true]{background:var(--ink);color:white}#variant #gt[aria-pressed=true]{background:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 315px;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.stage{display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0}.visual{position:relative;flex:1;min-height:clamp(395px,50vh,670px);background:radial-gradient(ellipse at 57% 48%,#fcfcfb,#e3e8e7 75%,#dfe5e4)}canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.label{position:absolute;top:18px;left:20px;pointer-events:none}.count{position:absolute;right:18px;bottom:14px;font-size:10px}.tips{position:absolute;left:18px;bottom:14px;font-size:12px;color:var(--mute);pointer-events:none}#views{padding:11px;flex-wrap:wrap;justify-content:flex-start;gap:3px}#views button{font-size:13px;padding:7px 10px;border:none}.bar{padding:14px 19px;gap:12px;border-top:1px solid var(--line)}.bar input{flex:1;min-width:40px}.bar output{font:13px ui-monospace,monospace}aside,article{padding:24px}aside{display:flex;flex-direction:column}aside p{font-size:14px}.rule{border-top:1px solid var(--line);padding-top:18px;margin-top:auto}dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin:20px 0 24px}dt{font-size:10px}dd{margin:0;font-size:26px;font-weight:540;letter-spacing:-.04em;font-variant-numeric:tabular-nums}dd span{font-size:14px;color:var(--mute);letter-spacing:0}#note{padding-bottom:22px;min-height:120px}#package{display:inline-block;font-weight:600;font-size:14px;margin-top:12px}
+section,footer{margin:28px 0 38px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:white;border:1px solid var(--line);border-radius:12px}article p,article a{font-size:14px}.fields{margin:17px 0 0;flex-wrap:wrap;gap:6px 20px}.fields label{min-width:105px;flex:1;font-size:14px;font-weight:500}.fields input{width:100%;margin:12px 0 0}.spread{flex-wrap:wrap}.stats{margin:10px 0 0}.stats strong{font-size:23px;letter-spacing:-.03em}.stats p{margin-top:0}.bargraph{margin:15px 0}.track{background:#ecefee;height:5px;border-radius:5px;margin-top:4px}.track i{display:block;background:#526e73;height:100%;border-radius:5px}.rank{font-size:13px;padding-block:4px}.rank b{float:right}.list{background:white;margin-top:14px;border:1px solid var(--line);border-radius:9px}.line{display:grid;grid-template-columns:.85fr 1.05fr 1.55fr 1.65fr;gap:24px;padding:17px 21px;border-bottom:1px solid var(--line);font-size:14px}.line.head{position:sticky;top:0;background:#ebefee}.line:last-child{border-bottom:0}.line div:first-child{font-weight:600}.line div:last-child{color:var(--mute)}.line small{display:block;letter-spacing:.04em;font-size:10px;margin-top:4px}.links{display:flex;gap:10px 22px;flex-wrap:wrap;margin-block:12px}footer{border-top:1px solid var(--line);padding-top:14px}footer p{font-size:13px}.quiet{color:var(--mute);font-size:13px}#conflicts{font-size:12px;width:100%;margin:10px 0}#clear{font-size:12px;padding:5px 10px}
+@media(max-width:1010px){.grid{grid-template-columns:minmax(0,1fr) 265px}aside,article{padding:16px}.visual{min-height:340px}dd{font-size:22px}.pair{gap:10px}main,header{padding-inline:2vw}.line{gap:14px}}
+@media(max-width:790px){header{align-items:flex-start;flex-direction:column;padding-block:16px}.grid,.pair{grid-template-columns:minmax(0,1fr)}.stage{border:0}aside{border-top:1px solid var(--line)}.visual{min-height:clamp(268px,68vw,420px)}.label{left:12px;top:11px}.count,.tips{font-size:10px;bottom:8px}#views{gap:2px;padding:6px}#views button,.bar button{padding:7px 9px;font-size:13px}.bar{padding:10px;gap:5px}.bar output{font-size:11px}.line{display:block;padding:16px}.line.head{display:none}.line div+div{margin-top:8px}.line div+div:before{content:attr(data-label);display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.12em}#note{min-height:0;padding-bottom:12px}dl{gap:6px;margin:12px 0}main,header{padding-inline:3vw}nav,select,input{max-width:100%}#filters{flex-wrap:wrap}#filters>*{flex:auto;min-width:110px}#variant{width:100%}#variant button{flex:1;padding:9px 6px}.rule{padding-top:10px}}
+</style></head>
+<body>
+<header><div><div class="tag">911 &nbsp; / &nbsp; Type 993 &nbsp; · &nbsp; Twin study 01</div><h1>Turbo <span>GT Sleeper</span></h1></div>
+<nav id="variant" aria-label="Vehicle configuration"><button id="standard" aria-pressed="true">Standard Turbo</button><button id="gt" aria-pressed="false">GT Sleeper</button></nav></header>
+<main>
+<div class="grid">
+<div class="stage">
+<nav id="views" aria-label="View"></nav>
+<div class="visual">
+<canvas id="view" aria-label="Interactive 3D car. Arrow keys orbit, plus and minus zoom, Home resets." tabindex="0"></canvas>
+<div class="label"><small id="sceneTitle"></small></div><small id="count" class="count"></small><span class="tips">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</span>
+</div>
+<div class="bar"><button id="play" aria-pressed="false">Play cycle</button>
+<input type="range" aria-label="Slow review, one engine cycle" min="0" max="120" value="0" id="frame"><output for="frame" id="pose">0° / 720°</output><button id="reset">Reset view</button></div>
+</div>
+<aside><div aria-live="polite"><div id="state" class="tag"></div><h2 id="model"></h2><dl id="metrics"></dl></div>
+<h3 id="topic"></h3><p id="note"></p>
+<select id="conflicts" aria-label="Inspect possible induction clashes" hidden><option value="">All contact groups</option></select>
+<div class="rule"><small>Evidence</small><p id="limit"></p><a id="package" href="Standard.usdz">Open Standard USDZ ↗</a></div>
+</aside></div>
+<p class="quiet">One 720° engine cycle shares the timeline with the original suspension sweep. Playback speed is illustrative. Both cars use the same reference motion for the chassis.</p>
+<details style="margin-top:14px"><summary style="cursor:pointer">Cranktrain clearance checks · 720° sweep</summary>
+<p id="swept"></p><p>These are distances between simplified surfaces sampled every 3°. The model lacks verified combustion chambers, internal case reliefs and hot running dimensions. <a href="sweep.csv">Inspect the 40 paired checks ↗</a></p></details>
+<section class="pair">
+<article><div class="tag">01 / Driveline</div><div class="spread"><h2>Explore the target</h2><button id="clear">Restore brief</button></div>
+<p>Set a hypothetical engine output and DIN mass. Torque assumes peak power at 6,500 rpm. The standard engine peaks at 540 N·m.</p>
+<div class="fields"><label>Power &nbsp; <output id="hpText"></output><input id="hp" type="range" min="400" max="700" step="5" value="650"></label>
+<label>Mass &nbsp; <output id="kgText"></output><input id="kg" type="range" min="1200" max="1500" step=".1" value="1286.8"></label></div>
+<div id="result" class="spread stats" aria-live="polite"></div>
+<p id="load"></p><p><a href="performance.md">See AWD, brake and heat calculations ↗</a></p></article>
+<article><div class="tag">02 / Machine learning</div><h2>Where to measure first</h2><p>Which inputs matter most to the charge cooler estimate? The bars show how much the prediction error grew when each input was shuffled.</p><div id="rank" class="bargraph"></div><p id="caution"></p><p><a href="learning.md">Review training and missed cases ↗</a></p></article>
+</section>
+<section><div class="spread"><div><div class="tag">03 / Design register</div><h2>From the donor to the sleeper</h2></div><nav id="filters" aria-label="Filter requirements"><select id="group" aria-label="System"><option value="">All systems</option></select><input id="query" type="search" placeholder="Search components" aria-label="Search components"></nav></div>
+<p class="quiet" id="matches" aria-live="polite"></p>
+<div class="list"><div class="line head"><small>Item &amp; status</small><small>Standard Turbo</small><small>GT Sleeper</small><small>How to verify</small></div><div id="rows"></div></div></section>
+<footer><small>Private vehicle study</small><div class="links"><a href="Twins.usdz">Both USD variants</a><a href="README.md">Study guide</a><a href="powertrain.md">Induction checks</a><a href="coverage.csv">Model coverage</a><a href="mass.csv">Weighing ledger</a><a href="brief.md">Specification</a><a href="https://porschefanatics.com/projects/993-turbo-gt-sleeper/">PorscheFanatics brief ↗</a></div><p>Shared silver paint study. Geometry includes reconstructed panels and estimated component positions. No physical test, road approval or calibration is implied.</p></footer>
+</main>
+<script>
+const car=@@PAYLOAD@@;
+const $=k=>document.getElementById(k),c=$('view'),gl=c.getContext('webgl2',{antialias:true,alpha:true})
+@@RENDER@@
+const modes={
+ Exterior:[.72,.22,null,'Factory silhouette','The same body, glazing, rear spoiler and wheel design appear on both cars. The side windows are clear of scoops and the bonnet stays closed.'],
+ Panels:[.54,.69,null,'Body inspection','Standard stock-profile body. Switch to GT Sleeper to see the five candidate panel regions.'],
+ Cutaway:[.48,.54,null,'Body removed','Inspect the AWD layout, twin turbos, cabin and service runs. The coloured lines show approximate routes and connector locations.'],
+ Engine:[-1.02,.53,[-2710,0,470,1610,1190],'M64/60 assembly','The reference flat six retains its twin turbos, fan, belt layout and A/C equipment.'],
+ Cranktrain:[.46,.85,[-2645,0,391,830,640],'100 × 76.4 mm','Six pistons, connecting rods and the reference flywheel. Play the cycle or scrub to view the moving assembly.'],
+ Induction:[-.84,.55,[-2630,0,600,1160,890],'Standard induction','Inspect the air meter, throttle, manifold and charge tubing with the intercooler hidden.'],
+ Contacts:[.38,.56,[-2630,0,600,1130,875],'Possible clashes','Red marks inherited mesh groups that intersect the new induction study at frame zero. Select one to inspect it. The whole group is highlighted.'],
+ Cabin:[-.71,.57,[-1250,0,630,2390,1720],'Four seats, five dials','The original analogue instruments, full rear seat and belt envelopes are retained. Belt anchors are unverified.'],
+ Frunk:[1.15,.84,[105,0,455,2130,1560],'Front services','The standard car uses an engine-driven compressor. Front wheels and service routes give an approximate frame of reference.'],
+ AWD:[.35,.48,null,'Six-speed G64.51','Inspect the retained AWD layout and suspension in the reference pose sweep. Geometry and load capacity require donor measurements.']
+}
+const notes={
+ Panels:['Hidden material options','Teal and blue mark composite study areas on the roof, wings, rear quarters and spoiler. Copper marks the bonnet alternatives. Approximate regions only. Both cars keep silver paint.'],
+ Engine:['4.0 L development engine','Inspect the layout with the low plenums and new rotating assembly. The fan, carrier and exhaust show candidate materials. The turbo sizing and belt drive remain open.'],
+ Cranktrain:['103 × 80 mm trial','The crank throw is now 40 mm. The piston pin-to-crown distance is 1.8 mm shorter. The flywheel and sprung hub are trial shapes. See the clearance checks below.'],
+ Induction:['Six electronic throttles','Two low plenums feed six 45 mm throttle studies. The matrix is hidden. Its closest model gap to the distributor is 8.25 mm. Open Contacts to inspect conflicts.'],
+ Cabin:['Slim reclining shells','The front seat shape changes under matching upholstery. The rear bench, gauges and four belt envelopes stay. Seat mechanisms and restraint loads need testing.'],
+ Frunk:['Hidden electric HVAC','Trial envelopes for the front compressor, evaporator, condenser and fan. A 240 A alternator is a candidate. The closed bonnet still needs an airflow path.'],
+ AWD:['Retained AWD layout','The GT shows candidate brake and link finishes. At 650 hp and 6,500 rpm the crank would transmit 712 N·m. Capacity is unverified.']
+}
+let mode='Exterior',design=1,az,el,zoom,drag,playing=false,last=0,request
+const touched=which=>car.sweep.filter(r=>+r[which+'_contact_samples']>0)
+const stockTouch=touched('standard'),gtTouch=touched('gt')
+$('swept').textContent='Surface contacts occurred in '+stockTouch.length+' standard and '+gtTouch.length+' GT pairs. The GT adds '+gtTouch.filter(r=>!stockTouch.includes(r)).length+' newly touching pairs. The crank, rods and heads still need accurate internal geometry before assessing physical fit.'
+const clashes=new Set(car.conflicts.map(r=>r.against))
+for(const r of car.conflicts)$('conflicts').add(new Option(r.against.split('/').slice(2).join(' / ')+' × '+r.nearest,r.against))
+function show(o){
+ if(!(design&o.mask))return false
+ const p=o.path,k=o.kind
+ switch(mode){
+ case 'Panels':case 'Exterior':return ['Exterior','Trim','Cabin'].includes(k)||k==='RunningGear'&&/^(Rim|Tyre|Brake|Bearing)/.test(o.name)
+ case 'Cutaway':return !['Exterior','Liner','Trim'].includes(k)&&!p.includes('Lip')
+ case 'Engine':return k==='Engine'&&!p.includes('/DME0/')&&!/\/(FrontCooler|Radiator|Fan)$/.test(p)
+ case 'Cranktrain':return /\/Engine\/(crank0|piston\d|liner\d|rod\d|Flywheel0|Clutch0)\//.test(p)
+ case 'Induction':return /\/Engine\/(Induction0|Inlet0|Charge0|SleeperInduction)\//.test(p)
+ case 'Contacts':return p.includes('/SleeperInduction/')||($('conflicts').value?p===$('conflicts').value:clashes.has(p))
+ case 'Cabin':return k==='Cabin'
+ case 'Frunk':return p.includes('/GT/Climate/')||/\/Engine\/Oil0\/(FrontCooler|Radiator|Fan)$/.test(p)||p.includes('/RunningGear/Front')&&!o.name.includes('Lip')||/\/(Loom|Electrics|Fluid)\/(Front|LeftLamps|RightLamps|ABS|FuelReference|Battery|Cooler|OilFront)/.test(p)
+ case 'AWD':return ['Powertrain','RunningGear','Chassis'].includes(k)&&!o.name.includes('Lip')||/\/Engine\/(Clutch0|Flywheel0|Main0)\//.test(p)
+ }
+}
+@@DRAW@@
+ gl.uniform1i(uniform.zones,mode==='Panels'&&design===2)
+ const outside=mode==='Exterior'||mode==='Panels',t=+$('frame').value
+ const [x,y,z,width,height]=modes[mode][2]||[-1180,0,outside?572:500,4520-1190*Math.abs(b)**4,1490+Math.abs(v)*(1340+1720*Math.abs(b))]
+ const s=zoom*Math.min(.945*w/width,(h-65*d)/height)
+ gl.uniformMatrix3fv(uniform.camera,false,[a,-b*v,b*u,b,a*v,-a*u,0,u,v])
+ gl.uniform3fv(uniform.centre,[x,y,z])
+ gl.uniform3f(uniform.scale,2*s/w,2*s/h,-1/6700)
+ gl.uniform1f(uniform.focal,modes[mode][2]?1/5100:1/10500)
+ gl.uniform3fv(uniform.lacquer,[170/255,180/255,191/255])
+ const visible=objects.filter(show),stamp=[mode,design,t,$('conflicts').value].join('/')
+ let count=0
+@@DEPTH@@
+  gl.bindVertexArray(o.vao)
+  gl.vertexAttrib3fv(2,mode==='Contacts'&&clashes.has(o.path)?[.94,.22,.09]:o.rgb)
+  gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_INT,0);count++
+ }
+ gl.uniform1f(uniform.opacity,1)
+ for(const o of visible)render(o)
+ if(outside){
+@@GLASS@@
+ }
+ $('count').textContent=count+' meshes'
+ $('pose').textContent=t*6+'° / 720°'
+}
+function reset(){[az,el]=modes[mode];zoom=1;draw()}
+function update(){
+ const gt=design===2,spec=gt?car.spec.sleeper:car.spec.standard
+ $('standard').setAttribute('aria-pressed',!gt);$('gt').setAttribute('aria-pressed',gt)
+ $('model').textContent=gt?'GT Sleeper':'Standard Turbo'
+ $('state').textContent=gt?'02 / Design targets':'01 / Factory reference'
+ $('metrics').innerHTML=[['Flat six',spec.displacement_cc/1000,'L',1],['DIN mass',spec.mass_kg.toLocaleString('en-US'),'kg'],['Crank power',spec.power_hp,'hp',gt?0:1],['Power / mass',spec.hp_per_t,'hp/t',1]].map(([k,n,u,d])=>'<div><dt>'+k+'</dt><dd>'+(typeof n==='number'?n.toFixed(d):n)+' <span>'+u+'</span></dd></div>').join('')
+ $('limit').textContent=gt?'Targets remain unmeasured. The intake intersects '+clashes.size+' existing mesh groups. Hidden airflow, driveline strength and the 213.2 kg saving remain open.':'European Turbo handbook figures. 300 kW equals about 402.3 mechanical hp or 408 PS. This geometry combines reconstructed and estimated parts.'
+ $('package').href=(gt?'GTSleeper':'Standard')+'.usdz'
+ $('package').textContent='Open '+$('model').textContent+' USDZ ↗'
+ if(!gt&&mode==='Contacts'){mode='Induction';reset()}
+ for(const btn of $('views').children)btn.setAttribute('aria-pressed',btn.textContent===mode)
+ $('contacts').hidden=!gt
+ $('conflicts').hidden=mode!=='Contacts'
+ $('sceneTitle').textContent=gl?(gt?'GT':'993')+'  /  '+mode:'WebGL 2 unavailable. Use the USDZ links.'
+ const [title,text]=gt&&notes[mode]||modes[mode].slice(3)
+ $('topic').textContent=title;$('note').textContent=text
+ draw()
+}
+function pause(){cancelAnimationFrame(request);playing=false;$('play').setAttribute('aria-pressed',false);$('play').textContent='Play cycle'}
+for(const key in modes){
+ const btn=document.createElement('button');btn.textContent=key
+ if(key==='Contacts')btn.id='contacts'
+ btn.onclick=()=>{mode=key;pause();if(key==='Contacts')$('frame').value=0;reset();update()}
+ $('views').append(btn)
+}
+$('standard').onclick=()=>{design=1;update()};$('gt').onclick=()=>{design=2;update()}
+$('conflicts').onchange=draw;$('reset').onclick=reset
+function orbit(dx,dy){az+=dx;el=Math.min(1.56,Math.max(-1.56,el+dy));draw()}
+function scale(f){zoom=Math.min(5,Math.max(.33,zoom*f));draw()}
+c.onpointerdown=e=>{drag=e;c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(drag){orbit((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.009);drag=e}}
+c.onlostpointercapture=()=>drag=null
+c.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))},{passive:false})
+c.onkeydown=e=>{
+ const key=e.key
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(key))return
+ e.preventDefault()
+ if(key==='Home')reset()
+ else if(key==='-'||key==='+'||key==='=')scale(key==='-'?.88:1.14)
+ else orbit(.12*((key==='ArrowLeft')-(key==='ArrowRight')),.12*((key==='ArrowUp')-(key==='ArrowDown')))
+}
+function tick(now){
+ if(!playing)return
+ if(now-last>66){last=now;$('frame').value=(+$('frame').value+1)%121;draw()}
+ request=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(playing)return pause();playing=true;$('play').textContent='Pause';$('play').setAttribute('aria-pressed',true);request=requestAnimationFrame(tick)}
+$('frame').oninput=()=>{pause();draw()}
+new ResizeObserver(draw).observe(c)
+update()
+function target(){
+ const hp=+$('hp').value,kg=+$('kg').value,n=hp*745.69987158*60/(2*Math.PI*6500)
+ $('hpText').textContent=hp+' hp';$('kgText').textContent=kg.toFixed(1)+' kg'
+ $('result').innerHTML=[[hp*1000/kg,'hp/t'],[n,'N·m'],[1500-kg,'kg to remove']].map(([v,u])=>'<div><strong>'+v.toFixed(1)+'</strong><p>'+u+'</p></div>').join('')
+ $('load').textContent='Required torque is '+(Math.abs(n/540-1)*100).toFixed(1)+'% '+(n>540?'above':'below')+' the stock peak. Gearbox and clutch capacity remain unknown.'
+}
+$('hp').oninput=$('kg').oninput=target
+$('clear').onclick=()=>{$('hp').value=650;$('kg').value=1286.8;target()}
+target()
+for(const r of car.rank.slice(0,3)){
+ const row=document.createElement('div');row.className='rank';row.textContent=r.label
+ const b=document.createElement('b');b.textContent=(+r.mae_increase_K).toFixed(2)+' K';row.prepend(b)
+ const track=document.createElement('div'),bar=document.createElement('i');track.className='track';bar.style.width=(100*r.mae_increase_K/car.rank[0].mae_increase_K)+'%';track.append(bar);row.append(track);$('rank').append(row)
+}
+$('caution').textContent='Trained and tested on '+car.ai.cases.toLocaleString('en-US')+' synthetic cases. The model missed '+car.ai.missed_high_rise_cases+' of '+car.ai.high_rise_cases+' high temperature rises in testing. Use for test planning only.'
+for(const k of new Set(car.brief.map(r=>r.group)))$('group').add(new Option(k,k))
+function search(){
+ const q=$('query').value.toLowerCase().trim(),group=$('group').value
+ $('rows').replaceChildren()
+ for(const r of car.brief){
+  if(group&&r.group!==group||![r.title,r.group,r.stock,r.sleeper,r.check,r.status,r.representation].join(' ').toLowerCase().includes(q))continue
+  const row=document.createElement('div');row.className='line'
+  for(const [key,label] of [['title','Item'],['stock','Standard'],['sleeper','GT Sleeper'],['check','How to verify']]){
+   const cell=document.createElement('div');cell.textContent=r[key];cell.dataset.label=label
+   if(key==='sleeper'&&r.representation){const rep=document.createElement('small');rep.className='tag';rep.textContent=r.representation;cell.prepend(rep)}
+   if(key==='title'){const badge=document.createElement('small');badge.textContent=r.group+' · '+r.status;cell.append(badge)}
+   row.append(cell)
+  }
+  $('rows').append(row)
+ }
+ $('matches').textContent=$('rows').childElementCount+' of '+car.brief.length+' entries. Candidate parts and options require engineering checks. The labels in the GT column describe the current model for all 50 hardware and development items.'
+}
+$('group').onchange=$('query').oninput=search
+search()
+</script></body></html>

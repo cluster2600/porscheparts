@@ -1,0 +1,57 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+ for browser_name in ('chromium','webkit'):
+    browser=getattr(pw,browser_name).launch(args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'] if browser_name=='chromium' else [])
+    page=browser.new_page(viewport={'width':1500,'height':1040},offline=True)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(Path('index.html').resolve().as_uri(),timeout=60000)
+    assert not errors,errors
+    assert page.evaluate("()=>!!gl&&gl.getError()===gl.NO_ERROR&&objects.length>800")
+    assert page.locator('#rows .line').count()==73
+    assert page.locator('#rows .tag').count()==50
+    assert '22 standard and 22 GT' in page.text_content('#swept')
+    page.select_option('#group','Engine')
+    assert page.locator('#rows .line').count()==7
+    page.select_option('#group','')
+    page.fill('#query','throttle')
+    assert 0<page.locator('#rows .line').count()<73
+    page.fill('#query','')
+    assert '712.1' in page.inner_text('#result')
+    page.locator('#kg').press('End')
+    assert '433.3' in page.inner_text('#result')
+    page.click('#clear')
+    assert '505.1' in page.inner_text('#result')
+    page.evaluate('window.scrollTo(0,0)')
+    for car in ['standard','gt']:
+        page.click('#'+car)
+        assert page.is_visible('#contacts')==(car=='gt')
+        for mode in ['Exterior','Panels','Cutaway','Engine','Cranktrain','Induction','Cabin','Frunk','AWD']+(['Contacts'] if car=='gt' else []):
+            page.get_by_role('button',name=mode,exact=True).click()
+            count=page.evaluate("()=>objects.filter(show).length")
+            assert count>5 and page.evaluate("()=>gl.getError()===gl.NO_ERROR && parseInt($('count').textContent)===objects.filter(show).length"),mode
+            print(browser_name,car,mode,count,flush=True)
+            assert page.evaluate("()=>!!gl.getUniform(gl.getParameter(gl.CURRENT_PROGRAM),uniform.zones)===(mode==='Panels'&&design===2)")
+            if browser_name=='chromium' and (car=='gt' or mode=='Exterior'):
+                page.locator('header').scroll_into_view_if_needed()
+                page.screenshot(path=('Standard' if car=='standard' else mode)+'.png',clip={'x':0,'y':0,'width':1500,'height':850})
+            if mode=='Cranktrain':
+                page.click('#play')
+                page.wait_for_function("()=>+$('frame').value>0")
+                page.click('#play')
+                page.locator('#frame').press('End')
+                assert '720° /' in page.inner_text('#pose')
+                page.locator('#frame').press('Home')
+    page.select_option('#conflicts',index=1)
+    assert page.evaluate('()=>objects.filter(show).length===37')
+    page.click('#standard')
+    assert page.evaluate("()=>mode==='Induction'&&design===1")
+    page.set_viewport_size({'width':390,'height':844})
+    page.get_by_role('button',name='Exterior',exact=True).click()
+    page.click('#gt')
+    page.locator('#view').press('ArrowLeft')
+    page.click('#reset')
+    assert page.evaluate('()=>document.documentElement.scrollWidth<=innerWidth && gl.getError()===gl.NO_ERROR')
+    assert not errors,errors
+    browser.close()

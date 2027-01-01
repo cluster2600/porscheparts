@@ -1,0 +1,10 @@
+# GTFlatFan · independent alternator drive
+
+The flat-fan comparison moves the generator clear of the horizontal rotor and assigns it a separate belt. The [electrical study](electrical.md) remains the upright reference. The relocated 240 A candidate has no new measured current curve.
+
+- The crank axis is at y = 0, z = 392.917 mm. The parallel generator axis is at y = −224, z = 608 mm. The trial belt runs on x = −3014 mm, outboard of the P02 belt. These are assumed packaging positions in the car frame.
+- Pitch radii of 37.8 and 21 mm give 1.80 generator turns per crank turn. Two external tangents and circular wraps give a model pitch length of 806.7 mm and a driven wrap of 173.8°. The 6.5 mm wide loop is a narrow display envelope with a small radial gap to the sheaves. Do not use this geometry to specify a belt or infer traction.
+- The crank extension meets the reference fastener plane at x = −3008 mm. Torque transfer into this separate plane, generator mounting ears, support brackets, bearing side loads and a tensioning method are unresolved. Verify crank nose durability, belt tracking, containment, speed limits, cooling, hot idle output and transients before powered testing.
+- The flat-fan charge route runs from the starter supply junction to the offset output stud. Its nominal model length is 1,480.51 mm. Read `study:trialPolylineMm` and `study:centrelineMm` on `/Turbo/GT/Components/CustomLoom/Charge` for this variant. The upright branch table remains unchanged. Actual conductor, terminals, protection, ground return, routing supports and cut length remain unknown.
+
+Run `python flat_alternator.py` for an in-memory composition. It screens ten generator mesh groups and the charge branch against neighbouring surfaces at frame zero, allowing only the crank fastener and electrical junctions as external contacts. It checks both sheave centres and ratios against 241 prescribed poses per pulley and tests the stationary belt envelope against the moving sheaves. This is a geometric screen with no tension, belt slip, dynamic deflection or thermal expansion model.
