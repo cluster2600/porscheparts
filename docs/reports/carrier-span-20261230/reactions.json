@@ -1,0 +1,814 @@
+{
+  "part_number": "993 115 021 53",
+  "input_sha256": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+  "scope": "Concept equilibrium only. No inferred mount capacity, bolt forces, stiffness or strength.",
+  "manufacturing_authorized": false,
+  "axes": "+X away from the two small holes, +Y towards the mounts, +Z from the pad to the tube line.",
+  "supports": "A and B act at (-L/2,0,d) and (L/2,0,d) mm. Only the sum of their X forces is determined.",
+  "hypotheses": "Apply the listed force and local couple either at O = (0,0,d) or at the four-bolt centroid P on Z = 0.",
+  "additional_Cx_Nmm": "Required net couple about the support line. A nonzero value rules out equilibrium by the two point forces alone. Its distribution is unknown.",
+  "range_basis": "All independent interval endpoints. Each quantity is affine separately in 1/L, group shifts and bend offset. Bolt spacings cancel at P. Bend start does not enter global equilibrium.",
+  "corner_count": 256,
+  "nominal_mm": {
+    "span": 748.0,
+    "upper_pair_apart": 139.5,
+    "lower_pair_apart": 136.0,
+    "rows_apart": 58.5,
+    "group_above_tube_middle": 3.0,
+    "group_sideways": 0.0,
+    "middle_to_tube_line": 19.0,
+    "arms_lean_from_centre": 130.0
+  },
+  "cover_mm": {
+    "span": [
+      740.0,
+      760.0
+    ],
+    "upper_pair_apart": [
+      137.5,
+      142.5
+    ],
+    "lower_pair_apart": [
+      133.0,
+      139.0
+    ],
+    "rows_apart": [
+      56.5,
+      60.5
+    ],
+    "group_above_tube_middle": [
+      1.0,
+      5.0
+    ],
+    "group_sideways": [
+      0.0,
+      8.0
+    ],
+    "middle_to_tube_line": [
+      16.0,
+      22.0
+    ],
+    "arms_lean_from_centre": [
+      116.0,
+      145.0
+    ]
+  },
+  "cases": {
+    "gravity": {
+      "force_N": [
+        0,
+        -2000,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        0
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 1000.0,
+          "By_N": 1000.0,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            1000.0,
+            1000.0
+          ],
+          "By_N": [
+            1000.0,
+            1000.0
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 1000.0,
+          "By_N": 1000.0,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 38000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            978.3783783783783,
+            1000.0
+          ],
+          "By_N": [
+            1000.0,
+            1021.6216216216217
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            32000.0,
+            44000.0
+          ]
+        }
+      }
+    },
+    "shock": {
+      "force_N": [
+        0,
+        -4000,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        0
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 2000.0,
+          "By_N": 2000.0,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            2000.0,
+            2000.0
+          ],
+          "By_N": [
+            2000.0,
+            2000.0
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 2000.0,
+          "By_N": 2000.0,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 76000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            1956.7567567567567,
+            2000.0
+          ],
+          "By_N": [
+            2000.0,
+            2043.2432432432433
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            64000.0,
+            88000.0
+          ]
+        }
+      }
+    },
+    "longitudinal": {
+      "force_N": [
+        0,
+        0,
+        -2000
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        0
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 0.0,
+          "By_N": 0.0,
+          "Az_N": 1000.0,
+          "Bz_N": 1000.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            0.0,
+            0.0
+          ],
+          "By_N": [
+            0.0,
+            0.0
+          ],
+          "Az_N": [
+            1000.0,
+            1000.0
+          ],
+          "Bz_N": [
+            1000.0,
+            1000.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 0.0,
+          "By_N": 0.0,
+          "Az_N": 1000.0,
+          "Bz_N": 1000.0,
+          "additional_Cx_Nmm": 6000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            0.0,
+            0.0
+          ],
+          "By_N": [
+            0.0,
+            0.0
+          ],
+          "Az_N": [
+            978.3783783783783,
+            1000.0
+          ],
+          "Bz_N": [
+            1000.0,
+            1021.6216216216217
+          ],
+          "additional_Cx_Nmm": [
+            2000.0,
+            10000.0
+          ]
+        }
+      }
+    },
+    "longitudinal reversed": {
+      "force_N": [
+        0,
+        0,
+        2000
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        0
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 0.0,
+          "By_N": 0.0,
+          "Az_N": -1000.0,
+          "Bz_N": -1000.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            0.0,
+            0.0
+          ],
+          "By_N": [
+            0.0,
+            0.0
+          ],
+          "Az_N": [
+            -1000.0,
+            -1000.0
+          ],
+          "Bz_N": [
+            -1000.0,
+            -1000.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 0.0,
+          "By_N": 0.0,
+          "Az_N": -1000.0,
+          "Bz_N": -1000.0,
+          "additional_Cx_Nmm": -6000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            0.0,
+            0.0
+          ],
+          "By_N": [
+            0.0,
+            0.0
+          ],
+          "Az_N": [
+            -1000.0,
+            -978.3783783783783
+          ],
+          "Bz_N": [
+            -1021.6216216216217,
+            -1000.0
+          ],
+          "additional_Cx_Nmm": [
+            -10000.0,
+            -2000.0
+          ]
+        }
+      }
+    },
+    "lateral": {
+      "force_N": [
+        2000,
+        0,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        0
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": -2000.0,
+          "Ay_N": 0.0,
+          "By_N": 0.0,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            -2000.0,
+            -2000.0
+          ],
+          "Ay_N": [
+            0.0,
+            0.0
+          ],
+          "By_N": [
+            0.0,
+            0.0
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": -2000.0,
+          "Ay_N": -8.02139037433155,
+          "By_N": 8.02139037433155,
+          "Az_N": 50.80213903743316,
+          "Bz_N": -50.80213903743316,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            -2000.0,
+            -2000.0
+          ],
+          "Ay_N": [
+            -13.513513513513514,
+            -2.6315789473684212
+          ],
+          "By_N": [
+            2.6315789473684212,
+            13.513513513513514
+          ],
+          "Az_N": [
+            42.10526315789474,
+            59.45945945945946
+          ],
+          "Bz_N": [
+            -59.45945945945946,
+            -42.10526315789474
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "stock_torque_reference": {
+      "force_N": [
+        0,
+        0,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        -540000
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": -721.9251336898395,
+          "By_N": 721.9251336898395,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            -729.7297297297297,
+            -710.5263157894736
+          ],
+          "By_N": [
+            710.5263157894736,
+            729.7297297297297
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": -721.9251336898395,
+          "By_N": 721.9251336898395,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            -729.7297297297297,
+            -710.5263157894736
+          ],
+          "By_N": [
+            710.5263157894736,
+            729.7297297297297
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "stock_torque_reference reversed": {
+      "force_N": [
+        0,
+        0,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        540000
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 721.9251336898395,
+          "By_N": -721.9251336898395,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            710.5263157894736,
+            729.7297297297297
+          ],
+          "By_N": [
+            -729.7297297297297,
+            -710.5263157894736
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 721.9251336898395,
+          "By_N": -721.9251336898395,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            710.5263157894736,
+            729.7297297297297
+          ],
+          "By_N": [
+            -729.7297297297297,
+            -710.5263157894736
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "combined": {
+      "force_N": [
+        0,
+        -4000,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        -850000
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 863.6363636363636,
+          "By_N": 3136.3636363636365,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            851.3513513513514,
+            881.578947368421
+          ],
+          "By_N": [
+            3118.4210526315787,
+            3148.6486486486488
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 863.6363636363636,
+          "By_N": 3136.3636363636365,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 76000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            808.1081081081081,
+            881.578947368421
+          ],
+          "By_N": [
+            3118.4210526315787,
+            3191.891891891892
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            64000.0,
+            88000.0
+          ]
+        }
+      }
+    },
+    "combined reversed": {
+      "force_N": [
+        0,
+        -4000,
+        0
+      ],
+      "local_moment_Nmm": [
+        0,
+        0,
+        850000
+      ],
+      "at_support_midpoint": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 3136.3636363636365,
+          "By_N": 863.6363636363636,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 0.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            3118.4210526315787,
+            3148.6486486486488
+          ],
+          "By_N": [
+            851.3513513513514,
+            881.578947368421
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "at_bolt_centroid": {
+        "nominal": {
+          "Ax_plus_Bx_N": 0.0,
+          "Ay_N": 3136.3636363636365,
+          "By_N": 863.6363636363636,
+          "Az_N": 0.0,
+          "Bz_N": 0.0,
+          "additional_Cx_Nmm": 76000.0
+        },
+        "range": {
+          "Ax_plus_Bx_N": [
+            0.0,
+            0.0
+          ],
+          "Ay_N": [
+            3076.315789473684,
+            3148.6486486486488
+          ],
+          "By_N": [
+            851.3513513513514,
+            923.6842105263158
+          ],
+          "Az_N": [
+            0.0,
+            0.0
+          ],
+          "Bz_N": [
+            0.0,
+            0.0
+          ],
+          "additional_Cx_Nmm": [
+            64000.0,
+            88000.0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "scope": "Two loads on the nominal 5 mm blend study. No stress or convergence claim.",
+  "manufacturing_authorized": false,
+  "mode": "nested",
+  "fit": {
+    "cubes_including_exterior": 265558,
+    "reductions": 24,
+    "min_symmetric_eigenvalue": 0.24038155292231744,
+    "before_nodes": {
+      "samples": 93266,
+      "rms_mm": 0.4333292884237654,
+      "p95_mm": 0.8161138172517387,
+      "max_mm": 1.2581421351009687
+    },
+    "before_face_centres": {
+      "samples": 93264,
+      "rms_mm": 0.3342023595674497,
+      "p95_mm": 0.6361575088214045,
+      "max_mm": 0.7468764118907519
+    },
+    "after_nodes": {
+      "samples": 93266,
+      "rms_mm": 0.15114459580203535,
+      "p95_mm": 0.3562045027535307,
+      "max_mm": 0.5891542119228728
+    },
+    "after_face_centres": {
+      "samples": 93264,
+      "rms_mm": 0.10149631778365135,
+      "p95_mm": 0.2559243566431968,
+      "max_mm": 0.5342889212208861
+    },
+    "ties_included": 252,
+    "fixed_nodes": 546,
+    "loaded_nodes": 700,
+    "fixture_area_mm2": [
+      333,
+      333,
+      324,
+      324,
+      531,
+      531
+    ],
+    "occupancy_sha256": "7f6dd8f3a779124adba2d4ee907295b4078d32aedf45411012f77a08774c3c4d",
+    "nodes": 216837,
+    "cells": 169510,
+    "study_sha256": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+    "retained_stl_sha256": "75562dbb04f852380d8b029e92f0e8ab6acd00529a59344104ec8f321e249740",
+    "pitch_mm": 1.5
+  },
+  "E_MPa": 70000.0,
+  "nu": 0.33,
+  "max_restriction_error_N": 3.552713678800501e-15,
+  "cells": 1356080,
+  "nodes": 1543997,
+  "pitch_mm": 0.75,
+  "free_dofs": 4625889,
+  "coordinates_sha256": "420c7994497e853b45818f71b906b617183aa74276857592a75b5e9acea7525c",
+  "elements_sha256": "c4e923f393b634e89fa4f8daee2774e3398b1dca598d9637ce52549c5a9d8d8b",
+  "volume_mm3": 570262.0384780412,
+  "coarse_work_Nmm": {
+    "gravity": 934.3893732273026,
+    "combined": 5246.339544678087
+  },
+  "cases": {
+    "gravity": {
+      "work_Nmm": 949.4548509360357,
+      "strain_energy_Nmm": 474.7274253652589,
+      "displacement_max_mm": 1.5645128727463224,
+      "reaction_N": [
+        -5.41671010267919e-08,
+        1999.9999995217931,
+        -1.0305564757118191e-07
+      ],
+      "reaction_moment_about_O_Nmm": [
+        37999.99999086211,
+        6.821883289376274e-07,
+        5.280962795950472e-07
+      ],
+      "relative_error": {
+        "energy": 2.1645873982123476e-10,
+        "force": 2.460938654181654e-10,
+        "moment": 1.1634052187538939e-11,
+        "free_residual": 8.403981820368757e-10,
+        "galerkin": 3.81598814294607e-10
+      },
+      "previous_work_Nmm": 934.3893732273026,
+      "relative_increment_energy_norm_pct": 12.596627877882366,
+      "iterations": 35,
+      "recursive_residual": 5.265634869484391e-10
+    },
+    "combined": {
+      "work_Nmm": 5320.420674679674,
+      "strain_energy_Nmm": 2660.2103369372226,
+      "displacement_max_mm": 3.4556489699517083,
+      "reaction_N": [
+        -8.5759943146968e-08,
+        3999.999999070927,
+        -1.8914591493057742e-07
+      ],
+      "reaction_moment_about_O_Nmm": [
+        75999.99998274322,
+        1.040825736708939e-08,
+        850000.0000005707
+      ],
+      "relative_error": {
+        "energy": 1.513469349845309e-10,
+        "force": 8.345900597128982e-11,
+        "moment": 3.8377784165336725e-12,
+        "free_residual": 8.294183541641608e-10,
+        "galerkin": 2.7586117337842747e-10
+      },
+      "previous_work_Nmm": 5246.339544678088,
+      "relative_increment_energy_norm_pct": 11.799967663291348,
+      "iterations": 33,
+      "recursive_residual": 8.023499932697526e-10
+    }
+  }
+}

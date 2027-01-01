@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>993 Turbo · Engine carrier inspection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#193645;background:#eff2f2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:clamp(16px,4vw,54px)}
+header,nav,footer,#tools,label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.05em;line-height:1.16}
+small,.tag{font-size:12px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:#006960}
+.tag{color:#93431a;background:#ffe9d6;padding:6px 12px;border-radius:4px}
+section{background:white;border:1px solid #d4dddf;border-radius:16px;overflow:hidden}
+nav,.note,.values div{padding:18px 24px}
+button{font:600 14px system-ui;border:1px solid #b7c7cb;border-radius:7px;background:white;color:inherit;padding:9px 13px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#124f51;color:white;border-color:#124f51}
+:focus-visible{outline:3px solid #ef8c42;outline-offset:-3px}
+label,footer,.note,.values span,#hint{font-size:14px;color:#46616d}
+input{accent-color:#126863;width:130px}
+#stage{background:radial-gradient(ellipse,#fff,#e5edee);position:relative}
+canvas{display:block;width:100%;height:clamp(275px,37vw,515px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}img{display:block;width:100%;height:auto}
+#hint{padding:8px 24px;font-size:13px}
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d4dddf;border-block:1px solid #d4dddf}
+.values div{background:white}.values span{display:block}.values b{font-size:clamp(20px,2vw,27px);letter-spacing:-.04em}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:18px 42px}
+h2{font-size:16px;color:#163747;margin-bottom:3px}footer{margin:14px 4px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:720px){.values{grid-template-columns:1fr 1fr}.note{grid-template-columns:1fr}nav,.values div,.note,#hint{padding:12px}button{padding:8px 10px}#tools{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>993 Turbo &nbsp; / &nbsp; 993 115 021 53</small><h1>Engine carrier</h1></div>
+<div class="tag">Unmachined concept</div></header>
+<section aria-label="Geometry inspection">
+<nav hidden aria-label="View controls"><div id="tools">
+<button id="orbit">Orbit</button><button id="back">Back · bosses</button>
+<button id="front">Front</button><button id="side">Side</button><button id="end">End</button>
+</div><label>Zoom <input id="zoom" type="range" min=".6" max="6" value="1" step=".01"></label></nav>
+<div id="stage">
+<img alt="Studio view of the wide carrier concept with solid ends" src="data:image/png;base64,{{FALLBACK}}">
+<canvas hidden tabindex="0" aria-label="Rotate the engine carrier with the arrow keys. Press R to reset."></canvas>
+<div id="hint">Static view · Interactive inspection requires WebGL 2.</div>
+</div>
+<div class="values">
+<div><span>Stock length</span><b>{{LENGTH}} mm</b></div>
+<div><span>Assumed end span</span><b>{{SPAN}} mm</b></div>
+<div><span>Upper / lower centres</span><b>{{UPPER}} / {{LOWER}} mm</b></div>
+<div><span>Row spacing</span><b>{{ROWS}} mm</b></div>
+</div>
+<div class="note">
+<div><h2>Four bolt centres</h2><p>The bosses show the proposed bolt pattern. Their centres use photo estimates. The stock has no drilled holes.</p></div>
+<div><h2>Two solid ends</h2><p>The mounting openings remain undefined. Front and back describe the model faces only. Their direction on the car is unconfirmed.</p></div>
+</div>
+</section>
+<footer><span>PicoGK · 0.5 mm voxel spacing · {{COUNT}} display triangles</span><span>Reduced preview only · Dimensions in mm</span></footer>
+</main>
+<script>
+'use strict';
+const meta={{METADATA}}, el=s=>document.querySelector(s);
+const canvas=el('canvas'), zoom=el('#zoom'), hint=el('#hint');
+function show(active){
+  el('nav').hidden=canvas.hidden=!active;
+  el('img').hidden=active;
+  hint.textContent=active?'Drag or use arrow keys to rotate · Scroll to zoom · R to reset':'Static view · Interactive inspection requires WebGL 2.';
+}
+function start(gl){
+  const vertex=`#version 300 es
+    layout(location=0) in vec3 position;
+    layout(location=1) in vec3 normal;
+    uniform mat3 rotation;
+    uniform vec3 centre, scale;
+    out vec3 N;
+    void main(){
+      N=rotation*normal;
+      gl_Position=vec4((rotation*(position-centre))*scale,1.);
+    }`;
+  const fragment=`#version 300 es
+    precision highp float;
+    in vec3 N;
+    out vec4 color;
+    void main(){
+      vec3 n=normalize(N);
+      float key=max(0.,dot(n,normalize(vec3(-.5,.8,.65))));
+      float fill=max(0.,dot(n,normalize(vec3(.7,-.1,.3))));
+      float spec=pow(max(0.,dot(n,normalize(vec3(-.35,.44,1.)))),22.);
+      vec3 finish=vec3(.59,.68,.74)*(.4+.62*key+.23*fill);
+      color=vec4(finish+vec3(.24*spec+.09*pow(clamp(1.-abs(n.z),0.,1.),3.)),1.);
+    }`;
+  const program=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  function upload(target,text){
+    const bytes=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+    gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,bytes,gl.STATIC_DRAW);
+    return bytes.length;
+  }
+  upload(gl.ARRAY_BUFFER,'{{VERTEX_DATA}}');
+  const count=upload(gl.ELEMENT_ARRAY_BUFFER,'{{INDEX_DATA}}')/4;
+  for(let i=0;i<2;i++){
+    gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12);
+  }
+  gl.enable(gl.DEPTH_TEST);
+  const loc=k=>gl.getUniformLocation(program,k);
+  gl.uniform3fv(loc('centre'),meta.centre);
+  const views={orbit:[2.76,.38],back:[Math.PI,0],front:[0,0],side:[0,Math.PI/2],end:[Math.PI/2,0]};
+  let yaw,tilt,drag;
+  function draw(){
+    const ratio=Math.min(devicePixelRatio,2);
+    const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
+    if(!w||!h)return;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(tilt),d=Math.sin(tilt);
+    // Column-major rigid rotation. The camera looks along negative view Z.
+    const m=[a,-b*d,b*c,0,c,d,-b,-a*d,a*c];
+    const extent=i=>meta.size.reduce((sum,len,j)=>sum+len*Math.abs(m[i+3*j]),0);
+    const fit=1.79*zoom.value*Math.min(w/extent(0),h/extent(1));
+    gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix3fv(loc('rotation'),false,m);
+    gl.uniform3f(loc('scale'),fit/w,fit/h,-1/Math.hypot(...meta.size));
+    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+  }
+  const buttons=document.querySelectorAll('button');
+  function select(id){
+    [yaw,tilt]=views[id];zoom.value=1;
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',btn.id===id));draw();
+  }
+  buttons.forEach(btn=>btn.onclick=()=>select(btn.id));
+  function orbit(){buttons.forEach(btn=>btn.setAttribute('aria-pressed',btn.id==='orbit'));draw()}
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,tilt];
+  };
+  canvas.onpointermove=e=>{
+    if(!drag)return;
+    yaw=drag[2]-(e.clientX-drag[0])*.009;tilt=drag[3]+(e.clientY-drag[1])*.009;orbit();
+  };
+  canvas.onlostpointercapture=()=>drag=null;
+  canvas.onwheel=e=>{e.preventDefault();zoom.value*=Math.exp(-e.deltaY*.002);draw()};
+  canvas.onkeydown=e=>{
+    if(e.key.toLowerCase()==='r')return select('orbit');
+    if(!e.key.startsWith('Arrow'))return;
+    e.preventDefault();
+    yaw+=.12*((e.key==='ArrowLeft')-(e.key==='ArrowRight'));
+    tilt+=.12*((e.key==='ArrowDown')-(e.key==='ArrowUp'));orbit();
+  };
+  zoom.oninput=draw;window.onresize=draw;show(true);select('orbit');
+  if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw failed');
+}
+canvas.addEventListener('webglcontextlost',()=>show(false));
+try{
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
+  if(gl)start(gl);
+}catch(error){show(false);console.warn(error)}
+</script>
+</body></html>
