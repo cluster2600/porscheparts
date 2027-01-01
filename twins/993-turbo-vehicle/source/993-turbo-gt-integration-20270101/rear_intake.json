@@ -1,0 +1,183 @@
+{
+  "archive_sha256": "93cafcf3696ebdba34d82bbf6b83af941b74a78745d98d8dea5cc20d68d36b95",
+  "seams": [
+    {
+      "upstream": "CarbonSocket",
+      "downstream": "CarbonBridge",
+      "matched_edges": 128,
+      "max_model_error_mm": 0.0
+    },
+    {
+      "upstream": "CarbonBridge",
+      "downstream": "CarbonDrop",
+      "matched_edges": 64,
+      "max_model_error_mm": 0.0
+    },
+    {
+      "upstream": "CarbonDrop",
+      "downstream": "IntakeTrumpet",
+      "matched_edges": 64,
+      "max_model_error_mm": 0.00021331995919659502
+    }
+  ],
+  "open_rings": [
+    "left inlet",
+    "right inlet",
+    "filter envelope"
+  ],
+  "static_surface_mm": {
+    "fan_inlet": 66.67439,
+    "spinner": 161.51469,
+    "lid_rail": 155.388,
+    "exterior": 17.42103,
+    "rear_seat_shelf": 47.31147,
+    "left_charge_core": 147.21191,
+    "right_charge_core": 85.24223
+  },
+  "cooling_port_seat_error_mm": 0.00019163310620549226,
+  "feed_surface_mm": {
+    "fan_inlet": 24.08312,
+    "spinner": 53.56255,
+    "lid_rail": 11.50584,
+    "exterior": 23.58518,
+    "rear_seat_shelf": 109.8852,
+    "left_charge_core": 116.06433,
+    "right_charge_core": 116.06433
+  },
+  "guide_surface_mm": {
+    "FanGuide to /Turbo/GT/Components/CoolingFan/G3550_P02/LowBell": 9.08307,
+    "FanGuide to /Turbo/GT/Components/CoolingFan/G3550_P02/Spinner": 13.4963,
+    "FanGuide to /Turbo/GT/Components/Spoiler/CentreBacking": 9.62392,
+    "FanGuide to /Turbo/Exterior/body": 12.62392,
+    "FanGuide to /Turbo/GT/Components/Decklid/LeadingSill": 11.49988,
+    "LeftGuide to /Turbo/Engine/Charge0/LeftCheeks": 9.16559,
+    "LeftGuide to /Turbo/GT/Components/Spoiler/CentreBacking": 10.8036,
+    "LeftGuide to /Turbo/Exterior/body": 13.77221,
+    "LeftGuide to /Turbo/GT/Components/Decklid/LeadingSill": 11.00004,
+    "RightGuide to /Turbo/Engine/Charge0/RightCheeks": 9.16559,
+    "RightGuide to /Turbo/Loom/Decklid": 9.68486,
+    "RightGuide to /Turbo/GT/Components/Spoiler/CentreBacking": 10.7737,
+    "RightGuide to /Turbo/Exterior/body": 13.7494,
+    "RightGuide to /Turbo/GT/Components/Decklid/LeadingSill": 11.00004
+  },
+  "deck_net_mm2": {
+    "centre": 49310.979798836095,
+    "left": 30393.351608089622,
+    "right": 30393.33846564459,
+    "total": 110097.66987257035
+  },
+  "touching_pairs": [
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Engine/Induction0/IntakeTrumpet",
+      "against": "/Turbo/Engine/Induction0/CleanerBody",
+      "other_component": "reference",
+      "relation": "review",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Engine/Induction0/IntakeTrumpet",
+      "against": "/Turbo/Intake/CarbonDrop",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/QuarterRubber",
+      "against": "/Turbo/Exterior/body",
+      "other_component": "reference",
+      "relation": "review",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/QuarterGlass",
+      "against": "/Turbo/Intake/QuarterRubber",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/QuarterGlass",
+      "against": "/Turbo/Intake/QuarterShadow",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/CarbonSocket",
+      "against": "/Turbo/Intake/QuarterShadow",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/CarbonBridge",
+      "against": "/Turbo/Intake/CarbonSocket",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/CarbonBridge",
+      "against": "/Turbo/Intake/RevealLip",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/Intake/CarbonBridge",
+      "against": "/Turbo/Intake/CarbonDrop",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/GT/Components/Quarters/LeftBacking",
+      "against": "/Turbo/Intake/QuarterRubber",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "Quarters",
+      "mesh": "/Turbo/GT/Components/Quarters/RightBacking",
+      "against": "/Turbo/Intake/QuarterRubber",
+      "other_component": "Quarters",
+      "relation": "same assembly",
+      "physical_gap_mm": ""
+    },
+    {
+      "design": "GTFlatFan",
+      "component": "CoolingFan",
+      "mesh": "/Turbo/GT/Components/CoolingFan/WindowFeeds",
+      "against": "/Turbo/Intake/CarbonBridge",
+      "other_component": "Quarters",
+      "relation": "review",
+      "physical_gap_mm": ""
+    }
+  ],
+  "verified_clearance_mm": null,
+  "flow_kg_s": null,
+  "pressure_drop_Pa": null,
+  "power_change_kW": null
+}
