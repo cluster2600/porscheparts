@@ -23,7 +23,7 @@ half sheet thicknesses. Stresses are von Mises stresses in MPa. Positions are th
 ## In short
 
 - 18 of 18 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.012 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.2 % to 2.9 % below the exact value.
-- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level (not t3_d40; t3_d50; t3_d60; t4_d40; t4_d50; t4_d60; t5_d40; t5_d50; t5_d60).
+- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level.
 - At the nominal load 9 of 9 candidates meet the screening (lightest first: 3/40, 3/50, 3/60, 4/40, 4/50, 5/40, 4/60, 5/50, 5/60), 0 do not and 0 are undecided. The lightest that meets it is 3/40: 2.56 kg of sheet. Of those that meet it, 3/50, 3/60 do so with a comparison within 5 % of its limit.
 - At the highest load 5 of 9 candidates meet the screening (lightest first: 4/40, 4/50, 5/40, 5/50, 5/60), 4 do not (3/40, 3/50, 3/60, 4/60) and 0 are undecided. The lightest that meets it is 4/40: 3.37 kg of sheet, against 2.56 kg for 3/40. Of those that meet it, 4/40, 4/50 do so with a comparison within 5 % of its limit.
 - At the highest load the stress nearest to its limit, or furthest above it, is that of: rough road down (3/40, 3/50, 3/60, 4/40, 4/50, 4/60, 5/40, 5/50, 5/60).
@@ -32,7 +32,7 @@ half sheet thicknesses. Stresses are von Mises stresses in MPa. Positions are th
 - 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
 - The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14.05 to 19.83 mm from the nearest bolt centre.
 - Under the load cases the largest stress in the field is 1 to 1.4 times the largest converged station value of its case, which is what the screening compares. No verdict uses it. Of the candidates that meet the screening, 3/40, 3/50, 3/60 at the nominal load and 4/40, 4/50 at the highest load have such a value above the screening limit of its tier in at least one case.
-- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone in the same bend carries a larger stress in 0 of 72 such values in 3 mm sheet, 54 of 68 in 4 mm sheet and 61 of 63 in 5 mm sheet (within 5 mm of the value: 0, 27, 50; within 3 mm of the value: 0, 23, 46). Where none does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops.
+- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone in the same bend carries a larger stress in 0 of 72 such values in 3 mm sheet, 56 of 68 in 4 mm sheet and 61 of 63 in 5 mm sheet (within 5 mm of the value: 0, 27, 50; within 3 mm of the value: 0, 23, 46). Where none does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, most of all next to the rim that the model holds rigid around the bolt, and the value stands where the reading stops. Without the nodes on the two lines that bound a bend: 0, 54, 57.
 - From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. What that does to the stresses of those candidates is not examined.
 - 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
@@ -374,23 +374,24 @@ The plan reports the largest stress in the field per unit load and compares it w
 #### Against the zone left out around a washer
 
 A value of the two tables that sits in a bend lies next to the zone left out around a washer, beside that zone or under it: inside its radius around a bolt centre and deeper than one sheet thickness below the middle of the web.
-After the independent review of the study the stress fields of the fine level were opened once more for these values ([README.md](README.md), "Departures and additions"): does a node of the zone carry a larger stress in the same load case, within 3 mm or 5 mm of the node of the value, or anywhere in the part of the same bend that the zone covers at that bolt? No stress inside the zone is written down, and no verdict uses the answer.
-Where no node of the zone in the same bend does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops. The look within 3 mm or 5 mm shows only part of that: it can answer no where a node further along the bend carries more. As in the readings, the nodes on the two lines that bound a bend belong to the bend.
+After the independent review of the study the stress fields of the fine level were opened once more for these values ([README.md](README.md), "Departures and additions"): does a node of the zone carry a larger stress in the same load case, within 3 mm or 5 mm of the node of the value, or anywhere in the parts of the same bend that the zone covers, at every bolt the bend passes? No stress inside the zone is written down, and no verdict uses the answer.
+Where no node of the zone in the same bend does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops. The look within 3 mm or 5 mm shows only part of that: it can answer no where a node further along the bend carries more. As in the readings, the nodes on the two lines that bound a bend belong to the bend; the last column leaves them out.
 
-| Candidate | Values in a bend | Of them under the zone | From the zone, mm | A larger stress in the zone within 3 mm | A larger stress in the zone within 5 mm | A larger stress in the zone, in the same bend |
-|---|---|---|---|---|---|---|
-| 3/40 | 24 of 24 | 0 | 1.34 to 3.67 | 0 | 0 | 0 |
-| 3/50 | 24 of 24 | 0 | 0.77 to 3.08 | 0 | 0 | 0 |
-| 3/60 | 24 of 24 | 0 | 1.05 to 3.19 | 0 | 0 | 0 |
-| 4/40 | 20 of 24 | 18 | 0.11 to 1.16 | 13 | 16 | 18 |
-| 4/50 | 24 of 24 | 20 | 0.12 to 1.92 | 0 | 0 | 18 |
-| 4/60 | 24 of 24 | 6 | 0.12 to 1.06 | 10 | 11 | 18 |
-| 5/40 | 18 of 24 | 18 | 0.15 to 0.15 | 18 | 18 | 18 |
-| 5/50 | 21 of 24 | 21 | 0.14 to 0.15 | 14 | 16 | 21 |
-| 5/60 | 24 of 24 | 24 | 0.14 to 0.72 | 14 | 16 | 22 |
+| Candidate | Values in a bend | Of them under the zone | From the zone, mm | A larger stress in the zone within 3 mm | A larger stress in the zone within 5 mm | A larger stress in the zone, in the same bend | The same, without the nodes on the two lines |
+|---|---|---|---|---|---|---|---|
+| 3/40 | 24 of 24 | 0 | 1.34 to 3.67 | 0 | 0 | 0 | 0 |
+| 3/50 | 24 of 24 | 0 | 0.77 to 3.08 | 0 | 0 | 0 | 0 |
+| 3/60 | 24 of 24 | 0 | 1.05 to 3.19 | 0 | 0 | 0 | 0 |
+| 4/40 | 20 of 24 | 18 | 0.11 to 1.16 | 13 | 16 | 20 | 18 |
+| 4/50 | 24 of 24 | 20 | 0.12 to 1.92 | 0 | 0 | 18 | 18 |
+| 4/60 | 24 of 24 | 6 | 0.12 to 1.06 | 10 | 11 | 18 | 18 |
+| 5/40 | 18 of 24 | 18 | 0.15 to 0.15 | 18 | 18 | 18 | 18 |
+| 5/50 | 21 of 24 | 21 | 0.14 to 0.15 | 14 | 16 | 21 | 19 |
+| 5/60 | 24 of 24 | 24 | 0.14 to 0.72 | 14 | 16 | 22 | 20 |
 
 - Of the values in a bend, 42 have no node of the zone within 3 mm, so that the look within 3 mm says nothing about them; every one has nodes of the zone within 5 mm; every one has nodes of the zone in the same bend.
-- In 38 of the values in a bend no node of the zone within 5 mm carries a larger stress, and one further along the same bend does: 2 in 4/40, 18 in 4/50, 7 in 4/60, 5 in 5/50, 6 in 5/60.
+- In 40 of the values in a bend no node of the zone within 5 mm carries a larger stress, and one further along the same bend does: 4 in 4/40, 18 in 4/50, 7 in 4/60, 5 in 5/50, 6 in 5/60.
+- Where a node of the zone in the same bend carries more, the node of the zone that carries the most lies on the line where the bend leaves the web in 117 of 117 values, 0.19 to 0.69 mm from the rim of the zone that the model holds rigid around the bolt, outside it. What the bend carries there depends on how the bolted joint is idealised.
 - Of the values that do not sit in a bend, none has a node of the zone within 5 mm: the look says nothing about them.
 
 ## What this does not show

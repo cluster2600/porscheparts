@@ -26,9 +26,10 @@ Also outside these tests:
   the balance of forces, the volumes and the mesh figures. The tests check what ties them together:
   the travel per unit load falls with a thicker sheet and with a deeper edge, the volume a millimetre
   of edge depth adds is even and in proportion to the sheet, the drawn volume lies within 0.02 % of
-  the volume of the mesh before the bar is bent, and the reference candidate has the travel and the
-  volumes of the run of the bend-radius study it repeats. A change made to the drawn volume and to
-  the mesh volume of a run alike would still pass;
+  the volume of the mesh before the bar is bent (0.004 % at the coarse level), and the reference
+  candidate has the travel and the volumes of the run of the bend-radius study it repeats. A change
+  made alike to the drawn and to the mesh volume of every run of one sheet thickness would still
+  pass, and it could change a printed mass;
 - the finite-element values of results/strip-check.json are taken as the run script wrote them;
   the tests check the exact solution, the rows the plan asks for and the verdict drawn from them;
 - of README.md, only the list it shares with RESULTS.md is compared with the results, and the
@@ -272,7 +273,18 @@ class CarrierSizing(unittest.TestCase):
                 # Found by the second look at the study: the ties across the grid further down let a shift of the drawn
                 # volume of one whole sheet thickness pass. Before the bar is bent the mesh holds the drawn solid far
                 # closer than the limit of the plan asks: within 0.012 %, as the plan records it was seen before the freeze.
-                self.assertLessEqual(volume, 2e-4)
+                # Found by the reviewers of that correction: at 0.02 % for every run, a shift of the drawn volume of a
+                # whole sheet thickness by 0.007 % still passed and changed a printed mass. The coarse mesh holds the
+                # drawn solid within 0.002 %, and the drawn volume is the same at both levels, so the coarse level is
+                # held closer: the room that is left is too small to change a printed mass, which is checked here.
+                coarse = record["name"].endswith("__coarse")
+                self.assertLessEqual(volume, 4e-5 if coarse else 2e-4)
+                if coarse:
+                    # Every drawn volume that this tie lets pass beside the mesh volume as recorded prints the same mass.
+                    density = plan["model"]["material"]["density_kg_m3"] * 1e-9
+                    room = (record["volume_flat_mesh_mm3"] / (1 + 4e-5), record["volume_drawn_mm3"],
+                            record["volume_flat_mesh_mm3"] / (1 - 4e-5))
+                    self.assertEqual(len({f"{value * density:.3g}" for value in room}), 1)
                 # The mass is the drawn volume at the density of the plan: the mesh has no part in it.
                 self.assertEqual(row["mass_kg"],
                                  rounded(record["volume_drawn_mm3"] * plan["model"]["material"]["density_kg_m3"] * 1e-9, KEPT))
@@ -754,12 +766,14 @@ class CarrierSizing(unittest.TestCase):
         self.assertEqual((beside["level"], reach), ("fine", list(module.REACH)))
         self.assertEqual((len(reach), reach), (2, sorted(reach)))
         self.assertEqual(list(beside["runs"]), [f"{variant}__fine" for variant in plan["variants"]])
-        self.assertTrue(beside["schema"].endswith("-field-beside-washers/2"))
+        self.assertTrue(beside["schema"].endswith("-field-beside-washers/3"))
         self.assertEqual(beside["rules"]["below_the_floor"], "negative for a node above the floor of the zone")
+        self.assertIn("at every bolt that bend passes", beside["rules"]["same_bend"])
         keys = {"node", "signs", "von_mises_MPa", "region", "from_the_nearest_bolt_centre_mm", "inside_the_radius_of_the_zone",
                 "below_the_floor_of_the_zone_mm", "from_the_zone_mm", "nodes_of_the_zone_within_reach",
                 "larger_stress_in_the_zone_within_reach", "nodes_of_the_zone_in_the_same_bend",
-                "larger_stress_in_the_zone_in_the_same_bend"}
+                "larger_stress_in_the_zone_in_the_same_bend", "larger_stress_in_the_zone_in_the_same_bend_off_its_lines",
+                "where_the_zone_carries_most_in_the_same_bend"}
         by_sheet = {}
         for variant, v in plan["variants"].items():
             name = f"{variant}__fine"
@@ -784,8 +798,8 @@ class CarrierSizing(unittest.TestCase):
                                            min(math.hypot(x - cx, y - cy) for cx, cy in bolts), delta=NEAR)
                     self.assertEqual(summary["field"][variant][c]["from_the_nearest_bolt_centre_mm"],
                                      cell["from_the_nearest_bolt_centre_mm"])
-            values = bend = inside = same = lone = 0
-            gaps, bare, larger, stray, apart, missed = [], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
+            values = bend = inside = same = lone = off = on_web = 0
+            gaps, bare, larger, stray, apart, missed, rims = [], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], []
             for case, row in looked["cases"].items():
                 self.assertEqual(list(row), list(BOUNDS))
                 for bound, cell in row.items():
@@ -824,6 +838,22 @@ class CarrierSizing(unittest.TestCase):
                             self.assertTrue(along or not over)
                         else:
                             self.assertEqual((along, over), (None, None))
+                        # The same look with the nodes on the two lines that bound a bend left out, and where the node of
+                        # the zone that carries the most lies: a position, never a stress.
+                        inner, most = (cell["larger_stress_in_the_zone_in_the_same_bend_off_its_lines"],
+                                       cell["where_the_zone_carries_most_in_the_same_bend"])
+                        if cell["region"] == "bend":
+                            self.assertIsInstance(inner, bool)
+                            self.assertTrue(over or not inner)          # fewer nodes cannot hold a larger stress more often
+                            self.assertEqual(set(most), {"on_the_line_to", "from_the_rim_of_the_rigid_zone_mm"})
+                            self.assertIn(most["on_the_line_to"], ("web", "edge", None))
+                            if over and not inner:                      # every larger stress is on a line, so the largest is
+                                self.assertIsNotNone(most["on_the_line_to"])
+                            # That node is in the zone: no further from the rim held rigid than two sheet thicknesses.
+                            self.assertLessEqual(most["from_the_rim_of_the_rigid_zone_mm"], 2 * v["t"] + NEAR)
+                            self.assertGreaterEqual(most["from_the_rim_of_the_rigid_zone_mm"], -p["washer"] / 2)
+                        else:
+                            self.assertEqual((inner, most), (None, None))
                     values += 1
                     if cell["region"] == "bend":
                         bend += 1
@@ -831,6 +861,10 @@ class CarrierSizing(unittest.TestCase):
                         gaps.append(cell["from_the_zone_mm"])
                         same += cell["larger_stress_in_the_zone_in_the_same_bend"]
                         lone += not cell["nodes_of_the_zone_in_the_same_bend"]
+                        off += cell["larger_stress_in_the_zone_in_the_same_bend_off_its_lines"]
+                        if cell["larger_stress_in_the_zone_in_the_same_bend"]:
+                            on_web += cell["where_the_zone_carries_most_in_the_same_bend"]["on_the_line_to"] == "web"
+                            rims.append(cell["where_the_zone_carries_most_in_the_same_bend"]["from_the_rim_of_the_rigid_zone_mm"])
                     for k in range(len(reach)):
                         if cell["region"] == "bend":
                             bare[k] += not cell["nodes_of_the_zone_within_reach"][k]
@@ -849,12 +883,20 @@ class CarrierSizing(unittest.TestCase):
                               "elsewhere_with_nodes_of_the_zone_within_reach": apart,
                               "of_them_with_no_node_of_the_zone_in_the_same_bend": lone,
                               "of_them_with_a_larger_stress_in_the_zone_in_the_same_bend": same,
-                              "of_them_with_one_in_the_same_bend_and_none_within_reach": missed}, variant)
+                              "of_them_with_one_in_the_same_bend_and_none_within_reach": missed,
+                              "of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines": off,
+                              "where_the_zone_carries_most_where_it_carries_more":
+                                  {"values": same, "on_the_line_to_the_web": on_web,
+                                   "from_the_rim_of_the_rigid_zone_mm": [min(rims), max(rims)]} if same else None}, variant)
             total = by_sheet.setdefault(v["t"], {"bend": 0, "same": 0, "lone": 0, "bare": [0, 0], "larger": [0, 0],
-                                                 "stray": [0, 0], "apart": [0, 0], "missed": [0, 0]})
+                                                 "stray": [0, 0], "apart": [0, 0], "missed": [0, 0], "off": 0, "on_web": 0,
+                                                 "rims": []})
             total["bend"] += bend
             total["same"] += same
             total["lone"] += lone
+            total["off"] += off
+            total["on_web"] += on_web
+            total["rims"] += rims
             for k in range(len(reach)):
                 for key, count in (("bare", bare), ("larger", larger), ("stray", stray), ("apart", apart), ("missed", missed)):
                     total[key][k] += count[k]
@@ -870,7 +912,18 @@ class CarrierSizing(unittest.TestCase):
         against = summary["field_under_load_cases"]["against_the_zone_left_out_around_a_washer"]
         example = against["t4_d50"]
         self.assertEqual(example["of_them_with_a_larger_stress_in_the_zone_within_reach"], [0, 0])
+        # Found by the reviewers of the look along the bend: its answers per candidate were held by the file alone, and
+        # the look stopped at the nearest bolt, which missed two values of 4/40. The counts are pinned here, with and
+        # without the nodes on the two lines that bound a bend: a change means that the fields were read again.
+        self.assertEqual({variant: (entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend"],
+                                    entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines"])
+                          for variant, entry in against.items()},
+                         {"t3_d40": (0, 0), "t3_d50": (0, 0), "t3_d60": (0, 0), "t4_d40": (20, 18), "t4_d50": (18, 18),
+                          "t4_d60": (18, 18), "t5_d40": (18, 18), "t5_d50": (21, 19), "t5_d60": (22, 20)})
         readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("with the nodes on the two lines that bound a bend left out the counts are "
+                      f"{by_sheet[4.0]['off']} of {by_sheet[4.0]['bend']} and {by_sheet[5.0]['off']} of {by_sheet[5.0]['bend']}",
+                      readme)
         self.assertIn("In 3 mm sheet no node of the zone in the same bend carries a larger stress: the value is a largest "
                       "value of that bend", readme)
         self.assertIn("In 4 and 5 mm sheet a node of the zone in the same bend carries a larger stress in most of the values, "
@@ -893,8 +946,22 @@ class CarrierSizing(unittest.TestCase):
                       + ", ".join(counts[:-1]) + " and " + counts[-1] + " ("
                       + "; ".join(f"within {reach[k]:g} mm of the value: "
                                   + ", ".join(str(total["larger"][k]) for total in by_sheet.values()) for k in (1, 0))
-                      + "). Where none does, the value is a largest value of that bend.", page)
+                      + "). Where none does, the value is a largest value of that bend. Where one does, the bend carries more "
+                        "inside the zone than the value says, most of all next to the rim that the model holds rigid around the "
+                        "bolt, and the value stands where the reading stops. Without the nodes on the two lines that bound a "
+                        "bend: " + ", ".join(str(total["off"]) for total in by_sheet.values()) + ".", page)
         self.assertNotIn("a largest value of the bend itself", page)
+        # Where the bend carries more, what it carries most lies where it leaves the web, just outside the rim held rigid.
+        yes, rims = sum(total["same"] for total in by_sheet.values()), [r for total in by_sheet.values() for r in total["rims"]]
+        self.assertEqual(sum(total["on_web"] for total in by_sheet.values()), yes)
+        self.assertGreater(min(rims), 0.0)
+        self.assertIn(f"lies on the line where the bend leaves the web in {yes} of {yes} values, {min(rims):g} to {max(rims):g} mm "
+                      "from the rim of the zone that the model holds rigid around the bolt, outside it.", page)
+        # Found by the same reviewers: a name used twice in the page script had put the nine candidates behind this line.
+        line = next(text for text in page.split("\n") if text.startswith("- ") and "station values per unit load changed" in text)
+        self.assertRegex(line, r"^- (\d+) of \1 station values per unit load changed by less than 5 % from the coarse to the "
+                               r"fine level\.$")
+        self.assertIn(line, (STUDY / "README.md").read_text(encoding="utf-8").split("\n"))
         section = page.split("#### Against the zone left out around a washer", 1)[1].split("\n## ", 1)[0]
         self.assertIn("No stress inside the zone is written down, and no verdict uses the answer.", section)
         self.assertIn(f"every one has nodes of the zone within {reach[-1]:g} mm", section)
@@ -908,8 +975,10 @@ class CarrierSizing(unittest.TestCase):
                 for line in section.split("\n") if line.startswith("| ") and "/" in line.split("|")[1]}
         for variant, v in plan["variants"].items():
             row = rows[f"{v['t']:g}/{v['edge_depth']:g}"]
-            self.assertEqual(row[-3:], [str(count) for count in against[variant]["of_them_with_a_larger_stress_in_the_zone_within_reach"]]
-                             + [str(against[variant]["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend"])], variant)
+            self.assertEqual(row[-4:], [str(count) for count in against[variant]["of_them_with_a_larger_stress_in_the_zone_within_reach"]]
+                             + [str(against[variant]["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend"]),
+                                str(against[variant]["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines"])],
+                             variant)
         self.assertEqual([sum(total["stray"][k] for total in by_sheet.values()) for k in range(len(reach))], [0, 0])
         self.assertEqual([sum(total["apart"][k] for total in by_sheet.values()) for k in range(len(reach))], [0, 0])
         self.assertIn(f"Of the values that do not sit in a bend, none has a node of the zone within {reach[-1]:g} mm", section)
