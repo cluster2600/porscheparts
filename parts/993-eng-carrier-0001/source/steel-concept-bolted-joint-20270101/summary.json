@@ -1,5 +1,5 @@
 {
-  "schema": "993-eng-carrier-bolted-joint-summary/1",
+  "schema": "993-eng-carrier-bolted-joint-summary/2",
   "generated_by": "parts/993-eng-carrier-0001/source/steel-concept-bolted-joint-20270101/joint.py",
   "part_id": "993-ENG-CARRIER-0001",
   "part_number": "993 115 021 53",
@@ -140,6 +140,10 @@
       "high": 11275.0
     }
   },
+  "scatter_of_tightening": {
+    "low": 1.6,
+    "high": 2.0
+  },
   "classes": {
     "8.8": {
       "permitted_assembly_preload_N": 31050.1,
@@ -150,7 +154,7 @@
       },
       "most_clamp_load_N": 19406.3,
       "least_clamp_load_N": 4250.1,
-      "shear_strength_of_the_shank_MPa": 520.0
+      "shear_strength_of_the_bolt_steel_MPa": 520.0
     },
     "10.9": {
       "permitted_assembly_preload_N": 45604.8,
@@ -161,7 +165,7 @@
       },
       "most_clamp_load_N": 28503.0,
       "least_clamp_load_N": 11527.4,
-      "shear_strength_of_the_shank_MPa": 644.8
+      "shear_strength_of_the_bolt_steel_MPa": 644.8
     }
   },
   "friction_between_the_faces": {
@@ -1546,6 +1550,109 @@
         }
       }
     }
+  },
+  "review": {
+    "what": "added when the page was reviewed, after the results had been seen. The states are those of the frozen inputs and are not changed; these figures say what some of them rest on",
+    "loss_by_embedding_with_ends_that_go_together_N": 9313.4,
+    "least_clamp_load_with_ends_that_go_together_N": {
+      "8.8": 6211.6,
+      "10.9": 13488.9
+    },
+    "does_not_hold": [
+      {
+        "case": "clutch_engagement_first_gear",
+        "load": "max",
+        "class": "8.8",
+        "friction_needed": {
+          "with_the_most_clamp_load": 0.4319,
+          "with_the_permitted_preload": 0.2587
+        },
+        "clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N": {
+          "at_the_study_values": 28447.0,
+          "lowest_over_the_covered_ranges": 28066.3,
+          "highest_over_the_covered_ranges": 28811.6
+        },
+        "still_does_not_hold": {
+          "with_the_permitted_preload": true,
+          "if_the_pad_slips_only_when_all_four_bolts_slip": true,
+          "with_both": false
+        }
+      },
+      {
+        "case": "clutch_engagement_first_gear",
+        "load": "max",
+        "class": "10.9",
+        "friction_needed": {
+          "with_the_most_clamp_load": 0.2836,
+          "with_the_permitted_preload": 0.1723
+        },
+        "clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N": {
+          "at_the_study_values": 28447.0,
+          "lowest_over_the_covered_ranges": 28066.3,
+          "highest_over_the_covered_ranges": 28811.6
+        },
+        "still_does_not_hold": {
+          "with_the_permitted_preload": false,
+          "if_the_pad_slips_only_when_all_four_bolts_slip": false,
+          "with_both": false
+        }
+      }
+    ],
+    "would_hold_with_ends_that_go_together": [
+      {
+        "case": "static_1g",
+        "load": "nominal",
+        "class": "8.8",
+        "friction_needed": 0.0673
+      },
+      {
+        "case": "cornering_1g",
+        "load": "nominal",
+        "class": "8.8",
+        "friction_needed": 0.0973
+      },
+      {
+        "case": "braking_1g",
+        "load": "nominal",
+        "class": "8.8",
+        "friction_needed": 0.0706
+      },
+      {
+        "case": "kerb_3g_sideways",
+        "load": "nominal",
+        "class": "10.9",
+        "friction_needed": 0.0982
+      },
+      {
+        "case": "fore_aft_3g",
+        "load": "nominal",
+        "class": "8.8",
+        "friction_needed": 0.0783
+      }
+    ],
+    "differs_at_the_study_values": [
+      {
+        "case": "static_1g",
+        "load": "nominal",
+        "class": "8.8",
+        "state": "depends",
+        "at_the_study_values_alone": "holds"
+      },
+      {
+        "case": "shock_6g_down",
+        "load": "max",
+        "class": "8.8",
+        "state": "depends",
+        "at_the_study_values_alone": "does not hold"
+      },
+      {
+        "case": "clutch_engagement_first_gear",
+        "load": "nominal",
+        "class": "8.8",
+        "state": "depends",
+        "at_the_study_values_alone": "does not hold"
+      }
+    ]
   },
   "limits": "No specimen was measured, and of the real joint the repository registers three rows of the parts list and nothing else. Every input above is an assumption, a guide value or a choice of the concept. VDI 2230 itself was not read: its formulas and guide values are taken as public handbooks of fastener makers and one public website reproduce them, and some were found in no public source. Of its procedure these steps are not done: the load factor, the stress in the bolt under load, the alternating stress, the surface pressure under head and nut, the thread engagement, and the margin against slipping. Loosening, fretting, fatigue, temperature, prying of the thin pad and the stiffness of the bracket are not examined. The loads are the screening loads of the concept studies. Nothing here supports a claim of fit, strength, fatigue life or manufacture."
 }

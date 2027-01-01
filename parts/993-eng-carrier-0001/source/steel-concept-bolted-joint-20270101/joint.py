@@ -6,6 +6,9 @@ on it. For every load case of the concept studies it works out what each of the 
 load a bolt must keep so that the pad does not slip on the bracket, and sets that against what an M10 bolt keeps
 under the assumptions. It runs no solver and reads no stress.
 
+When the page was reviewed, figures were added that say what some of the states rest on. The states themselves
+stay those of the inputs.
+
     python3 joint.py            writes summary.json and the results block of README.md
     python3 joint.py --check    says whether both are what this script writes
 
@@ -40,6 +43,8 @@ KEYS = {"FX": "FX_N", "FY": "FY_N", "FZ": "FZ_N", "MZ": "MZ_Nmm"}
 ENDS = ("low", "high")
 WORDS = {"nominal": "nominal", "max": "highest"}
 START, END = "<!-- results: written by joint.py -->", "<!-- end of results -->"
+REVIEW = ("added when the page was reviewed, after the results had been seen. The states are those of the frozen inputs "
+          "and are not changed; these figures say what some of them rest on")
 
 
 def sha256(path: Path) -> str:
@@ -89,15 +94,26 @@ def bolt_give(cut: dict, d: float, grip: float, modulus: float) -> float:
 
 def keeps(inputs: dict) -> dict:
     """What a bolt of each property class keeps under the assumptions, N."""
-    bolt, glide, tight, bed = inputs["fastener"], inputs["friction"]["thread_and_head"], inputs["tightening"], inputs["embedding"]
+    bolt, tight, bed = inputs["fastener"], inputs["tightening"], inputs["embedding"]
+    glide = inputs["friction"]["thread_and_head"]
     d, pitch = bolt["thread"]["d_mm"], bolt["thread"]["pitch_mm"]
     cut = thread(d, pitch)
     microns = bed["micrometres"]
-    settles = {end: microns["thread"] + 2 * microns["head_or_nut_face"][end] + bed["inner_faces"][end] * microns["inner_face"][end]
-               for end in ENDS}
+
+    def settled(inner: int, end: str) -> float:
+        return microns["thread"] + 2 * microns["head_or_nut_face"][end] + inner * microns["inner_face"][end]
+
+    def stretch(grip: float) -> float:
+        return bolt_give(cut, d, grip, bolt["E_MPa"])
+
+    settles = {end: settled(bed["inner_faces"][end], end) for end in ENDS}
     # The short grip gives the stiff bolt, and with it the large loss: the low loss goes with the long grip.
-    give = {"low": bolt_give(cut, d, bed["grip_mm"]["high"], bolt["E_MPa"]), "high": bolt_give(cut, d, bed["grip_mm"]["low"], bolt["E_MPa"])}
+    give = {"low": stretch(bed["grip_mm"]["high"]), "high": stretch(bed["grip_mm"]["low"])}
     loss = {end: settles[end] / 1000 / give[end] for end in ENDS}
+    # Found at review: the largest loss pairs the inner faces of a joint with washers with the grip of one without.
+    # The inputs picture two joints: without washers, the fewer inner faces and the short grip; with washers, the
+    # more inner faces and the long grip. This is the larger loss of those two, at the rough end of the guide values.
+    together = max(settled(bed["inner_faces"][end], "high") / 1000 / stretch(bed["grip_mm"][end]) for end in ENDS)
     bearing_mean = (bolt["head_bearing_mm"] + bolt["hole_mm"]) / 2
     classes = {}
     for name, steel in bolt["classes"].items():
@@ -106,8 +122,9 @@ def keeps(inputs: dict) -> dict:
         classes[name] = {"permitted": permitted,
                          "torque": permitted * torque_per_preload(cut, pitch, glide["low"], glide["low"], bearing_mean),
                          "after": after, "most": after["low"], "least": after["high"] - loss["high"],
+                         "least_together": after["high"] - together,
                          "shear_strength": steel["shear_ratio"] * steel["Rm_MPa"]}
-    return {"thread": cut, "settles": settles, "give": give, "loss": loss, "classes": classes}
+    return {"thread": cut, "settles": settles, "give": give, "loss": loss, "loss_together": together, "classes": classes}
 
 
 # ---- the loads on the joint -------------------------------------------------------------------------------------
@@ -203,6 +220,39 @@ def friction_needed(rows: list, clamp: float) -> float | None:
     return worst
 
 
+def sliding(parts: dict, arms: list) -> float:
+    """The load, as a multiple of the case, at which four bolts that each hold one unit of friction all slip.
+
+    Added at review. A pad does not slide because its most loaded bolt has reached its friction: the others take
+    over until all four slip. For any rigid motion of the pad in its plane, the friction work over the work of the
+    load bounds that multiple from above, and the least of those bounds is the limit itself. It is sought on a grid
+    of motions (a shift along x, one along y, and a turn scaled by the reach of the bolts) that closes in on the
+    least. Infinite where the case has no load in the plane."""
+    fx, fy, mz = parts["FX"], parts["FY"], parts["MZ"]
+    reach = max(math.hypot(x, y) for x, y in arms)
+
+    def ratio(a: float, b: float) -> tuple[float, float, float]:
+        ux, uy, turn = math.cos(b) * math.cos(a), math.cos(b) * math.sin(a), math.sin(b) / reach
+        work = ux * fx + uy * fy + turn * mz
+        if work <= 0.0:
+            return math.inf, a, b
+        return sum(math.hypot(ux - turn * y, uy + turn * x) for x, y in arms) / work, a, b
+
+    step = math.pi / 36
+    best = min(ratio(step * i, step * j - math.pi / 2) for i in range(72) for j in range(37))
+    for _ in range(40):
+        _, a0, b0 = best
+        best = min([best] + [ratio(a0 + step * i / 4, b0 + step * j / 4) for i in range(-4, 5) for j in range(-4, 5)])
+        step /= 2
+    return best[0]
+
+
+def needed_together(pattern: dict, case: dict, bound: str, friction: float) -> float:
+    """The clamp load each bolt must keep so that the four do not all slip, with no pull counted, N."""
+    arms = [(x - pattern["group_side"], y - pattern["group_up"]) for x, y in centres(pattern)]
+    return max(1 / (friction * sliding(parts, arms)) for parts in signed(case, bound))
+
+
 def patterns(face: dict, study: dict, used: dict) -> list[dict]:
     """The interface at every combination of the ends of the ranges the registered inputs ask a study to cover."""
     photo = study["photo_estimates"]
@@ -279,27 +329,56 @@ def build() -> tuple[str, str]:
 
     cases = {}
     counts = {bound: {} for bound in inputs["loads"]["bounds"]}
+    review = {"does_not_hold": [], "would_hold_with_ends_that_go_together": [], "differs_at_the_study_values": []}
     for case in loads["cases"]:
         entry = {"tier": case["tier"], "both_signs_of": case.get("run_both_signs_of") or [], "bounds": {}}
         for bound in inputs["loads"]["bounds"]:
             rows = demands(face, design, upright, case, bound)
             over = [demands(pattern, design, upright, case, bound) for pattern in covered]
+            everywhere = [rows] + over
             in_plane, at = max((row[0], row[2]) for row in rows)
             pull, pulled = max((row[1], row[2]) for row in rows)
             classes = {}
+            together = None         # worked out only where a state of "does not hold" is looked into
             for name, bolt in kept["classes"].items():
-                here = {"with_the_most_clamp_load": friction_needed(rows, bolt["most"]),
-                        "with_the_least_clamp_load": friction_needed(rows, bolt["least"])}
-                low = lowest([friction_needed(rows, bolt["most"])] + [friction_needed(other, bolt["most"]) for other in over])
-                high = highest([friction_needed(rows, bolt["least"])] + [friction_needed(other, bolt["least"]) for other in over])
+                at_most = [friction_needed(other, bolt["most"]) for other in everywhere]
+                at_least = [friction_needed(other, bolt["least"]) for other in everywhere]
+                low, high = lowest(at_most), highest(at_least)
                 verdict = state(low, high, faces) if case["tier"] in judged else None
-                classes[name] = {"friction_needed_at_the_study_values": {key: rounded(value, 4) for key, value in here.items()},
-                                 "friction_needed_over_the_covered_ranges": {"lowest_with_the_most_clamp_load": rounded(low, 4),
-                                                                             "highest_with_the_least_clamp_load": rounded(high, 4)},
-                                 "state": verdict}
-                if verdict is not None:
-                    tally = counts[bound].setdefault(case["tier"], {}).setdefault(name, {"holds": 0, "depends": 0, "does not hold": 0})
-                    tally[verdict] += 1
+                classes[name] = {
+                    "friction_needed_at_the_study_values": {"with_the_most_clamp_load": rounded(at_most[0], 4),
+                                                            "with_the_least_clamp_load": rounded(at_least[0], 4)},
+                    "friction_needed_over_the_covered_ranges": {"lowest_with_the_most_clamp_load": rounded(low, 4),
+                                                                "highest_with_the_least_clamp_load": rounded(high, 4)},
+                    "state": verdict}
+                if verdict is None:
+                    continue
+                tally = counts[bound].setdefault(case["tier"], {}).setdefault(name, {"holds": 0, "depends": 0, "does not hold": 0})
+                tally[verdict] += 1
+                # ---- added at review: what the state rests on ----
+                which = {"case": case["name"], "load": bound, "class": name}
+                alone = state(at_most[0], at_least[0], faces)
+                if alone != verdict:
+                    review["differs_at_the_study_values"].append({**which, "state": verdict, "at_the_study_values_alone": alone})
+                paired = highest([friction_needed(other, bolt["least_together"]) for other in everywhere])
+                if verdict != "holds" and not beyond(paired, faces["low"]):
+                    review["would_hold_with_ends_that_go_together"].append({**which, "friction_needed": rounded(paired, 4)})
+                if verdict == "does not hold":
+                    if together is None:
+                        together = [needed_together(pattern, case, bound, faces["high"]) for pattern in [face] + covered]
+                    permitted = lowest([friction_needed(other, bolt["permitted"]) for other in everywhere])
+                    review["does_not_hold"].append({
+                        **which,
+                        "friction_needed": {"with_the_most_clamp_load": rounded(low, 4),
+                                            "with_the_permitted_preload": rounded(permitted, 4)},
+                        "clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N": {
+                            "at_the_study_values": round(together[0], 1),
+                            "lowest_over_the_covered_ranges": round(min(together), 1),
+                            "highest_over_the_covered_ranges": round(max(together), 1)},
+                        "still_does_not_hold": {
+                            "with_the_permitted_preload": beyond(permitted, faces["high"]),
+                            "if_the_pad_slips_only_when_all_four_bolts_slip": min(together) > bolt["most"],
+                            "with_both": min(together) > bolt["permitted"]}})
             entry["bounds"][bound] = {
                 "components": {KEYS[unit]: float(case.get(KEYS[unit], {}).get(bound, 0.0)) for unit in UNITS},
                 "at_the_study_values": {
@@ -308,7 +387,7 @@ def build() -> tuple[str, str]:
                     "clamp_load_needed_N": {"at_the_highest_friction": round(clamp_needed(rows, faces["high"]), 1),
                                             "at_the_lowest_friction": round(clamp_needed(rows, faces["low"]), 1)}},
                 "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N":
-                    round(max(clamp_needed(other, faces["low"]) for other in [rows] + over), 1),
+                    round(max(clamp_needed(other, faces["low"]) for other in everywhere), 1),
                 "classes": classes,
                 "if_it_slips": {"bearing_MPa": {f"{sheet:g}": round(in_plane / (d * sheet), 1) for sheet in sheets},
                                 "shear_MPa": round(in_plane / kept["thread"]["stress_area"], 1)},
@@ -317,7 +396,7 @@ def build() -> tuple[str, str]:
 
     cut = kept["thread"]
     summary = {
-        "schema": "993-eng-carrier-bolted-joint-summary/1",
+        "schema": "993-eng-carrier-bolted-joint-summary/2",
         "generated_by": (HERE / "joint.py").relative_to(ROOT).as_posix(),
         "part_id": inputs["part_id"], "part_number": inputs["part_number"],
         "safety_class": inputs["safety_class"], "catalogue_status": inputs["catalogue_status"],
@@ -344,16 +423,23 @@ def build() -> tuple[str, str]:
                       "bolt_gives_micrometres_per_kN": {"at_the_short_grip": round(kept["give"]["high"] * 1e6, 4),
                                                         "at_the_long_grip": round(kept["give"]["low"] * 1e6, 4)},
                       "loss_N": {end: round(kept["loss"][end], 1) for end in ENDS}},
+        "scatter_of_tightening": inputs["tightening"]["scatter"],
         "classes": {name: {"permitted_assembly_preload_N": round(bolt["permitted"], 1),
                            "torque_that_gives_it_at_the_lowest_friction_Nm": round(bolt["torque"] / 1000, 1),
                            "after_the_scatter_of_tightening_N": {end: round(bolt["after"][end], 1) for end in ENDS},
                            "most_clamp_load_N": round(bolt["most"], 1), "least_clamp_load_N": round(bolt["least"], 1),
-                           "shear_strength_of_the_shank_MPa": round(bolt["shear_strength"], 1)}
+                           "shear_strength_of_the_bolt_steel_MPa": round(bolt["shear_strength"], 1)}
                     for name, bolt in kept["classes"].items()},
         "friction_between_the_faces": faces,
         "states": {key: inputs["states"][key] for key in ("holds", "does not hold", "depends", "judged", "not_judged")},
         "counts": counts,
         "cases": cases,
+        "review": {
+            "what": REVIEW,
+            "loss_by_embedding_with_ends_that_go_together_N": round(kept["loss_together"], 1),
+            "least_clamp_load_with_ends_that_go_together_N": {name: round(bolt["least_together"], 1)
+                                                              for name, bolt in kept["classes"].items()},
+            **review},
         "limits": inputs["limits"],
     }
     return json.dumps(summary, indent=2, ensure_ascii=False) + "\n", listed(summary)
@@ -379,26 +465,34 @@ def listed(summary: dict) -> str:
     """The results block of the README: every number in it is read from the summary."""
     classes, faces = summary["classes"], summary["friction_between_the_faces"]
     names = list(classes)
-    bed = summary["embedding"]
+    bed, scatter, review = summary["embedding"], summary["scatter_of_tightening"], summary["review"]
     out = ["**What an M10 bolt keeps under the assumptions**", "",
            "| | " + " | ".join(f"Class {name}" for name in names) + " |", "|---|" + "---:|" * len(names)]
 
     def line(label: str, cell) -> None:
         out.append(f"| {label} | " + " | ".join(cell(classes[name]) for name in names) + " |")
 
+    def after(bolt: dict, end: str) -> str:
+        return kn(bolt["after_the_scatter_of_tightening_N"][end])
+
+    def named(row: dict) -> str:
+        return f"{row['case']} at the {WORDS[row['load']]} load with class {row['class']}"
+
     line("Permitted assembly preload, kN", lambda c: kn(c["permitted_assembly_preload_N"]))
     line("Torque that gives it at the lowest friction in thread and under the head, N·m",
          lambda c: f"{c['torque_that_gives_it_at_the_lowest_friction_Nm']:.0f}")
-    line("After the scatter of tightening, kN",
-         lambda c: f"{kn(c['after_the_scatter_of_tightening_N']['low'])} to {kn(c['after_the_scatter_of_tightening_N']['high'])}")
+    line(f"Least preload after tightening, at a scatter of {scatter['low']:g} and of {scatter['high']:g}, kN",
+         lambda c: f"{after(c, 'low')} and {after(c, 'high')}")
     line("Loss by embedding, guide values, kN", lambda c: f"{kn(bed['loss_N']['low'])} to {kn(bed['loss_N']['high'])}")
-    line("Most clamp load, kN", lambda c: kn(c["most_clamp_load_N"]))
-    line("Least clamp load, kN", lambda c: kn(c["least_clamp_load_N"]))
-    line("Shear strength of the shank, MPa", lambda c: f"{c['shear_strength_of_the_shank_MPa']:.0f}")
+    line(f'"Most clamp load": the least preload at a scatter of {scatter["low"]:g}, nothing lost, kN',
+         lambda c: kn(c["most_clamp_load_N"]))
+    line(f'"Least clamp load": the least preload at a scatter of {scatter["high"]:g}, less the largest loss, kN',
+         lambda c: kn(c["least_clamp_load_N"]))
     out += ["", f"The guide values let the joint settle by {bed['settles_micrometres']['low']:g} to "
-                f"{bed['settles_micrometres']['high']:g} µm. The bolt gives "
-                f"{bed['bolt_gives_micrometres_per_kN']['at_the_short_grip']:.2f} µm per kN at the short grip and "
-                f"{bed['bolt_gives_micrometres_per_kN']['at_the_long_grip']:.2f} at the long one.", ""]
+                f"{bed['settles_micrometres']['high']:g} µm. The bolt stretches by "
+                f"{bed['bolt_gives_micrometres_per_kN']['at_the_short_grip']:.2f} µm per kN at the short grip and by "
+                f"{bed['bolt_gives_micrometres_per_kN']['at_the_long_grip']:.2f} at the long one. The torque is what these "
+                "assumptions give, for information: no tightening torque is registered for this joint.", ""]
 
     out += ["**What the joint has to carry, at the study values**", "",
             f"| Case | Tier | Load | In the plane, on the most loaded bolt, N | Largest pull on a bolt, N "
@@ -411,8 +505,11 @@ def listed(summary: dict) -> str:
                        f"| {here['largest_pull_on_a_bolt_N']:.0f} | {kn(here['clamp_load_needed_N']['at_the_highest_friction'])} "
                        f"| {kn(here['clamp_load_needed_N']['at_the_lowest_friction'])} |")
 
+    marked = {(row["case"], row["load"], row["class"]) for row in review["does_not_hold"]
+              if not row["still_does_not_hold"]["with_both"]}
+    parted = []
     out += ["", "**Whether friction holds it**", "",
-            "Friction needed between the faces: from the most clamp load to the least, over the covered ranges of the "
+            'Friction needed between the faces: from the "most clamp load" to the "least", over the covered ranges of the '
             f"estimates from photographs. The faces are taken to give {faces['low']:.2f} to {faces['high']:.2f}.", "",
             "| Case | Tier | Load | " + " | ".join(f"Class {name}: friction needed | state" for name in names) + " |",
             "|---|---|---|" + "---|---|" * len(names)]
@@ -421,9 +518,19 @@ def listed(summary: dict) -> str:
             cells = []
             for name in names:
                 span = row["classes"][name]["friction_needed_over_the_covered_ranges"]
-                cells.append(f"{rub(span['lowest_with_the_most_clamp_load'], faces)} to {rub(span['highest_with_the_least_clamp_load'], faces)} "
-                             f"| {row['classes'][name]['state'] or 'not judged'}")
+                low, high = span["lowest_with_the_most_clamp_load"], span["highest_with_the_least_clamp_load"]
+                mark = " \\*" if (case, bound, name) in marked else ""
+                cells.append(f"{rub(low, faces)} to {rub(high, faces)} | {row['classes'][name]['state'] or 'not judged'}{mark}")
+                parted += [f"{case} at the {WORDS[bound]} load with the {end} clamp load of class {name}"
+                           for end, value in (("most", low), ("least", high)) if value is None]
             out.append(f"| {case} | {entry['tier']} | {WORDS[bound]} | " + " | ".join(cells) + " |")
+    out += ["", "A friction is printed with four decimals where two would not show on which side of a limit it lies."]
+    if parted:
+        out += ["", '"No clamp load left": the pull on a bolt is larger than its clamp load, so the faces would part. '
+                    "It occurs in " + "; ".join(parted) + "."]
+    if marked:
+        out += ["", "\\* By the rule of the frozen inputs. The state does not survive the review: see the table on what "
+                    "such a state rests on."]
 
     out += ["", "**How many cases hold**", "",
             "| Tier | Load | " + " | ".join(f"Class {name}: holds | depends | does not hold" for name in names) + " |",
@@ -432,13 +539,52 @@ def listed(summary: dict) -> str:
         for bound, tiers in summary["counts"].items():
             tally = tiers[tier]
             out.append(f"| {tier} | {WORDS[bound]} | "
-                       + " | ".join(f"{tally[name]['holds']} | {tally[name]['depends']} | {tally[name]['does not hold']}" for name in names)
-                       + " |")
+                       + " | ".join(f"{tally[name]['holds']} | {tally[name]['depends']} | {tally[name]['does not hold']}"
+                                    for name in names) + " |")
+    if marked:
+        out += ["", "The counts are by the rule of the frozen inputs: the marked states are in the last column."]
+
+    out += ["", '**What a state of "does not hold" rests on** (added at review)', ""]
+    if review["does_not_hold"]:
+        out += ["The friction needed is the lowest over the covered ranges, to be set against the highest friction of the "
+                f"faces, {faces['high']:.2f}. The clamp load needed is at that friction, with no pull counted, from its lowest "
+                "to its highest over the covered ranges.", "",
+                '| Case | Load | Class | Friction needed with the "most clamp load" | with the permitted preload '
+                '| Clamp load needed if the pad slips only when all four bolts slip, kN | "Most clamp load", kN '
+                "| Permitted preload, kN |", "|---|---|---|---:|---:|---:|---:|---:|"]
+        says = {True: "still does not hold", False: "depends"}
+        notes = []
+        for row in review["does_not_hold"]:
+            bolt, still = classes[row["class"]], row["still_does_not_hold"]
+            need = row["clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N"]
+            out.append(f"| {row['case']} | {WORDS[row['load']]} | {row['class']} "
+                       f"| {rub(row['friction_needed']['with_the_most_clamp_load'], faces)} "
+                       f"| {rub(row['friction_needed']['with_the_permitted_preload'], faces)} "
+                       f"| {kn(need['lowest_over_the_covered_ranges'])} to {kn(need['highest_over_the_covered_ranges'])} "
+                       f"| {kn(bolt['most_clamp_load_N'])} | {kn(bolt['permitted_assembly_preload_N'])} |")
+            notes.append(f"- Class {row['class']}, {row['case']} at the {WORDS[row['load']]} load: with the permitted preload "
+                         f"it {says[still['with_the_permitted_preload']]}; if the pad slips only when all four bolts slip it "
+                         f"{says[still['if_the_pad_slips_only_when_all_four_bolts_slip']]}; with both it "
+                         f"{says[still['with_both']]}.")
+        out += [""] + notes
+    else:
+        out.append("No judged case has that state.")
+    paired, would = review["least_clamp_load_with_ends_that_go_together_N"], review["would_hold_with_ends_that_go_together"]
+    out += ["", "With a grip and inner faces that go together the largest loss by embedding is "
+                f"{kn(review['loss_by_embedding_with_ends_that_go_together_N'])} kN and the least clamp load is "
+                + " and ".join(f"{kn(paired[name])} kN with class {name}" for name in names) + ". "
+                + ("These entries would then hold: " + "; ".join(named(row) for row in would) + "." if would
+                   else "No further entry would then hold.")]
+    differs = review["differs_at_the_study_values"]
+    out += ["", ("At the study values alone these entries would read otherwise: "
+                 + "; ".join(f"{named(row)}, {row['at_the_study_values_alone']} (over the covered ranges: {row['state']})"
+                             for row in differs) + "." if differs
+                 else "No entry would read otherwise at the study values alone.")]
 
     sheets = list(next(iter(summary["cases"].values()))["bounds"]["max"]["if_it_slips"]["bearing_MPa"])
     out += ["", "**If it slips**", "",
             "| Case | Load | " + " | ".join(f"Bearing pressure, sheet of {sheet} mm, MPa" for sheet in sheets)
-            + " | Shear stress in the shank, MPa |", "|---|---|" + "---:|" * (len(sheets) + 1)]
+            + " | Shear stress on the stress area of the thread, MPa |", "|---|---|" + "---:|" * (len(sheets) + 1)]
     for case, entry in summary["cases"].items():
         for bound, row in entry["bounds"].items():
             slip = row["if_it_slips"]
@@ -472,7 +618,8 @@ def main() -> int:
     readme = paths["README.md"].read_text(encoding="utf-8")
     written = {"summary.json": record, "README.md": with_block(readme, block)}
     if "--check" in sys.argv[1:]:
-        wrong = [name for name, path in paths.items() if not path.exists() or path.read_text(encoding="utf-8") != written[name]]
+        wrong = [name for name, path in paths.items()
+                 if not path.exists() or path.read_text(encoding="utf-8") != written[name]]
         print("not what joint.py writes: " + ", ".join(wrong) if wrong else "summary.json and README.md are what joint.py writes")
         return 1 if wrong else 0
     for name, path in paths.items():
