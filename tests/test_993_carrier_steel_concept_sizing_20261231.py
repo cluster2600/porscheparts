@@ -10,16 +10,29 @@ committed runs only this far:
   parts, at the same node; no value exceeds the largest value of its field; a node has one
   position and one region wherever it is read in a run;
 - a load case with one component is the unit load scaled, at the same node; a load case with
-  several components lies between two bounds from the unit loads.
+  several components lies between two bounds from the unit loads. The same holds for the largest
+  value of the field under a load case.
 That a reading is the largest value of its strip or of its region is confirmed only by
 summarise.py --work, with the fields.
 
+results/field-beside-washers.json holds what summarise.py --work --beside read from the fields of
+the fine level after the review of the study. It is tied to the readings by the node, the value
+and the signs of every entry, and by its distances within the rounding of the positions. Whether a
+node of the left-out zone carries a larger stress is confirmed only with the fields.
+
 Also outside these tests:
+- what the run script wrote into results/runs.json is taken as written: the travel of the bracket,
+  the balance of forces, the volumes and the mesh figures. The tests check what ties them together:
+  the travel per unit load falls with a thicker sheet and with a deeper edge, the drawn volume grows
+  evenly with the edge depth and in proportion to the sheet, and the reference candidate has the
+  travel and the volumes of the run of the bend-radius study it repeats;
 - the finite-element values of results/strip-check.json are taken as the run script wrote them;
   the tests check the exact solution, the rows the plan asks for and the verdict drawn from them;
-- of README.md, only the list it shares with RESULTS.md is compared with the results;
-- the reader takes its functions from the reader of the bend-radius study. The summary records the
-  SHA-256 of that file, and summarise.py --check fails when it changes; its rules are tested there.
+- of README.md, only the list it shares with RESULTS.md is compared with the results, and the
+  sentences these tests name;
+- the reader takes its functions from the reader of the bend-radius study, and its rules are tested
+  there. The summary records the SHA-256 of that file: when the file changes, summarise.py --check
+  fails until the summary is rebuilt, and the change then shows in results/summary.json.
 """
 import ast
 import hashlib
@@ -38,6 +51,10 @@ BASE = PART / "source/steel-concept-20261230"
 INPUTS = json.loads((PART / "source/web-geometry-20261223/study-inputs.json").read_text(encoding="utf-8"))
 PLAN_SHA256 = "72555f1f20c3a1372b5b63fbd20926e83137e872388035fde543cf0bad57611f"
 RUN_SCRIPT_SHA256 = "04e0b1331266fcbd999f431f624e9dd41b7becf51bfb7971ced1ffd29fabb04e"
+# What the verdicts were drawn with: the load cases of 30 December and the screening limits of the criteria file.
+LOADS_SHA256 = "cbb37be7ff5fd3d10f088123a69a94f3de9955112c3c172e052ce8d113594b62"
+LIMITS_MPA = {"service": 140.0, "abuse": 350.0}
+TRAVEL_LIMIT_MM = 1.5
 NAMES = {
     "bolt_upper": ("bolt_pattern", "upper_pair_apart"), "bolt_lower": ("bolt_pattern", "lower_pair_apart"),
     "bolt_rows": ("bolt_pattern", "rows_apart"), "group_up": ("bolt_pattern", "group_above_tube_middle"),
@@ -50,6 +67,8 @@ COMPONENT = {"FY": "FY_N", "FZ": "FZ_N", "FX": "FX_N", "MZ": "MZ_Nmm"}
 REGIONS = ("web", "bend", "edge")
 BOUNDS = ("nominal", "max")
 ROUNDING = 0.006            # mm: positions in the readings are rounded to 0.01 mm
+NEAR = 0.015                # mm: a distance to 0.01 mm against the same distance from a rounded position
+KEPT = 9                    # figures the summary keeps of a value it derives
 
 
 def sha256(path: Path) -> str:
@@ -151,6 +170,31 @@ def case_values(coarse: dict, fine: dict, name: str, bound: str, rule: float) ->
     return good, every
 
 
+def bracket_travel(case: dict, bound: str, record: dict) -> float:
+    """The travel of the bracket under a load case, from its travel under the unit loads of one run, not rounded:
+    the largest over the combinations of signs the load case asks for."""
+    value = {c: case.get(COMPONENT[c], {}).get(bound, 0.0) for c in UNIT}
+    flips = [c for c in UNIT if c in case.get("run_both_signs_of", [])]
+    travel = 0.0
+    for signs in itertools.product((1, -1), repeat=len(flips)):
+        sign = dict(zip(flips, signs))
+        u = [sum(value[c] * sign.get(c, 1) / record["cases"][c]["load"]["value"] * record["cases"][c]["bracket_u_mm"][k]
+                 for c in UNIT if value[c]) for k in range(3)]
+        travel = max(travel, math.sqrt(sum(x * x for x in u)))
+    return travel
+
+
+def half_way(value: float, figures: int = 3) -> bool:
+    """Whether a stress, kept to six figures, sits exactly half-way between two numbers of that many figures."""
+    digits = f"{abs(value):.5e}".split("e")[0].replace(".", "").rstrip("0")
+    return len(digits) == figures + 1 and digits.endswith("5")
+
+
+def bolt_centres(p: dict) -> list:
+    return [(p["group_side"] + sx * span / 2, p["group_up"] + sy * p["bolt_rows"] / 2)
+            for sy, span in ((1, p["bolt_upper"]), (-1, p["bolt_lower"])) for sx in (-1, 1)]
+
+
 class CarrierSizing(unittest.TestCase):
     def test_plan_is_the_frozen_one_and_claims_nothing(self):
         self.assertEqual(sha256(STUDY / "plan.json"), PLAN_SHA256)
@@ -224,7 +268,7 @@ class CarrierSizing(unittest.TestCase):
                 self.assertLessEqual(volume, crit["mesh_volume_within"])
                 # The mass is the drawn volume at the density of the plan: the mesh has no part in it.
                 self.assertEqual(row["mass_kg"],
-                                 rounded(record["volume_drawn_mm3"] * plan["model"]["material"]["density_kg_m3"] * 1e-9, 4))
+                                 rounded(record["volume_drawn_mm3"] * plan["model"]["material"]["density_kg_m3"] * 1e-9, KEPT))
                 # The quality the plan asks to record: the worst element, and the nodes of every element below 0.1.
                 self.assertEqual(record["elements_below_quality"], len(record["poor_elements"]))
                 self.assertTrue(all(element["quality"] < 0.1 and len(element["nodes"]) == 10 for element in record["poor_elements"]))
@@ -243,10 +287,31 @@ class CarrierSizing(unittest.TestCase):
                 self.assertIs(row["same_in_every_run"], True)
                 self.assertLess(row["largest_relative_gap"], 1e-5)
         # The two levels of a candidate are the same drawn solid.
+        records = {record["name"]: record for record in runs["runs"]}
         for variant in plan["variants"]:
             coarse, fine = (rows[f"{variant}__{level}"] for level in plan["mesh"]["levels"])
             self.assertEqual(coarse["mass_kg"], fine["mass_kg"], variant)
             self.assertEqual(summary["candidates"][variant]["mass_kg"], fine["mass_kg"], variant)
+            self.assertEqual(*(records[f"{variant}__{level}"]["volume_drawn_mm3"] for level in plan["mesh"]["levels"]), variant)
+        # What the run script wrote is taken as written. These ties hold between its numbers, at both levels: the drawn
+        # volume grows evenly with the edge depth and in proportion to the sheet, and the travel per unit load falls
+        # with a thicker sheet and with a deeper edge.
+        sheets = sorted({v["t"] for v in plan["variants"].values()})
+        depths = sorted({v["edge_depth"] for v in plan["variants"].values()})
+        for level in plan["mesh"]["levels"]:
+            at = {(v["t"], v["edge_depth"]): records[f"{name}__{level}"] for name, v in plan["variants"].items()}
+            steps = {t: [(at[t, b]["volume_drawn_mm3"] - at[t, a]["volume_drawn_mm3"]) / (b - a)
+                         for a, b in zip(depths, depths[1:])] for t in sheets}
+            for t in sheets:
+                with self.subTest(level=level, sheet=t):
+                    self.assertAlmostEqual(max(steps[t]) / min(steps[t]), 1.0, delta=1e-9)
+                    self.assertAlmostEqual(steps[t][0] / t / (steps[sheets[0]][0] / sheets[0]), 1.0, delta=1e-8)
+            for c in UNIT:
+                travel = {key: record["cases"][c]["compliance"] for key, record in at.items()}
+                for (t, thicker), d in itertools.product(zip(sheets, sheets[1:]), depths):
+                    self.assertGreater(travel[t, d], travel[thicker, d], (level, c, t, d))
+                for t, (d, deeper) in itertools.product(sheets, zip(depths, depths[1:])):
+                    self.assertGreater(travel[t, d], travel[t, deeper], (level, c, t, d))
 
     def test_interfaces_are_the_registered_study_inputs(self):
         plan, table = read("plan.json"), readings()
@@ -283,6 +348,8 @@ class CarrierSizing(unittest.TestCase):
             self.assertEqual(run["result_file_sha256"], record["kept"]["result_file_sha256"])
             self.assertEqual(run["flat_positions_sha256"], record["kept"]["flat_positions_sha256"])
             self.assertEqual(run["nodes"], record["nodes"])
+            # The counts of a run are those of its record, so that the readings of another candidate do not fit it.
+            self.assertEqual((list(run["nodes_by_region"]), sum(run["nodes_by_region"].values())), (list(REGIONS), record["nodes"]))
             self.assertLess(run["positions_agree_within_mm"], 0.01)
             self.assertLess(max(run["regions_off_the_drawn_solid_mm"].values()), 0.05)
             t, r_i = p["t"], record["inside_radius"]
@@ -293,11 +360,16 @@ class CarrierSizing(unittest.TestCase):
             bolts = [(p["group_side"] + sx * span / 2, p["group_up"] + sy * p["bolt_rows"] / 2)
                      for sy, span in ((1, p["bolt_upper"]), (-1, p["bolt_lower"])) for sx in (-1, 1)]
             poor = {node for element in record["poor_elements"] for node in element["nodes"]}
+            self.assertEqual(run["nodes_of_poor_elements"], len(poor), name)
+            heights = []
             for what, station, at in readings_of(run):
                 with self.subTest(run=name, what=what, station=station):
                     self.assertIsNotNone(at)
                     x, y, z = at["at_flat_mm"]
                     across = at["across_mm"]
+                    # Inside the sheet of this candidate: no higher than the upper face of its web, no deeper than its edges.
+                    self.assertTrue(-p["flange"] <= z <= t / 2)
+                    heights.append(z)
                     # Left out: under a washer, down to one sheet thickness, and the last 18 mm of the sheet at each end.
                     self.assertLess(abs(x), p["x_end"] - p["joint_strip"] - 10.0 + ROUNDING)
                     under = any(math.hypot(x - cx, y - cy) <= p["washer"] / 2 + 2 * t - ROUNDING for cx, cy in bolts)
@@ -325,6 +397,9 @@ class CarrierSizing(unittest.TestCase):
                     self.assertEqual(bool(at.get("at_poor_element")), at["node"] in poor)
                     self.assertTrue(1 <= at["node"] <= record["nodes"])
                     seen += 1
+            # Some reading of a run sits on the upper face of the web and some on the free edge of a folded edge: the
+            # readings of a run have the sheet thickness and the edge depth of its own candidate.
+            self.assertEqual((min(heights), max(heights)), (-p["flange"], t / 2), name)
         self.assertGreater(seen, 8000)
 
     def test_readings_agree_with_each_other(self):
@@ -397,16 +472,21 @@ class CarrierSizing(unittest.TestCase):
         records = {record["name"]: record for record in runs["runs"]}
         rule = plan["criteria"]["convergence"]
         self.assertEqual(list(plan["mesh"]["levels"]), ["coarse", "fine"])
+        named = []
         for variant in plan["variants"]:
             coarse, fine = (f"{variant}__{level}" for level in ("coarse", "fine"))
             state = summary["convergence"][variant]
             self.assertIs(state["complete"], True)
             self.assertEqual(state["nodes"], [records[coarse]["nodes"], records[fine]["nodes"]])
             good = total = good_parts = parts = 0
-            missed = []
+            missed, missed_parts = [], []
             for c in UNIT:
-                travel = change(records[coarse]["cases"][c]["compliance"], records[fine]["cases"][c]["compliance"])
+                recorded = [records[name]["cases"][c]["compliance"] for name in (coarse, fine)]
+                travel = change(*recorded)
                 self.assertEqual(state["travel"][c]["converged"], travel < rule["compliance_change_below"], (variant, c))
+                # The travel is the one the runs recorded, and its change is rounded once.
+                self.assertEqual((state["travel"][c]["per_unit_load"], state["travel"][c]["change"]),
+                                 (recorded, rounded(travel, KEPT)), (variant, c))
                 for station, after in table["runs"][fine]["unit"][c]["stations"].items():
                     before = table["runs"][coarse]["unit"][c]["stations"][station]
                     moved = change(before["value"]["von_mises_MPa"], after["value"]["von_mises_MPa"])
@@ -418,10 +498,34 @@ class CarrierSizing(unittest.TestCase):
                         a, b = before["regions"][region], after["regions"][region]
                         if a and b:
                             parts += 1
-                            good_parts += change(a["von_mises_MPa"], b["von_mises_MPa"]) < rule["station_stress_change_below"]
+                            shift = change(a["von_mises_MPa"], b["von_mises_MPa"])
+                            good_parts += shift < rule["station_stress_change_below"]
+                            if not shift < rule["station_stress_change_below"]:
+                                # Named, with the station value of its strip when it is that value at the fine level.
+                                top = {"coarse_MPa": before["value"]["von_mises_MPa"], "fine_MPa": b["von_mises_MPa"],
+                                       "converged": moved < rule["station_stress_change_below"],
+                                       "region_at_the_coarse_level": before["value"]["region"]} if after["value"] == b else None
+                                missed_parts.append({"unit_load": c, "station": station, "region": region,
+                                                     "coarse_MPa": a["von_mises_MPa"], "fine_MPa": b["von_mises_MPa"],
+                                                     "change": rounded(shift, 3), "the_station_value_of_its_strip": top})
             self.assertEqual((state["station_values"], state["station_values_converged"]), (total, good), variant)
             self.assertEqual((state["region_values"], state["region_values_converged"]), (parts, good_parts), variant)
             self.assertEqual([(item["unit_load"], item["station"], item["fine_MPa"]) for item in state["not_converged"]], missed)
+            self.assertEqual(state["region_values_not_converged"], missed_parts, variant)
+            named += missed_parts
+        # The page names every value per part that did not converge, and says which of them is a station value.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        line = next(text for text in page.split("\n") if text.startswith("- Values per part of a strip"))
+        self.assertGreater(len(named), 0)
+        for item in named:
+            self.assertIn(f"({item['fine_MPa']:.3g} MPa, changed by {100 * change(item['coarse_MPa'], item['fine_MPa']):.1f} %)", line)
+        tops = [item["the_station_value_of_its_strip"] for item in named if item["the_station_value_of_its_strip"]]
+        self.assertEqual(line.count("changed by"), 1 + len(named) + len(tops))
+        self.assertEqual(line.count("so the station value changed by"), len(tops))
+        self.assertIn(f"{len(tops)} of them {'is' if len(tops) == 1 else 'are'} the station value of its strip at the fine level"
+                      if tops else "None of them is the station value of its strip", line)
+        readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("The values per part of a strip that did not converge were counted and not named.", readme)
 
     def test_verdicts_follow_the_plan(self):
         plan, runs, table, summary = read("plan.json"), read("results/runs.json"), readings(), read("results/summary.json")
@@ -430,6 +534,10 @@ class CarrierSizing(unittest.TestCase):
         limits = {"service": criteria["criteria"]["allowable_static_stress_mpa"]["value"],
                   "abuse": criteria["material_placeholder"]["yield_mpa"]["value"]}
         travel_limit = criteria["criteria"]["max_displacement_mm"]["value"]
+        # The verdicts were drawn with these loads and limits: a change to either file must show here first.
+        self.assertEqual(sha256(BASE / "loads-v2.json"), LOADS_SHA256)
+        self.assertEqual((limits, travel_limit), (LIMITS_MPA, TRAVEL_LIMIT_MM))
+        on_a_limit = 0
         cases = summary["load_cases"]
         self.assertEqual((cases["limits_MPa"], cases["displacement_limit_mm"]), (limits, travel_limit))
         self.assertEqual(list(cases["cases"]), [case["name"] for case in loads["cases"]])
@@ -439,10 +547,9 @@ class CarrierSizing(unittest.TestCase):
         for variant, v in plan["variants"].items():
             coarse, fine = (table["runs"][f"{variant}__{level}"]["cases"] for level in ("coarse", "fine"))
             record = records[f"{variant}__fine"]
-            unit_load = {c: record["cases"][c]["load"]["value"] for c in UNIT}
             for bound in BOUNDS:
                 above = undecided = False
-                close = []
+                close, worst = [], None
                 for case in loads["cases"]:
                     name, tier = case["name"], case["tier"]
                     cell = cases["cases"][name][bound][variant]
@@ -457,26 +564,26 @@ class CarrierSizing(unittest.TestCase):
                         self.assertEqual("larger_value_not_compared" in cell, larger)
                         # The travel of the bracket, from the travel under the unit loads of the fine run.
                         value = {c: case.get(COMPONENT[c], {}).get(bound, 0.0) for c in UNIT}
-                        flips = [c for c in UNIT if c in case.get("run_both_signs_of", [])]
-                        travel = 0.0
-                        for signs in itertools.product((1, -1), repeat=len(flips)):
-                            sign = dict(zip(flips, signs))
-                            u = [sum(value[c] * sign.get(c, 1) / unit_load[c] * record["cases"][c]["bracket_u_mm"][k]
-                                     for c in UNIT if value[c]) for k in range(3)]
-                            travel = max(travel, math.sqrt(sum(x * x for x in u)))
-                        self.assertEqual(cell["bracket_travel_mm"], rounded(travel, 4))
+                        travel = bracket_travel(case, bound, record)
+                        self.assertEqual(cell["bracket_travel_mm"], rounded(travel, KEPT))
                         travel_ok = all(summary["convergence"][variant]["travel"][c]["converged"] for c in UNIT if value[c])
                         if tier in limits:
                             # A case with no converged station value is not compared, and leaves its candidate undecided.
+                            # A value exactly on its limit would count as below it.
                             expected = "not compared" if not good else "below" if good[top] <= limits[tier] else "above"
                             self.assertEqual(cell["verdict"], expected)
                             above |= expected == "above"
                             undecided |= not good or (larger and max(every.values()) > limits[tier])
                             if good and abs(good[top] / limits[tier] - 1) < rule:
                                 close.append((name, "stress"))
+                            if good:
+                                on_a_limit += good[top] == limits[tier]
+                                if worst is None or good[top] / limits[tier] > worst[0]:
+                                    worst = (good[top] / limits[tier], name, top, good[top], limits[tier])
                         else:
                             self.assertIsNone(cell["verdict"])
                         if tier == "service":
+                            on_a_limit += travel == travel_limit
                             expected = "not compared" if not travel_ok else "below" if travel <= travel_limit else "above"
                             self.assertEqual(cell["travel_verdict"], expected)
                             above |= expected == "above"
@@ -490,6 +597,15 @@ class CarrierSizing(unittest.TestCase):
                 self.assertEqual(got["verdict"], verdicts[variant, bound], (variant, bound))
                 self.assertEqual(sorted((item["case"], item["what"]) for item in got["close"]), sorted(close), (variant, bound))
                 self.assertEqual(bool(got["above"]), above)
+                # The stress nearest to its limit, or furthest above it: the ratio is rounded once, from the two values.
+                nearest = got["largest_stress_over_its_limit"]
+                self.assertEqual((nearest["over_its_limit"], nearest["case"], nearest["station"], nearest["von_mises_MPa"],
+                                  nearest["limit_MPa"]), (rounded(worst[0], KEPT), *worst[1:]), (variant, bound))
+        # No compared value lies on its limit, as the README says where it settles how such a value would count.
+        self.assertEqual(on_a_limit, 0)
+        readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn('A value exactly on its limit counts as below it: the reader of the bend-radius study compares with '
+                      '"at most". No compared value lies on a limit.', readme)
         # The lightest candidate that meets the screening, per load level, and the others named beside it.
         masses = {variant: summary["candidates"][variant]["mass_kg"] for variant in plan["variants"]}
         for bound in BOUNDS:
@@ -506,6 +622,350 @@ class CarrierSizing(unittest.TestCase):
             self.assertEqual(best["meets_with_a_close_comparison"],
                              [variant for variant in best["meets"] if summary["candidates"][variant][bound]["close"]])
 
+    def test_field_under_the_load_cases_is_set_beside_the_screened_station_value(self):
+        # An addition made after the results were read: it must follow from the readings, and feed no verdict.
+        plan, runs, table, summary = read("plan.json"), read("results/runs.json"), readings(), read("results/summary.json")
+        beside = read("results/field-beside-washers.json")
+        loads = json.loads((BASE / "loads-v2.json").read_text(encoding="utf-8"))
+        records = {record["name"]: record for record in runs["runs"]}
+        rule = plan["criteria"]["convergence"]["station_stress_change_below"]
+        screened, block = summary["load_cases"], summary["field_under_load_cases"]["cases"]
+        self.assertEqual(list(block), [case["name"] for case in loads["cases"]])
+        cells = above = exact = bounded = 0
+        ratios = []
+        for case in loads["cases"]:
+            name, row = case["name"], block[case["name"]]
+            self.assertEqual((row["tier"], row["limit_MPa"]), (case["tier"], screened["limits_MPa"].get(case["tier"])))
+            for bound in BOUNDS:
+                self.assertEqual(list(row[bound]), list(plan["variants"]))
+                for variant, v in plan["variants"].items():
+                    coarse, fine = (table["runs"][f"{variant}__{level}"] for level in ("coarse", "fine"))
+                    peaks = [combination["field_peak"] for combination in fine["cases"][name][bound]]
+                    k = max(range(len(peaks)), key=lambda i: peaks[i]["von_mises_MPa"])
+                    before, after = coarse["cases"][name][bound][k]["field_peak"], peaks[k]
+                    cell, p = row[bound][variant], fine["parameters"]
+                    with self.subTest(candidate=variant, case=name, bound=bound):
+                        # The combination of signs that is largest at the fine level, and the same one at the coarse level.
+                        self.assertEqual((cell["coarse_MPa"], cell["fine_MPa"]), (before["von_mises_MPa"], after["von_mises_MPa"]))
+                        moved = change(before["von_mises_MPa"], after["von_mises_MPa"])
+                        self.assertEqual((cell["change"], cell["converged"]), (rounded(moved, 3), moved < rule))
+                        self.assertEqual((cell["region"], cell["at_flat_mm"], cell["at_poor_element"]),
+                                         (after["region"], after["at_flat_mm"],
+                                          bool(after.get("at_poor_element") or before.get("at_poor_element"))))
+                        # Tied to the unit loads as the station values are, at both levels: a case with one component
+                        # is its unit load scaled, at the same node; the others lie between two bounds.
+                        for level, run, peak in (("coarse", coarse, before), ("fine", fine, after)):
+                            unit_load = {c: records[f"{variant}__{level}"]["cases"][c]["load"]["value"] for c in UNIT}
+                            factor = {c: abs(case[key][bound] / unit_load[c]) for c, key in COMPONENT.items()
+                                      if case.get(key, {}).get(bound)}
+                            unit = {c: run["unit"][c]["field_peak"] for c in factor}
+                            if len(factor) == 1:
+                                (c, f), = factor.items()
+                                self.assertEqual(peak["node"], unit[c]["node"])
+                                self.assertAlmostEqual(peak["von_mises_MPa"] / (f * unit[c]["von_mises_MPa"]), 1.0, delta=2e-5)
+                                exact += 1
+                            else:
+                                parts = {c: f * unit[c]["von_mises_MPa"] for c, f in factor.items()}
+                                upper = sum(parts.values())
+                                self.assertLessEqual(peak["von_mises_MPa"], upper * (1 + 2e-5))
+                                self.assertGreaterEqual(peak["von_mises_MPa"],
+                                                        max(2 * part - upper for part in parts.values()) * (1 - 2e-5))
+                                bounded += 1
+                        # Where it sits, against the bolts and against the zone left out around a washer: as the look
+                        # beside the washers gives it, from the position before it was rounded.
+                        looked = beside["runs"][f"{variant}__fine"]["cases"][name][bound]
+                        x, y, z = after["at_flat_mm"]
+                        bolts = [(p["group_side"] + sx * span / 2, p["group_up"] + sy * p["bolt_rows"] / 2)
+                                 for sy, span in ((1, p["bolt_upper"]), (-1, p["bolt_lower"])) for sx in (-1, 1)]
+                        near = min(math.hypot(x - cx, y - cy) for cx, cy in bolts)
+                        self.assertEqual(p["t"], v["t"])
+                        gap = math.hypot(max(near - (p["washer"] / 2 + 2 * v["t"]), 0.0), max(-z - v["t"], 0.0))
+                        self.assertEqual(
+                            (cell["from_the_nearest_bolt_centre_mm"], cell["from_the_zone_left_out_around_a_washer_mm"],
+                             cell["inside_the_radius_of_that_zone"], cell["nodes_of_that_zone_within_reach"],
+                             cell["larger_stress_in_that_zone_within_reach"]),
+                            (looked["from_the_nearest_bolt_centre_mm"], looked["from_the_zone_mm"],
+                             looked["inside_the_radius_of_the_zone"], looked["nodes_of_the_zone_within_reach"],
+                             looked["larger_stress_in_the_zone_within_reach"]))
+                        self.assertAlmostEqual(cell["from_the_nearest_bolt_centre_mm"], near, delta=NEAR)
+                        self.assertAlmostEqual(cell["from_the_zone_left_out_around_a_washer_mm"], gap, delta=NEAR)
+                        # Beside the value the screening compares: the stations are part of the field.
+                        station = screened["cases"][name][bound][variant]["von_mises_MPa"]
+                        self.assertEqual(cell["largest_converged_station_value_MPa"], station)
+                        self.assertEqual(cell["over_that_station_value"],
+                                         rounded(after["von_mises_MPa"] / station, KEPT) if station else None)
+                        if station:
+                            self.assertGreaterEqual(after["von_mises_MPa"], station)
+                            if moved < rule:
+                                ratios.append(cell["over_that_station_value"])
+                        # The limit of the tier is shown beside it. A value that is not converged is compared with nothing.
+                        if row["limit_MPa"] is None:
+                            self.assertNotIn("above_the_limit_of_its_tier", cell)
+                        else:
+                            self.assertIs(cell["above_the_limit_of_its_tier"],
+                                          moved < rule and after["von_mises_MPa"] > row["limit_MPa"])
+                            above += cell["above_the_limit_of_its_tier"]
+                        cells += 1
+        self.assertEqual(cells, len(loads["cases"]) * len(BOUNDS) * len(plan["variants"]))
+        self.assertEqual(exact + bounded, 2 * cells)
+        self.assertGreater(min(exact, bounded), 100)
+        self.assertGreater(above, 0)
+        # No verdict reads this table: test_verdicts_follow_the_plan rebuilds every verdict from the station values and
+        # the travel of the bracket alone. The page says so where it shows the table, and the README lists the addition.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        section = page.split("### Under the load cases", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("No verdict uses them.", section)
+        self.assertIn("added after the results had been read", section)
+        # The line of the list the page starts with carries the range of those ratios and names the candidates that
+        # meet the screening while such a value lies above the limit of its tier.
+        self.assertIn(f"- Under the load cases the largest stress in the field is {min(ratios):.3g} to {max(ratios):.3g} "
+                      "times the largest converged station value of its case", page)
+        named = []
+        for bound, text in (("nominal", "nominal"), ("max", "highest")):
+            hit = [variant for variant in summary["lightest"][bound]["meets"]
+                   if any(row[bound][variant].get("above_the_limit_of_its_tier") for row in block.values())]
+            if hit:
+                named.append(", ".join(f"{plan['variants'][variant]['t']:g}/{plan['variants'][variant]['edge_depth']:g}"
+                                       for variant in hit) + f" at the {text} load")
+        self.assertIn("Of the candidates that meet the screening, " + " and ".join(named) + " have such a value above"
+                      if named else "No candidate that meets the screening has such a value above", page)
+        readme = (STUDY / "README.md").read_text(encoding="utf-8")
+        departures = " ".join(readme.split("## Departures and additions", 1)[1].split("## Not done", 1)[0].split())
+        self.assertIn("the largest stress in the field under every load case", departures)
+        self.assertIn("no verdict changed", departures)
+
+    def test_look_beside_the_washers_is_tied_to_the_readings(self):
+        # Read from the stress fields after the review of the study. Without the fields these tests tie it to the
+        # readings and hold the pages to what it says; they cannot confirm its answers.
+        plan, runs, table, summary = read("plan.json"), read("results/runs.json"), readings(), read("results/summary.json")
+        beside, module = read("results/field-beside-washers.json"), summarise()
+        loads = json.loads((BASE / "loads-v2.json").read_text(encoding="utf-8"))
+        records = {record["name"]: record for record in runs["runs"]}
+        reach = beside["reach_mm"]
+        self.assertEqual((beside["level"], reach), ("fine", list(module.REACH)))
+        self.assertEqual((len(reach), reach), (2, sorted(reach)))
+        self.assertEqual(list(beside["runs"]), [f"{variant}__fine" for variant in plan["variants"]])
+        keys = {"node", "signs", "von_mises_MPa", "region", "from_the_nearest_bolt_centre_mm", "inside_the_radius_of_the_zone",
+                "below_the_floor_of_the_zone_mm", "from_the_zone_mm", "nodes_of_the_zone_within_reach",
+                "larger_stress_in_the_zone_within_reach"}
+        by_sheet = {}
+        for variant, v in plan["variants"].items():
+            name = f"{variant}__fine"
+            looked, run = beside["runs"][name], table["runs"][name]
+            p = run["parameters"]
+            self.assertEqual((looked["result_file_sha256"], looked["flat_positions_sha256"], looked["nodes_left_out_under_washers"]),
+                             (records[name]["kept"]["result_file_sha256"], records[name]["kept"]["flat_positions_sha256"],
+                              run["nodes_left_out"]["under_washers"]), variant)
+            self.assertEqual(list(looked["cases"]), [case["name"] for case in loads["cases"]])
+            radius, bolts = p["washer"] / 2 + 2 * v["t"], bolt_centres(p)
+            values = bend = inside = 0
+            gaps, bare, larger, stray = [], [0, 0], [0, 0], [0, 0]
+            for case, row in looked["cases"].items():
+                self.assertEqual(list(row), list(BOUNDS))
+                for bound, cell in row.items():
+                    chosen = max(run["cases"][case][bound], key=lambda entry: entry["field_peak"]["von_mises_MPa"])
+                    peak = chosen["field_peak"]
+                    with self.subTest(candidate=variant, case=case, bound=bound):
+                        # The entry carries the value of the readings and no other stress: none of the zone is written down.
+                        self.assertEqual(set(cell), keys)
+                        self.assertEqual((cell["node"], cell["von_mises_MPa"], cell["signs"], cell["region"]),
+                                         (peak["node"], peak["von_mises_MPa"], chosen["signs"], peak["region"]))
+                        x, y, z = peak["at_flat_mm"]
+                        near = min(math.hypot(x - cx, y - cy) for cx, cy in bolts)
+                        below = -z - v["t"]                 # negative for a node above the floor of the zone
+                        self.assertAlmostEqual(cell["from_the_nearest_bolt_centre_mm"], near, delta=NEAR)
+                        self.assertAlmostEqual(cell["below_the_floor_of_the_zone_mm"], below, delta=NEAR)
+                        self.assertAlmostEqual(cell["from_the_zone_mm"], math.hypot(max(near - radius, 0.0), max(below, 0.0)),
+                                               delta=NEAR)
+                        if abs(near - radius) > NEAR:
+                            self.assertEqual(cell["inside_the_radius_of_the_zone"], near < radius)
+                        # The node is read, so it is not in the zone: outside its radius, or below its floor.
+                        self.assertGreater(cell["from_the_zone_mm"], 0.0)
+                        self.assertTrue(not cell["inside_the_radius_of_the_zone"] or cell["below_the_floor_of_the_zone_mm"] > 0)
+                        # A wider reach holds the nodes of a narrower one, and no node of the zone is nearer than the zone.
+                        nodes, more = cell["nodes_of_the_zone_within_reach"], cell["larger_stress_in_the_zone_within_reach"]
+                        self.assertLessEqual(nodes[0], nodes[1])
+                        self.assertTrue(more[1] or not more[0])
+                        for k, within in enumerate(reach):
+                            self.assertTrue(nodes[k] or not more[k])
+                            if cell["from_the_zone_mm"] > within + NEAR:
+                                self.assertEqual(nodes[k], 0)
+                    values += 1
+                    if cell["region"] == "bend":
+                        bend += 1
+                        inside += cell["inside_the_radius_of_the_zone"]
+                        gaps.append(cell["from_the_zone_mm"])
+                    for k in range(len(reach)):
+                        if cell["region"] == "bend":
+                            bare[k] += not cell["nodes_of_the_zone_within_reach"][k]
+                            larger[k] += cell["larger_stress_in_the_zone_within_reach"][k]
+                        else:
+                            stray[k] += cell["larger_stress_in_the_zone_within_reach"][k]
+            self.assertEqual(summary["field_under_load_cases"]["against_the_zone_left_out_around_a_washer"][variant],
+                             {"values": values, "in_a_bend": bend, "of_them_inside_the_radius_of_the_zone": inside,
+                              "from_the_zone_mm": [min(gaps), max(gaps)] if gaps else None,
+                              "of_them_with_no_node_of_the_zone_within_reach": bare,
+                              "of_them_with_a_larger_stress_in_the_zone_within_reach": larger,
+                              "elsewhere_with_a_larger_stress_in_the_zone_within_reach": stray}, variant)
+            total = by_sheet.setdefault(v["t"], {"bend": 0, "bare": [0, 0], "larger": [0, 0], "stray": [0, 0]})
+            total["bend"] += bend
+            for k in range(len(reach)):
+                total["bare"][k] += bare[k]
+                total["larger"][k] += larger[k]
+                total["stray"][k] += stray[k]
+        # Within the wider reach every value in a bend has nodes of the zone, so that "none carries a larger stress" says
+        # something there. What the README says per sheet thickness is held to the counts at that reach.
+        self.assertEqual([total["bare"][-1] for total in by_sheet.values()], [0, 0, 0])
+        self.assertEqual(list(by_sheet), [3.0, 4.0, 5.0])
+        self.assertEqual(by_sheet[3.0]["larger"], [0, 0])
+        self.assertTrue(0 < by_sheet[4.0]["larger"][-1] < by_sheet[4.0]["bend"] / 2)
+        self.assertGreater(by_sheet[5.0]["larger"][-1], by_sheet[5.0]["bend"] / 2)
+        readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("In 3 mm sheet no node of the zone close to it carries a larger stress", readme)
+        self.assertIn("In 4 and 5 mm sheet the stress goes on rising into the zone in part of the cases, in 5 mm sheet in "
+                      "most of them", readme)
+        departures = readme.split("## Departures and additions", 1)[1].split("## Not done", 1)[0]
+        self.assertIn("That holds for part of the values in 4 and 5 mm sheet and for none in 3 mm sheet.", departures)
+        self.assertIn("No stress inside the zone is written down, and no verdict uses them.", departures)
+        # The page: the line of the list it starts with, the wider reach first, and the part that holds the table.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        counts = [f"{total['larger'][-1]} of {total['bend']}" + (" such values" if k == 0 else "") + f" in {t:g} mm sheet"
+                  for k, (t, total) in enumerate(by_sheet.items())]
+        self.assertIn(f"A node of that zone within {reach[-1]:g} mm of it carries a larger stress in "
+                      + ", ".join(counts[:-1]) + " and " + counts[-1]
+                      + f" (within {reach[0]:g} mm: " + ", ".join(str(total["larger"][0]) for total in by_sheet.values()) + ")", page)
+        section = page.split("#### Against the zone left out around a washer", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("No stress inside the zone is written down, and no verdict uses the answer.", section)
+        self.assertIn(f"every one has nodes of the zone within {reach[-1]:g} mm", section)
+        narrow = sum(total["bare"][0] for total in by_sheet.values())
+        self.assertIn(f"{narrow} have no node of the zone within {reach[0]:g} mm" if narrow > 1 else
+                      f"every one has nodes of the zone within {reach[0]:g} mm", section)
+        self.assertEqual([sum(total["stray"][k] for total in by_sheet.values()) for k in range(len(reach))], [0, 0])
+        self.assertIn("Of the values that do not sit in a bend, none has a node of the zone with a larger stress", section)
+
+    def test_numbers_on_the_page_are_rounded_once(self):
+        # Found by the review: the summary kept three or four figures of what it derives and the page printed fewer, so
+        # that a printed number could be one off in its last figure. The page must print what the value itself rounds to.
+        plan, summary, table = read("plan.json"), read("results/summary.json"), readings()
+        runs = {record["name"]: record for record in read("results/runs.json")["runs"]}
+        loads = json.loads((BASE / "loads-v2.json").read_text(encoding="utf-8"))
+        module = summarise()
+        self.assertEqual(module.KEPT, KEPT)
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+
+        def rows_after(text: str) -> list:
+            """The cells of the rows of the first table after a text of the page."""
+            lines = page.split(text, 1)[1].split("\n")
+            start = next(k for k, line in enumerate(lines) if line.startswith("|---"))
+            end = next(k for k in range(start, len(lines)) if not lines[k].startswith("|"))
+            return [[cell.strip() for cell in line.strip("|").split("|")] for line in lines[start + 1:end]]
+
+        tags = [f"{v['t']:g}/{v['edge_depth']:g}" for v in plan["variants"].values()]
+        # The mass of the sheet, and the stress nearest to its limit at the two load levels.
+        rows = {row[0]: row for row in rows_after("## Which candidates meet the screening")}
+        self.assertEqual(list(rows), tags)
+        for tag, variant in zip(tags, plan["variants"]):
+            mass = runs[f"{variant}__fine"]["volume_drawn_mm3"] * plan["model"]["material"]["density_kg_m3"] * 1e-9
+            self.assertEqual(rows[tag][4], f"{mass:.3g}", variant)
+            for bound, column in zip(BOUNDS, (6, 8)):
+                nearest = summary["candidates"][variant][bound]["largest_stress_over_its_limit"]
+                self.assertTrue(rows[tag][column].startswith(f"{nearest['von_mises_MPa'] / nearest['limit_MPa']:.3g}: "),
+                                (variant, bound, rows[tag][column]))
+        # The travel of the bracket under the load cases, from its travel under the unit loads as the runs recorded it.
+        rows = rows_after("Travel of the bracket in mm at the nominal / the highest load")
+        self.assertEqual(len(rows), len(loads["cases"]))
+        for row, case in zip(rows, loads["cases"]):
+            self.assertEqual(len(row), 2 + len(tags))
+            for variant, text in zip(plan["variants"], row[2:]):
+                shown = [f"{bracket_travel(case, bound, runs[f'{variant}__fine']):.3g}" for bound in BOUNDS]
+                self.assertEqual(text.replace("*", ""), " / ".join(shown), (case["name"], variant))
+        # The station values per unit load and their ratio to the reference candidate, from the readings.
+        reference = summary["thickness_and_depth"]["reference"]
+        cells = 0
+        for c in UNIT:
+            rows = {row[0]: row for row in rows_after(f"### {module.B.UNIT_TEXT[c]}\n")}
+            fine = {variant: table["runs"][f"{variant}__fine"]["unit"][c]["stations"] for variant in plan["variants"]}
+            for station in fine[reference]:
+                row = rows[station.replace("_", " ")]
+                self.assertEqual(len(row), 1 + len(tags))
+                for variant, text in zip(plan["variants"], row[1:]):
+                    value, base = (fine[name][station]["value"]["von_mises_MPa"] for name in (variant, reference))
+                    self.assertEqual(text, f"{value:.3g} ({value / base:.3g})", (c, station, variant))
+                    cells += 1
+        self.assertEqual(cells, len(UNIT) * 8 * len(tags))
+        # What is left: the readings hold six figures of a stress, and a stress whose six figures sit half-way between
+        # two numbers of three figures may be one off as printed. The page names every such stress of its tables.
+        stresses = [cell["fine_MPa"] for c in UNIT for row in summary["thickness_and_depth"]["cases"][c].values()
+                    for cell in row.values()]
+        stresses += [cell["von_mises_MPa"] for row in summary["load_cases"]["cases"].values() for bound in BOUNDS
+                     for cell in row[bound].values() if cell["von_mises_MPa"]]
+        stresses += [entry[c]["fine_MPa"] for entry in summary["field"].values() for c in UNIT]
+        stresses += [cell["fine_MPa"] for row in summary["field_under_load_cases"]["cases"].values() for bound in BOUNDS
+                     for cell in row[bound].values()]
+        ties = sum(half_way(value) for value in stresses)
+        self.assertGreater(len(stresses), 700)
+        self.assertLess(ties, len(stresses) / 100)
+        line = next(text for text in page.split("## What ran", 1)[1].split("\n## ", 1)[0].split("\n")
+                    if text.startswith("- Numbers are rounded once."))
+        self.assertEqual(line.count("printed as"), ties)
+        self.assertIn(f"{ties} of the stresses in the tables below" if ties else "None of the stresses in the tables below", line)
+        readme = " ".join((STUDY / "README.md").read_text(encoding="utf-8").split())
+        self.assertIn("Numbers are rounded once.", readme)
+        self.assertIn("may still be one off in its last figure", readme)
+        self.assertIn("Numbers rounded twice.", readme.split("## Departures and additions", 1)[1].split("## Not done", 1)[0])
+
+    def test_flat_seat_beside_the_bolts_follows_from_the_parameters(self):
+        # Found after the runs: the room between a bolt and the nearest bend, against the zone the model holds rigid.
+        plan, table, summary = read("plan.json"), readings(), read("results/summary.json")
+        seat = summary["flat_seat"]
+        self.assertEqual(list(seat), [f"t{t:g}" for t in sorted({v["t"] for v in plan["variants"].values()})])
+        for variant, v in plan["variants"].items():
+            p = table["runs"][f"{variant}__fine"]["parameters"]
+            entry = seat[f"t{v['t']:g}"]
+            bolts = [(p["group_side"] + sx * span / 2, p["group_up"] + sy * p["bolt_rows"] / 2)
+                     for sy, span in ((1, p["bolt_upper"]), (-1, p["bolt_lower"])) for sx in (-1, 1)]
+            with self.subTest(candidate=variant):
+                # Every bolt sits beside the straight part of the pad, where the outline runs along the bar.
+                self.assertTrue(all(abs(cx) <= p["pad_half_length"] - p["pad_blend"] for cx, _ in bolts))
+                outline = min(min(p["group_up"] + p["pad_height"] / 2 - cy, cy - p["group_up"] + p["pad_height"] / 2)
+                              for _, cy in bolts)
+                bend = outline - (v["t"] / 2 + v["inside_radius"])
+                self.assertEqual((entry["t_mm"], entry["inside_radius_mm"]), (v["t"], v["inside_radius"]))
+                self.assertAlmostEqual(entry["from_a_bolt_centre_to_the_outline_mm"], outline, places=9)
+                self.assertAlmostEqual(entry["flat_web_from_a_bolt_centre_to_the_nearest_bend_mm"], bend, places=9)
+                self.assertEqual(entry["held_rigid_within_mm"], p["washer"] / 2)
+                self.assertAlmostEqual(entry["rigid_zone_reaches_into_a_bend_by_mm"], max(0.0, p["washer"] / 2 - bend), places=9)
+                # The zone left out around a washer is wider than the one held rigid: half a washer and two thicknesses.
+                zone = p["washer"] / 2 + 2 * v["t"]
+                self.assertEqual(entry["left_out_within_mm"], zone)
+                self.assertAlmostEqual(entry["left_out_zone_reaches_past_the_start_of_a_bend_by_mm"], max(0.0, zone - bend), places=9)
+                self.assertAlmostEqual(entry["left_out_zone_reaches_past_the_outline_by_mm"], max(0.0, zone - outline), places=9)
+        # The zone held rigid is the one the run script ties to the bracket: half a washer around a bolt centre.
+        self.assertIn('<= p["washer"] / 2 + 1e-9', (BEND / "bend_model.py").read_text(encoding="utf-8"))
+        # The page and the list name every thickness whose bends begin inside that zone; the README words it for 5 mm.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        tight = [entry for entry in seat.values() if entry["rigid_zone_reaches_into_a_bend_by_mm"] > 0]
+        self.assertEqual([entry["t_mm"] for entry in tight], [5.0])
+        for entry in tight:
+            sentence = (f"In {entry['t_mm']:g} mm sheet that is less than the {entry['held_rigid_within_mm']:g} mm the model "
+                        f"holds rigid around a bolt: the rigid zone reaches up to "
+                        f"{entry['rigid_zone_reaches_into_a_bend_by_mm']:g} mm into the bends")
+            self.assertEqual(page.count(sentence), 2)           # in the list the page starts with, and beside the field
+        # The zone left out reaches over the start of the bends in every sheet thickness, and the page says by how much.
+        over = [entry for entry in seat.values() if entry["left_out_zone_reaches_past_the_start_of_a_bend_by_mm"] > 0]
+        self.assertEqual(len(over), len(seat))
+        self.assertIn("The zone left out around a washer is wider than that flat web: it reaches "
+                      + ", ".join(f"{entry['left_out_zone_reaches_past_the_start_of_a_bend_by_mm']:g} mm" for entry in over)
+                      + " past the start of the nearest bend", page)
+        self.assertIn("the zone left out around a washer reaches over the bends beside the bolts in every sheet thickness",
+                      " ".join((STUDY / "README.md").read_text(encoding="utf-8").split()))
+        readme = (STUDY / "README.md").read_text(encoding="utf-8")
+        self.assertIn("In 5 mm sheet the washers have no flat seat",
+                      readme.split("How to read that list:", 1)[1].split("## Departures and additions", 1)[0])
+        departures = " ".join(readme.split("## Departures and additions", 1)[1].split("## Not done", 1)[0].split())
+        self.assertIn("A flaw of the plan, found after the runs.", departures)
+        self.assertIn("the three candidates were not run again", departures)
+
     def test_thickness_and_depth_are_set_against_the_reference(self):
         plan, table, summary = read("plan.json"), readings(), read("results/summary.json")
         runs = {record["name"]: record for record in read("results/runs.json")["runs"]}
@@ -517,7 +977,8 @@ class CarrierSizing(unittest.TestCase):
         for c in UNIT:
             for variant in plan["variants"]:
                 travel = runs[f"{variant}__fine"]["cases"][c]["compliance"] / runs[f"{reference}__fine"]["cases"][c]["compliance"]
-                self.assertEqual(scale["travel"][c][variant]["ratio"], rounded(travel, 4), (c, variant))
+                self.assertEqual((scale["travel"][c][variant]["per_unit_load"], scale["travel"][c][variant]["ratio"]),
+                                 (runs[f"{variant}__fine"]["cases"][c]["compliance"], rounded(travel, KEPT)), (c, variant))
                 for station, row in scale["cases"][c].items():
                     values = {}
                     for name in (variant, reference):
@@ -528,7 +989,7 @@ class CarrierSizing(unittest.TestCase):
                         self.assertEqual((cell["fine_MPa"], cell["converged"], cell["region"]), values[variant])
                         self.assertEqual(cell["compared"], values[variant][1] and values[reference][1])
                         if cell["compared"]:
-                            self.assertEqual(cell["ratio"], rounded(values[variant][0] / values[reference][0], 4))
+                            self.assertEqual(cell["ratio"], rounded(values[variant][0] / values[reference][0], KEPT))
                             ratios += 1
         self.assertGreater(ratios, 200)
 
@@ -558,7 +1019,18 @@ class CarrierSizing(unittest.TestCase):
                 gaps = [abs(table["runs"][a["name"]]["unit"][c]["stations"][s]["value"]["von_mises_MPa"]
                             / bend_readings[b["name"]]["unit"][c]["stations"][s]["value"]["von_mises_MPa"] - 1)
                         for c in UNIT for s in table["runs"][a["name"]]["unit"][c]["stations"]]
-                self.assertEqual(entry["largest_difference_of_a_station_value"], rounded(max(gaps), 3))
+                self.assertEqual(entry["largest_difference_of_a_station_value"], rounded(max(gaps), KEPT))
+                travel = [abs(a["cases"][c]["compliance"] / b["cases"][c]["compliance"] - 1) for c in UNIT]
+                self.assertEqual(entry["largest_difference_of_the_travel"], rounded(max(travel), KEPT))
+                # The same deck gives the same run: the travel of the bracket, the volumes and the mesh, to the last figure.
+                if entry["same_deck"]:
+                    self.assertEqual(max(gaps + travel), 0.0)
+                    for key in ("nodes", "elements", "volume_drawn_mm3", "volume_flat_mesh_mm3"):
+                        self.assertEqual(a[key], b[key], key)
+                    for c in UNIT:
+                        for key in ("compliance", "bracket_u_mm", "bracket_rot_rad"):
+                            self.assertEqual(a["cases"][c][key], b["cases"][c][key], (c, key))
+        self.assertEqual({entry["same_deck"] for entry in repeat["levels"].values()}, {True})
 
     def test_summary_and_page_follow_from_the_committed_files(self):
         module = summarise()
