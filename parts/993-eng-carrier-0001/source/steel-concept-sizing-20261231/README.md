@@ -145,7 +145,7 @@ text after it gives no number of its own.
 <!-- in-short:begin -->
 
 - 18 of 18 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.012 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.2 % to 2.9 % below the exact value.
-- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level (not t3_d40; t3_d50; t3_d60; t4_d40; t4_d50; t4_d60; t5_d40; t5_d50; t5_d60).
+- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level.
 - At the nominal load 9 of 9 candidates meet the screening (lightest first: 3/40, 3/50, 3/60, 4/40, 4/50, 5/40, 4/60, 5/50, 5/60), 0 do not and 0 are undecided. The lightest that meets it is 3/40: 2.56 kg of sheet. Of those that meet it, 3/50, 3/60 do so with a comparison within 5 % of its limit.
 - At the highest load 5 of 9 candidates meet the screening (lightest first: 4/40, 4/50, 5/40, 5/50, 5/60), 4 do not (3/40, 3/50, 3/60, 4/60) and 0 are undecided. The lightest that meets it is 4/40: 3.37 kg of sheet, against 2.56 kg for 3/40. Of those that meet it, 4/40, 4/50 do so with a comparison within 5 % of its limit.
 - At the highest load the stress nearest to its limit, or furthest above it, is that of: rough road down (3/40, 3/50, 3/60, 4/40, 4/50, 4/60, 5/40, 5/50, 5/60).
@@ -154,7 +154,7 @@ text after it gives no number of its own.
 - 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
 - The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14.05 to 19.83 mm from the nearest bolt centre.
 - Under the load cases the largest stress in the field is 1 to 1.4 times the largest converged station value of its case, which is what the screening compares. No verdict uses it. Of the candidates that meet the screening, 3/40, 3/50, 3/60 at the nominal load and 4/40, 4/50 at the highest load have such a value above the screening limit of its tier in at least one case.
-- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone in the same bend carries a larger stress in 0 of 72 such values in 3 mm sheet, 54 of 68 in 4 mm sheet and 61 of 63 in 5 mm sheet (within 5 mm of the value: 0, 27, 50; within 3 mm of the value: 0, 23, 46). Where none does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops.
+- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone in the same bend carries a larger stress in 0 of 72 such values in 3 mm sheet, 56 of 68 in 4 mm sheet and 61 of 63 in 5 mm sheet (within 5 mm of the value: 0, 27, 50; within 3 mm of the value: 0, 23, 46). Where none does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, most of all next to the rim that the model holds rigid around the bolt, and the value stands where the reading stops. Without the nodes on the two lines that bound a bend: 0, 54, 57.
 - From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. What that does to the stresses of those candidates is not examined.
 - 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
@@ -173,9 +173,12 @@ How to read that list:
   around a washer. What that means differs with the sheet. In 3 mm sheet no node of the
   zone in the same bend carries a larger stress: the value is a largest value of that
   bend, and the zone does not cut it off. In 4 and 5 mm sheet a node of the zone in the
-  same bend carries a larger stress in most of the values, 54 of 68 and 61 of 63: there
+  same bend carries a larger stress in most of the values, 56 of 68 and 61 of 63: there
   the bend carries more inside the zone than the value says, and the value stands where
-  the reading stops. A look close to the value shows only part of that: in 4/50 no node
+  the reading stops. What it carries most lies on the line where the bend leaves the
+  web, next to the rim that the model holds rigid around the bolt; with the nodes on the
+  two lines that bound a bend left out the counts are 54 of 68 and 57 of 63. A look
+  close to the value shows only part of that: in 4/50 no node
   of the zone within 5 mm carries a larger stress, and one further along the same bend
   does in 18 of 24 values. In every sheet its size depends on how the bolted joint is
   idealised, because the model holds the bracket rigid a few millimetres away. The
@@ -290,7 +293,8 @@ How to read that list:
     follows the bend: for every value in a bend, does a node of the zone in the same
     bend carry a larger stress, at any distance? The pages now rest on that answer. The
     bend is told from the web and from the folded edge as in the readings, with the
-    nodes on its two bounding lines counted as bend.
+    nodes on its two bounding lines counted as bend. As first written, that look stopped
+    at the bolt nearest to the value: see the next entry.
   - One distance was still rounded twice. The reader of the bend-radius study takes the
     distance of the largest stress per unit load from the nearest bolt centre from a
     position already rounded, and one value was printed as 14.1 mm where the node lies
@@ -303,6 +307,36 @@ How to read that list:
   - Smaller points: what this page says of the trial run and of the buckling pilot seen
     before the freeze, that a depth below the floor of the zone is negative for a node
     above it, and the wording of three sentences.
+- A third look, at the corrections of the second (commit `7182645e`), on the same day:
+  one AI reviewer and a second one to confirm or refute its findings. It is not a review
+  by an engineer either. It recomputed all 216 answers of the look beside the washers
+  from the stress fields with its own code and found them as committed. It found the
+  following, and the files as they are now carry the corrections:
+  - **A wrong line on both pages, put there by the second correction.** The list that
+    RESULTS.md and this page start with said that 288 of 288 station values changed by
+    less than 5 %, and then named all nine candidates as exceptions. A name was used
+    twice in the script that writes the page. No value was wrong and no test noticed;
+    one does now.
+  - **The look along the bend stopped at the nearest bolt.** The upper bend passes both
+    upper bolts. For two values of 4/40 (braking at 1 g, nominal and highest load) the
+    zone at the nearest bolt holds no larger stress in the bend, and the zone at the
+    other bolt of that side does. The pages called those two values a largest value of
+    their bend. The fields were opened a fourth time and the look now takes the zone at
+    every bolt the bend passes: 56 of 68 values in 4 mm sheet, where the pages said 54.
+    The counts of 3 and 5 mm sheet did not change.
+  - **Where the bend carries more.** In every value where the bend carries more inside
+    the zone, the node of the zone that carries the most lies on the line where the bend
+    leaves the web, a fraction of a millimetre outside the rim that the model holds
+    rigid around the bolt. The pages said that the size of the value depends on how the
+    joint is idealised, and did not say that what the bend carries there sits at that
+    rim every time. RESULTS.md now gives where it lies, and the counts without the nodes
+    on the two lines that bound a bend.
+  - **The volume tie.** This page said that a change made alike to the drawn and to the
+    mesh volume of a run would still pass. For one run or one candidate it does not; for
+    every run of one sheet thickness it does, and it can change a printed mass. And a
+    shift of the drawn volume alone, by less than the 0.02 % of the tie, also passed and
+    changed the printed mass of 4/40. The coarse level is now held within 0.004 %, and a
+    test checks that the room this leaves cannot change a printed mass.
 
 ## Not done
 
@@ -327,7 +361,7 @@ How to read that list:
 | [summarise.py](summarise.py) | reads the stresses by the plan, writes `results/` and RESULTS.md, and checks them |
 | [results/runs.json](results/runs.json) | the run records: mesh, travel, balance of forces, hashes of the kept files. Its `mass_kg` comes from the volume of the mesh after the bar is bent, which is slightly more than that of the drawn solid; the pages take the mass from `volume_drawn_mm3`, as the plan asks |
 | [results/readings-coarse.json](results/readings-coarse.json), [results/readings-fine.json](results/readings-fine.json) | what was read from the stress fields, per mesh level |
-| [results/field-beside-washers.json](results/field-beside-washers.json) | for the largest stress of the field under every load case: where it lies against the zone left out around a washer, and whether a node of that zone carries a larger stress, close to it or in the same bend; for the largest stress per unit load: how far it lies from the nearest bolt centre; read from the stress fields after the review |
+| [results/field-beside-washers.json](results/field-beside-washers.json) | for the largest stress of the field under every load case: where it lies against the zone left out around a washer, and whether a node of that zone carries a larger stress, close to it or in the same bend, and where the zone carries the most; for the largest stress per unit load: how far it lies from the nearest bolt centre; read from the stress fields after the review |
 | [results/strip-check.json](results/strip-check.json) | the bent strip at the three thicknesses |
 | [results/summary.json](results/summary.json) | verdicts, tables and checks derived from those |
 | [RESULTS.md](RESULTS.md) | the tables |
@@ -371,10 +405,12 @@ mesh figures and the numbers of the bent strip. No test can rebuild them. The te
 check what ties them together: the travel per unit load falls with a thicker sheet and
 with a deeper edge, the volume a millimetre of edge depth adds is even and in proportion
 to the sheet, the drawn volume of every run lies within 0.02 % of the volume of its mesh
-before the bar is bent, the reference candidate has the travel and the volume of the run
-of the bend-radius study it repeats, and the bent strip is set against its exact
-solution. A change made to the drawn volume and to the mesh volume of a run alike would
-still pass.
+before the bar is bent, and within 0.004 % at the coarse level, the reference candidate
+has the travel and the volume of the run of the bend-radius study it repeats, and the
+bent strip is set against its exact solution. What these ties leave: a change made alike
+to the drawn and to the mesh volume of every run of one sheet thickness would still
+pass, and it could change a printed mass. A shift of the drawn volume alone is held to
+the room the coarse level leaves, which is too small to change a printed mass.
 
 The test of the rounding compares the printed masses, the values nearest to a limit, the
 travels under the load cases and the station values with the committed files, cell by

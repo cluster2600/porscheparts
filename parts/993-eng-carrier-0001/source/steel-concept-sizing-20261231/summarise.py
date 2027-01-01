@@ -157,7 +157,7 @@ def read_beside(work: Path, plan: dict, loads: dict, readings: dict) -> dict:
 
     fine = list(plan["mesh"]["levels"])[-1]
     records = {record["name"]: record for record in load(work / "runs.json")["runs"]}
-    out = {"schema": "993-eng-carrier-steel-concept-sizing-field-beside-washers/2",
+    out = {"schema": "993-eng-carrier-steel-concept-sizing-field-beside-washers/3",
            "generated_by": "parts/993-eng-carrier-0001/source/steel-concept-sizing-20261231/summarise.py --work --beside",
            "what_this_is": "For the largest von Mises stress in the field under every load case, at the fine level: where "
                            "its node lies against the zone left out around the nearest washer, and whether a node of that "
@@ -171,8 +171,15 @@ def read_beside(work: Path, plan: dict, loads: dict, readings: dict) -> dict:
                              "sheet thickness below the mid-plane of the web, as the readings leave them out",
                      "positions": "those before the bar is bent, not rounded; distances are rounded once, to 0.01 mm",
                      "within_reach": "distance in space from the quoted node, per entry of reach_mm",
-                     "same_bend": "for a value in a bend: the nodes of the zone around the same bolt that lie in a bend by "
-                                  "the rule of the readings, at any distance from the quoted node; null for a value elsewhere",
+                     "same_bend": "for a value in a bend: the nodes of the zone that lie in the same bend by the rule of the "
+                                  "readings, at every bolt that bend passes (a bend runs along one side of the web), at any "
+                                  "distance from the quoted node; null for a value elsewhere",
+                     "off_its_lines": "the same question with the nodes on the two lines that bound a bend left out; the "
+                                      "readings count those nodes as bend",
+                     "most": "for a value in a bend: where the node of the zone in the same bend with the largest stress "
+                             "lies: on which of the two lines that bound the bend, if on one, and how far outside the rim of "
+                             "the zone that the model holds rigid around its bolt (negative inside it); its stress is not "
+                             "written down",
                      "below_the_floor": "negative for a node above the floor of the zone"},
            "runs": {}}
     for variant in plan["variants"]:
@@ -186,9 +193,15 @@ def read_beside(work: Path, plan: dict, loads: dict, readings: dict) -> dict:
         geo = B.geometry(np, carrier_model, flat, p, record["inside_radius"])
         radius = p["washer"] / 2 + 2 * p["t"]
         bolts = np.array([np.hypot(flat[:, 0] - cx, flat[:, 1] - cy) for cx, cy in carrier_model.bolt_centres(p)])
-        bolt, which = bolts.min(axis=0), bolts.argmin(axis=0)
+        bolt = bolts.min(axis=0)
         zone = np.flatnonzero((bolt <= radius) & (flat[:, 2] >= -p["t"]))
         in_bend = geo["region"] == B.REGIONS.index("bend")
+        # A bend runs along one side of the web and passes every bolt of that side. The two lines that bound it: where
+        # it leaves the web and where it meets the folded edge (B.geometry counts the nodes on them as bend).
+        upper = flat[:, 1] > p["group_up"]
+        axis = p["t"] / 2 + record["inside_radius"]
+        to_web = in_bend & (np.abs(geo["across"] - axis) <= B.ON_A_LINE)
+        to_edge = in_bend & (np.abs(flat[:, 2] + axis) <= B.ON_A_LINE)
         if (record["kept"]["result_file_sha256"] != reading["result_file_sha256"]
                 or {key: p[key] for key in sorted(p)} != reading["parameters"] or geo["left_out"] != reading["nodes_left_out"]
                 or len(zone) != reading["nodes_left_out"]["under_washers"]):
@@ -222,8 +235,16 @@ def read_beside(work: Path, plan: dict, loads: dict, readings: dict) -> dict:
                 beside, below = float(bolt[i]) - radius, float(-flat[i, 2] - p["t"])
                 if bool(in_bend[i]) != (peak["region"] == "bend"):
                     raise SystemExit(f"{name}, {case['name']}, {bound}: the node is not in the region of the committed reading")
-                # The part of the same bend that the zone covers: a zone reaches the bend next to its own bolt only.
-                same = zone[(which[zone] == which[i]) & in_bend[zone]] if in_bend[i] else None
+                # The parts of the same bend that the zone covers, at every bolt the bend passes. Found by the second
+                # reviewers: at the nearest bolt alone, two values of 4/40 were called a largest value of their bend while
+                # the same bend carries more beside the other bolt of its side.
+                same = zone[in_bend[zone] & (upper[zone] == upper[i])] if in_bend[i] else None
+                inner = None if same is None else same[~(to_web[same] | to_edge[same])]
+                most = None
+                if same is not None and len(same):
+                    k = same[np.argmax(vm[same])]
+                    most = {"on_the_line_to": "web" if to_web[k] else "edge" if to_edge[k] else None,
+                            "from_the_rim_of_the_rigid_zone_mm": round(float(bolt[k]) - p["washer"] / 2, 2)}
                 entry["cases"][case["name"]][bound] = {
                     "node": peak["node"], "signs": chosen["signs"], "von_mises_MPa": peak["von_mises_MPa"],
                     "region": peak["region"], "from_the_nearest_bolt_centre_mm": round(float(bolt[i]), 2),
@@ -234,7 +255,10 @@ def read_beside(work: Path, plan: dict, loads: dict, readings: dict) -> dict:
                     "larger_stress_in_the_zone_within_reach": [bool((vm[zone[apart <= reach]] > vm[i]).any())
                                                                for reach in REACH],
                     "nodes_of_the_zone_in_the_same_bend": None if same is None else int(len(same)),
-                    "larger_stress_in_the_zone_in_the_same_bend": None if same is None else bool((vm[same] > vm[i]).any())}
+                    "larger_stress_in_the_zone_in_the_same_bend": None if same is None else bool((vm[same] > vm[i]).any()),
+                    "larger_stress_in_the_zone_in_the_same_bend_off_its_lines":
+                        None if inner is None else bool((vm[inner] > vm[i]).any()),
+                    "where_the_zone_carries_most_in_the_same_bend": most}
         out["runs"][name] = entry
         print(f"looked beside the washers of {name}: {len(zone)} nodes in the zone", flush=True)
     return out
@@ -592,6 +616,10 @@ def case_field_block(plan: dict, loads: dict, detail: dict, readings: dict, case
                              "larger_stress_in_that_zone_within_reach": looked["larger_stress_in_the_zone_within_reach"],
                              "nodes_of_that_zone_in_the_same_bend": looked["nodes_of_the_zone_in_the_same_bend"],
                              "larger_stress_in_that_zone_in_the_same_bend": looked["larger_stress_in_the_zone_in_the_same_bend"],
+                             "larger_stress_in_that_zone_in_the_same_bend_off_its_lines":
+                                 looked["larger_stress_in_the_zone_in_the_same_bend_off_its_lines"],
+                             "where_that_zone_carries_most_in_the_same_bend":
+                                 looked["where_the_zone_carries_most_in_the_same_bend"],
                              "largest_converged_station_value_MPa": station,
                              "over_that_station_value": sig(cell["fine_MPa"] / station, KEPT) if station else None})
                 if row["limit_MPa"] is not None:
@@ -604,6 +632,9 @@ def case_field_block(plan: dict, loads: dict, detail: dict, readings: dict, case
         cells = [row[bound][variant] for row in out["cases"].values() for bound in BOUNDS if row[bound][variant]]
         bend = [cell for cell in cells if cell["region"] == "bend"]
         gaps = [cell["from_the_zone_left_out_around_a_washer_mm"] for cell in bend]
+        more = [cell["where_that_zone_carries_most_in_the_same_bend"] for cell in bend
+                if cell["larger_stress_in_that_zone_in_the_same_bend"]]
+        rims = [item["from_the_rim_of_the_rigid_zone_mm"] for item in more]
         out["against_the_zone_left_out_around_a_washer"][variant] = {
             "values": len(cells), "in_a_bend": len(bend),
             "of_them_inside_the_radius_of_the_zone": sum(cell["inside_the_radius_of_that_zone"] for cell in bend),
@@ -624,7 +655,12 @@ def case_field_block(plan: dict, loads: dict, detail: dict, readings: dict, case
                 sum(cell["larger_stress_in_that_zone_in_the_same_bend"] for cell in bend),
             "of_them_with_one_in_the_same_bend_and_none_within_reach":
                 [sum(cell["larger_stress_in_that_zone_in_the_same_bend"] and not cell["larger_stress_in_that_zone_within_reach"][k]
-                     for cell in bend) for k in range(len(REACH))]}
+                     for cell in bend) for k in range(len(REACH))],
+            "of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines":
+                sum(bool(cell["larger_stress_in_that_zone_in_the_same_bend_off_its_lines"]) for cell in bend),
+            "where_the_zone_carries_most_where_it_carries_more":
+                {"values": len(more), "on_the_line_to_the_web": sum(item["on_the_line_to"] == "web" for item in more),
+                 "from_the_rim_of_the_rigid_zone_mm": [min(rims), max(rims)]} if more else None}
     return out
 
 
@@ -1203,21 +1239,22 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
             "After the independent review of the study the stress fields of the fine level were opened once more for these "
             "values ([README.md](README.md), \"Departures and additions\"): does a node of the zone carry a larger stress in "
             "the same load case, within " + " or ".join(f"{value:g} mm" for value in reaches) + " of the node of the value, or "
-            "anywhere in the part of the same bend that the zone covers at that bolt? No stress inside the zone is written "
-            "down, and no verdict uses the answer.",
+            "anywhere in the parts of the same bend that the zone covers, at every bolt the bend passes? No stress inside the "
+            "zone is written down, and no verdict uses the answer.",
             "Where no node of the zone in the same bend does, the value is a largest value of that bend. Where one does, the "
             "bend carries more inside the zone than the value says, and the value stands where the reading stops. The look "
             "within " + " or ".join(f"{value:g} mm" for value in reaches) + " shows only part of that: it can answer no where "
             "a node further along the bend carries more. As in the readings, the nodes on the two lines that bound a bend "
-            "belong to the bend.", ""]
+            "belong to the bend; the last column leaves them out.", ""]
     out += table(["Candidate", "Values in a bend", "Of them under the zone", "From the zone, mm"]
                  + [f"A larger stress in the zone within {value:g} mm" for value in reaches]
-                 + ["A larger stress in the zone, in the same bend"],
+                 + ["A larger stress in the zone, in the same bend", "The same, without the nodes on the two lines"],
                  [[tag(plan, variant), f"{entry['in_a_bend']} of {entry['values']}",
                    str(entry["of_them_inside_the_radius_of_the_zone"]),
                    " to ".join(f"{value:g}" for value in entry["from_the_zone_mm"]) if entry["from_the_zone_mm"] else "—"]
                   + [str(count) for count in entry["of_them_with_a_larger_stress_in_the_zone_within_reach"]]
-                  + [str(entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend"])]
+                  + [str(entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend"]),
+                     str(entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines"])]
                   for variant, entry in against.items()])
     stray = [sum(entry["elsewhere_with_a_larger_stress_in_the_zone_within_reach"][k] for entry in against.values())
              for k in range(len(reaches))]
@@ -1226,7 +1263,11 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
     bare = [sum(entry["of_them_with_no_node_of_the_zone_within_reach"][k] for entry in against.values())
             for k in range(len(reaches))]
     lone = sum(entry["of_them_with_no_node_of_the_zone_in_the_same_bend"] for entry in against.values())
-    missed = {variant: entry["of_them_with_one_in_the_same_bend_and_none_within_reach"][-1] for variant, entry in against.items()}
+    further = {variant: entry["of_them_with_one_in_the_same_bend_and_none_within_reach"][-1] for variant, entry in against.items()}
+    most = [entry["where_the_zone_carries_most_where_it_carries_more"] for entry in against.values()
+            if entry["where_the_zone_carries_most_where_it_carries_more"]]
+    rims = [value for item in most for value in item["from_the_rim_of_the_rigid_zone_mm"]]
+    at_the_rim = bool(most) and min(rims) >= 0 and all(item["on_the_line_to_the_web"] == item["values"] for item in most)
     out += ["- Of the values in a bend, "
             + "; ".join(f"every one has nodes of the zone within {value:g} mm" if not count else
                         f"{count} {'has' if count == 1 else 'have'} no node of the zone within {value:g} mm, so that the look "
@@ -1235,11 +1276,17 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
             + ("; every one has nodes of the zone in the same bend." if not lone else
                f"; {lone} {'has' if lone == 1 else 'have'} no node of the zone in the same bend, so that the look along the "
                f"bend says nothing about {'it' if lone == 1 else 'them'}."),
-            f"- In {sum(missed.values())} of the values in a bend no node of the zone within {reaches[-1]:g} mm carries a larger "
+            f"- In {sum(further.values())} of the values in a bend no node of the zone within {reaches[-1]:g} mm carries a larger "
             "stress, and one further along the same bend does"
-            + (": " + ", ".join(f"{count} in {tag(plan, variant)}" for variant, count in missed.items() if count) + "."
-               if any(missed.values()) else "."),
-            "- Of the values that do not sit in a bend, "
+            + (": " + ", ".join(f"{count} in {tag(plan, variant)}" for variant, count in further.items() if count) + "."
+               if any(further.values()) else ".")]
+    if most:
+        out += ["- Where a node of the zone in the same bend carries more, the node of the zone that carries the most lies on "
+                f"the line where the bend leaves the web in {sum(item['on_the_line_to_the_web'] for item in most)} of "
+                f"{sum(item['values'] for item in most)} values, {min(rims):g} to {max(rims):g} mm from the rim of the zone that "
+                "the model holds rigid around the bolt" + (", outside it" if min(rims) >= 0 else " (negative: inside it)")
+                + ". What the bend carries there depends on how the bolted joint is idealised."]
+    out += ["- Of the values that do not sit in a bend, "
             + (f"none has a node of the zone within {reaches[-1]:g} mm: the look says nothing about them" if not any(apart) else
                " and ".join(f"{count} {'has' if count == 1 else 'have'} a node of the zone with a larger stress within "
                             f"{value:g} mm" for count, value in zip(stray, reaches)) if any(stray) else
@@ -1259,6 +1306,8 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
              f"- {stations_ok} of {stations_total} station values per unit load changed by less than "
              f"{pct(rule['station_stress_change_below'], 0)} from the coarse to the fine level"
              + (f" (not {'; '.join(missed)})." if missed else ".")]
+    if not isinstance(missed, list):
+        raise SystemExit("the list of station values that did not converge was overwritten: this page would name the wrong things")
     for bound in BOUNDS:
         best = summary["lightest"][bound]
         yes, no, open_ = len(best["meets"]), len(best["does_not_meet"]), len(best["undecided"])
@@ -1326,9 +1375,12 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
                   + ("Of the candidates that meet the screening, " + " and ".join(flagged) + " have such a value above the "
                      "screening limit of its tier in at least one case." if flagged else
                      "No candidate that meets the screening has such a value above the screening limit of its tier.")]
-    by_sheet = {}
+    by_sheet, off_lines = {}, {}
     for variant, entry in against.items():
-        total = by_sheet.setdefault(plan["variants"][variant]["t"], [0] * (2 + len(reaches)))
+        sheet = plan["variants"][variant]["t"]
+        off_lines[sheet] = (off_lines.get(sheet, 0)
+                            + entry["of_them_with_a_larger_stress_in_the_zone_in_the_same_bend_off_its_lines"])
+        total = by_sheet.setdefault(sheet, [0] * (2 + len(reaches)))
         total[0] += entry["in_a_bend"]
         for k, count in enumerate(entry["of_them_with_a_larger_stress_in_the_zone_within_reach"]):
             total[k + 1] += count
@@ -1344,7 +1396,10 @@ def page(summary: dict, detail: dict, plan: dict, loads: dict) -> str:
                                      + ", ".join(str(total[k + 1]) for total in by_sheet.values())
                                      for k, value in reversed(list(enumerate(reaches)))) + ")"
                   + ". Where none does, the value is a largest value of that bend. Where one does, the bend carries more "
-                    "inside the zone than the value says, and the value stands where the reading stops."]
+                    "inside the zone than the value says"
+                  + (", most of all next to the rim that the model holds rigid around the bolt" if at_the_rim else "")
+                  + ", and the value stands where the reading stops. Without the nodes on the two lines that bound a bend: "
+                  + ", ".join(str(off_lines[sheet]) for sheet in by_sheet) + "."]
     short += [f"- {seat}" + (" What that does to the stresses of those candidates is not examined." if tight else "")]
     short += [f"- {marked} of the values read (station, region, field and load-case values) sit at a node of an element of "
               "poor quality.", ""]
