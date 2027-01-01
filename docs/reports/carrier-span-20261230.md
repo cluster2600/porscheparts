@@ -6,6 +6,11 @@ A single PicoGK calculation produces the central web, four raised bolt landings,
 two tapered arms, return flanges and end stock. A nominal build and export
 took **4.20 s at 0.50 mm** and **23.97 s at 0.25 mm** on the study Mac.
 These timings exclude compilation, surface checks, slicing and mechanics.
+A [second build from the Mac launcher](carrier-span-20261230/repeat.json)
+took **24.76 s** for the same 0.25 mm step. The original and repaired STLs
+each matched their respective references byte for byte. The two OpenVDB
+files differ only within the 36-byte file identifier. Everything before
+byte 21 and from byte 57 onwards matches, counting from zero.
 
 ![PicoGK stock viewed from the open side, with four raised landings and two solid ends](carrier-span-20261230/studio.png)
 
@@ -18,7 +23,7 @@ These timings exclude compilation, surface checks, slicing and mechanics.
 | Can the entire blank be generated at once? | One closed shell and zero detected self-intersections at both nominal pitches. The fine build and repair both repeated byte for byte. | Keep the implicit source as the design master for this study. |
 | Which surface best preserves the design? | Twelve local edge collapses remove all 24 triangles below the quality screen. The two-way surface distance is bounded by 0.001565 mm. | Retain the local correction for slicing. |
 | Which orientation should we investigate? | At 75° tilt, changing roll from 180° to 177° reduces the largest new area by 64% but also shrinks the initial section. | Keep both poses for support design. The 72° trial saves height but has a larger peak. |
-| Has stiffness stabilized? | The combined energy increment falls from 11.80% to 3.03% after three coupled end refinements. Gravity still gives 3.36%. | **No.** Check wider regions on the same geometry. |
+| Has stiffness stabilized? | The combined energy increment falls from 11.80% to 3.03% after three coupled end refinements. Gravity still gives 3.36%. | **No.** A separate arm refinement also changes the field by 2.50% under combined load. |
 
 ## What the mechanic is looking at
 
@@ -61,6 +66,10 @@ flowchart TD
     U --> W["Locate island starts and check nearby tilts"]
     W --> P["Study report and offline viewer"]
     N --> S["Locate energy changes and check 27 point integration"]
+    S --> AB["Refine taper and arm bands separately from the ends"]
+    AB --> P
+    S --> AC["Rank both energy changes and refine selected regions together"]
+    AC --> P
     S --> T["Subdivide cells near the clamps to 0.375 mm"]
     T --> Y["Couple both ends to the complete carrier"]
     Y --> Z["Refine clamp rims and compare nested fields"]
@@ -302,7 +311,7 @@ The following calculations release that cut.
 
 ![Actual right end mesh and energy increments for the four refinements](carrier-span-20261230/refinement.png)
 
-**The support rims still control this calculation.** The combined peak
+**Further refinement of the support rims still changes the solution.** The combined peak
 displacement changes by only 0.00377 mm in the last step. The change in the
 displacement gradients still amounts to a **3.03% energy increment**. The
 gravity case gives **3.36%**. Neither meets the two-step 1% criterion.
@@ -343,7 +352,53 @@ The energy ratio uses the **square root** of the change relative to the
 finer work. This explains why a small work change can coexist with a
 3.03% field correction. The centre and arms still have 0.75 mm elements.
 Refining only a shrinking band cannot establish convergence elsewhere.
-A wider comparison is needed before ranking material removal or strength.
+### How much do the arms and the centre matter?
+
+![Plan views of three independent H8 refinements with energy increments for both loads](carrier-span-20261230/regions.png)
+
+Each row starts at **the same fitted 0.75 mm model**. Orange shows where
+at least one layer of the model contains refined cells. We solve the entire
+carrier under the two original loads in each case. The percentages compare
+each refined field to its own parent on a common quadrature rule. They
+cannot be added together or read as consecutive convergence steps.
+
+**Tapers and arms.** The [first trial away from the clamps](carrier-span-20261230/arms.json)
+uses the 6 mm bins in the earlier energy map. We split two complete sections
+on each side where the absolute X coordinate of the cell centre is in
+[174, 210) or [234, 252) mm. These bands contain 10.29% of the earlier
+squared correction under gravity and 11.66% under combined load. All
+2,034 clamp nodes and all applied loads stay in place. Subdividing 110,560
+parents gives 2,130,000 H8 elements and 7,130,109 free displacement components.
+The combined peak shifts from 3.45565 to 3.45829 mm. The energy increment
+is **2.45% under gravity and 2.50% under combined load**. Refining the
+ends alone misses a measurable change in the arms.
+
+**Multiple regions together.** The [adaptive trial](carrier-span-20261230/adaptive.json)
+ranks the 0.75 mm cells by the squared change in the displacement field's
+energy norm from the preceding 1.50 mm solution. We take the shortest
+list accounting for 85% of that correction for each load. We combine both
+lists with the original 5 mm end regions, then leave out all 2,800 cells
+touching loaded nodes to keep the applied forces unchanged. The selected
+cells contain 87.88% and 86.54% of the previous squared corrections.
+These fractions describe where the mesh changed. They give no bound on
+the remaining error.
+
+| Centre | Tapers | Arms | Ends | Total parents split | Final H8 elements | Free displacement components |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3,726 | 41,976 | 44,871 | 51,889 | 142,462 | 2,353,314 | 7,222,377 |
+
+The largest **combined displacement rises from 3.45564 to 3.47947 mm**.
+Work increases by 0.565%, giving a **7.50% energy increment**. Under
+gravity the corresponding increment is **8.09%**. The difference from the
+ends-only row is measurable even though the six loading and support
+patches stay the same. The model has 476,997 dependent nodes. All force,
+moment, energy and free residual checks remain below 10⁻⁷.
+
+The 7.50% result and the earlier 3.03% rim result have different parents.
+The next comparison should keep the broader refinement and refine again
+with a transition layer around each selected region. A pair of increments
+below 1% on both loads remains outstanding. These results cannot establish
+a strength advantage or justify removing material.
 
 ## Original 6 mm study and comparison data
 

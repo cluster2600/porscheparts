@@ -60,8 +60,8 @@ PicoGK surface stays available. The VDB represents that original surface.
 Use a Python 3.12 environment with NumPy 2.2.6, SciPy 1.17.1, Shapely 2.2.0,
 VTK 9.7.1, Pillow 13.0.0 and Matplotlib 3.10.8. The solvers require Apple
 Accelerate and libdispatch. The host had 64 GB of unified memory. Outputs
-include several million-triangle meshes. Allow at least 16 GB of free storage
-for a new run. The scripts use CPU only. The largest single stiffness array is about 8.42 GB. The coupled run stores several such arrays. Run the mechanical solves serially.
+include several million-triangle meshes. Allow at least 18 GB of free storage
+for a new run. The scripts use CPU only. The largest single stiffness array is about 10.85 GB. The coupled run stores several such arrays. Run the mechanical solves serially.
 
 ```bash
 bash "$t/replay.sh" "$HOME/Carrier-analysis"
@@ -108,6 +108,8 @@ re-export, so each one identifies its own saved file.
 | Adjust and solve H8 | `fitted.py` and the two native kernels | Global deformation check, nested and separate boundary calculations |
 | Locate corrections | `localise.py` | Per-cell nested energy changes, axial distribution and 27-point reintegration |
 | Refine locally | `clamp.py` | Three restricted 0.375 mm end-region solves with frozen cut displacements |
+| Compare arm bands | `coupled.py --arms` | Independent split in the tapers and arms from the 0.75 mm model, with the same load and clamp nodes |
+| Refine across the carrier | `coupled.py --adaptive`, `regions.py` | Mark both load cases, keep applied loads intact and compare three refinements of a common parent |
 | Couple end refinements | `coupled.py`, `rim.py`, `cycle.cpp`, `refinement_plot.py` | Global displacements, constrained transfer, work, balance and energy increments |
 | Check vertical paths | `support_map.py`, `diagonal.py` | Oriented ray intervals, threshold sensitivity, fixture contacts and island locations |
 | Show results | `render.py`, `raster.cpp`, `figures.py`, `viewer.py` | Rasterized stock, sections, convergence plots and local WebGL viewer |

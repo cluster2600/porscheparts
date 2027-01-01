@@ -111,6 +111,9 @@ python3 -B "$t/coupled.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/cou
 python3 -B "$t/rim.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/coupled.json" "$root/flat/coupled" "$q/rim.json" --fields "$root/flat/rim"
 python3 -B "$t/rim.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/rim.json" "$root/flat/rim" "$q/edge.json" --fields "$root/flat/edge" --level 3
 python3 -B "$t/refinement_plot.py" "$q" "$root/flat/edge"
+python3 -B "$t/coupled.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/arms.json" --arms --fields "$root/flat/arms"
+python3 -B "$t/coupled.py" "$root" "$h" "$cycle" "$q/fitted-nested.json" "$q/adaptive.json" --adaptive --fields "$root/flat/adaptive"
+python3 -B "$t/regions.py" "$q" "$root/flat/fields" "$root/flat/coupled" "$root/flat/arms" "$root/flat/adaptive"
 python3 -B "$t/fitted.py" "$root" "$h" "$cycle" "$q/fitted-direct.json" direct
 python3 -B "$t/render.py" "$root/flat/fine/retained.stl" "$q/studio.png"
 python3 -B "$t/figures.py" "$d" "$q"

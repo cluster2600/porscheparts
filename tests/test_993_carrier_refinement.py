@@ -12,6 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "parts/993-eng-carrier-0001/source/picogk-span-20261230"
 with patch.dict(sys.modules), patch.object(sys, "path", [str(SOURCE), *sys.path]):
+    import coupled
     import diagonal
     from face_check import NEW_SHA
 
@@ -24,7 +25,9 @@ def get(name):
 class RefinedStudy(unittest.TestCase):
     def test_energy_and_mesh_chain(self):
         previous = get("fitted-nested")
-        for name in ("coupled", "rim", "edge"):
+        for name in ("coupled", "rim", "edge", "arms", "adaptive"):
+            if name in ("arms", "adaptive"):
+                previous = get("fitted-nested")
             row = get(name)
             self.assertIs(row["manufacturing_authorized"], False)
             self.assertEqual(row["retained_stl_sha256"], NEW_SHA)
@@ -36,7 +39,7 @@ class RefinedStudy(unittest.TestCase):
             self.assertEqual(row["cells"], previous["cells"] + 7 * row["parents_split"])
             fixed = (
                 row["fixed_nodes"]
-                if name == "coupled"
+                if name in ("coupled", "arms", "adaptive")
                 else row["fixed_independent_nodes"]
             )
             self.assertEqual(
@@ -66,6 +69,44 @@ class RefinedStudy(unittest.TestCase):
                         places=7,
                     )
             previous = row
+
+    def test_arm_bands(self):
+        centre = np.array([173.9, 174, 209.9, 210, 233.9, 234, 251.9, 252])
+        xyz = np.zeros((8 * len(centre), 3))
+        xyz[:, 0] = np.repeat(centre, 8) + np.tile([-0.25, 0.25], len(xyz) // 2)
+        for sign in (1, -1):
+            take = coupled.arm_bands(sign * xyz, np.arange(len(xyz)).reshape(-1, 8))
+            np.testing.assert_array_equal(take, [0, 1, 1, 0, 0, 1, 1, 0])
+        r, base = get("arms"), get("fitted-nested")
+        self.assertEqual(r["absolute_x_bands_mm"], [[174, 210], [234, 252]])
+        self.assertEqual(r["parents_split"], 2 * (36976 + 18304))
+        self.assertEqual(r["fixed_nodes"], base["nodes"] - base["free_dofs"] // 3)
+        self.assertEqual(r["nominal_pitches_mm"], [0.75, 0.375])
+        for field in ("E_MPa", "nu"):
+            self.assertEqual(r[field], base[field])
+
+    def test_energy_marking(self):
+        scores = np.array(
+            [[83, 2, 2, 2, 2, 2, 2, 2, 2, 1], [0, 0, 0, 0, 0, 0, 0, 5, 90, 5]]
+        )
+        end = np.arange(10) == 4
+        protected = np.arange(10) == 0
+        np.testing.assert_array_equal(
+            np.flatnonzero(coupled.mark_energy(scores, end, protected)), [1, 4, 8]
+        )
+        with self.assertRaises(ValueError):
+            coupled.mark_energy(scores * 0, end, protected)
+        data = get("adaptive")
+        self.assertEqual(data["protected_cells"], 2800)
+        self.assertEqual(data["fixed_nodes"], get("coupled")["fixed_nodes"])
+        self.assertEqual(data["target_prior_squared_correction_pct"], 85)
+        self.assertEqual(sum(data["parents_by_zone"].values()), data["parents_split"])
+        self.assertEqual(
+            set(data["parents_by_zone"]), {"centre", "arm", "taper", "end"}
+        )
+        self.assertGreater(min(data["parents_by_zone"].values()), 0)
+        for value in data["captured_prior_squared_correction_pct"].values():
+            self.assertTrue(85 <= value <= 100)
 
     def test_first_sections_and_ray_lengths(self):
         for name, angle, count in (

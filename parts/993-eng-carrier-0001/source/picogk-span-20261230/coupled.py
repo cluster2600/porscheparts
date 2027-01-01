@@ -1,4 +1,4 @@
-"""Couple the refined end volumes to the complete carrier on a fixed geometry.
+"""Couple locally refined volumes to the complete carrier on a fixed geometry.
 
 The two compared fields are re-equilibrated using the same quadrature on the
 same set of leaves. The support of each hanging node is checked as a whole.
@@ -15,6 +15,7 @@ import cycle
 import direct
 import fitted as fit
 import h8 as h
+import localise
 import numpy as np
 import rescan
 from h8 import CORNERS, require
@@ -183,17 +184,92 @@ def baseline(root, library, reference):
     return study, c0, oldfixed, grid, regular, c, ids, prolong, x, fixed, rhs
 
 
-def run(root, library, kernel, reference, fields=None):
+def arm_bands(x, cells):
+    """Two through-section bands on both sides of the same 0.75 mm blank."""
+    position = abs(x[cells, 0].mean(1))
+    return ((position >= 174) & (position < 210)) | (
+        (position >= 234) & (position < 252)
+    )
+
+
+def mark_energy(delta, end_patch, protected):
+    """Mark the smallest prefix covering 85% in each load, before exclusions."""
+    take = end_patch.copy()
+    for energy in delta:
+        require(np.isfinite(energy).all() and energy.min() >= 0, "Invalid indicator")
+        ids = np.argsort(-energy, kind="stable")
+        total = energy[ids].cumsum()
+        require(total[-1] > 0, "Empty correction")
+        stop = total.searchsorted(0.85 * total[-1]) + 1
+        take[ids[:stop]] = True
+    return take & ~protected
+
+
+def adaptive_region(folder, study, x, c, fixed, rhs, end_patch):
+    """Reintegrate the preceding nested step on exactly the baseline cells."""
+    u, guess = [
+        np.load(folder / (key + ".npy"), mmap_mode="r", allow_pickle=False)
+        for key in ("u", "guess")
+    ]
+    require(
+        u.shape == guess.shape == rhs.shape
+        and not u[:, fixed].any()
+        and not guess[:, fixed].any(),
+        "Incorrect reference fields",
+    )
+    full, delta = localise.measure(x, c, u, guess, 2)
+    for i, name in enumerate(fit.NAMES):
+        r = study["cases"][name]
+        require(
+            abs(full[i].sum() / r["work_Nmm"] - 1) < 1e-7
+            and abs(
+                delta[i].sum() / r["work_Nmm"]
+                - (r["relative_increment_energy_norm_pct"] / 100) ** 2
+            )
+            < 1e-7,
+            "Unverified prior energy",
+        )
+    protected = (rhs != 0).any(axis=(0, 2))[c].any(1)
+    take = mark_energy(delta, end_patch, protected)
+    require(take[end_patch].all(), "Incomplete mount patch")
+    zones = np.searchsorted(
+        localise.ZONE_LIMITS, abs(x[c[take], 0].mean(1)), side="right"
+    )
+    stats = {
+        "target_prior_squared_correction_pct": 85,
+        "protected_cells": int(protected.sum()),
+        "marked_sha256": sha256(take).hexdigest(),
+        "parents_by_zone": dict(
+            zip(localise.ZONES, np.bincount(zones, minlength=4).tolist(), strict=True)
+        ),
+        "captured_prior_squared_correction_pct": dict(
+            zip(
+                fit.NAMES,
+                (100 * delta[:, take].sum(1) / delta.sum(1)).tolist(),
+                strict=True,
+            )
+        ),
+    }
+    return take, stats
+
+
+def run(root, library, kernel, reference, fields=None, arms=False, adaptive=False):
     solver = ct.CDLL(str(kernel.resolve()))
     study, c0, oldfixed, grid, regular, c, ids, prolong, x, fixed, rhs = baseline(
         root, library, reference
     )
-    dist = cKDTree(x[fixed]).query(x[c].mean(1))[0]
-    take = dist < 5
-    require(
-        not rhs[:, c[take]].any() and np.all(abs(x[c[take], 0]) > 340),
-        "Central loads affected",
-    )
+    require(not (arms and adaptive), "Choose one refinement")
+    if arms:
+        take = arm_bands(x, c)
+        require(not fixed[c[take]].any(), "Unexpected clamp")
+    else:
+        take = cKDTree(x[fixed]).query(x[c].mean(1))[0] < 5
+        require(np.all(abs(x[c[take], 0]) > 340), "Unexpected end patch")
+        if adaptive:
+            take, stats = adaptive_region(
+                root / "flat/fields", study, x, c, fixed, rhs, take
+            )
+    require(not rhs[:, c[take]].any(), "Central loads affected")
     xf, cf, locked, P, masters, orig = mesh(x, c, fixed, take, regular)
     n = len(xf) - len(masters)
     C = constraints(len(xf), masters)
@@ -231,12 +307,31 @@ def run(root, library, kernel, reference, fields=None):
         "fixed_nodes": int(locked.sum()),
         "free_dofs": 3 * int((~ff).sum()),
     }
+    if arms:
+        del report["radius_mm"]
+        report.update(
+            scope="Separate whole-carrier branch. Refine two paired through-section bands from 0.75 to 0.375 mm. No clamp refinement.",
+            absolute_x_bands_mm=[[174, 210], [234, 252]],
+        )
+        require(locked.sum() == fixed.sum() and not locked[n:].any(), "Clamp changed")
+    elif adaptive:
+        report.update(
+            scope="Independent adaptive refinement from 0.75 to 0.375 mm using both prior energy corrections and the 5 mm end patches. Cells touching applied loads stay coarse.",
+            **stats,
+        )
+        require(locked.sum() == 7842, "Clamp changed")
+    else:
+        require(
+            (
+                report["parents_split"],
+                len(masters),
+                int(locked.sum()),
+                report["free_dofs"],
+            )
+            == (23224, 17398, 7842, 5090838),
+            "Unexpected patch",
+        )
     print("Mesh", report, flush=True)
-    require(
-        (report["parents_split"], len(masters), int(locked.sum()), report["free_dofs"])
-        == (23224, 17398, 7842, 5090838),
-        "Unexpected patch",
-    )
     K, volume = fit.stiffness(xf, cf)
     require(abs(volume / study["volume_mm3"] - 1) < 1e-10, "Volume changed")
     report["volume_mm3"] = volume
@@ -311,8 +406,11 @@ if __name__ == "__main__":
     for k in ("root", "library", "kernel", "reference", "output"):
         parser.add_argument(k, type=Path)
     parser.add_argument("--fields", type=Path)
+    region = parser.add_mutually_exclusive_group()
+    region.add_argument("--arms", action="store_true")
+    region.add_argument("--adaptive", action="store_true")
     a = parser.parse_args()
-    result = run(a.root, a.library, a.kernel, a.reference, a.fields)
+    result = run(a.root, a.library, a.kernel, a.reference, a.fields, a.arms, a.adaptive)
     with a.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")
