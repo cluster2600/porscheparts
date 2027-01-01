@@ -490,6 +490,16 @@ class CarrierBuckling(unittest.TestCase):
         widest = gaps[-1]
         others = [gap for gap, variant, label in gaps if label == widest[2] and variant != widest[1]]
         flips = [gap for gap, variant, label in gaps if (variant, label) in set(flipped)]
+        # Found by the second reviewers: the run with the widest gap is not alone. Every run with a wide gap is named,
+        # widest first, beside the gaps of the other candidates under its load.
+        wide = [{"variant": variant, "load": label, "gap": rounded(gap, KEPT),
+                 "gap_of_the_other_candidates_under_that_load":
+                     [rounded(pick(g for g, v, under in gaps if under == label and v != variant), KEPT) for pick in (min, max)]}
+                for gap, variant, label in reversed(gaps) if gap >= module.WIDE]
+        self.assertEqual(module.WIDE, 0.1)
+        self.assertEqual([(item["variant"], item["load"]) for item in wide],
+                         [("t5_d40", "FX-"), ("t5_d40", "kerb_3g_sideways__max__FX-"), ("t5_d40", "kerb_3g_sideways__nominal__FX-")])
+        self.assertEqual(summary["two_lowest_factors"].pop("runs_with_a_wide_gap"), {"at_least": module.WIDE, "runs": wide})
         self.assertEqual(summary["two_lowest_factors"], {
             "runs": seen, "median_gap": rounded(median, KEPT),
             "runs_with_a_gap_below": {f"{limit:g}": sum(gap < limit for gap in values) for limit in module.CLOSE},
@@ -506,6 +516,16 @@ class CarrierBuckling(unittest.TestCase):
         self.assertIn("which side the first mode favours is not a firm result", section)
         self.assertIn(f"The widest gap is {100 * widest[0]:.0f} %, in {plan['variants'][widest[1]]['t']:g}/"
                       f"{plan['variants'][widest[1]]['edge_depth']:g} under ", section)
+        beside = [value for item in wide for value in item["gap_of_the_other_candidates_under_that_load"]]
+        self.assertIn(f"A gap of {100 * module.WIDE:.0f} % or more is found in {len(wide)} of the {seen} runs, all of 5/40: "
+                      + "; ".join(module.UNIT_TEXT[item["load"]] if item["load"] in module.UNIT_TEXT else
+                                  item["load"].split("__")[0].replace("_", " ") + ", "
+                                  + {"nominal": "nominal", "max": "highest"}[item["load"].split("__")[1]] + " load, FX−"
+                                  for item in wide)
+                      + f". Their gaps are {100 * min(item['gap'] for item in wide):.1f} % to "
+                        f"{100 * max(item['gap'] for item in wide):.1f} %, and the other candidates have {100 * min(beside):.1f} % "
+                        f"to {100 * max(beside):.1f} % under those loads. The mode shapes were not kept", section)
+        self.assertIn("**One candidate stands apart under three loads.**", (STUDY / "README.md").read_text(encoding="utf-8"))
         self.assertIn(f"and the other side of the bar in {len(flipped)}:", "\n".join(module.short_list(page)))
         # A point at the middle of the bar is printed as such, on neither side.
         head, rows = tables_of(page)["Where the first mode is largest", "Unit load"]

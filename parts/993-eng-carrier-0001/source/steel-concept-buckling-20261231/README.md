@@ -178,10 +178,12 @@ How to read that list:
 - **Which side of the bar is not a firm result.** In most runs the two lowest factors lie
   close together, and the coarse level puts the first mode on the other side of the bar
   in part of the runs. A side given in RESULTS.md is that of the fine level, and no more.
-- **One candidate stands apart under one load.** Under the load along the bar towards
-  the held mount, the second factor of 5/40 lies far above its first, where the two are
-  close in the other candidates. Its first mode under that load may be of another kind
-  than theirs, so its ratio to the reference candidate may not compare like with like.
+- **One candidate stands apart under three loads.** Under the load along the bar towards
+  the held mount, and under the two runs of the kerb load sideways that push the same
+  way, the second factor of 5/40 lies far above its first. The two are close in every
+  other candidate under those loads, and in no other run of the study do they lie that
+  far apart. The first mode of 5/40 under those loads may be of another kind than
+  theirs, so its ratios to the reference candidate there may not compare like with like.
   The result files were deleted as planned: what is kept cannot settle it.
 - **The flat plate.** It comes out a little below its closed form, by almost exactly the
   same amount at both mesh sizes: that gap does not close with the mesh. The limit was set
@@ -238,14 +240,16 @@ How to read that list:
     to 5,301 times per run, 2,500,704 times in all. It concerns the three rigid bodies of
     the model of 30 December, which stand for the bracket and the two mounts and take
     hold of nodes of shell elements; every load enters the model through them. No page
-    said so. What speaks for the rigid bodies: static runs of the same shell model print
+    said so. What bears on the rigid bodies: static runs of the same shell model print
     the same warning (six kept logs of a pilot of that study were looked at), and the
     study of 30 December set that model against a solid model of the same sheet, which
     has no shell nodes. The travel of the bracket differs by 1.3 to 1.7 % between the two
-    under the three forces and by 5.7 % under the couple, and every station stress is
-    within 10 %. What that does not cover: it compares static runs of one candidate, not
-    buckling runs. This study has no check of its own on the rigid bodies, and its decks
-    print no reactions, so not even the balance of forces is checked here.
+    under the three forces and by 5.7 % under the couple, against a limit of 5 %: by the
+    plan of that study the two models do not agree on stiffness under the couple. Every
+    station stress is within 10 % when the gap is taken on the shell value. What that
+    does not cover: it compares static runs of one candidate, not buckling runs. This
+    study has no check of its own on the rigid bodies, and its decks print no reactions,
+    so not even the balance of forces is checked here.
   - **What the tests hold.** This README and the tests said that the tests recompute
     everything the summary says. They did not: six changes to `summarise.py` that made
     the page wrong passed every test, because the page was compared only with what that
@@ -268,6 +272,28 @@ How to read that list:
   - **Left as they are.** Two findings were refuted by the second reviewer and changed
     nothing: that RESULTS.md does not repeat when the limit of the flat plate was set,
     which this README says twice, and the wording of the line on factors below 1.
+- A second look, at those corrections (commit `4cd4f965`), on the same day: two AI
+  reviewers of the same kind, and one more for each to confirm or refute its findings.
+  It is not a review by an engineer either. It recomputed all 917 cells of the nine
+  tables of RESULTS.md and the numbers of its sentences from the run records and found
+  no difference. What it found, and what was done about it:
+  - **5/40 stands apart under three loads, not one.** The pages named the run with the
+    widest gap between the two lowest factors. Two more runs of 5/40, the kerb load
+    sideways at its nominal and at its highest load in the same sense, have a gap nearly
+    as wide, and no other run of the 288 has one of 10 % or more. RESULTS.md now names
+    every such run.
+  - **What the comparison with the solid model shows.** The entry on the warning of the
+    solver quoted the figures of the study of 30 December and left out that the travel
+    under the couple misses the limit of that study, and on which value its stress gaps
+    are taken. Both are now said there.
+  - **What the tests hold, again.** Thirteen changes to `summarise.py` that put a wrong
+    number or a wrong name on the page passed every test, each in a place where the page
+    is compared only with what that script writes. "Run it again" listed such places too
+    narrowly and gave an account of the trial of the tests that was kinder than this.
+    It now says so. The tests were not widened for it.
+  - **A run below its bound at the coarse level alone.** This page says that such a run
+    would be listed as such with its fine factor quoted; the script would have listed it
+    as not quoted. No run is in that case. The script now follows this page.
 
 ## Not done
 
@@ -337,11 +363,21 @@ What the tests do not hold:
 - The factors, where the first mode is largest, the node and element counts, the
   element quality and the solver times are taken as the run script recorded them. No
   test can set them against the solver output, which stays outside Git.
-- Of this README, only the list it shares with RESULTS.md and two sentences on rounding
-  are compared with anything.
+- Of this README, only the list it shares with RESULTS.md and a few sentences are
+  compared with anything.
+- Of the numbers RESULTS.md prints, the tests compare with a value of their own the
+  cells of the tables of factors and ratios, of the runs and of the first mode under the
+  unit loads, and the sentences a test names. The rest is compared only with what
+  `summarise.py` writes: the two last columns of the table of the convergence, the node
+  counts of the flat plate and the level in its verdict, the load named beside the
+  smallest factor over its bound, and most numbers of the other sentences and of the
+  list the page starts with. The tests recompute the values of the summary behind most
+  of them; how the page prints them is not compared.
 
 The tests were themselves tried in a copy, with sixteen changes to the script or to a
 record, each followed by a rebuild of the summary and the page. Twelve are caught. Four
 pass, each of a kind listed above: the words for the two senses along the bar swapped,
 every solver time of one level doubled, a node count raised, and the recorded side of
-one first mode flipped.
+one first mode flipped. Those sixteen were aimed at what the tests recompute. The
+reviewers of the second look made thirteen more, each putting a wrong number or a wrong
+name on the page in one of the places of the last item above: all thirteen pass.

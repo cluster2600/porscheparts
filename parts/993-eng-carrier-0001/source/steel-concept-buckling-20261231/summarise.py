@@ -39,6 +39,7 @@ JOB_SETTINGS = ("name", "variant", "level", "pad_blend", "t", "edge_depth", "siz
 REFERENCE = "t3_d40"            # plan.json, comparisons.candidates
 KEPT = 9                        # figures the summary keeps of a value it derives; the page does the only rounding a reader sees
 CLOSE = (0.02, 0.05)            # how close the two lowest factors of a run lie: counted at these gaps
+WIDE = 0.1                      # a run whose two lowest factors lie this far apart or further is named
 NOT_CONVERGED = "†"
 MARKS = ("<!-- in-short:begin -->", "<!-- in-short:end -->")
 # The senses of the unit loads. The left mount holds the bar along its length; the right mount is free along it.
@@ -325,12 +326,20 @@ def build(plan: dict, loads: dict, docs: dict, plate: dict, hashes: dict) -> dic
         widest = gaps[-1]
         others = [gap for gap, variant, label in gaps if label == widest[2] and variant != widest[1]]
         flips = [apart[key] for key in other_side]
+        # Found by the second reviewers: the widest gap is not alone. Every run with a wide gap is named, widest first,
+        # with the gaps of the other candidates under the same load.
+        wide = [{"variant": variant, "load": label, "gap": sig(gap, KEPT),
+                 "gap_of_the_other_candidates_under_that_load": [sig(min(beside), KEPT), sig(max(beside), KEPT)]
+                 if beside else None}
+                for gap, variant, label in reversed(gaps) if gap >= WIDE
+                for beside in [[g for g, v, under in gaps if under == label and v != variant]]]
         pair_block = {"runs": len(gaps),
                       "median_gap": sig(gaps[middle][0] if len(gaps) % 2 else (gaps[middle - 1][0] + gaps[middle][0]) / 2, KEPT),
                       "runs_with_a_gap_below": {f"{limit:g}": sum(gap < limit for gap, _, _ in gaps) for limit in CLOSE},
                       "widest_gap": {"variant": widest[1], "load": widest[2], "gap": sig(widest[0], KEPT),
                                      "gap_of_the_other_candidates_under_that_load":
                                          [sig(min(others), KEPT), sig(max(others), KEPT)] if others else None},
+                      "runs_with_a_wide_gap": {"at_least": WIDE, "runs": wide},
                       "gap_where_the_coarse_level_gives_the_other_side":
                           [sig(min(flips), KEPT), sig(max(flips), KEPT)] if flips else None}
 
@@ -513,14 +522,25 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
             "a load case with several components cannot be below one over the sum, over its components, of the component over "
             "the load at which the model buckles under that component alone, in the same sense.", ""]
     least, most = bound["smallest_factor_over_its_bound"], bound["largest_factor_over_its_bound"]
+    below_fine = {(item["variant"], item["load"]) for item in bound["inconsistent"] if item["level"] == fine}
     out += [f"- {bound['checked']} of {bound['runs_of_a_load_case']} runs of a load case were set against that bound, at both levels."
             + (f" Factor over bound: from {num(least['over_lower_bound'], 4)} ({tag(plan, least['variant'])}, "
                f"{load_text(least['load'], factors[least['variant']][least['load']])}, {least['level']} level) to "
                f"{num(most['over_lower_bound'], 4)}." if least else ""),
             f"- Below the bound by more than {pct(bound['tolerance'], 0)}, and so not quoted: "
             + ("; ".join(f"{tag(plan, item['variant'])}, {load_text(item['load'], factors[item['variant']][item['load']])}, "
-                         f"{item['level']} level ({num(item['over_lower_bound'], 4)})" for item in bound["inconsistent"]) + "."
-               if bound["inconsistent"] else "none."), ""]
+                         f"{item['level']} level ({num(item['over_lower_bound'], 4)})" for item in bound["inconsistent"]
+                         if (item["variant"], item["load"]) in below_fine) + "."
+               if below_fine else "none.")]
+    # Whether a factor is quoted is decided at the fine level: a run below its bound at the coarse level alone is listed
+    # apart, and its factor of the fine level stays quoted.
+    if any((item["variant"], item["load"]) not in below_fine for item in bound["inconsistent"]):
+        out += [f"- Below the bound by more than {pct(bound['tolerance'], 0)} at the {coarse} level alone, with the factor of "
+                f"the {fine} level quoted: "
+                + "; ".join(f"{tag(plan, item['variant'])}, {load_text(item['load'], factors[item['variant']][item['load']])} "
+                            f"({num(item['over_lower_bound'], 4)})" for item in bound["inconsistent"]
+                            if (item["variant"], item["load"]) not in below_fine) + "."]
+    out += [""]
 
     # Convergence
     total = sum(state["factors"] for state in conv.values())
@@ -608,8 +628,22 @@ def page(summary: dict, plan: dict, loads: dict) -> str:
                 f"The widest gap is {pct(widest['gap'], 0)}, in {tag(plan, widest['variant'])} under "
                 f"{load_text(widest['load'], factors[widest['variant']][widest['load']])}"
                 + (f"; the other candidates have {pct(others[0])} to {pct(others[1])} under that load, so that the mode that "
-                   f"gives the factor of {tag(plan, widest['variant'])} there may be of another kind than theirs. The mode "
-                   "shapes were not kept, and this was not looked into." if others else ".")]
+                   f"gives the factor of {tag(plan, widest['variant'])} there may be of another kind than theirs." if others
+                   else ".")]
+        wide_runs = pairs["runs_with_a_wide_gap"]["runs"]
+        if len(wide_runs) > 1:
+            wide_of = sorted({item["variant"] for item in wide_runs}, key=list(plan["variants"]).index)
+            wide_rest = [value for item in wide_runs for value in item["gap_of_the_other_candidates_under_that_load"] or []]
+            out[-1] += (f" A gap of {pct(pairs['runs_with_a_wide_gap']['at_least'], 0)} or more is found in {len(wide_runs)} of "
+                        f"the {pairs['runs']} runs" + (f", all of {tag(plan, wide_of[0])}" if len(wide_of) == 1 else "") + ": "
+                        + "; ".join(("" if len(wide_of) == 1 else tag(plan, item["variant"]) + " under ")
+                                    + load_text(item["load"], factors[item["variant"]][item["load"]]) for item in wide_runs)
+                        + f". Their gaps are {pct(min(item['gap'] for item in wide_runs))} to "
+                          f"{pct(max(item['gap'] for item in wide_runs))}"
+                        + (f", and the other candidates have {pct(min(wide_rest))} to {pct(max(wide_rest))} under those loads."
+                           if wide_rest else "."))
+        if others:
+            out[-1] += " The mode shapes were not kept, and this was not looked into."
     out += ["Under the unit loads, with the distance from the middle of the bar in mm and the side:", ""]
     rows = []
     for label in labels:
