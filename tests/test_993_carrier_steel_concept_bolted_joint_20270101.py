@@ -55,29 +55,42 @@ LABELS = ("accurate", "fitted", "tested", "safe", "released", "approved", "certi
 TABULATED = {"8.8": [(0.08, 31.0, 36.0), (0.12, 29.6, 48.0)], "10.9": [(0.12, 43.4, None)]}
 # "What the results say", statement by statement.
 SAYS = [
-    "- **No case is shown to slip.** By the rule of the frozen inputs one case does not hold with either class: the "
-    "clutch engagement in first gear at the highest load, where the couple about the normal of the pad loads the bolts "
-    "about as much as the vertical load of the case does. The table on what such a state rests on shows that it does "
-    'not survive the review. With class 10.9 it falls to "depends" as soon as the bolts are taken at the permitted '
-    "preload, and also as soon as the pad is let slip only when all four bolts slip. With class 8.8 it survives either "
-    "change alone and not the two together.",
-    '- **With class 8.8 no judged case is shown to hold.** The "least clamp load" is small: in a grip this short the '
-    "guide values for embedding take most of the preload that the larger scatter leaves. For the static load at the "
-    "nominal level it is a close call, which turns at one end of the ranges from photographs. And the largest loss "
-    "pairs the short grip with the face count of a joint with washers, which do not go together: with ends that do, "
-    "the entries listed under that table would hold.",
+    "- **With class 8.8 one case does not hold at any clamp load a bolt can keep. With class 10.9 there is no such "
+    "case.** The case is the clutch "
+    "engagement in first gear at the highest load, where the couple about the normal of the pad loads the bolts about "
+    "as much as the vertical load of the case does. By the rule of the frozen inputs it does not hold with either "
+    "class. The review tried that state at the favourable end of the assumptions: the most a bolt can keep, which is "
+    "the permitted preload less the least loss by embedding, and a pad that slips only as a whole. With class 10.9 the "
+    'state falls to "depends" on the clamp load alone: by the rule of the most loaded bolt the case slips at the "most '
+    'clamp load" of the inputs and no longer at the most a bolt can keep. With class 8.8 it stands: even then the four '
+    "bolts keep less "
+    "than the pad needs, whether the pull is counted or not.",
+    '- **With class 8.8 no judged case holds by the rule of the frozen inputs.** The "least clamp load" is small: in a '
+    "grip this short the guide values for embedding take most of the preload that the larger scatter leaves. The "
+    'static load at the nominal level misses "holds" by a hair, at one end of the ranges from photographs. And the rule '
+    "pairs the short grip with the face count of a joint with washers, which do not go together. With ends that do, "
+    "four entries would hold with class 8.8, all at the nominal load level: the static load, cornering, braking and "
+    "the fore-and-aft abuse case.",
     "- **With class 10.9 the static load, cornering, braking and the fore-and-aft abuse case hold at both load levels, "
     "and the rough road upwards at the nominal level.** Every other judged entry depends on the assumptions, but for "
-    'the one of the first point. "Holds" stands for these assumptions only: the two finer classes of roughness, the '
-    "friction class taken for thread and head, the stretch of the bolt as worked out here, and no margin. A rougher "
-    "face, a stiffer bolt or a margin each takes from it; by how much is not worked out here.",
+    "the one of the first point. One of those that depend, the sideways kerb case at the nominal level, would hold "
+    "with a loss by embedding whose ends go together. The class stands for a tightening here: the tightening of each "
+    "bolt is taken to aim at the permitted preload of its class, at which the stress in the bolt reaches nine tenths "
+    "of the yield point while it is tightened, and no torque is registered for this joint. A bolt of class 10.9 "
+    "tightened only "
+    'as far as one of class 8.8 keeps what class 8.8 keeps. "Holds" stands for these assumptions only: that '
+    "tightening, the two finer classes of roughness, the friction class taken for thread and head, the stretch of the "
+    "bolt as worked out here, and no margin. A rougher face, a stiffer bolt or a margin each takes from it. The "
+    "entries that a margin of a fifth would take are named under the tables.",
     "- Where the joint holds, the load passes through the clamped faces, which the washer and face joints of the "
     "pad-height study idealise. Where it slips, the bolts bear on the walls of their holes, which its hole joint "
     "idealises. This screening cannot say which the real joint does, and it changes no verdict of that study.",
     "- The bearing pressures and shear stresses are compared with nothing: no limit for either is declared for the "
-    "concept. They take the four bolts to bear alike; in holes larger than the bolts one of them can bear alone before "
-    "the others touch. The bolt is taken as threaded over the whole grip, so the holes would bear on thread crests. A "
-    "joint that slips back and forth can work loose; whether this one would is not examined.",
+    "concept. They are those of the most loaded bolt, with the load shared among the four as before slipping, and not "
+    "those of four bolts bearing alike, as `inputs.json` has it. In holes "
+    "larger than the bolts one of them can bear alone before the others touch. The bolt is taken as threaded over the "
+    "whole grip, so the holes would bear on thread crests. A joint that slips back and forth can work loose; whether "
+    "this one would is not examined.",
 ]
 # Each stands once on the page.
 PINNED = (
@@ -94,7 +107,11 @@ PINNED = (
     "the whole pull on a bolt taken off its clamp load",
     "The material of the bracket is not known, and paint or a coating is not covered.",
     "`inputs.json` was committed before `joint.py` was first run on it.",
-    "The freeze therefore protects the case-by-case states. It does not protect the range of the clamp load",
+    "The freeze therefore protects the states only from the output of the script: no input could be chosen to suit a "
+    "result it had printed. It does not protect the range of the clamp load, on which most of them turn, and the hand "
+    "estimates had already shown which way some cases would go.",
+    'Whether a state of "does not hold" survives the review rests wholly on figures worked out after the freeze.',
+    'A state that does not survive the review carries a mark in the table "Whether friction holds it".',
     "They describe the set of assumptions, not the joint:",
     'a case **holds** when the most loaded bolt does not slip with the "least clamp load" and the lowest friction, at '
     "the study values and at every covered combination. It carries no margin against slipping;",
@@ -108,6 +125,27 @@ PINNED = (
     "were worked out after the results had been seen",
     '**The "most clamp load" is not the most.**',
     '**The most loaded bolt is the wrong rule for "does not hold".**',
+    'A state of "does not hold" has to be tried at the favourable end, and that is the most a bolt can keep: the '
+    "permitted preload less the least loss by embedding.",
+    "It gives it twice: with no pull counted, and with the pull taken off as elsewhere here, which credits nothing to a "
+    "bolt that is pressed. The first leaves out what the pull does to the faces; the second counts where it unloads "
+    "them and not where it loads them. With both counted the figure lies between the two, because the worse face is "
+    "taken.",
+    "The table on what such a state rests on gives the clamp load needed for that, worked out as the limit load of four "
+    "friction patches.",
+    "Before the pad slips as a whole, the most loaded bolt slips where it sits: in the case of that table it does so "
+    "with class 8.8 at every clamp load a bolt can keep.",
+    "That reader also worked out, by a static method of its own, the two clamp loads that the record gives for the "
+    "study values, and found the same.",
+    "A third reader, an AI model again, then set each of those findings against the page as changed.",
+    "The least loss pairs the other two ends and errs towards holding.",
+    'The author had tried the state of "does not hold" at the permitted preload with nothing lost, although the guide '
+    "values of this page give a loss for every joint, and had written that no case was shown to slip. With the least "
+    "loss counted the state stands for class 8.8, and the page now says so.",
+    'Which way the other choices lean. Two of them are worked out: the pull, in the table on what a state of "does not '
+    'hold" rests on, and a margin of a fifth, under it:',
+    "towards holding, where the pad is let slip only as a whole: the friction taken to stay at its full value while the "
+    "first bolts slide, the load applied once and not back and forth, and the four bolts taken to be tightened alike.",
     "**The largest loss by embedding pairs ends that do not go together**",
     "**A state can read otherwise at the study values.**",
     'towards slipping, which suits "holds" and not "does not hold": the whole pull taken off the clamp load; nothing '
@@ -237,6 +275,44 @@ def own_sliding(push: tuple[float, float, float], points: list) -> tuple[float, 
     return kappa, max(abs(sx - kappa * fx), abs(sy - kappa * fy), abs(sm - kappa * mz) / reach)
 
 
+def own_need(push: tuple[float, float, float], points: list, friction: float, lost: list) -> tuple[float, float]:
+    """The clamp load each of four bolts must keep so that the pad does not slip as a whole, where bolt i has lost[i]
+    of it to its pull.
+
+    About a centre the pad turns when the moment of the load exceeds that of the friction the bolts have left, so
+    each centre asks for a clamp load and the largest of them is needed. Returned with the proof that it is enough:
+    the largest residual, as a share of the load, of the balance between the load and the friction of the four bolts
+    at that clamp load, each force square to the line from the centre to its bolt."""
+    fx, fy, mz = push
+    reach = max(math.hypot(x, y) for x, y in points)
+
+    def centre(t: float, p: float) -> tuple[float, float]:
+        return reach * math.tan(t) * math.cos(p), reach * math.tan(t) * math.sin(p)
+
+    def asked(t: float, p: float) -> tuple[float, float, float]:
+        cx, cy = centre(t, p)
+        far = [math.hypot(x - cx, y - cy) for x, y in points]
+        return (abs(mz + fx * cy - fy * cx) / friction + sum(gone * r for gone, r in zip(lost, far))) / sum(far), t, p
+
+    step = math.pi / 60
+    best = max(asked(step * i, 2 * step * j) for i in range(30) for j in range(60))
+    for _ in range(34):
+        _, t0, p0 = best
+        best = max([best] + [asked(t0 + step * i / 4, p0 + step * j / 2) for i in range(-4, 5) for j in range(-4, 5)])
+        step /= 2
+    clamp, t, p = best
+    cx, cy = centre(t, p)
+    if clamp <= max(lost) or min(math.hypot(x - cx, y - cy) for x, y in points) < 1e-6 * reach:
+        return clamp, math.inf      # a bolt with nothing left, or one the pad turns about: the balance below proves nothing
+    sense = 1.0 if mz + fx * cy - fy * cx > 0 else -1.0
+    sx = sy = sm = 0.0
+    for (x, y), gone in zip(points, lost):
+        far, hold = math.hypot(x - cx, y - cy), friction * (clamp - gone)
+        tx, ty = -sense * (y - cy) / far * hold, sense * (x - cx) / far * hold
+        sx, sy, sm = sx + tx, sy + ty, sm + x * ty - y * tx
+    return clamp, max(abs(sx - fx), abs(sy - fy), abs(sm - mz) / reach) / max(abs(fx), abs(fy), abs(mz) / reach)
+
+
 class BoltedJointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -293,6 +369,20 @@ class BoltedJointTests(unittest.TestCase):
                     out.extend((math.hypot(*pushes[i]), max(side * pulls[i], 0.0), i) for i in range(4))
         return out
 
+    def lost(self, face: dict, load: tuple, credited: bool = False) -> list[list[float]]:
+        """What each bolt loses to its pull under one load, per sense of the upright moment and face of the pad. A
+        bolt that is pressed loses nothing and gains nothing, unless it is credited: then it gains what presses it."""
+        points = own_points(face)
+        sxx, syy = sum(x * x for x, _ in points), sum(y * y for _, y in points)
+        _, fy, fz, _ = load
+        about_bar = -(face["bow"] + self.design["tube_offset"]) * fy - (face["group_up"] - self.design["mount_height"]) * fz
+        size = sum(self.upright[unit] * abs(value) for unit, value in zip(UNITS, load))
+        out = []
+        for turn in (1, -1):
+            pulls = [fz / 4 + about_bar * y / syy - turn * size * x / sxx for x, y in points]
+            out += [[side * pull if credited else max(side * pull, 0.0) for pull in pulls] for side in (1, -1)]
+        return out
+
     @staticmethod
     def friction(rows: list, clamp: float) -> float:
         """The friction the most demanding bolt needs; infinite where the pull uses up the clamp load."""
@@ -317,7 +407,8 @@ class BoltedJointTests(unittest.TestCase):
         loss = {"low": settles["low"] / 1000 / stretch(grip["high"]), "high": settles["high"] / 1000 / stretch(grip["low"])}
         # Without washers: the fewer inner faces and the short grip. With washers: the more inner faces and the long grip.
         together = max(settled(inner[end], "high") / 1000 / stretch(grip[end]) for end in ("low", "high"))
-        out = {"settles": settles, "loss": loss, "loss_together": together, "classes": {},
+        small = min(settled(inner[end], "low") / 1000 / stretch(grip[end]) for end in ("low", "high"))
+        out = {"settles": settles, "loss": loss, "loss_together": together, "loss_small_together": small, "classes": {},
                "stretch": {"short": stretch(grip["low"]), "long": stretch(grip["high"])}}
         mean = (bolt["head_bearing_mm"] + bolt["hole_mm"]) / 2
         for name, steel in bolt["classes"].items():
@@ -328,6 +419,7 @@ class BoltedJointTests(unittest.TestCase):
                 "most": permitted / tight["scatter"]["low"],
                 "least": permitted / tight["scatter"]["high"] - loss["high"],
                 "least_together": permitted / tight["scatter"]["high"] - together,
+                "kept_at_most": permitted - loss["low"],       # no joint of these guide values loses nothing
                 "shear": steel["shear_ratio"] * steel["Rm_MPa"]}
         return out
 
@@ -607,13 +699,22 @@ class BoltedJointTests(unittest.TestCase):
         self.assertIn("after the results had been seen", review["what"])
         self.assertIn("The states are those of the frozen inputs and are not changed", review["what"])
         # The largest loss with a grip and inner faces that go together is smaller than the one the inputs pair.
-        self.assertAlmostEqual(review["loss_by_embedding_with_ends_that_go_together_N"], own["loss_together"], delta=0.5)
+        told = review["loss_by_embedding_with_ends_that_go_together_N"]
+        self.assertEqual(list(told), ["low", "high"])
+        self.assertAlmostEqual(told["high"], own["loss_together"], delta=0.5)
+        self.assertAlmostEqual(told["low"], own["loss_small_together"], delta=0.5)
         self.assertLess(own["loss_together"], own["loss"]["high"])
+        # The least loss of the inputs is mispaired too, the other way: it is less than any joint that goes together has.
+        self.assertGreater(own["loss_small_together"], own["loss"]["low"])
+        for name, bolt in own["classes"].items():       # the most a bolt can keep: the permitted preload less the least loss
+            self.assertAlmostEqual(review["the_most_a_bolt_can_keep_N"][name], bolt["kept_at_most"], delta=1.0)
+            self.assertAlmostEqual(review["the_most_a_bolt_can_keep_N"][name], self.summary["classes"][name][
+                "permitted_assembly_preload_N"] - self.summary["embedding"]["loss_N"]["low"], delta=0.11)
         self.assertEqual((self.inputs["embedding"]["inner_faces"], self.inputs["embedding"]["grip_mm"]),
                          ({"low": 1, "high": 3}, {"low": 8.0, "high": 12.0}))
         self.assertIn("8 mm stands for a sheet of 4 mm on a bracket flange as thick, without washers",
                       self.inputs["embedding"]["grip_tag"])
-        would, differs, fails = [], [], []
+        would, differs, fails, thin = [], [], [], []
         for case in self.loads["cases"]:
             if case["tier"] not in self.inputs["states"]["judged"]:
                 continue
@@ -621,7 +722,8 @@ class BoltedJointTests(unittest.TestCase):
                 over = [self.rows(face, case, bound) for face in [self.face] + self.covered]
                 for name, bolt in own["classes"].items():
                     low = min(self.friction(r, bolt["most"]) for r in over)
-                    said = self.state(low, max(self.friction(r, bolt["least"]) for r in over))
+                    high = max(self.friction(r, bolt["least"]) for r in over)
+                    said = self.state(low, high)
                     alone = self.state(self.friction(over[0], bolt["most"]), self.friction(over[0], bolt["least"]))
                     which = {"case": case["name"], "load": bound, "class": name}
                     if alone != said:
@@ -630,9 +732,22 @@ class BoltedJointTests(unittest.TestCase):
                     if said != "holds" and paired <= faces["low"]:
                         would.append((which, paired))
                     if said == "does not hold":
-                        fails.append((case, bound, name, bolt, low, min(self.friction(r, bolt["permitted"]) for r in over)))
+                        fails.append((case, bound, name, bolt, low, min(self.friction(r, bolt["kept_at_most"]) for r in over)))
+                    if said == "holds":
+                        self.assertGreater(abs(high * 1.2 - faces["low"]), 1e-3, which)     # not on the last digit
+                        if high * 1.2 > faces["low"]:
+                            thin.append({**which, "friction_needed": round(high, 4)})
         self.assertEqual(review["differs_at_the_study_values"], differs)
         self.assertEqual(len(differs), 3)
+        # A margin of a fifth against slipping, as an illustration: it takes two of the nine entries that hold.
+        self.assertEqual(self.joint.MARGIN, 1.2)
+        taken = review["would_not_hold_with_a_margin_of_a_fifth"]
+        self.assertEqual([{key: row[key] for key in ("case", "load", "class")} for row in taken],
+                         [{key: row[key] for key in ("case", "load", "class")} for row in thin])
+        for row, mine in zip(taken, thin):
+            self.assertAlmostEqual(row["friction_needed"], mine["friction_needed"], delta=2e-4)
+        self.assertEqual(sorted((row["case"], row["load"], row["class"]) for row in thin),
+                         [("cornering_1g", "max", "10.9"), ("rough_road_up", "nominal", "10.9")])
         told = review["would_hold_with_ends_that_go_together"]
         self.assertEqual([{key: row[key] for key in ("case", "load", "class")} for row in told], [which for which, _ in would])
         for row, (_, paired) in zip(told, would):
@@ -645,40 +760,98 @@ class BoltedJointTests(unittest.TestCase):
         self.assertEqual([(row["case"], row["load"], row["class"]) for row in review["does_not_hold"]],
                          [(case["name"], bound, name) for case, bound, name, *_ in fails])
         self.assertEqual(len(fails), 2)
+        free, off = ways = ("with_no_pull_counted", "with_the_pull_taken_off")
+        worked: dict = {}       # the two classes share the case, so its needs are worked out once
         for row, (case, bound, name, bolt, low, permitted) in zip(review["does_not_hold"], fails):
             self.assertAlmostEqual(row["friction_needed"]["with_the_most_clamp_load"], low, delta=2e-4)
-            self.assertAlmostEqual(row["friction_needed"]["with_the_permitted_preload"], permitted, delta=2e-4)
-            needs = []
-            for face in [self.face] + self.covered:
-                points, worst = own_points(face), 0.0
-                for fx, fy, _, mz in own_signed(case, bound):
-                    kappa, residual = own_sliding((fx, fy, mz), points)
-                    self.assertLess(residual, 1e-6, (face, fx, fy, mz))       # the bound is met by a force field
-                    there = self.joint.sliding({"FX": fx, "FY": fy, "MZ": mz}, points)
-                    self.assertAlmostEqual(there / kappa, 1.0, delta=1e-7)
-                    worst = max(worst, 1 / (faces["high"] * kappa))
-                needs.append(worst)
-                # It never asks for more than the rule of the most loaded bolt does without its pull.
-                pushes = max(row[0] for row in self.rows(face, case, bound))
-                self.assertLessEqual(worst, pushes / faces["high"] * (1 + 1e-9))
+            self.assertAlmostEqual(row["friction_needed"]["with_the_most_a_bolt_can_keep"], permitted, delta=2e-4)
+            if (case["name"], bound) not in worked:
+                needs = {way: [] for way in ways}
+                for face in [self.face] + self.covered:
+                    points, worst, between = own_points(face), dict.fromkeys(ways, 0.0), 0.0
+                    for load in own_signed(case, bound):
+                        fx, fy, _, mz = load
+                        kappa, residual = own_sliding((fx, fy, mz), points)
+                        self.assertLess(residual, 1e-6, (face, load))       # the bound is met by a force field
+                        there = self.joint.sliding({"FX": fx, "FY": fy, "MZ": mz}, points)
+                        self.assertAlmostEqual(there / kappa, 1.0, delta=1e-7)
+                        worst[free] = max(worst[free], 1 / (faces["high"] * kappa))
+                        for gone in self.lost(face, load):
+                            clamp, residual = own_need((fx, fy, mz), points, faces["high"], gone)
+                            self.assertLess(residual, 1e-6, (face, load, gone))
+                            worst[off] = max(worst[off], clamp)
+                        for gone in self.lost(face, load, credited=True):
+                            between = max(between, own_need((fx, fy, mz), points, faces["high"], gone)[0])
+                    # With the pull counted both ways, a pressed bolt credited, the need lies between the two figures,
+                    # because the worse face of the pad is taken: the page says so of the two figures of its table.
+                    self.assertLessEqual(worst[free], between * (1 + 1e-6))
+                    self.assertLessEqual(between, worst[off] * (1 + 1e-6))
+                    # Neither asks for more than the rule of the most loaded bolt does, without its pull and with it.
+                    rows = self.rows(face, case, bound)
+                    self.assertLessEqual(worst[free], max(r[0] for r in rows) / faces["high"] * (1 + 1e-9))
+                    self.assertLessEqual(worst[off], max(r[0] / faces["high"] + r[1] for r in rows) * (1 + 1e-9))
+                    self.assertGreater(worst[off], worst[free])         # taking the pull off can only ask for more
+                    for way in ways:
+                        needs[way].append(worst[way])
+                worked[(case["name"], bound)] = needs
+                # The pulls taken here are those of the loads on the bolts worked out above.
+                self.assertAlmostEqual(max(max(gone) for load in own_signed(case, bound) for gone in self.lost(self.face, load)),
+                                       max(r[1] for r in self.rows(self.face, case, bound)), places=6)
+            needs = worked[(case["name"], bound)]
             said = row["clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N"]
-            self.assertAlmostEqual(said["at_the_study_values"], needs[0], delta=0.06)
-            self.assertAlmostEqual(said["lowest_over_the_covered_ranges"], min(needs), delta=0.06)
-            self.assertAlmostEqual(said["highest_over_the_covered_ranges"], max(needs), delta=0.06)
+            self.assertEqual(list(said), list(ways))
+            for way in ways:
+                self.assertAlmostEqual(said[way]["at_the_study_values"], needs[way][0], delta=0.06)
+                self.assertAlmostEqual(said[way]["lowest_over_the_covered_ranges"], min(needs[way]), delta=0.06)
+                self.assertAlmostEqual(said[way]["highest_over_the_covered_ranges"], max(needs[way]), delta=0.06)
+                for limit in (bolt["most"], bolt["kept_at_most"]):      # no answer turns on the last digit
+                    self.assertGreater(abs(min(needs[way]) - limit) / limit, 1e-3)
             self.assertEqual(row["still_does_not_hold"], {
-                "with_the_permitted_preload": permitted > faces["high"],
-                "if_the_pad_slips_only_when_all_four_bolts_slip": min(needs) > bolt["most"],
-                "with_both": min(needs) > bolt["permitted"]})
-            # No answer turns on the last digit.
+                "with_the_most_a_bolt_can_keep": permitted > faces["high"],
+                "if_the_pad_slips_only_when_all_four_bolts_slip": {way: min(needs[way]) > bolt["most"] for way in ways},
+                "with_both": {way: min(needs[way]) > bolt["kept_at_most"] for way in ways}})
             self.assertGreater(abs(permitted - faces["high"]), 5e-4)
-            for limit in (bolt["most"], bolt["permitted"]):
-                self.assertGreater(abs(min(needs) - limit) / limit, 1e-3)
-        # The search of joint.py on loads whose answer is known.
+        # The searches of joint.py on loads whose answer is known.
         square = [(-50.0, 40.0), (50.0, 40.0), (-50.0, -40.0), (50.0, -40.0)]
-        slid = self.joint.sliding
+        slid, held = self.joint.sliding, self.joint.holding
         self.assertAlmostEqual(slid({"FX": 0.0, "FY": -1000.0, "MZ": 0.0}, square) * 1000.0, 4.0, places=9)
         self.assertAlmostEqual(slid({"FX": 0.0, "FY": 0.0, "MZ": 1e6}, square) * 1e6, 4 * math.hypot(50.0, 40.0), places=6)
         self.assertTrue(math.isinf(slid({"FX": 0.0, "FY": 0.0, "MZ": 0.0}, square)))
+        # A pure force on bolts that have each lost the same: a quarter of it over the friction, and what each has lost.
+        down = {"FX": 0.0, "FY": -1000.0, "MZ": 0.0}
+        self.assertAlmostEqual(held(down, square, 0.2, [250.0] * 4), 1000.0 / 4 / 0.2 + 250.0, places=6)
+        # Where they have lost unlike amounts the pad turns, which asks for more than a shift with the mean of the
+        # losses does, and for less than the rule of the most loaded bolt with the largest of them.
+        gone = [0.0, 400.0, 100.0, 900.0]
+        uneven = held(down, square, 0.2, gone)
+        self.assertGreater(uneven, 1000.0 / 4 / 0.2 + sum(gone) / 4 + 1.0)
+        self.assertLess(uneven, 1000.0 / 4 / 0.2 + max(gone))
+        clamp, residual = own_need((0.0, -1000.0, 0.0), square, 0.2, gone)
+        self.assertLess(residual, 1e-6)
+        self.assertAlmostEqual(uneven / clamp, 1.0, delta=1e-7)
+        # Where a bolt has lost more than the clamp load the search finds, joint.py stops: its search does not cover that.
+        with self.assertRaises(SystemExit):
+            held(down, square, 0.2, [0.0, 0.0, 0.0, 50000.0])
+        # A load with a couple, on bolts that have lost unlike amounts: the search here agrees, and the balance closes.
+        skew = {"FX": 300.0, "FY": -1000.0, "MZ": 2e5}
+        clamp, residual = own_need((skew["FX"], skew["FY"], skew["MZ"]), square, 0.2, gone)
+        self.assertLess(residual, 1e-6)
+        self.assertAlmostEqual(held(skew, square, 0.2, gone) / clamp, 1.0, delta=1e-7)
+        self.assertAlmostEqual(held(skew, square, 0.2, [0.0] * 4) * 0.2 * slid(skew, square), 1.0, delta=1e-9)
+        # The need with the pull taken off, on made-up loads whose worse face of the pad and worse sense of the moment
+        # about the upright axis differ from load to load: joint.py takes the worst of the four each time.
+        worst_at = []
+        for fx, fz, mz in ((3000.0, 4000.0, 3e5), (-3000.0, 4000.0, -3e5), (3000.0, -4000.0, 3e5), (-3000.0, -4000.0, -3e5)):
+            made_up = {"name": "made up", KEYS["FX"]: {"max": fx}, KEYS["FY"]: {"max": -3000.0}, KEYS["FZ"]: {"max": fz},
+                       KEYS["MZ"]: {"max": mz}}
+            (load,) = own_signed(made_up, "max")
+            each = [own_need((load[0], load[1], load[3]), own_points(self.face), 0.2, gone)[0]
+                    for gone in self.lost(self.face, load)]
+            worst_at.append(each.index(max(each)))
+            self.assertGreater(max(each) / sorted(each)[-2], 1 + 1e-4, each)        # the worst stands alone
+            there = self.joint.needed_with_pull(self.face, self.design, self.upright, made_up, "max", 0.2)
+            self.assertAlmostEqual(there / max(each), 1.0, delta=1e-7)
+        self.assertEqual(({at // 2 for at in worst_at}, {at % 2 for at in worst_at}), ({0, 1}, {0, 1}))
 
     def test_if_it_slips(self) -> None:
         slip, d = self.inputs["if_it_slips"], self.inputs["fastener"]["thread"]["d_mm"]
@@ -718,7 +891,9 @@ class BoltedJointTests(unittest.TestCase):
             [f'"Most clamp load": {words} {scatter["low"]:g}, nothing lost, kN']
             + [thousands(classes[n]["most_clamp_load_N"]) for n in CLASSES],
             [f'"Least clamp load": {words} {scatter["high"]:g}, less the largest loss, kN']
-            + [thousands(classes[n]["least_clamp_load_N"]) for n in CLASSES]])
+            + [thousands(classes[n]["least_clamp_load_N"]) for n in CLASSES],
+            ["The most a bolt can keep (added at review): the permitted preload less the least loss, kN"]
+            + [thousands(review["the_most_a_bolt_can_keep_N"][n]) for n in CLASSES]])
         gives = bed["bolt_gives_micrometres_per_kN"]
         self.assertIn(f"The guide values let the joint settle by {bed['settles_micrometres']['low']:g} to "
                       f"{bed['settles_micrometres']['high']:g} µm. The bolt stretches by {gives['at_the_short_grip']:.2f} µm per "
@@ -735,7 +910,7 @@ class BoltedJointTests(unittest.TestCase):
         self.assertEqual(slips[0], ["Case", "Load", "Bearing pressure, sheet of 4 mm, MPa", "Bearing pressure, sheet of 5 mm, MPa",
                                     "Shear stress on the stress area of the thread, MPa"])
         marked = {(row["case"], row["load"], row["class"]) for row in review["does_not_hold"]
-                  if not row["still_does_not_hold"]["with_both"]}
+                  if not any(row["still_does_not_hold"]["with_both"].values())}
         want_carry, want_holds, want_slips, parted = [], [], [], []
         for case, entry in record["cases"].items():
             for bound in BOUNDS:
@@ -767,7 +942,7 @@ class BoltedJointTests(unittest.TestCase):
         self.assertEqual(holds[2:], want_holds)
         self.assertEqual(slips[2:], want_slips)
         self.assertEqual(len(want_carry), 24)
-        self.assertEqual(marked, {("clutch_engagement_first_gear", "max", name) for name in CLASSES})
+        self.assertEqual(marked, {("clutch_engagement_first_gear", "max", "10.9")})
         self.assertEqual(parted, ["impact_11g at the highest load with the least clamp load of class 8.8"])
         self.assertIn('\n"No clamp load left": the pull on a bolt is larger than its clamp load, so the faces would part. It occurs '
                       f"in {'; '.join(parted)}.\n", self.block)
@@ -787,31 +962,47 @@ class BoltedJointTests(unittest.TestCase):
 
         rests = tables['What a state of "does not hold" rests on']
         self.assertEqual(rests[0], ["Case", "Load", "Class", 'Friction needed with the "most clamp load"',
-                                    "with the permitted preload",
-                                    "Clamp load needed if the pad slips only when all four bolts slip, kN",
-                                    '"Most clamp load", kN', "Permitted preload, kN"])
+                                    "with the most a bolt can keep",
+                                    "Clamp load needed if the pad slips only as a whole, no pull counted, kN",
+                                    "the same, pull taken off, kN", '"Most clamp load", kN', "The most a bolt can keep, kN"])
+        self.assertIn("\nThe friction needed is the lowest over the covered ranges, to be set against the highest friction of "
+                      f"the faces, {faces['high']:.2f}. The most a bolt can keep is the permitted preload less the least loss by "
+                      "embedding. The clamp load needed for the pad as a whole is at that friction, from its lowest to its highest "
+                      "over the covered ranges. It is given twice: with no pull counted, and with the pull taken off as elsewhere "
+                      "here, where a bolt that is pulled loses that much clamp load and one that is pressed is credited with "
+                      "nothing.\n", self.block)
+        ways = ("with_no_pull_counted", "with_the_pull_taken_off")
         want_rests, says = [], {True: "still does not hold", False: "depends"}
+
+        def both_ways(pair: dict) -> str:
+            free, off = (says[pair[way]] for way in ways)
+            return f"{free} either way" if free == off else f"{free} with no pull counted and {off} with the pull taken off"
+
         for row in review["does_not_hold"]:
             need, still = row["clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N"], row["still_does_not_hold"]
             bolt = classes[row["class"]]
             want_rests.append([row["case"], LEVELS[row["load"]], row["class"],
                                self.shown(row["friction_needed"]["with_the_most_clamp_load"]),
-                               self.shown(row["friction_needed"]["with_the_permitted_preload"]),
-                               f"{thousands(need['lowest_over_the_covered_ranges'])} to "
-                               f"{thousands(need['highest_over_the_covered_ranges'])}",
-                               thousands(bolt["most_clamp_load_N"]), thousands(bolt["permitted_assembly_preload_N"])])
-            self.assertIn(f"\n- Class {row['class']}, {row['case']} at the {LEVELS[row['load']]} load: with the permitted preload "
-                          f"it {says[still['with_the_permitted_preload']]}; if the pad slips only when all four bolts slip it "
-                          f"{says[still['if_the_pad_slips_only_when_all_four_bolts_slip']]}; with both it "
-                          f"{says[still['with_both']]}.\n", self.block)
+                               self.shown(row["friction_needed"]["with_the_most_a_bolt_can_keep"])]
+                              + [f"{thousands(need[way]['lowest_over_the_covered_ranges'])} to "
+                                 f"{thousands(need[way]['highest_over_the_covered_ranges'])}" for way in ways]
+                              + [thousands(bolt["most_clamp_load_N"]),
+                                 thousands(review["the_most_a_bolt_can_keep_N"][row["class"]])])
+            self.assertIn(f"\n- Class {row['class']}, {row['case']} at the {LEVELS[row['load']]} load: with the most a bolt can "
+                          f"keep it {says[still['with_the_most_a_bolt_can_keep']]}; if the pad slips only as a whole it "
+                          f"{both_ways(still['if_the_pad_slips_only_when_all_four_bolts_slip'])}; with both it "
+                          f"{both_ways(still['with_both'])}.\n", self.block)
         self.assertEqual(rests[2:], want_rests)
 
         def named(row: dict) -> str:
             return f"{row['case']} at the {LEVELS[row['load']]} load with class {row['class']}"
 
-        least = review["least_clamp_load_with_ends_that_go_together_N"]
-        self.assertIn("\nWith a grip and inner faces that go together the largest loss by embedding is "
-                      f"{thousands(review['loss_by_embedding_with_ends_that_go_together_N'])} kN and the least clamp load is "
+        self.assertIn("\nNo margin against slipping is applied. With a margin of a fifth, which is an illustration and not a "
+                      "value taken from the guideline, these entries would no longer hold: "
+                      + "; ".join(named(row) for row in review["would_not_hold_with_a_margin_of_a_fifth"]) + ".\n", self.block)
+        least, span = review["least_clamp_load_with_ends_that_go_together_N"], review["loss_by_embedding_with_ends_that_go_together_N"]
+        self.assertIn("\nWith a grip and inner faces that go together the loss by embedding is "
+                      f"{thousands(span['low'])} to {thousands(span['high'])} kN, and the least clamp load is "
                       + " and ".join(f"{thousands(least[name])} kN with class {name}" for name in CLASSES)
                       + ". These entries would then hold: "
                       + "; ".join(named(row) for row in review["would_hold_with_ends_that_go_together"]) + ".\n", self.block)
@@ -842,10 +1033,23 @@ class BoltedJointTests(unittest.TestCase):
             self.assertEqual([key[:2] for key, value in states.items() if key[2] == name and value == "does not hold"],
                              [("clutch_engagement_first_gear", "max")])
         still = {row["class"]: row["still_does_not_hold"] for row in review["does_not_hold"]}
-        rules = ("with_the_permitted_preload", "if_the_pad_slips_only_when_all_four_bolts_slip", "with_both")
-        self.assertEqual([still["10.9"][rule] for rule in rules], [False, False, False])
-        self.assertEqual([still["8.8"][rule] for rule in rules], [True, True, False])
-        self.assertFalse(any(row["still_does_not_hold"]["with_both"] for row in review["does_not_hold"]))
+        free, off = "with_no_pull_counted", "with_the_pull_taken_off"
+        alone, both = "if_the_pad_slips_only_when_all_four_bolts_slip", "with_both"
+        best = "with_the_most_a_bolt_can_keep"
+        # With class 10.9 the state falls on the clamp load alone, by the rule of the most loaded bolt.
+        self.assertIs(still["10.9"][best], False)
+        self.assertEqual(still["10.9"][both], {free: False, off: False})
+        strong = [row for row in review["does_not_hold"] if row["class"] == "10.9"][0]["friction_needed"]
+        self.assertGreater(strong["with_the_most_clamp_load"], self.faces["high"])      # slips at the "most clamp load"
+        self.assertLess(strong[best], self.faces["high"])                               # and no longer at the most kept
+        # With class 8.8 it stands at the favourable end: the most a bolt can keep, the pad slipping only as a whole,
+        # and no pull counted. And not by a hair.
+        self.assertIs(still["8.8"][best], True)
+        self.assertEqual(still["8.8"][alone], {free: True, off: True})
+        self.assertEqual(still["8.8"][both], {free: True, off: True})
+        weak = [row for row in review["does_not_hold"] if row["class"] == "8.8"][0]
+        needed = weak["clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N"][free]["lowest_over_the_covered_ranges"]
+        self.assertGreater(needed / review["the_most_a_bolt_can_keep_N"]["8.8"], 1.05)
         clutch = cases["clutch_engagement_first_gear"]["bounds"]["max"]["components"]
         arm = math.hypot(self.face["bolt_upper"] / 2, self.face["bolt_rows"] / 2)
         polar = sum(x * x + y * y for x, y in own_points(self.face))
@@ -878,6 +1082,10 @@ class BoltedJointTests(unittest.TestCase):
                 expected = ("holds" if (case, bound) in hold
                             else "does not hold" if (case, bound) == ("clutch_engagement_first_gear", "max") else "depends")
                 self.assertEqual(value, expected, (case, bound))
+        # One of those that depend would hold with a loss by embedding whose ends go together.
+        self.assertEqual([key for key in would if key[2] == "10.9"], [("kerb_3g_sideways", "nominal", "10.9")])
+        # The tightening the class stands for aims at nine tenths of the yield point.
+        self.assertEqual(self.inputs["tightening"]["utilisation_of_yield"], 0.9)
         for bound in BOUNDS:
             self.assertIsNone(states[("impact_11g", bound, "8.8")])
             self.assertEqual(self.readme.count(f"| impact_11g | retention | {LEVELS[bound]} |"), 2)

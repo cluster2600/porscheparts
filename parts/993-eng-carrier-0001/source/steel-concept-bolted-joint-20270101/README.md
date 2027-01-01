@@ -59,8 +59,11 @@ commits shows that it came first; that the script had not been run is the author
 The author, an AI coding assistant, had estimated by hand, while writing the inputs, the
 range of clamp load that a class 8.8 bolt keeps and the load of the highest rough-road case
 on a bolt, and settled the range of the grip and the two ends of the clamp load with those
-estimates in view. `inputs.json` says so. The freeze therefore protects the case-by-case
-states. It does not protect the range of the clamp load, on which most of them turn.
+estimates in view. `inputs.json` says so. The freeze therefore protects the states only
+from the output of the script: no input could be chosen to suit a result it had printed.
+It does not protect the range of the clamp load, on which most of them turn, and the hand
+estimates had already shown which way some cases would go. Whether a state of "does not
+hold" survives the review rests wholly on figures worked out after the freeze.
 
 ## How the loads reach the bolts
 
@@ -113,8 +116,8 @@ preload divided by the smaller of the two, with nothing lost afterwards: the lea
 has with the better tightening. Their "least clamp load" is the permitted preload divided
 by the larger, less the largest loss by embedding. The review found the "most" on the wrong
 side for the state "does not hold", and the rule of the most loaded bolt as well. A state
-that does not survive the review carries a mark in the tables. The retention case is
-reported, not judged, as the load cases have it.
+that does not survive the review carries a mark in the table "Whether friction holds it".
+The retention case is reported, not judged, as the load cases have it.
 
 <!-- results: written by joint.py -->
 **What an M10 bolt keeps under the assumptions**
@@ -127,6 +130,7 @@ reported, not judged, as the load cases have it.
 | Loss by embedding, guide values, kN | 5.3 to 11.3 | 5.3 to 11.3 |
 | "Most clamp load": the least preload at a scatter of 1.6, nothing lost, kN | 19.4 | 28.5 |
 | "Least clamp load": the least preload at a scatter of 2, less the largest loss, kN | 4.3 | 11.5 |
+| The most a bolt can keep (added at review): the permitted preload less the least loss, kN | 25.8 | 40.4 |
 
 The guide values let the joint settle by 11 to 19.5 µm. The bolt stretches by 1.73 µm per kN at the short grip and by 2.09 at the long one. The torque is what these assumptions give, for information: no tightening torque is registered for this joint.
 
@@ -182,7 +186,7 @@ Friction needed between the faces: from the "most clamp load" to the "least", ov
 | shock_4g_up | abuse | nominal | 0.09 to 0.53 | depends | 0.06 to 0.15 | depends |
 | shock_4g_up | abuse | highest | 0.15 to 1.20 | depends | 0.0970 to 0.28 | depends |
 | clutch_engagement_first_gear | abuse | nominal | 0.2275 to 1.79 | depends | 0.15 to 0.44 | depends |
-| clutch_engagement_first_gear | abuse | highest | 0.43 to 5.95 | does not hold \* | 0.28 to 0.90 | does not hold \* |
+| clutch_engagement_first_gear | abuse | highest | 0.43 to 5.95 | does not hold | 0.28 to 0.90 | does not hold \* |
 | kerb_3g_sideways | abuse | nominal | 0.07 to 0.35 | depends | 0.04 to 0.12 | depends |
 | kerb_3g_sideways | abuse | highest | 0.11 to 0.67 | depends | 0.08 to 0.20 | depends |
 | fore_aft_3g | abuse | nominal | 0.02 to 0.13 | depends | 0.01 to 0.04 | holds |
@@ -211,19 +215,21 @@ The counts are by the rule of the frozen inputs: the marked states are in the la
 
 **What a state of "does not hold" rests on** (added at review)
 
-The friction needed is the lowest over the covered ranges, to be set against the highest friction of the faces, 0.23. The clamp load needed is at that friction, with no pull counted, from its lowest to its highest over the covered ranges.
+The friction needed is the lowest over the covered ranges, to be set against the highest friction of the faces, 0.23. The most a bolt can keep is the permitted preload less the least loss by embedding. The clamp load needed for the pad as a whole is at that friction, from its lowest to its highest over the covered ranges. It is given twice: with no pull counted, and with the pull taken off as elsewhere here, where a bolt that is pulled loses that much clamp load and one that is pressed is credited with nothing.
 
-| Case | Load | Class | Friction needed with the "most clamp load" | with the permitted preload | Clamp load needed if the pad slips only when all four bolts slip, kN | "Most clamp load", kN | Permitted preload, kN |
-|---|---|---|---:|---:|---:|---:|---:|
-| clutch_engagement_first_gear | highest | 8.8 | 0.43 | 0.26 | 28.1 to 28.8 | 19.4 | 31.1 |
-| clutch_engagement_first_gear | highest | 10.9 | 0.28 | 0.17 | 28.1 to 28.8 | 28.5 | 45.6 |
+| Case | Load | Class | Friction needed with the "most clamp load" | with the most a bolt can keep | Clamp load needed if the pad slips only as a whole, no pull counted, kN | the same, pull taken off, kN | "Most clamp load", kN | The most a bolt can keep, kN |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| clutch_engagement_first_gear | highest | 8.8 | 0.43 | 0.32 | 28.1 to 28.8 | 29.1 to 30.3 | 19.4 | 25.8 |
+| clutch_engagement_first_gear | highest | 10.9 | 0.28 | 0.20 | 28.1 to 28.8 | 29.1 to 30.3 | 28.5 | 40.4 |
 
-- Class 8.8, clutch_engagement_first_gear at the highest load: with the permitted preload it still does not hold; if the pad slips only when all four bolts slip it still does not hold; with both it depends.
-- Class 10.9, clutch_engagement_first_gear at the highest load: with the permitted preload it depends; if the pad slips only when all four bolts slip it depends; with both it depends.
+- Class 8.8, clutch_engagement_first_gear at the highest load: with the most a bolt can keep it still does not hold; if the pad slips only as a whole it still does not hold either way; with both it still does not hold either way.
+- Class 10.9, clutch_engagement_first_gear at the highest load: with the most a bolt can keep it depends; if the pad slips only as a whole it depends with no pull counted and still does not hold with the pull taken off; with both it depends either way.
 
-With a grip and inner faces that go together the largest loss by embedding is 9.3 kN and the least clamp load is 6.2 kN with class 8.8 and 13.5 kN with class 10.9. These entries would then hold: static_1g at the nominal load with class 8.8; cornering_1g at the nominal load with class 8.8; braking_1g at the nominal load with class 8.8; kerb_3g_sideways at the nominal load with class 10.9; fore_aft_3g at the nominal load with class 8.8.
+With a grip and inner faces that go together the loss by embedding is 6.4 to 9.3 kN, and the least clamp load is 6.2 kN with class 8.8 and 13.5 kN with class 10.9. These entries would then hold: static_1g at the nominal load with class 8.8; cornering_1g at the nominal load with class 8.8; braking_1g at the nominal load with class 8.8; kerb_3g_sideways at the nominal load with class 10.9; fore_aft_3g at the nominal load with class 8.8.
 
 At the study values alone these entries would read otherwise: static_1g at the nominal load with class 8.8, holds (over the covered ranges: depends); shock_6g_down at the highest load with class 8.8, does not hold (over the covered ranges: depends); clutch_engagement_first_gear at the nominal load with class 8.8, does not hold (over the covered ranges: depends).
+
+No margin against slipping is applied. With a margin of a fifth, which is an illustration and not a value taken from the guideline, these entries would no longer hold: rough_road_up at the nominal load with class 10.9; cornering_1g at the highest load with class 10.9.
 
 **If it slips**
 
@@ -262,35 +268,48 @@ At the study values alone these entries would read otherwise: static_1g at the n
 
 ## What the results say
 
-- **No case is shown to slip.** By the rule of the frozen inputs one case does not hold
-  with either class: the clutch engagement in first gear at the highest load, where the
-  couple about the normal of the pad loads the bolts about as much as the vertical load of
-  the case does. The table on what such a state rests on shows that it does not survive the
-  review. With class 10.9 it falls to "depends" as soon as the bolts are taken at the
-  permitted preload, and also as soon as the pad is let slip only when all four bolts slip.
-  With class 8.8 it survives either change alone and not the two together.
-- **With class 8.8 no judged case is shown to hold.** The "least clamp load" is small: in a
-  grip this short the guide values for embedding take most of the preload that the larger
-  scatter leaves. For the static load at the nominal level it is a close call, which turns
-  at one end of the ranges from photographs. And the largest loss pairs the short grip with
-  the face count of a joint with washers, which do not go together: with ends that do, the
-  entries listed under that table would hold.
+- **With class 8.8 one case does not hold at any clamp load a bolt can keep. With class
+  10.9 there is no such case.** The case is the clutch engagement in first gear at the
+  highest load, where the couple about the normal of the pad loads the bolts about as much
+  as the vertical load of the case does. By the rule of the frozen inputs it does not hold
+  with either class. The review tried that state at the favourable end of the assumptions:
+  the most a bolt can keep, which is the permitted preload less the least loss by
+  embedding, and a pad that slips only as a whole. With class 10.9 the state falls to
+  "depends" on the clamp load alone: by the rule of the most loaded bolt the case slips at
+  the "most clamp load" of the inputs and no longer at the most a bolt can keep. With class
+  8.8 it stands: even then the four bolts keep less than the pad needs, whether the pull is
+  counted or not.
+- **With class 8.8 no judged case holds by the rule of the frozen inputs.** The "least
+  clamp load" is small: in a grip this short the guide values for embedding take most of
+  the preload that the larger scatter leaves. The static load at the nominal level misses
+  "holds" by a hair, at one end of the ranges from photographs. And the rule pairs the
+  short grip with the face count of a joint with washers, which do not go together. With
+  ends that do, four entries would hold with class 8.8, all at the nominal load level: the
+  static load, cornering, braking and the fore-and-aft abuse case.
 - **With class 10.9 the static load, cornering, braking and the fore-and-aft abuse case
   hold at both load levels, and the rough road upwards at the nominal level.** Every other
-  judged entry depends on the assumptions, but for the one of the first point. "Holds"
-  stands for these assumptions only: the two finer classes of roughness, the friction class
-  taken for thread and head, the stretch of the bolt as worked out here, and no margin. A
-  rougher face, a stiffer bolt or a margin each takes from it; by how much is not worked
-  out here.
+  judged entry depends on the assumptions, but for the one of the first point. One of those
+  that depend, the sideways kerb case at the nominal level, would hold with a loss by
+  embedding whose ends go together. The class stands for a tightening here: the tightening
+  of each bolt is taken to aim at the permitted preload of its class, at which the stress
+  in the bolt reaches nine tenths of the yield point while it is tightened, and no torque
+  is registered for this joint. A bolt of class 10.9 tightened only as far as one of class
+  8.8 keeps what class 8.8 keeps. "Holds" stands for these assumptions only: that
+  tightening, the two finer classes of roughness, the friction class taken for thread and
+  head, the stretch of the bolt as worked out here, and no margin. A rougher face, a
+  stiffer bolt or a margin each takes from it. The entries that a margin of a fifth would
+  take are named under the tables.
 - Where the joint holds, the load passes through the clamped faces, which the washer and
   face joints of the pad-height study idealise. Where it slips, the bolts bear on the
   walls of their holes, which its hole joint idealises. This screening cannot say which the
   real joint does, and it changes no verdict of that study.
 - The bearing pressures and shear stresses are compared with nothing: no limit for either
-  is declared for the concept. They take the four bolts to bear alike; in holes larger than
-  the bolts one of them can bear alone before the others touch. The bolt is taken as
-  threaded over the whole grip, so the holes would bear on thread crests. A joint that
-  slips back and forth can work loose; whether this one would is not examined.
+  is declared for the concept. They are those of the most loaded bolt, with the load shared
+  among the four as before slipping, and not those of four bolts bearing alike, as
+  `inputs.json` has it. In holes larger than the bolts one of them can bear alone before
+  the others touch. The bolt is taken as threaded over the whole grip, so the holes would
+  bear on thread crests. A joint that slips back and forth can work loose; whether this
+  one would is not examined.
 
 ## What the review found
 
@@ -302,26 +321,47 @@ would notice. The numbers stood. Four things about the states did not:
 - **The "most clamp load" is not the most.** It is the least preload of the better
   tightening. Public sources give the scatter of tightening as the ratio of the largest
   preload to the smallest, with the largest no higher than the permitted preload. A state
-  of "does not hold" has to be tried at the favourable end, and that is the permitted
-  preload.
+  of "does not hold" has to be tried at the favourable end, and that is the most a bolt can
+  keep: the permitted preload less the least loss by embedding.
 - **The most loaded bolt is the wrong rule for "does not hold".** It is the usual rule of
-  design and errs towards slipping, which suits "holds". But a pad does not slide because
-  one bolt has reached its friction: the other three take over until all four slip. The
-  table gives the clamp load needed for that, with no pull counted, worked out as the limit
-  load of four equal friction patches.
+  design and errs towards slipping, which suits "holds". But a pad does not slide as a
+  whole because one bolt has reached its friction: the other three take over until all
+  four slip. The table on what such a state rests on gives the clamp load needed for that,
+  worked out as the limit load of four friction patches. It gives it twice: with no pull
+  counted, and with the pull taken off as elsewhere here, which credits nothing to a bolt
+  that is pressed. The first leaves out what the pull does to the faces; the second counts
+  where it unloads them and not where it loads them. With both counted the figure lies
+  between the two, because the worse face is taken. Before the pad slips as a whole, the
+  most loaded bolt slips where it sits: in the case of that table it does so with class
+  8.8 at every clamp load a bolt can keep.
 - **The largest loss by embedding pairs ends that do not go together**: the three inner
   faces of a joint with washers and the short grip of one without. It errs towards
   slipping, so no "holds" rests on it, but the statement that class 8.8 holds nothing does.
+  The least loss pairs the other two ends and errs towards holding.
 - **A state can read otherwise at the study values.** "Holds" and "does not hold" are
   claimed only when they are true at the study values and at every covered combination.
   The entries that would read otherwise at the study values alone are listed under the
-  table.
+  table on what a state of "does not hold" rests on.
+
+A second reader, an AI model too, then read what the first review had led to. The author
+had tried the state of "does not hold" at the permitted preload with nothing lost, although
+the guide values of this page give a loss for every joint, and had written that no case was
+shown to slip. With the least loss counted the state stands for class 8.8, and the page now
+says so. That reader also worked out, by a static method of its own, the two clamp loads
+that the record gives for the study values, and found the same. Its other findings are in
+the text: that the class stands for a tightening, that a margin takes some of the entries
+that hold, that the least loss is mispaired too, and what the limit load leaves out.
+
+A third reader, an AI model again, then set each of those findings against the page as
+changed. It found seven of the ten taken up and three only in part, and several sentences
+that said more than had been worked out or named no table; those are reworded.
 
 `inputs.json` is frozen and is not corrected. The states in the record and in the tables
-stay those of its rule. `joint.py` adds the figures of that table beside them, and those
+stay those of its rule. `joint.py` adds the figures of the review beside them, and those
 were worked out after the results had been seen.
 
-Which way the other choices lean, none of them worked out here:
+Which way the other choices lean. Two of them are worked out: the pull, in the table on
+what a state of "does not hold" rests on, and a margin of a fifth, under it:
 
 - towards slipping, which suits "holds" and not "does not hold": the whole pull taken off
   the clamp load; nothing credited to a bolt that is pressed; the moment about the upright
@@ -332,7 +372,12 @@ Which way the other choices lean, none of them worked out here:
   terms for the engaged thread and the nut were found in a public worked example and the
   term for the head in no public source, while one public calculation site appears to take
   a stiffer bolt; no margin against slipping; no loss by temperature, creep or relaxation;
-  no prying or bending of the thin pad; no check of the pressure under head and nut.
+  no prying or bending of the thin pad; no check of the pressure under head and nut; in the
+  plane, each bolt taking its share as if pad and bracket were rigid and the four bolts
+  alike;
+- towards holding, where the pad is let slip only as a whole: the friction taken to stay at
+  its full value while the first bolts slide, the load applied once and not back and forth,
+  and the four bolts taken to be tightened alike.
 
 ## What is not done
 
@@ -366,11 +411,11 @@ way and checks that they balance the loads of each case; it derives the permitte
 and the torque from the yield condition and sets them against the values a public handbook
 of a fastener maker tabulates from the guideline; it works out the clamp loads, the
 friction needed over the covered ranges, the states and their counts; it finds the load at
-which four friction patches all slip by a search of its own, and shows by the balance of
-the friction forces with the load that the answer is the limit and not only a bound; it
-builds the rows of every table from the record with formats of its own; and it pins the
-five statements of "What the results say" and sets those that name cases against the
-record.
+which four friction patches all slip by a search of its own, with the pull and without, and
+shows by the balance of the friction forces with the load that the answer is the limit and
+not only a bound; it builds the rows of every table from the record with formats of its
+own; and it pins the five statements of "What the results say" and sets those that name
+cases against the record.
 
 The planted-error trial of the review put 136 errors, one at a time, into `joint.py` (with
 the record written again each time), into the record and into the page. The tests of the
@@ -378,14 +423,18 @@ first version caught 84 and `joint.py` refused 2. The other 50 passed unnoticed,
 them in the writer of the tables and in sentences that no test pinned, and 13 of them change
 nothing that is written.
 
-The tests were then extended, and the trial was run again on the files as they are now, by
-the author and with the driver of the reviewer. Of the 136 errors, 18 have no place any
-more in the rewritten script and page. The other 118 were planted again, with 36 more in
-what the review added. Of these 154 the tests caught 148, `joint.py` refused 2, and one
-stopped it because it no longer fits the script. Three passed unnoticed. They change
-nothing that is written, and cannot for a bolt pattern alike left and right: two touch a
-term that is zero for such a pattern, and the third a sign that the two senses of the
-moment about the upright axis cover between them. The 36 new errors were chosen by the
-author, who had written the tests, so that part of the trial is not independent.
+The tests were then extended, and after the last reading the trial was run again, by the
+author and with the driver of the reviewer. Of the 136 errors, 19 have no place any more
+in the rewritten script and page. The other 117 were planted again, with 66 more in what
+the readings added. Of these 183 the tests caught 173, `joint.py` refused 3, and one
+stopped it because it no longer fits the script. Six passed unnoticed, and none of them
+changes anything that is written. Two dropped a face of the pad or a sense of the moment
+from the search with the pull, which the one case of the record does not need; a check on
+made-up loads was added, and planted again both are caught. Of the other four, two touch a
+term that is zero for a bolt pattern alike left and right, one a sign that the two senses
+of the moment about the upright axis cover between them, and one the rule of the mark
+where the two ways of counting the pull disagree, which they do not here. The 66 further
+errors were chosen by the author, who had written the tests, so that part of the trial is
+not independent.
 
 The reviewers are AI models, and so is the author. No engineer has seen this page.

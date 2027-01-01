@@ -1553,7 +1553,14 @@
   },
   "review": {
     "what": "added when the page was reviewed, after the results had been seen. The states are those of the frozen inputs and are not changed; these figures say what some of them rest on",
-    "loss_by_embedding_with_ends_that_go_together_N": 9313.4,
+    "the_most_a_bolt_can_keep_N": {
+      "8.8": 25796.3,
+      "10.9": 40351.0
+    },
+    "loss_by_embedding_with_ends_that_go_together_N": {
+      "low": 6360.2,
+      "high": 9313.4
+    },
     "least_clamp_load_with_ends_that_go_together_N": {
       "8.8": 6211.6,
       "10.9": 13488.9
@@ -1565,17 +1572,30 @@
         "class": "8.8",
         "friction_needed": {
           "with_the_most_clamp_load": 0.4319,
-          "with_the_permitted_preload": 0.2587
+          "with_the_most_a_bolt_can_keep": 0.3158
         },
         "clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N": {
-          "at_the_study_values": 28447.0,
-          "lowest_over_the_covered_ranges": 28066.3,
-          "highest_over_the_covered_ranges": 28811.6
+          "with_no_pull_counted": {
+            "at_the_study_values": 28447.0,
+            "lowest_over_the_covered_ranges": 28066.3,
+            "highest_over_the_covered_ranges": 28811.6
+          },
+          "with_the_pull_taken_off": {
+            "at_the_study_values": 29704.2,
+            "lowest_over_the_covered_ranges": 29087.2,
+            "highest_over_the_covered_ranges": 30325.0
+          }
         },
         "still_does_not_hold": {
-          "with_the_permitted_preload": true,
-          "if_the_pad_slips_only_when_all_four_bolts_slip": true,
-          "with_both": false
+          "with_the_most_a_bolt_can_keep": true,
+          "if_the_pad_slips_only_when_all_four_bolts_slip": {
+            "with_no_pull_counted": true,
+            "with_the_pull_taken_off": true
+          },
+          "with_both": {
+            "with_no_pull_counted": true,
+            "with_the_pull_taken_off": true
+          }
         }
       },
       {
@@ -1584,17 +1604,30 @@
         "class": "10.9",
         "friction_needed": {
           "with_the_most_clamp_load": 0.2836,
-          "with_the_permitted_preload": 0.1723
+          "with_the_most_a_bolt_can_keep": 0.1959
         },
         "clamp_load_needed_if_the_pad_slips_only_when_all_four_bolts_slip_N": {
-          "at_the_study_values": 28447.0,
-          "lowest_over_the_covered_ranges": 28066.3,
-          "highest_over_the_covered_ranges": 28811.6
+          "with_no_pull_counted": {
+            "at_the_study_values": 28447.0,
+            "lowest_over_the_covered_ranges": 28066.3,
+            "highest_over_the_covered_ranges": 28811.6
+          },
+          "with_the_pull_taken_off": {
+            "at_the_study_values": 29704.2,
+            "lowest_over_the_covered_ranges": 29087.2,
+            "highest_over_the_covered_ranges": 30325.0
+          }
         },
         "still_does_not_hold": {
-          "with_the_permitted_preload": false,
-          "if_the_pad_slips_only_when_all_four_bolts_slip": false,
-          "with_both": false
+          "with_the_most_a_bolt_can_keep": false,
+          "if_the_pad_slips_only_when_all_four_bolts_slip": {
+            "with_no_pull_counted": false,
+            "with_the_pull_taken_off": true
+          },
+          "with_both": {
+            "with_no_pull_counted": false,
+            "with_the_pull_taken_off": false
+          }
         }
       }
     ],
@@ -1651,6 +1684,20 @@
         "class": "8.8",
         "state": "depends",
         "at_the_study_values_alone": "does not hold"
+      }
+    ],
+    "would_not_hold_with_a_margin_of_a_fifth": [
+      {
+        "case": "rough_road_up",
+        "load": "nominal",
+        "class": "10.9",
+        "friction_needed": 0.0924
+      },
+      {
+        "case": "cornering_1g",
+        "load": "max",
+        "class": "10.9",
+        "friction_needed": 0.086
       }
     ]
   },
