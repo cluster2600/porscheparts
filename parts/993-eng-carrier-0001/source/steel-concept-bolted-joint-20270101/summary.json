@@ -1,0 +1,1551 @@
+{
+  "schema": "993-eng-carrier-bolted-joint-summary/1",
+  "generated_by": "parts/993-eng-carrier-0001/source/steel-concept-bolted-joint-20270101/joint.py",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "what_this_is": "a screening by hand formulas on declared assumptions; not a verification of a bolted joint, and not a statement about the real joint",
+  "physical_validation": false,
+  "strength_pass": null,
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "inputs_sha256": "36f3a0c1f2c81869dd13205ad0602c140c65bc2f43e4016816c77059225cda51",
+  "read_sha256": {
+    "loads-v2.json": "cbb37be7ff5fd3d10f088123a69a94f3de9955112c3c172e052ce8d113594b62",
+    "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
+    "study-inputs.json": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+    "runs.json": "3ca17c915b93b4c93439d1f1a041fba02ff0878597c6bf529b6afb4ea5d391d5",
+    "requirements.json": "8eeecc759ae3f3caba6a4f9b47ea91012f9fde5f9e2c9df89a312f0fbb23b291"
+  },
+  "registered": {
+    "bolts": {
+      "position": 19,
+      "quantity": 4,
+      "designation": "M10 x 20"
+    },
+    "nuts": {
+      "position": 20,
+      "quantity": 4,
+      "designation": "M10"
+    },
+    "washers": {
+      "position": 6,
+      "quantity": 8,
+      "designation": "A 10.5"
+    },
+    "not_registered": [
+      "the tightening torque",
+      "the property class",
+      "the thread pitch",
+      "the length of the grip",
+      "thickness, material and face of the bracket",
+      "the state of the faces: coating, roughness, lubrication"
+    ]
+  },
+  "bolt_centres_mm": {
+    "upper left": [
+      -69.75,
+      32.25
+    ],
+    "upper right": [
+      69.75,
+      32.25
+    ],
+    "lower left": [
+      -68.0,
+      -26.25
+    ],
+    "lower right": [
+      68.0,
+      -26.25
+    ]
+  },
+  "covered_patterns": 32,
+  "thread": {
+    "pitch_diameter_mm": 9.0257,
+    "minor_diameter_mm": 8.1597,
+    "stress_area_mm2": 57.99
+  },
+  "bracket_moments": {
+    "about_the_bar_per_unit_load": {
+      "FY": -19.0,
+      "FZ": -3.0
+    },
+    "about_the_upright_per_unit_load": {
+      "FX": 21.41474,
+      "FY": 0.099092,
+      "FZ": 0.328944,
+      "MZ": 0.006938
+    },
+    "in_the_runs_of_the_pad_height_study": {
+      "FX": {
+        "about_the_bar": [
+          -0.0,
+          0.0
+        ],
+        "about_the_upright": [
+          -21.41474,
+          -9.434078
+        ],
+        "largest_about_the_upright_in_run": "t5_h95__face__fine"
+      },
+      "FY": {
+        "about_the_bar": [
+          -19.0,
+          -19.0
+        ],
+        "about_the_upright": [
+          -0.034614,
+          0.099092
+        ],
+        "largest_about_the_upright_in_run": "t5_h115__washer__fine"
+      },
+      "FZ": {
+        "about_the_bar": [
+          -3.0,
+          -3.0
+        ],
+        "about_the_upright": [
+          -0.328944,
+          0.227348
+        ],
+        "largest_about_the_upright_in_run": "t4_h115__face__coarse"
+      },
+      "MZ": {
+        "about_the_bar": [
+          -0.0,
+          0.0
+        ],
+        "about_the_upright": [
+          0.001832,
+          0.006938
+        ],
+        "largest_about_the_upright_in_run": "t4_h115__hole__fine"
+      }
+    },
+    "units": "N mm per N; for the couple MZ, N mm per N mm"
+  },
+  "embedding": {
+    "settles_micrometres": {
+      "low": 11.0,
+      "high": 19.5
+    },
+    "bolt_gives_micrometres_per_kN": {
+      "at_the_short_grip": 1.7295,
+      "at_the_long_grip": 2.0937
+    },
+    "loss_N": {
+      "low": 5253.7,
+      "high": 11275.0
+    }
+  },
+  "classes": {
+    "8.8": {
+      "permitted_assembly_preload_N": 31050.1,
+      "torque_that_gives_it_at_the_lowest_friction_Nm": 36.4,
+      "after_the_scatter_of_tightening_N": {
+        "low": 19406.3,
+        "high": 15525.0
+      },
+      "most_clamp_load_N": 19406.3,
+      "least_clamp_load_N": 4250.1,
+      "shear_strength_of_the_shank_MPa": 520.0
+    },
+    "10.9": {
+      "permitted_assembly_preload_N": 45604.8,
+      "torque_that_gives_it_at_the_lowest_friction_Nm": 53.4,
+      "after_the_scatter_of_tightening_N": {
+        "low": 28503.0,
+        "high": 22802.4
+      },
+      "most_clamp_load_N": 28503.0,
+      "least_clamp_load_N": 11527.4,
+      "shear_strength_of_the_shank_MPa": 644.8
+    }
+  },
+  "friction_between_the_faces": {
+    "low": 0.1,
+    "high": 0.23
+  },
+  "states": {
+    "holds": "with the least clamp load and the lowest friction between the faces the most loaded bolt does not slip, over the covered ranges",
+    "does not hold": "with the most clamp load and the highest friction between the faces the most loaded bolt slips, or the pull uses up its clamp load, over the covered ranges",
+    "depends": "neither of the two: the answer depends on the assumptions",
+    "judged": [
+      "reference",
+      "service",
+      "abuse"
+    ],
+    "not_judged": [
+      "retention"
+    ]
+  },
+  "counts": {
+    "nominal": {
+      "reference": {
+        "8.8": {
+          "holds": 0,
+          "depends": 1,
+          "does not hold": 0
+        },
+        "10.9": {
+          "holds": 1,
+          "depends": 0,
+          "does not hold": 0
+        }
+      },
+      "service": {
+        "8.8": {
+          "holds": 0,
+          "depends": 5,
+          "does not hold": 0
+        },
+        "10.9": {
+          "holds": 3,
+          "depends": 2,
+          "does not hold": 0
+        }
+      },
+      "abuse": {
+        "8.8": {
+          "holds": 0,
+          "depends": 5,
+          "does not hold": 0
+        },
+        "10.9": {
+          "holds": 1,
+          "depends": 4,
+          "does not hold": 0
+        }
+      }
+    },
+    "max": {
+      "reference": {
+        "8.8": {
+          "holds": 0,
+          "depends": 1,
+          "does not hold": 0
+        },
+        "10.9": {
+          "holds": 1,
+          "depends": 0,
+          "does not hold": 0
+        }
+      },
+      "service": {
+        "8.8": {
+          "holds": 0,
+          "depends": 5,
+          "does not hold": 0
+        },
+        "10.9": {
+          "holds": 2,
+          "depends": 3,
+          "does not hold": 0
+        }
+      },
+      "abuse": {
+        "8.8": {
+          "holds": 0,
+          "depends": 4,
+          "does not hold": 1
+        },
+        "10.9": {
+          "holds": 1,
+          "depends": 3,
+          "does not hold": 1
+        }
+      }
+    }
+  },
+  "cases": {
+    "static_1g": {
+      "tier": "reference",
+      "both_signs_of": [],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -1589.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 397.4,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 258.7,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 1986.7,
+              "at_the_lowest_friction": 4233.0
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 4284.3,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0208,
+                "with_the_least_clamp_load": 0.0996
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0207,
+                "highest_with_the_least_clamp_load": 0.1009
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0141,
+                "with_the_least_clamp_load": 0.0353
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.014,
+                "highest_with_the_least_clamp_load": 0.0354
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 9.9,
+              "5": 7.9
+            },
+            "shear_MPa": 6.9
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -2629.1,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 657.3,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 427.9,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 3285.6,
+              "at_the_lowest_friction": 7000.7
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 7085.6,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0346,
+                "with_the_least_clamp_load": 0.172
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0345,
+                "highest_with_the_least_clamp_load": 0.1759
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0234,
+                "with_the_least_clamp_load": 0.0592
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0233,
+                "highest_with_the_least_clamp_load": 0.0597
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 16.4,
+              "5": 13.1
+            },
+            "shear_MPa": 11.3
+          }
+        }
+      }
+    },
+    "rough_road_down": {
+      "tier": "service",
+      "both_signs_of": [],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -7153.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 1788.4,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1164.3,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 8940.1,
+              "at_the_lowest_friction": 19048.6
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 19279.7,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.098,
+                "with_the_least_clamp_load": 0.5796
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0969,
+                "highest_with_the_least_clamp_load": 0.6265
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0654,
+                "with_the_least_clamp_load": 0.1726
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0649,
+                "highest_with_the_least_clamp_load": 0.1765
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 44.7,
+              "5": 35.8
+            },
+            "shear_MPa": 30.8
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -11830.9,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 2957.7,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1925.6,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 14785.2,
+              "at_the_lowest_friction": 31502.8
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 31885.0,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1692,
+                "with_the_least_clamp_load": 1.2724
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1658,
+                "highest_with_the_least_clamp_load": 1.5228
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1113,
+                "with_the_least_clamp_load": 0.308
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1098,
+                "highest_with_the_least_clamp_load": 0.3208
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 73.9,
+              "5": 59.2
+            },
+            "shear_MPa": 51.0
+          }
+        }
+      }
+    },
+    "rough_road_up": {
+      "tier": "service",
+      "both_signs_of": [],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 3974.2,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 993.5,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 646.8,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 4966.6,
+              "at_the_lowest_friction": 10582.3
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 10710.7,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.053,
+                "with_the_least_clamp_load": 0.2757
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0526,
+                "highest_with_the_least_clamp_load": 0.2859
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0357,
+                "with_the_least_clamp_load": 0.0913
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0355,
+                "highest_with_the_least_clamp_load": 0.0924
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 24.8,
+              "5": 19.9
+            },
+            "shear_MPa": 17.1
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 6572.8,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 1643.2,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1069.8,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 8214.1,
+              "at_the_lowest_friction": 17501.8
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 17714.1,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0896,
+                "with_the_least_clamp_load": 0.5167
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0887,
+                "highest_with_the_least_clamp_load": 0.5536
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0599,
+                "with_the_least_clamp_load": 0.1571
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0595,
+                "highest_with_the_least_clamp_load": 0.1604
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 41.1,
+              "5": 32.9
+            },
+            "shear_MPa": 28.3
+          }
+        }
+      }
+    },
+    "launch_first_gear": {
+      "tier": "service",
+      "both_signs_of": [
+        "MZ"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -4401.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 540000.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 2869.8,
+            "that_bolt": "upper right",
+            "largest_pull_on_a_bolt_N": 730.2,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 13207.8,
+              "at_the_lowest_friction": 29428.6
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 30037.7,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1537,
+                "with_the_least_clamp_load": 0.8153
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1503,
+                "highest_with_the_least_clamp_load": 0.8635
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1033,
+                "with_the_least_clamp_load": 0.2658
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1013,
+                "highest_with_the_least_clamp_load": 0.2737
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 71.7,
+              "5": 57.4
+            },
+            "shear_MPa": 49.5
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -6819.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 540000.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 3459.0,
+            "that_bolt": "upper right",
+            "largest_pull_on_a_bolt_N": 1123.7,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 16162.9,
+              "at_the_lowest_friction": 35713.8
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 36413.0,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1892,
+                "with_the_least_clamp_load": 1.1064
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1847,
+                "highest_with_the_least_clamp_load": 1.2069
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1263,
+                "with_the_least_clamp_load": 0.3325
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1238,
+                "highest_with_the_least_clamp_load": 0.3444
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 86.5,
+              "5": 69.2
+            },
+            "shear_MPa": 59.6
+          }
+        }
+      }
+    },
+    "cornering_1g": {
+      "tier": "service",
+      "both_signs_of": [
+        "FX"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 1589.7,
+            "FY_N": -1589.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 562.0,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 383.9,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 2827.5,
+              "at_the_lowest_friction": 6004.3
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 6058.4,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0295,
+                "with_the_least_clamp_load": 0.1454
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0295,
+                "highest_with_the_least_clamp_load": 0.1474
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.02,
+                "with_the_least_clamp_load": 0.0504
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.02,
+                "highest_with_the_least_clamp_load": 0.0507
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 14.1,
+              "5": 11.2
+            },
+            "shear_MPa": 9.7
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 2629.1,
+            "FY_N": -2629.1,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 929.5,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 634.8,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 4676.3,
+              "at_the_lowest_friction": 9930.1
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 10019.7,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0495,
+                "with_the_least_clamp_load": 0.2571
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0493,
+                "highest_with_the_least_clamp_load": 0.2636
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0334,
+                "with_the_least_clamp_load": 0.0853
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0333,
+                "highest_with_the_least_clamp_load": 0.086
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 23.2,
+              "5": 18.6
+            },
+            "shear_MPa": 16.0
+          }
+        }
+      }
+    },
+    "braking_1g": {
+      "tier": "service",
+      "both_signs_of": [
+        "FZ"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -1589.7,
+            "FZ_N": 931.5,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 397.4,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 516.6,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 2244.5,
+              "at_the_lowest_friction": 4490.8
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 4559.5,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.021,
+                "with_the_least_clamp_load": 0.1064
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.021,
+                "highest_with_the_least_clamp_load": 0.1084
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0142,
+                "with_the_least_clamp_load": 0.0361
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0142,
+                "highest_with_the_least_clamp_load": 0.0363
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 9.9,
+              "5": 7.9
+            },
+            "shear_MPa": 6.9
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -2629.1,
+            "FZ_N": 1829.6,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 657.3,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 934.4,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 3792.1,
+              "at_the_lowest_friction": 7507.1
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 7626.1,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0356,
+                "with_the_least_clamp_load": 0.1982
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0354,
+                "highest_with_the_least_clamp_load": 0.2056
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0238,
+                "with_the_least_clamp_load": 0.062
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0237,
+                "highest_with_the_least_clamp_load": 0.0628
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 16.4,
+              "5": 13.1
+            },
+            "shear_MPa": 11.3
+          }
+        }
+      }
+    },
+    "shock_6g_down": {
+      "tier": "abuse",
+      "both_signs_of": [],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -9538.2,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 2384.6,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1552.4,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 11920.0,
+              "at_the_lowest_friction": 25397.9
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 25706.0,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1336,
+                "with_the_least_clamp_load": 0.8839
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1314,
+                "highest_with_the_least_clamp_load": 0.9979
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0885,
+                "with_the_least_clamp_load": 0.2391
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0875,
+                "highest_with_the_least_clamp_load": 0.2467
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 59.6,
+              "5": 47.7
+            },
+            "shear_MPa": 41.1
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -15774.6,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 3943.7,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 2567.4,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 19713.7,
+              "at_the_lowest_friction": 42003.9
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 42513.5,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.2342,
+                "with_the_least_clamp_load": 2.3437
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.2278,
+                "highest_with_the_least_clamp_load": 3.3619
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1521,
+                "with_the_least_clamp_load": 0.4401
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1493,
+                "highest_with_the_least_clamp_load": 0.4667
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 98.6,
+              "5": 78.9
+            },
+            "shear_MPa": 68.0
+          }
+        }
+      }
+    },
+    "shock_4g_up": {
+      "tier": "abuse",
+      "both_signs_of": [],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 6358.8,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 1589.7,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1034.9,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 7946.7,
+              "at_the_lowest_friction": 16931.9
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 17137.4,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0865,
+                "with_the_least_clamp_load": 0.4944
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0856,
+                "highest_with_the_least_clamp_load": 0.5282
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0579,
+                "with_the_least_clamp_load": 0.1515
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0575,
+                "highest_with_the_least_clamp_load": 0.1545
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 39.7,
+              "5": 31.8
+            },
+            "shear_MPa": 27.4
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 10516.4,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 2629.1,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1711.6,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 13142.5,
+              "at_the_lowest_friction": 28002.6
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 28342.4,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1486,
+                "with_the_least_clamp_load": 1.0357
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.146,
+                "highest_with_the_least_clamp_load": 1.1957
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0981,
+                "with_the_least_clamp_load": 0.2678
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.097,
+                "highest_with_the_least_clamp_load": 0.2774
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 65.7,
+              "5": 52.6
+            },
+            "shear_MPa": 45.3
+          }
+        }
+      }
+    },
+    "clutch_engagement_first_gear": {
+      "tier": "abuse",
+      "both_signs_of": [
+        "MZ"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -9684.4,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 540000.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 4162.7,
+            "that_bolt": "upper right",
+            "largest_pull_on_a_bolt_N": 1590.0,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 19688.7,
+              "at_the_lowest_friction": 43217.0
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 44018.0,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.2336,
+                "with_the_least_clamp_load": 1.5649
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.2275,
+                "highest_with_the_least_clamp_load": 1.7945
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1547,
+                "with_the_least_clamp_load": 0.4189
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1514,
+                "highest_with_the_least_clamp_load": 0.4376
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 104.1,
+              "5": 83.3
+            },
+            "shear_MPa": 71.8
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -14988.0,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 1188000.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 7606.1,
+            "that_bolt": "upper right",
+            "largest_pull_on_a_bolt_N": 2469.7,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 35539.5,
+              "at_the_lowest_friction": 78530.2
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 80068.0,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.4491,
+                "with_the_least_clamp_load": 4.2722
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.4319,
+                "highest_with_the_least_clamp_load": 5.9521
+              },
+              "state": "does not hold"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.2922,
+                "with_the_least_clamp_load": 0.8397
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.2836,
+                "highest_with_the_least_clamp_load": 0.8995
+              },
+              "state": "does not hold"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 190.2,
+              "5": 152.1
+            },
+            "shear_MPa": 131.2
+          }
+        }
+      }
+    },
+    "kerb_3g_sideways": {
+      "tier": "abuse",
+      "both_signs_of": [
+        "FX"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 4769.1,
+            "FY_N": -1589.7,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 1256.8,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 634.1,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 6098.3,
+              "at_the_lowest_friction": 13201.8
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 13261.5,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0669,
+                "with_the_least_clamp_load": 0.3476
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0667,
+                "highest_with_the_least_clamp_load": 0.3534
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0451,
+                "with_the_least_clamp_load": 0.1154
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.045,
+                "highest_with_the_least_clamp_load": 0.116
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 31.4,
+              "5": 25.1
+            },
+            "shear_MPa": 21.7
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 7887.3,
+            "FY_N": -2629.1,
+            "FZ_N": 0.0,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 2078.5,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1048.7,
+            "pulled_bolt": "upper right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 10085.6,
+              "at_the_lowest_friction": 21833.5
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 21932.3,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.1132,
+                "with_the_least_clamp_load": 0.6492
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.1127,
+                "highest_with_the_least_clamp_load": 0.6699
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0757,
+                "with_the_least_clamp_load": 0.1984
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0755,
+                "highest_with_the_least_clamp_load": 0.2002
+              },
+              "state": "depends"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 52.0,
+              "5": 41.6
+            },
+            "shear_MPa": 35.8
+          }
+        }
+      }
+    },
+    "fore_aft_3g": {
+      "tier": "abuse",
+      "both_signs_of": [
+        "FZ"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -1589.7,
+            "FZ_N": 2794.4,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 397.4,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1032.3,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 2760.2,
+              "at_the_lowest_friction": 5006.5
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 5109.9,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0216,
+                "with_the_least_clamp_load": 0.1235
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0215,
+                "highest_with_the_least_clamp_load": 0.1276
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0145,
+                "with_the_least_clamp_load": 0.0379
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0144,
+                "highest_with_the_least_clamp_load": 0.0382
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 9.9,
+              "5": 7.9
+            },
+            "shear_MPa": 6.9
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": -2629.1,
+            "FZ_N": 5488.7,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 657.3,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 1947.3,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 4805.0,
+              "at_the_lowest_friction": 8520.0
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 8707.2,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0376,
+                "with_the_least_clamp_load": 0.2854
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0373,
+                "highest_with_the_least_clamp_load": 0.3107
+              },
+              "state": "depends"
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0248,
+                "with_the_least_clamp_load": 0.0686
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0246,
+                "highest_with_the_least_clamp_load": 0.07
+              },
+              "state": "holds"
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 16.4,
+              "5": 13.1
+            },
+            "shear_MPa": 11.3
+          }
+        }
+      }
+    },
+    "impact_11g": {
+      "tier": "retention",
+      "both_signs_of": [
+        "FZ"
+      ],
+      "bounds": {
+        "nominal": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 0.0,
+            "FZ_N": 10246.1,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 0.0,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 2836.3,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 2836.3,
+              "at_the_lowest_friction": 2836.3
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 3027.1,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0,
+                "with_the_least_clamp_load": 0.0
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0,
+                "highest_with_the_least_clamp_load": 0.0
+              },
+              "state": null
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0,
+                "with_the_least_clamp_load": 0.0
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0,
+                "highest_with_the_least_clamp_load": 0.0
+              },
+              "state": null
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 0.0,
+              "5": 0.0
+            },
+            "shear_MPa": 0.0
+          }
+        },
+        "max": {
+          "components": {
+            "FX_N": 0.0,
+            "FY_N": 0.0,
+            "FZ_N": 20125.2,
+            "MZ_Nmm": 0.0
+          },
+          "at_the_study_values": {
+            "in_the_plane_on_the_most_loaded_bolt_N": 0.0,
+            "that_bolt": "lower right",
+            "largest_pull_on_a_bolt_N": 5571.1,
+            "pulled_bolt": "lower right",
+            "clamp_load_needed_N": {
+              "at_the_highest_friction": 5571.1,
+              "at_the_lowest_friction": 5571.1
+            }
+          },
+          "clamp_load_needed_at_the_lowest_friction_over_the_covered_ranges_N": 5945.9,
+          "classes": {
+            "8.8": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0,
+                "with_the_least_clamp_load": null
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0,
+                "highest_with_the_least_clamp_load": null
+              },
+              "state": null
+            },
+            "10.9": {
+              "friction_needed_at_the_study_values": {
+                "with_the_most_clamp_load": 0.0,
+                "with_the_least_clamp_load": 0.0
+              },
+              "friction_needed_over_the_covered_ranges": {
+                "lowest_with_the_most_clamp_load": 0.0,
+                "highest_with_the_least_clamp_load": 0.0
+              },
+              "state": null
+            }
+          },
+          "if_it_slips": {
+            "bearing_MPa": {
+              "4": 0.0,
+              "5": 0.0
+            },
+            "shear_MPa": 0.0
+          }
+        }
+      }
+    }
+  },
+  "limits": "No specimen was measured, and of the real joint the repository registers three rows of the parts list and nothing else. Every input above is an assumption, a guide value or a choice of the concept. VDI 2230 itself was not read: its formulas and guide values are taken as public handbooks of fastener makers and one public website reproduce them, and some were found in no public source. Of its procedure these steps are not done: the load factor, the stress in the bolt under load, the alternating stress, the surface pressure under head and nut, the thread engagement, and the margin against slipping. Loosening, fretting, fatigue, temperature, prying of the thin pad and the stiffness of the bracket are not examined. The loads are the screening loads of the concept studies. Nothing here supports a claim of fit, strength, fatigue life or manufacture."
+}
