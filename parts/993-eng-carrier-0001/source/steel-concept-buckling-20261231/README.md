@@ -294,6 +294,10 @@ How to read that list:
   - **A run below its bound at the coarse level alone.** This page says that such a run
     would be listed as such with its fine factor quoted; the script would have listed it
     as not quoted. No run is in that case. The script now follows this page.
+- The tests were widened on 1 January 2027 for the last but one of those points, which
+  the second look had left as a declared gap. They now compare with values of their own
+  the places where the reviewers' changes had passed: see "Run it again". No committed
+  result, summary or page changed with it.
 
 ## Not done
 
@@ -365,19 +369,22 @@ What the tests do not hold:
   test can set them against the solver output, which stays outside Git.
 - Of this README, only the list it shares with RESULTS.md and a few sentences are
   compared with anything.
-- Of the numbers RESULTS.md prints, the tests compare with a value of their own the
-  cells of the tables of factors and ratios, of the runs and of the first mode under the
-  unit loads, and the sentences a test names. The rest is compared only with what
-  `summarise.py` writes: the two last columns of the table of the convergence, the node
-  counts of the flat plate and the level in its verdict, the load named beside the
-  smallest factor over its bound, and most numbers of the other sentences and of the
-  list the page starts with. The tests recompute the values of the summary behind most
-  of them; how the page prints them is not compared.
+- Of the numbers RESULTS.md prints, the tests compare with a value of their own every
+  cell of its tables but the words for a unit load, the run that a table or a sentence
+  names, and the counts and ranges of the list the page starts with and of the sentences
+  under "What ran", "Independent checks", "Convergence" and "Where the first mode is
+  largest". A number in a sentence that no test names is compared only with what
+  `summarise.py` writes.
 
 The tests were themselves tried in a copy, with sixteen changes to the script or to a
 record, each followed by a rebuild of the summary and the page. Twelve are caught. Four
 pass, each of a kind listed above: the words for the two senses along the bar swapped,
 every solver time of one level doubled, a node count raised, and the recorded side of
 one first mode flipped. Those sixteen were aimed at what the tests recompute. The
-reviewers of the second look made thirteen more, each putting a wrong number or a wrong
-name on the page in one of the places of the last item above: all thirteen pass.
+reviewers of the second look made eighteen changes of their own to the script, each
+putting a wrong number or a wrong name on the page. Four were caught and the others
+passed: in the two last columns of the table of the convergence, in the node counts of
+the flat plate and the level of its verdict, in the run named beside the smallest factor
+over its bound, and in counts and ranges of the list and of the sentences. On 1 January
+2027 the tests were widened to those places and the same eighteen changes were made
+again, each followed by a rebuild: all eighteen are caught.

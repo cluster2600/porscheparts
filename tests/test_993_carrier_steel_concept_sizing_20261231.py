@@ -19,7 +19,8 @@ results/field-beside-washers.json holds what summarise.py --work --beside read f
 the fine level after the review of the study. It is tied to the readings by the node, the value
 and the signs of every entry, and by its distances within the rounding of the positions. Whether a
 node of the left-out zone carries a larger stress, close to the value or in the same bend, is
-confirmed only with the fields.
+confirmed only with the fields. So is where the zone carries the most: here that is held by its
+counts per candidate and by the range of its distance from the rigid rim, as fixed numbers.
 
 Also outside these tests:
 - what the run script wrote into results/runs.json is taken as written: the travel of the bracket,
@@ -955,6 +956,9 @@ class CarrierSizing(unittest.TestCase):
         yes, rims = sum(total["same"] for total in by_sheet.values()), [r for total in by_sheet.values() for r in total["rims"]]
         self.assertEqual(sum(total["on_web"] for total in by_sheet.values()), yes)
         self.assertGreater(min(rims), 0.0)
+        # The tests cannot open the stress fields, and a distance changed by half a millimetre in the committed look, with
+        # the summary and the page written again from it, passed them: the range is held to what the kept fields gave.
+        self.assertEqual((min(rims), max(rims)), (0.19, 0.69))
         self.assertIn(f"lies on the line where the bend leaves the web in {yes} of {yes} values, {min(rims):g} to {max(rims):g} mm "
                       "from the rim of the zone that the model holds rigid around the bolt, outside it.", page)
         # Found by the same reviewers: a name used twice in the page script had put the nine candidates behind this line.

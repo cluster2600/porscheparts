@@ -16,7 +16,10 @@ the levels, the ratios to the reference candidate, the lower bound of every run 
 the smallest and the largest factor over it, the factor of every load case and the smallest of every
 tier, where the first mode is largest and how often the two levels agree on its part and on its
 side, how close the two lowest factors of a run lie, the mesh figures and the solver time of the
-table of runs, and every factor and ratio the tables of the page print, rounded once.
+table of runs, and every factor and ratio the tables of the page print, rounded once. Since
+1 January 2027 also: every cell of the tables of the convergence and of the flat plate, the run each
+table and each sentence names, and the counts and ranges of the list the page starts with and of the
+sentences under "What ran", "Independent checks", "Convergence" and "Where the first mode is largest".
 Compared only with what summarise.py itself writes: the wording of the page, the words for the senses
 of the unit loads (which mount is held, which is pressed down) and the layout of the tables.
 
@@ -33,6 +36,7 @@ import importlib.util
 import itertools
 import json
 import math
+import re
 import unittest
 from pathlib import Path
 
@@ -93,6 +97,16 @@ def sign_sets(case: dict) -> list:
 
 def tail(sign: dict) -> str:
     return "".join(f"{c}{'+' if s > 0 else '-'}" for c, s in sign.items()) or "as_given"
+
+
+def run_text(label: str, unit_text: dict) -> str:
+    """A run as the page names it. A unit load keeps the words of the reader, which no test holds. A run of a load case
+    is named here, from its label: the case, the load level, and the components the case runs in both senses."""
+    if label in unit_text:
+        return unit_text[label]
+    name, bound, signs = label.split("__")
+    senses = " ".join(sense.replace("-", "−") for sense in re.findall(r"[A-Z]{2}[+-]", signs))
+    return f"{name.replace('_', ' ')}, {'highest' if bound == 'max' else 'nominal'} load" + (f", {senses}" if senses else "")
 
 
 def components(case: dict, bound: str) -> dict:
@@ -315,7 +329,13 @@ class CarrierBuckling(unittest.TestCase):
         reference = module.REFERENCE
         self.assertIn(reference, plan["variants"])
         converged = seen = 0
-        for variant in plan["variants"]:
+        # The table of the page: found by the second reviewers, a wrong largest change or a wrong run beside it passed.
+        page = (STUDY / "RESULTS.md").read_text(encoding="utf-8")
+        head, lines = tables_of(page)["Convergence from the coarse to the fine level", "Candidate"]
+        self.assertEqual((head, len(lines)), (["Candidate", "Factors", f"Changed by less than {100 * rule:g} %", "Largest change",
+                                               "Under"], len(plan["variants"])))
+        largest = 0.0
+        for line, (variant, v) in zip(lines, plan["variants"].items()):
             coarse, fine = table[variant, "coarse"], table[variant, "fine"]
             rows = summary["factors"][variant]
             self.assertEqual(list(rows), list(fine))
@@ -344,7 +364,14 @@ class CarrierBuckling(unittest.TestCase):
             self.assertEqual((state["largest_change_at"], state["largest_change"]), (worst, rounded(changes[worst], KEPT)))
             self.assertEqual([item["load"] for item in state["not_converged"]], missed)
             self.assertEqual(state["not_compared"], [])
+            # The row of the page: the largest change, rounded once from the change itself, and the run it belongs to.
+            self.assertEqual(line, [f"{v['t']:g}/{v['edge_depth']:g}", str(len(fine)), str(len(fine) - len(missed)),
+                                    f"{100 * changes[worst]:.2f} %", run_text(worst, module.UNIT_TEXT)], variant)
+            largest = max(largest, changes[worst])
         self.assertEqual(seen, 288)
+        self.assertIn(f"- {converged} of {seen} factors changed by less than {100 * rule:g} % from the coarse to the fine level; "
+                      f"the largest change is {100 * largest:.2f} %.", page)
+        self.assertIn("- Not converged: none." if converged == seen else "- Not converged: ", page)
 
     def test_lower_bound_holds_for_every_run_of_a_load_case(self):
         plan, summary, table = read("plan.json"), read("results/summary.json"), records()
@@ -374,10 +401,17 @@ class CarrierBuckling(unittest.TestCase):
         for key, item in ((low, block["smallest_factor_over_its_bound"]), (high, block["largest_factor_over_its_bound"])):
             self.assertEqual((item["variant"], item["load"], item["level"], item["over_lower_bound"]),
                              (*key, rounded(ratios[key], KEPT)))
-        self.assertIn(f"Factor over bound: from {ratios[low]:.4g} ({plan['variants'][low[0]]['t']:g}/"
-                      f"{plan['variants'][low[0]]['edge_depth']:g}, ", page)
-        self.assertIn(f", {low[2]} level) to {ratios[high]:.4g}.", page)
-        self.assertIn(f"the lowest is at {ratios[low]:.4g} times its bound.", page)
+        # The whole line, with the run it names. Found by the second reviewers: the tests held the choice in the summary
+        # and not the run the page names, and the counts of the two sentences were compared with nothing.
+        words = summarise().UNIT_TEXT
+        self.assertIn(f"- {checked} of {checked} runs of a load case were set against that bound, at both levels. Factor over "
+                      f"bound: from {ratios[low]:.4g} ({plan['variants'][low[0]]['t']:g}/"
+                      f"{plan['variants'][low[0]]['edge_depth']:g}, {run_text(low[1], words)}, {low[2]} level) to "
+                      f"{ratios[high]:.4g}.", page)
+        self.assertIn(f" {len(inconsistent)} of {checked} runs of a load case lie below their lower bound from the unit loads by "
+                      f"more than {100 * tolerance:g} %; the lowest is at {ratios[low]:.4g} times its bound.", page)
+        self.assertIn(f"- Below the bound by more than {100 * tolerance:g} %, and so not quoted: "
+                      + ("none." if not inconsistent else ""), page)
         self.assertEqual((block["runs_of_a_load_case"], block["checked"], block["not_checked"]), (checked, checked, []))
         self.assertEqual(checked, 2 * 9 * 24)
         self.assertEqual([(item["variant"], item["load"], item["level"]) for item in block["inconsistent"]], inconsistent)
@@ -512,10 +546,19 @@ class CarrierBuckling(unittest.TestCase):
         self.assertIn(f"In {off_middle} runs the point lies off the middle of the bar at both levels, and in {len(flipped)} of "
                       f"them the coarse level gives the other side: runs whose two lowest factors lie {100 * min(flips):.1f} % "
                       f"to {100 * max(flips):.1f} % apart.", section)
-        self.assertIn(f"the second is {100 * median:.1f} % above the first at the median of the {seen} runs", section)
+        # Found by the second reviewers: the counts by part, the counts of close factors, the run named beside the widest
+        # gap and the range of the other candidates under it were compared with nothing.
+        self.assertIn(f"Over the {seen} runs at the fine level the first mode is largest "
+                      + ", ".join(f"in the {part} in {parts[part]}" for part in sorted(parts))
+                      + f". The coarse level gives the same part of the sheet in {same} of them.", section)
+        self.assertEqual(tuple(module.CLOSE), (0.02, 0.05))
+        self.assertIn(f"the second is {100 * median:.1f} % above the first at the median of the {seen} runs of the fine level, and "
+                      + " and ".join(f"less than {100 * limit:g} % above it in {sum(gap < limit for gap in values)}"
+                                     for limit in (0.02, 0.05)) + ".", section)
         self.assertIn("which side the first mode favours is not a firm result", section)
         self.assertIn(f"The widest gap is {100 * widest[0]:.0f} %, in {plan['variants'][widest[1]]['t']:g}/"
-                      f"{plan['variants'][widest[1]]['edge_depth']:g} under ", section)
+                      f"{plan['variants'][widest[1]]['edge_depth']:g} under {run_text(widest[2], module.UNIT_TEXT)}; the other "
+                      f"candidates have {100 * min(others):.1f} % to {100 * max(others):.1f} % under that load, ", section)
         beside = [value for item in wide for value in item["gap_of_the_other_candidates_under_that_load"]]
         self.assertIn(f"A gap of {100 * module.WIDE:.0f} % or more is found in {len(wide)} of the {seen} runs, all of 5/40: "
                       + "; ".join(module.UNIT_TEXT[item["load"]] if item["load"] in module.UNIT_TEXT else
@@ -526,7 +569,10 @@ class CarrierBuckling(unittest.TestCase):
                         f"{100 * max(item['gap'] for item in wide):.1f} %, and the other candidates have {100 * min(beside):.1f} % "
                         f"to {100 * max(beside):.1f} % under those loads. The mode shapes were not kept", section)
         self.assertIn("**One candidate stands apart under three loads.**", (STUDY / "README.md").read_text(encoding="utf-8"))
-        self.assertIn(f"and the other side of the bar in {len(flipped)}:", "\n".join(module.short_list(page)))
+        web = parts.get("web", 0)
+        self.assertIn(f"- The first mode is largest in a folded edge in {seen - web} of {seen} runs at the fine level, and in the "
+                      f"web in {web}. The coarse level gives the same part in {same} of them, and the other side of the bar in "
+                      f"{len(flipped)}:", "\n".join(module.short_list(page)))
         # A point at the middle of the bar is printed as such, on neither side.
         head, rows = tables_of(page)["Where the first mode is largest", "Unit load"]
         self.assertEqual(len(rows), 8)
@@ -598,6 +644,7 @@ class CarrierBuckling(unittest.TestCase):
         head, rows = tables["Every run of a load case", "Run"]
         runs = [label for label in labels if label not in units]
         self.assertEqual((head, len(rows)), (["Run"] + tags, len(runs)))
+        self.assertEqual([row[0] for row in rows], [run_text(label, module.UNIT_TEXT) for label in runs])
         for row, label in zip(rows, runs):
             for variant, text in zip(variants, row[1:]):
                 self.assertEqual(text, run_cell(variant, label), (label, variant))
@@ -657,10 +704,36 @@ class CarrierBuckling(unittest.TestCase):
         plate, material = read("results/plate-check.json"), plan["model"]["material"]
         head, rows = tables["Independent checks", "Sheet, mm"]
         self.assertEqual(len(rows), len(plate["rows"]))
+        rule, over, met = plan["criteria"]["flat_plate"], [], {}
         for row, line in zip(rows, plate["rows"]):
             exact = (4 * math.pi ** 2 * material["E_MPa"] * line["t_mm"] ** 3 / (12 * (1 - material["nu"] ** 2))
                      / line["width_mm"] ** 2)
-            self.assertEqual(row[-2:], [shown(exact, 4), f"{line['factors'][0] / exact:.3f}"], (line["t_mm"], line["level"]))
+            # Every cell of the row. Found by the second reviewers: the node counts were compared with nothing.
+            self.assertEqual(row, [f"{line['t_mm']:g}", f"{line['width_mm']:g}", f"{line['size_mm']:g}", line["level"],
+                                   f"{line['nodes']:,}", shown(exact, 4), f"{line['factors'][0] / exact:.3f}"],
+                             (line["t_mm"], line["level"]))
+            over.append(line["factors"][0] / exact)
+            if line["level"] == rule["at_level"]:
+                met[line["t_mm"]] = abs(line["factors"][0] / exact - 1) <= rule["first_factor_within"]
+        # The verdict under the table names the level of the plan, and the list gives both ends over the two levels.
+        self.assertEqual((rule["at_level"], set(met.values())), ("fine", {True}))
+        self.assertIn(f"The limit of the plan is {100 * rule['first_factor_within']:g} % at the {rule['at_level']} level. "
+                      + " ".join(f"{t:g} mm sheet: met." for t in met), page)
+        self.assertIn(f"The flat plate comes to {min(over):.3f} to {max(over):.3f} of its closed form (limit "
+                      f"{100 * rule['first_factor_within']:g} % either way): met for every sheet thickness.", "\n".join(short))
+        # How many runs ran, and with what: from the records and their stamp.
+        total, stamp = sum(len(runs) for runs in table.values()), read("results/runs-coarse.json")["stamp"]
+        self.assertEqual(total, 2 * len(variants) * len(labels))
+        self.assertIn(f"- {total} runs with {stamp['solver']} on meshes from {stamp['mesher']}; 0 failed.", page)
+        self.assertIn(f"- {total} of {total} planned runs ran.", "\n".join(short))
+        every = [record["factors"] for runs in table.values() for record in runs.values()]
+        self.assertIn(f"- Factors per run: {', '.join(str(n) for n in sorted({len(found) for found in every}))}. Runs with a "
+                      f"factor that is not positive: {sum(min(found) <= 0 for found in every)}. Runs whose first factor is not "
+                      f"the lowest: {sum(found[0] != min(found) for found in every)}.", page)
+        # No load case has a factor below 1 in these runs; the page says so twice.
+        self.assertEqual([key for key, value in factor.items() if value < 1], [])
+        self.assertIn("- Load cases with a factor below 1: none, at the nominal or at the highest load.", "\n".join(short))
+        self.assertIn("\n- Load cases with a factor below 1: none.\n", page)
         # What is left: a factor the solver printed exactly half-way between two numbers of three figures.
         held = [lowest(record) for variant in variants for record in fine[variant].values()]
         ties = sum(half_way(value) for value in held)
