@@ -23,16 +23,16 @@ half sheet thicknesses. Stresses are von Mises stresses in MPa. Positions are th
 ## In short
 
 - 18 of 18 planned runs ran. The frozen limits on the balance of forces, on the volume of the mesh and on the bent strip are all met: the balance closes within 2.96e-07, the volume of every mesh is within 0.012 % of the drawn solid, and the mean stress on the inside surface of the bent strip is 2.2 % to 2.9 % below the exact value.
-- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level.
+- 288 of 288 station values per unit load changed by less than 5 % from the coarse to the fine level (not t3_d40; t3_d50; t3_d60; t4_d40; t4_d50; t4_d60; t5_d40; t5_d50; t5_d60).
 - At the nominal load 9 of 9 candidates meet the screening (lightest first: 3/40, 3/50, 3/60, 4/40, 4/50, 5/40, 4/60, 5/50, 5/60), 0 do not and 0 are undecided. The lightest that meets it is 3/40: 2.56 kg of sheet. Of those that meet it, 3/50, 3/60 do so with a comparison within 5 % of its limit.
 - At the highest load 5 of 9 candidates meet the screening (lightest first: 4/40, 4/50, 5/40, 5/50, 5/60), 4 do not (3/40, 3/50, 3/60, 4/60) and 0 are undecided. The lightest that meets it is 4/40: 3.37 kg of sheet, against 2.56 kg for 3/40. Of those that meet it, 4/40, 4/50 do so with a comparison within 5 % of its limit.
 - At the highest load the stress nearest to its limit, or furthest above it, is that of: rough road down (3/40, 3/50, 3/60, 4/40, 4/50, 4/60, 5/40, 5/50, 5/60).
 - Station values of 5/40 (the thickest sheet with the edges of the reference) as a multiple of those of 3/40: 1 kN down: 0.451 to 0.627; 1 kN front to back: 0.545 to 0.597; 1 kN along the bar: 0.541 to 0.666; 1 kN·m about the crank direction: 0.455 to 0.622.
 - Station values of 3/60 (the deepest edges with the sheet of the reference) as a multiple of those of 3/40: 1 kN down: 0.795 to 1.06; 1 kN front to back: 0.541 to 0.618; 1 kN along the bar: 0.526 to 0.91; 1 kN·m about the crank direction: 0.881 to 0.997.
 - 3/40 repeats a run of the bend-radius study: 2 of 2 decks have the SHA-256 recorded there, and every station value per unit load is the same as in that run.
-- The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14.1 to 19.8 mm from the nearest bolt centre.
+- The largest stress in the field sits in a bend in 25 of 36 pairs of candidate and unit load, 14.05 to 19.83 mm from the nearest bolt centre.
 - Under the load cases the largest stress in the field is 1 to 1.4 times the largest converged station value of its case, which is what the screening compares. No verdict uses it. Of the candidates that meet the screening, 3/40, 3/50, 3/60 at the nominal load and 4/40, 4/50 at the highest load have such a value above the screening limit of its tier in at least one case.
-- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone within 5 mm of it carries a larger stress in 0 of 72 such values in 3 mm sheet, 27 of 68 in 4 mm sheet and 50 of 63 in 5 mm sheet (within 3 mm: 0, 23, 46). Where none does, the value is a largest value of the bend itself. Where one does, the stress goes on rising into the zone, and the value stands where the reading stops.
+- Where that value sits in a bend it lies next to the zone left out around a washer. A node of that zone in the same bend carries a larger stress in 0 of 72 such values in 3 mm sheet, 54 of 68 in 4 mm sheet and 61 of 63 in 5 mm sheet (within 5 mm of the value: 0, 27, 50; within 3 mm of the value: 0, 23, 46). Where none does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops.
 - From a bolt centre to where the nearest bend begins there are 12.25 mm, 10.25 mm, 8.25 mm of flat web (for 3, 4, 5 mm sheet). In 5 mm sheet that is less than the 10 mm the model holds rigid around a bolt: the rigid zone reaches up to 1.75 mm into the bends, and a washer of 20 mm has no flat seat. What that does to the stresses of those candidates is not examined.
 - 0 of the values read (station, region, field and load-case values) sit at a node of an element of poor quality.
 
@@ -287,42 +287,42 @@ The zone left out around a washer is wider than that flat web: it reaches 3.75 m
 
 | Candidate | Unit load | MPa | Change from the coarse level | Where | From the nearest bolt centre, mm | Below the middle of the web, mm |
 |---|---|---|---|---|---|---|
-| 3/40 | 1 kN down | 21.7 | 1.2 % | upper bend, inside surface, 49.6° from the web, 77.26 mm from the middle of the bar | 17.3 | 3.08 |
-| 3/40 | 1 kN front to back | 60.9 | 0.8 % | upper bend, inside surface, 50.1° from the web, 81.75 mm from the middle of the bar | 19.7 | 3.11 |
-| 3/40 | 1 kN along the bar | 6.96 | 0.4 % | upper bend, inside surface, 60.8° from the web, 78.25 mm from the middle of the bar | 18.2 | 3.81 |
-| 3/40 | 1 kN·m about the crank direction | 84 | 3.1 % | upper bend, inside surface, 68.1° from the web, 71.97 mm from the middle of the bar | 16.6 | 4.33 |
-| 3/50 | 1 kN down | 22.3 | 0.3 % | upper bend, inside surface, 50° from the web, 80.75 mm from the middle of the bar | 19.1 | 3.11 |
-| 3/50 | 1 kN front to back | 51.5 | 0.4 % | upper bend, inside surface, 50° from the web, 80.75 mm from the middle of the bar | 19.1 | 3.11 |
-| 3/50 | 1 kN along the bar | 6.5 | 3.2 % | web, inner face, 22.4 mm inside the lower outline, 84.04 mm from the middle of the bar | 16.6 | 1.5 |
-| 3/50 | 1 kN·m about the crank direction | 93 | 1.6 % | upper bend, inside surface, 68.9° from the web, 70.99 mm from the middle of the bar | 16.5 | 4.38 |
+| 3/40 | 1 kN down | 21.7 | 1.2 % | upper bend, inside surface, 49.6° from the web, 77.26 mm from the middle of the bar | 17.34 | 3.08 |
+| 3/40 | 1 kN front to back | 60.9 | 0.8 % | upper bend, inside surface, 50.1° from the web, 81.75 mm from the middle of the bar | 19.67 | 3.11 |
+| 3/40 | 1 kN along the bar | 6.96 | 0.4 % | upper bend, inside surface, 60.8° from the web, 78.25 mm from the middle of the bar | 18.22 | 3.81 |
+| 3/40 | 1 kN·m about the crank direction | 84 | 3.1 % | upper bend, inside surface, 68.1° from the web, 71.97 mm from the middle of the bar | 16.57 | 4.33 |
+| 3/50 | 1 kN down | 22.3 | 0.3 % | upper bend, inside surface, 50° from the web, 80.75 mm from the middle of the bar | 19.08 | 3.11 |
+| 3/50 | 1 kN front to back | 51.5 | 0.4 % | upper bend, inside surface, 50° from the web, 80.75 mm from the middle of the bar | 19.08 | 3.11 |
+| 3/50 | 1 kN along the bar | 6.5 | 3.2 % | web, inner face, 22.4 mm inside the lower outline, 84.04 mm from the middle of the bar | 16.61 | 1.5 |
+| 3/50 | 1 kN·m about the crank direction | 93 | 1.6 % | upper bend, inside surface, 68.9° from the web, 70.99 mm from the middle of the bar | 16.49 | 4.38 |
 | 3/60 | 1 kN down | 22.5 | 2.4 % | upper bend, inside surface, 49.8° from the web, 80.26 mm from the middle of the bar | 18.8 | 3.09 |
-| 3/60 | 1 kN front to back | 45.4 | 1.1 % | upper bend, inside surface, 55.3° from the web, 80.51 mm from the middle of the bar | 19.2 | 3.44 |
-| 3/60 | 1 kN along the bar | 6.42 | 1.1 % | web, inner face, 19.99 mm inside the lower outline, 84.48 mm from the middle of the bar | 16.6 | 1.5 |
-| 3/60 | 1 kN·m about the crank direction | 96.8 | 0.4 % | upper bend, inside surface, 64.3° from the web, 70.86 mm from the middle of the bar | 16.3 | 4.05 |
-| 4/40 | 1 kN down | 13.9 | 0.2 % | upper bend, inside surface, 49.6° from the web, 77.68 mm from the middle of the bar | 16.8 | 4.11 |
-| 4/40 | 1 kN front to back | 42.2 | 0.0 % | upper folded edge, inner face, at its free edge, 94.32 mm from the middle of the bar | 29.2 | 40 |
-| 4/40 | 1 kN along the bar | 4.67 | 0.2 % | web, outer face, 41.21 mm inside the lower outline, 130.16 mm from the middle of the bar | 67.2 | -2 |
-| 4/40 | 1 kN·m about the crank direction | 48.2 | 0.2 % | upper bend, inside surface, 69° from the web, 71.28 mm from the middle of the bar | 15.9 | 5.85 |
-| 4/50 | 1 kN down | 14 | 1.6 % | upper bend, inside surface, 49.7° from the web, 79.67 mm from the middle of the bar | 17.8 | 4.12 |
-| 4/50 | 1 kN front to back | 31.3 | 1.7 % | upper bend, inside surface, 55.4° from the web, 82.67 mm from the middle of the bar | 19.8 | 4.59 |
-| 4/50 | 1 kN along the bar | 4.29 | 0.3 % | web, inner face, 19.76 mm inside the lower outline, 85.99 mm from the middle of the bar | 18.1 | 2 |
-| 4/50 | 1 kN·m about the crank direction | 54.3 | 0.3 % | upper bend, inside surface, 61.5° from the web, 72.4 mm from the middle of the bar | 15.7 | 5.14 |
-| 4/60 | 1 kN down | 14 | 1.4 % | upper bend, inside surface, 38.8° from the web, 81.66 mm from the middle of the bar | 18.3 | 3.32 |
-| 4/60 | 1 kN front to back | 27 | 1.7 % | upper bend, inside surface, 55.2° from the web, 80 mm from the middle of the bar | 18.2 | 4.58 |
-| 4/60 | 1 kN along the bar | 4.15 | 0.6 % | web, inner face, 19.76 mm inside the lower outline, 85.99 mm from the middle of the bar | 18.1 | 2 |
-| 4/60 | 1 kN·m about the crank direction | 59.2 | 1.0 % | upper bend, inside surface, 68.9° from the web, 68.03 mm from the middle of the bar | 15.9 | 5.84 |
-| 5/40 | 1 kN down | 10.5 | 2.8 % | upper bend, inside surface, 49.7° from the web, 75.41 mm from the middle of the bar | 15 | 5.15 |
+| 3/60 | 1 kN front to back | 45.4 | 1.1 % | upper bend, inside surface, 55.3° from the web, 80.51 mm from the middle of the bar | 19.16 | 3.44 |
+| 3/60 | 1 kN along the bar | 6.42 | 1.1 % | web, inner face, 19.99 mm inside the lower outline, 84.48 mm from the middle of the bar | 16.58 | 1.5 |
+| 3/60 | 1 kN·m about the crank direction | 96.8 | 0.4 % | upper bend, inside surface, 64.3° from the web, 70.86 mm from the middle of the bar | 16.34 | 4.05 |
+| 4/40 | 1 kN down | 13.9 | 0.2 % | upper bend, inside surface, 49.6° from the web, 77.68 mm from the middle of the bar | 16.76 | 4.11 |
+| 4/40 | 1 kN front to back | 42.2 | 0.0 % | upper folded edge, inner face, at its free edge, 94.32 mm from the middle of the bar | 29.17 | 40 |
+| 4/40 | 1 kN along the bar | 4.67 | 0.2 % | web, outer face, 41.21 mm inside the lower outline, 130.16 mm from the middle of the bar | 67.23 | -2 |
+| 4/40 | 1 kN·m about the crank direction | 48.2 | 0.2 % | upper bend, inside surface, 69° from the web, 71.28 mm from the middle of the bar | 15.92 | 5.85 |
+| 4/50 | 1 kN down | 14 | 1.6 % | upper bend, inside surface, 49.7° from the web, 79.67 mm from the middle of the bar | 17.77 | 4.12 |
+| 4/50 | 1 kN front to back | 31.3 | 1.7 % | upper bend, inside surface, 55.4° from the web, 82.67 mm from the middle of the bar | 19.83 | 4.59 |
+| 4/50 | 1 kN along the bar | 4.29 | 0.3 % | web, inner face, 19.76 mm inside the lower outline, 85.99 mm from the middle of the bar | 18.07 | 2 |
+| 4/50 | 1 kN·m about the crank direction | 54.3 | 0.3 % | upper bend, inside surface, 61.5° from the web, 72.4 mm from the middle of the bar | 15.74 | 5.14 |
+| 4/60 | 1 kN down | 14 | 1.4 % | upper bend, inside surface, 38.8° from the web, 81.66 mm from the middle of the bar | 18.29 | 3.32 |
+| 4/60 | 1 kN front to back | 27 | 1.7 % | upper bend, inside surface, 55.2° from the web, 80 mm from the middle of the bar | 18.24 | 4.58 |
+| 4/60 | 1 kN along the bar | 4.15 | 0.6 % | web, inner face, 19.76 mm inside the lower outline, 85.99 mm from the middle of the bar | 18.07 | 2 |
+| 4/60 | 1 kN·m about the crank direction | 59.2 | 1.0 % | upper bend, inside surface, 68.9° from the web, 68.03 mm from the middle of the bar | 15.94 | 5.84 |
+| 5/40 | 1 kN down | 10.5 | 2.8 % | upper bend, inside surface, 49.7° from the web, 75.41 mm from the middle of the bar | 15.05 | 5.15 |
 | 5/40 | 1 kN front to back | 32.4 | 0.1 % | upper folded edge, inner face, at its free edge, 95.75 mm from the middle of the bar | 30.1 | 40 |
-| 5/40 | 1 kN along the bar | 3.61 | 0.1 % | web, outer face, 12.25 mm inside the upper outline, 325.24 mm from the middle of the bar | 256.1 | -2.5 |
-| 5/40 | 1 kN·m about the crank direction | 33.4 | 0.2 % | upper bend, inside surface, 50.6° from the web, 70 mm from the middle of the bar | 14.1 | 5.24 |
-| 5/50 | 1 kN down | 10 | 2.4 % | upper bend, inside surface, 49.7° from the web, 77.06 mm from the middle of the bar | 15.7 | 5.15 |
-| 5/50 | 1 kN front to back | 22.7 | 0.1 % | upper folded edge, inner face, at its free edge, 92.89 mm from the middle of the bar | 27.7 | 50 |
-| 5/50 | 1 kN along the bar | 3.23 | 0.0 % | web, outer face, 10.58 mm inside the upper outline, 327 mm from the middle of the bar | 257.8 | -2.5 |
-| 5/50 | 1 kN·m about the crank direction | 36.7 | 2.4 % | upper bend, inside surface, 61.9° from the web, 70 mm from the middle of the bar | 14.9 | 6.46 |
-| 5/60 | 1 kN down | 9.77 | 2.0 % | upper bend, inside surface, 49.6° from the web, 77.92 mm from the middle of the bar | 16.1 | 5.14 |
+| 5/40 | 1 kN along the bar | 3.61 | 0.1 % | web, outer face, 12.25 mm inside the upper outline, 325.24 mm from the middle of the bar | 256.13 | -2.5 |
+| 5/40 | 1 kN·m about the crank direction | 33.4 | 0.2 % | upper bend, inside surface, 50.6° from the web, 70 mm from the middle of the bar | 14.05 | 5.24 |
+| 5/50 | 1 kN down | 10 | 2.4 % | upper bend, inside surface, 49.7° from the web, 77.06 mm from the middle of the bar | 15.73 | 5.15 |
+| 5/50 | 1 kN front to back | 22.7 | 0.1 % | upper folded edge, inner face, at its free edge, 92.89 mm from the middle of the bar | 27.73 | 50 |
+| 5/50 | 1 kN along the bar | 3.23 | 0.0 % | web, outer face, 10.58 mm inside the upper outline, 327 mm from the middle of the bar | 257.78 | -2.5 |
+| 5/50 | 1 kN·m about the crank direction | 36.7 | 2.4 % | upper bend, inside surface, 61.9° from the web, 70 mm from the middle of the bar | 14.87 | 6.46 |
+| 5/60 | 1 kN down | 9.77 | 2.0 % | upper bend, inside surface, 49.6° from the web, 77.92 mm from the middle of the bar | 16.13 | 5.14 |
 | 5/60 | 1 kN front to back | 18.2 | 2.6 % | upper bend, inside surface, 55° from the web, 80.86 mm from the middle of the bar | 18.1 | 5.7 |
-| 5/60 | 1 kN along the bar | 2.98 | 0.2 % | web, outer face, 40.71 mm inside the lower outline, 131.49 mm from the middle of the bar | 68.3 | -2.5 |
-| 5/60 | 1 kN·m about the crank direction | 39.9 | 2.0 % | upper bend, inside surface, 63.9° from the web, 68.61 mm from the middle of the bar | 15 | 6.7 |
+| 5/60 | 1 kN along the bar | 2.98 | 0.2 % | web, outer face, 40.71 mm inside the lower outline, 131.49 mm from the middle of the bar | 68.32 | -2.5 |
+| 5/60 | 1 kN·m about the crank direction | 39.9 | 2.0 % | upper bend, inside surface, 63.9° from the web, 68.61 mm from the middle of the bar | 15.03 | 6.7 |
 
 ### Under the load cases
 
@@ -374,23 +374,24 @@ The plan reports the largest stress in the field per unit load and compares it w
 #### Against the zone left out around a washer
 
 A value of the two tables that sits in a bend lies next to the zone left out around a washer, beside that zone or under it: inside its radius around a bolt centre and deeper than one sheet thickness below the middle of the web.
-After the independent review of the study the stress fields of the fine level were opened once more for these values ([README.md](README.md), "Departures and additions"): does a node of the zone within 3 mm or 5 mm of the node of the value carry a larger stress in the same load case? No stress inside the zone is written down, and no verdict uses the answer.
-Where no such node does, the value is a largest value of the bend itself. Where one does, the stress goes on rising into the zone, and the value stands where the reading stops.
+After the independent review of the study the stress fields of the fine level were opened once more for these values ([README.md](README.md), "Departures and additions"): does a node of the zone carry a larger stress in the same load case, within 3 mm or 5 mm of the node of the value, or anywhere in the part of the same bend that the zone covers at that bolt? No stress inside the zone is written down, and no verdict uses the answer.
+Where no node of the zone in the same bend does, the value is a largest value of that bend. Where one does, the bend carries more inside the zone than the value says, and the value stands where the reading stops. The look within 3 mm or 5 mm shows only part of that: it can answer no where a node further along the bend carries more. As in the readings, the nodes on the two lines that bound a bend belong to the bend.
 
-| Candidate | Values in a bend | Of them under the zone | From the zone, mm | A larger stress in the zone within 3 mm | A larger stress in the zone within 5 mm |
-|---|---|---|---|---|---|
-| 3/40 | 24 of 24 | 0 | 1.34 to 3.67 | 0 | 0 |
-| 3/50 | 24 of 24 | 0 | 0.77 to 3.08 | 0 | 0 |
-| 3/60 | 24 of 24 | 0 | 1.05 to 3.19 | 0 | 0 |
-| 4/40 | 20 of 24 | 18 | 0.11 to 1.16 | 13 | 16 |
-| 4/50 | 24 of 24 | 20 | 0.12 to 1.92 | 0 | 0 |
-| 4/60 | 24 of 24 | 6 | 0.12 to 1.06 | 10 | 11 |
-| 5/40 | 18 of 24 | 18 | 0.15 to 0.15 | 18 | 18 |
-| 5/50 | 21 of 24 | 21 | 0.14 to 0.15 | 14 | 16 |
-| 5/60 | 24 of 24 | 24 | 0.14 to 0.72 | 14 | 16 |
+| Candidate | Values in a bend | Of them under the zone | From the zone, mm | A larger stress in the zone within 3 mm | A larger stress in the zone within 5 mm | A larger stress in the zone, in the same bend |
+|---|---|---|---|---|---|---|
+| 3/40 | 24 of 24 | 0 | 1.34 to 3.67 | 0 | 0 | 0 |
+| 3/50 | 24 of 24 | 0 | 0.77 to 3.08 | 0 | 0 | 0 |
+| 3/60 | 24 of 24 | 0 | 1.05 to 3.19 | 0 | 0 | 0 |
+| 4/40 | 20 of 24 | 18 | 0.11 to 1.16 | 13 | 16 | 18 |
+| 4/50 | 24 of 24 | 20 | 0.12 to 1.92 | 0 | 0 | 18 |
+| 4/60 | 24 of 24 | 6 | 0.12 to 1.06 | 10 | 11 | 18 |
+| 5/40 | 18 of 24 | 18 | 0.15 to 0.15 | 18 | 18 | 18 |
+| 5/50 | 21 of 24 | 21 | 0.14 to 0.15 | 14 | 16 | 21 |
+| 5/60 | 24 of 24 | 24 | 0.14 to 0.72 | 14 | 16 | 22 |
 
-- Of the values in a bend, 42 have no node of the zone within 3 mm, so that the look within 3 mm says nothing about them; every one has nodes of the zone within 5 mm.
-- Of the values that do not sit in a bend, none has a node of the zone with a larger stress within 3 mm or 5 mm.
+- Of the values in a bend, 42 have no node of the zone within 3 mm, so that the look within 3 mm says nothing about them; every one has nodes of the zone within 5 mm; every one has nodes of the zone in the same bend.
+- In 38 of the values in a bend no node of the zone within 5 mm carries a larger stress, and one further along the same bend does: 2 in 4/40, 18 in 4/50, 7 in 4/60, 5 in 5/50, 6 in 5/60.
+- Of the values that do not sit in a bend, none has a node of the zone within 5 mm: the look says nothing about them.
 
 ## What this does not show
 
