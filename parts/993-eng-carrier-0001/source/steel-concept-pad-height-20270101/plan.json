@@ -1,0 +1,217 @@
+{
+  "schema": "993-eng-carrier-steel-concept-pad-height-plan/1",
+  "date": "2027-01-01",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "frozen before the first production run and before any stress of a run of this study was read; concept study only",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "follows": {
+    "study": "parts/993-eng-carrier-0001/source/steel-concept-sizing-20261231",
+    "plan_sha256": "72555f1f20c3a1372b5b63fbd20926e83137e872388035fde543cf0bad57611f",
+    "why": "The sizing study screened sheet of 3, 4 and 5 mm with edges 40 to 60 mm deep on a pad 95 mm high. It leaves three things open. First, under the load cases the largest stress of the field sits, in most cases, in a bend next to a bolt (68 of 72 values in 4 mm sheet and 63 of 72 in 5 mm sheet), beside or under the zone that is left out around a washer, and in most of those (56 of 68 and 61 of 63) the same bend carries more inside that zone than the value read, most of all next to the rim that the model holds rigid. The reading stops there, and what it finds depends on how the bolted joint is idealised. Second, with a pad 95 mm high the flat web between a bolt centre and the nearest bend is 10.25 mm in 4 mm sheet and 8.25 mm in 5 mm sheet: a washer of 20 mm has no flat seat in 5 mm sheet. Third, the verdicts of 4 mm sheet at the highest load rest on comparisons within 5 % of their limits."
+  },
+  "question": "If the pad is made taller, so that the folds move away from the bolts: do the bends come clear of the zone in which nothing is read around the bolted joint, do the washers seat on flat web, and does every comparison with a screening limit then come out below its limit under each of three idealisations of the bolted joint, at the nominal and at the highest load, and at what mass?",
+  "interface_inputs": {
+    "source": "parts/993-eng-carrier-0001/source/web-geometry-20261223/study-inputs.json",
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "use": "span, bolt pattern and start of the bend of the bar at the study values, through the model of the study of 30 December; their stated ranges are not covered again here",
+    "not_used": "no other length of the original part: sheet thickness, depth of the folded edges, bend radii, tube sizes, openings and the height of the pad stay unknown"
+  },
+  "design_variables_are_not_readings": "Sheet thickness, depth of the folded edges, outline, height of the pad, joints and the inside radius of the bends are choices of this concept. None describes the original part. Whether the car leaves room for a pad taller than 95 mm is not known and is not examined.",
+  "reused_sources_sha256": {
+    "bend_model.py": "8e1c5324c81d2a98aa24a8460abbdd3001792e1fa9f92a9f2d7fe69984def523",
+    "strip_check.py": "3f3137a784bc93ec6aa4bc6e0d51b6f5f1afe86d77fb29f9b71bb4ac0c6bcce3",
+    "shellfe.py": "a0645dd87317a601de5e503ba63c497915e7377b77e3d07f086f8636f382983b",
+    "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
+    "solid_check.py": "0527ee24b7ce7f768db441ff669e9d11d19caeca9199cfc8bbd8250dde77245c"
+  },
+  "model": {
+    "element": "CalculiX C3D10 solid (ten-node tetrahedron), linear statics, one solver thread",
+    "material": {
+      "E_MPa": 210000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "tag": "ASSUMPTION (handbook steel; grade not selected)"
+    },
+    "sheet": "the open folded section B of the study of 30 December with the outline G of its addendum (rounded over 30 mm either side of the pad end) and edges 40 mm deep, in two sheet thicknesses and four pad heights",
+    "solid": "built by bend_model.py of the bend-radius study, unchanged: the web is the outline, as thick as the sheet about its mid-plane; each folded edge is a band of the sheet thickness whose mid-surface stands on the outline and which reaches from the edge depth below the mid-plane of the web to the top face of the web; web and edges are one solid; each fold is then rounded on the inside with the inside radius and on the outside with that radius plus the sheet thickness, about one axis, so that the bend keeps the thickness of the sheet",
+    "edge_depth": "measured from the mid-plane of the web to the free edge of the folded edge",
+    "pad_height": "the height of the web between its two outlines over the straight part of the pad, which reaches 70 mm either side of the middle of the bar. The bolt pattern stays where it is, centred in that height, so that a taller pad puts more flat web between the bolts and the folds. Beyond the rounding the arms taper to the same tip height as before, so that a taller pad also makes the arms steeper and the section at the pad edge deeper.",
+    "bar": "the nodes are then moved by the bend of the bar, as in the earlier studies",
+    "bracket": "one rigid body that cannot pitch or yaw because engine and gearbox hold it; loads act on it. Which nodes of the web it holds is the joint of a run.",
+    "mounts": "the nodes of the last 8 mm of each arm move as one rigid body about a point on the tube axis; that point is supported in translation and free in rotation, and the right one is free along the bar (the support called roller in the study of 30 December)",
+    "unchanged": "the kind of outline (G, rounded over 30 mm either side of the pad end), tip height, edge depth, bolt pattern, bolt holes, washers, end joints and supports are those of the sizing study for every candidate; the outline itself changes with the pad height, as said under pad_height",
+    "unit_cases": {
+      "FY": "1 kN down, in the plane of the pad",
+      "FZ": "1 kN front to back, through the thickness of the pad",
+      "FX": "1 kN along the bar",
+      "MZ": "1 kN.m about the direction of the four bolts (crank direction)"
+    }
+  },
+  "candidates_tag": "ASSUMPTION (sheet of 4 and 5 mm with edges 40 mm deep: in the sizing study 3 mm sheet came out above a limit at the highest load at every depth, and a deeper edge raised the governing stress or lowered it by less than 1 %, at more mass; pads of 95, 105, 115 and 125 mm: declared values of the concept, chosen from the shell pilot named under seen_before_this_plan and from the two lengths given under reading.clear)",
+  "inside_radius_tag": "ASSUMPTION (one and a half sheet thicknesses for every candidate: a declared value of the concept; no radius of the original part is known and none is used)",
+  "variants": {
+    "t4_h95": {
+      "t": 4.0,
+      "edge_depth": 40.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0,
+      "pad_height": 95.0
+    },
+    "t4_h105": {
+      "t": 4.0,
+      "edge_depth": 40.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0,
+      "pad_height": 105.0
+    },
+    "t4_h115": {
+      "t": 4.0,
+      "edge_depth": 40.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0,
+      "pad_height": 115.0
+    },
+    "t4_h125": {
+      "t": 4.0,
+      "edge_depth": 40.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0,
+      "pad_height": 125.0
+    },
+    "t5_h95": {
+      "t": 5.0,
+      "edge_depth": 40.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0,
+      "pad_height": 95.0
+    },
+    "t5_h105": {
+      "t": 5.0,
+      "edge_depth": 40.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0,
+      "pad_height": 105.0
+    },
+    "t5_h115": {
+      "t": 5.0,
+      "edge_depth": 40.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0,
+      "pad_height": 115.0
+    },
+    "t5_h125": {
+      "t": 5.0,
+      "edge_depth": 40.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0,
+      "pad_height": 125.0
+    }
+  },
+  "joints": {
+    "hole": "the nodes on the walls of the four bolt holes (no further than 0.02 mm outside the wall of a hole of 11 mm), through the thickness of the web: the least a bolt can hold, its shank in the hole and no grip under the washer",
+    "washer": "the nodes within half a sheet thickness of the mid-plane of the web and, in plan, within a washer radius (10 mm) of one of the four bolt centres: the joint of every earlier study",
+    "face": "the nodes within half a sheet thickness of the mid-plane of the web and, in plan, within a washer radius of the quadrilateral through the four bolt centres: the web under the whole face of the bracket, taken as the area the four washers span, held as if it were bonded to the bracket: the most a bracket can hold"
+  },
+  "joints_and_bends": "A joint holds every node in that height and within that distance, whatever its region. In t5_h95 the bends begin 8.25 mm from a bolt centre, so its washer and face joints also hold the part of both bends that lies in that height: beside each washer, and under the face joint a strip 1.75 mm wide along the pad between the bolts. By the drawing no other candidate has a held node in a bend; t4_h95 clears by 0.25 mm.",
+  "joints_tag": "ASSUMPTION (three idealisations that hold more and more of the web, each holding the nodes of the one before it and more; none is the real joint, whose face, preload, contact and friction are not known and are not modelled)",
+  "variant_notes": "t4_h95 and t5_h95 with the washer joint are the candidates t4_d40 and t5_d40 of the sizing study, repeated here by this study's run script. The other runs change the pad height, the joint or both.",
+  "not_modelled": "Any other section, outline, tip height, edge depth or inside radius. Sheet of 3 mm. A pad lower than 95 mm or taller than 125 mm, and any height between the four. Any other way to hold the web at the bolts.",
+  "mesh": {
+    "mesher": "Gmsh, ten-node tetrahedra, high-order optimisation on",
+    "levels": {
+      "coarse": {
+        "size_mm": 4.0,
+        "elements_through_the_sheet_in_a_bend": 2
+      },
+      "fine": {
+        "size_mm": 3.0,
+        "elements_through_the_sheet_in_a_bend": 3,
+        "solver_memory_kb": 22000000
+      }
+    },
+    "one_mesh": "a candidate is meshed once per level; its three runs use that mesh and differ only in the nodes the bracket holds",
+    "bend_size": "the sheet thickness divided by the number of elements through the sheet in a bend, to a thousandth of a millimetre: 2.0 and 1.333 mm for 4 mm sheet, 2.5 and 1.667 mm for 5 mm, as in the sizing study",
+    "grading": "the bend size holds on the 20 surfaces of the bends and up to 0.3 mm from them; from there the size grows in a straight line to the general size, reached at 0.3 mm plus three times the general size",
+    "at_the_bolts": "no refinement is added around the bolt holes. The size there is what the grading from the bends gives: the general size where the nearest bend surface is further away than 0.3 mm plus three times the general size (12.3 mm at the coarse level, 9.3 mm at the fine level), smaller where it is nearer. By the drawing the walls of the bolt holes lie inside that distance for t4_h95, t4_h105, t5_h95 and t5_h105 at the coarse level and for t4_h95, t5_h95 and t5_h105 at the fine level. So the mesh at the held nodes gets coarser as the pad gets taller, and a difference between two pad heights holds a part that comes from the mesh at the joint. What happens next to the held nodes lies inside the zone that is left out.",
+    "quality": "the worst element quality (minimum SICN of Gmsh) of every mesh is recorded, with the nodes of every element below 0.1; a value read at such a node is marked"
+  },
+  "runs": {
+    "what": "every candidate under every joint at both levels: 48 runs, the coarse level first, candidate by candidate and joint by joint, one at a time",
+    "kept": "per run the deck and the result file of the solver with their SHA-256, the positions of the nodes before the bar is bent, and a record with the mesh, the number of nodes each joint would hold, the travel of the bracket and the balance of forces; the held nodes of a run are the set NBRACKET of its deck",
+    "fingerprint": "SHA-256 over the hashes of the run script, of the five reused sources and of this plan, the versions of solver and mesher and the settings of the run",
+    "failed": "a run that fails, or that counts as failed by criteria.run_checks_otherwise, is reported as failed and is not replaced by another size. No value of a failed run is compared with a limit, and a value whose other mesh level failed is not converged. Its candidate is then undecided under that joint, at both load levels, and under that joint only; this comes before rule One of comparisons.under_a_joint."
+  },
+  "reading": {
+    "by": "a separate script, written after this plan was frozen, from the kept result files; the run script reads the travel of the bracket and the balance of forces only",
+    "as_in": "the sizing study, with the changes named here: one zone around the bolted joint for the three runs of a candidate, and a fifth reading, the pad. The points which the README of that study lists as left open by its plan apply here as they were settled there, where this plan does not say otherwise.",
+    "left_out": "the same nodes in the three runs of a candidate at a level, whatever the joint. Around the bolted joint: nodes within half a washer plus two sheet thicknesses (18 and 20 mm for 4 and 5 mm sheet), in plan, of the quadrilateral through the four bolt centres, and no deeper than one sheet thickness below the mid-plane of the web. That is the area the widest of the three joints holds, grown by two sheet thicknesses; it contains the zone the earlier studies left out around each washer. At the ends: nodes within 18 mm of an end of the sheet (the joint strip plus 10 mm). Nothing is left out at a fold. No stress at a node that is left out is written down.",
+    "clear": "a candidate's bends are clear of the zone when no node of a bend, by the rule of the regions, is left out around the bolted joint at the fine level. By the drawing that is so when the distance from a bolt centre to the outline of the pad, less two sheet thicknesses to where the bend begins, is more than half a washer plus two sheet thicknesses (by more than the 0.01 mm of the rule of the regions): for a pad taller than 110.5 mm in 4 mm sheet and 118.5 mm in 5 mm sheet, so for t4_h115, t4_h125 and t5_h125 and not for the other five. The number of such nodes is reported for every candidate and level. Where the bends are not clear, the zone hides the part of the bends beside the bolts that lies above its floor, and a value read there is the largest of what is left.",
+    "flat_seat": "for every candidate, the flat web between a bolt centre and where the nearest bend begins (the distance to the outline of the pad less two sheet thicknesses) against the washer radius of 10 mm: reported. By the drawing it is 10.25, 15.25, 20.25 and 25.25 mm in 4 mm sheet and 8.25, 13.25, 18.25 and 23.25 mm in 5 mm sheet, so that every candidate but t5_h95 seats a washer of 20 mm on flat web, t4_h95 with 0.25 mm to spare.",
+    "stations": "the four stations of the earlier studies on each side (pad edge, lean start, arm middle, arm outer end: 100, 130, 244 and 318 mm from the middle of the bar), strips of 4 mm either side",
+    "station_value": "the largest von Mises stress at a node of the strip that is not left out",
+    "pad": "a fifth reading, new here: the pad, which is every node less than 96 mm from the middle of the bar (between the two strips of the pad edge) that is not left out. Its value is the largest von Mises stress at such a node, given with its region, its position, its distance from the nearest bolt centre and its distance from the zone around the bolted joint. It is the planned reading of what the sheet carries beside the bolts, which the earlier studies reported only as the largest value of the field.",
+    "regions": "by the position of a node before the bar is bent. A bend turns about an axis that lies half a sheet thickness plus the inside radius inside the outline, measured across the outline in the plane of the web, and as far below the mid-plane of the web. A node further inside than that axis and not below it is in the flat web; a node below it is in a folded edge; the rest is the bend. A node within 0.01 mm of one of the two bounding lines counts as in the bend. For every station and for the pad the largest value in each region is given as well, with its position.",
+    "field": "the largest von Mises stress at any node that is not left out, with its region and its position; reported, not compared with a limit",
+    "load_cases": "the load cases of the study of 30 December (its loads-v2.json, unchanged) from the stress fields of the unit cases: at every node the stress tensors are combined with the components of the case, then the von Mises stress is taken; every combination of signs the case asks for is read. For each station and for the pad the value of a case is that of the combination of signs that gives the largest value at the fine level, and its change is that of the same combination from the coarse level. Nominal and highest load as in that study.",
+    "change": "a change between two levels is taken on the value of the finer level",
+    "mass": "the volume of the drawn solid times 7850 kg/m3; tubes, welds and fasteners are not in it"
+  },
+  "comparisons": {
+    "limits": "for every candidate, joint, load case of the service and abuse tiers and both load levels: the largest converged value among the eight station values (four stations on each side) and the pad value against the screening limit of the tier, and for the service tier the travel of the bracket against its limit. The travel of the bracket under a load case is the length of the displacement of its reference point at the fine level, combined from the unit cases with the components of the case, the largest over the combinations of signs. A value exactly on its limit counts as below it. A comparison is made on the value as read, before it is rounded for a page.",
+    "under_a_joint": "the verdict of a candidate under a joint at a load level, by the first of three rules that applies. One: it does not meet the screening when one of those comparisons comes out above its limit. Two: it is undecided when its bends are not clear of the zone, so that what the sheet carries beside the bolts is not read in full; or when, in a load case that is compared, a station value, the pad value or the travel of the bracket is not converged and is larger than its limit; or when in such a case none of the station values and the pad value is converged; or when, in a case of the service tier, the travel of the bracket is not converged. Three: it meets the screening; every comparison made comes out at or below its limit. A candidate that meets it with a station value or the pad value that is not converged and lies below its limit is named as such. Two things come before rule One. A candidate with a failed run under a joint is undecided under that joint, as said under runs.failed. A candidate that criteria.same_mesh, criteria.joints_order or criteria.bent_strip makes undecided is undecided under every joint and at both load levels, whatever its comparisons.",
+    "what_can_come_out": "By the drawing only t4_h115, t4_h125 and t5_h125 have bends clear of the zone, so only these three can meet the screening. Under a joint the other five can come out as not meeting it or as undecided, whatever their values; across the joints also as depending on the joint. The sizing study did not ask for this: a candidate that met the screening there can come out as undecided here.",
+    "across_the_joints": "when the three verdicts of a candidate at a load level are the same, that is its verdict at that level: it meets the screening when it meets it under each of the three joints. When they are not the same, the candidate is reported as depending on the joint, with the three verdicts.",
+    "close": "a comparison whose value lies within 5 % of its limit, the change allowed between the two mesh levels, is listed as close to its limit, above or below; this is judged for a stress and for the travel of the bracket alike. It does not change a verdict; the candidates that meet the screening with a close comparison are named as such.",
+    "lightest": "among the candidates that meet the screening at a load level under each of the three joints, the one with the smallest mass, for each of the two load levels; the candidates that are undecided or depend on the joint are named beside it",
+    "pad_height": "for every unit case, at every station and for the pad, under each joint: the converged value of every candidate and its ratio to that of the candidate of the same sheet with the pad of 95 mm; where the value sits (flat web, bend or folded edge); the travel of the bracket per unit load. Reported; no threshold is set on these ratios. The pad of a candidate whose bends are not clear of the zone is read in part only, so its pad value is set beside that of a taller pad with that said; and the mesh at the joint changes with the pad height (mesh.at_the_bolts).",
+    "joints": "for every candidate, unit case and load case, at every station and for the pad: the values under the three joints and the largest over the smallest of them, on converged values; the same for the travel of the bracket. Reported; no threshold is set on it. It says how much of a value depends on how the bolted joint is idealised.",
+    "sizing_study": "t4_h95 and t5_h95 under the washer joint are built with the settings of t4_d40 and t5_d40 of the sizing study, by another run script. For both levels it is reported whether the node and element counts and the SHA-256 of the kept node positions are those that study recorded. The travel of the bracket per unit load and the station values per unit load are set beside those of that study, and the largest difference is reported: the strips of the four stations lie outside the zone of either study, so on the same mesh the values should agree. The pad has no counterpart there."
+  },
+  "criteria": {
+    "equilibrium_relative_residual_at_most": 1e-06,
+    "mesh_volume_within": 0.002,
+    "mesh_volume_rule": "volume of the mesh before the bar is bent against the volume of the drawn solid, every run",
+    "run_checks_otherwise": "a run that does not meet the balance of forces or the volume rule counts as a failed run. The reading script applies both checks from the record; the run script records the status ok for every run that solved.",
+    "same_mesh": "the runs of a candidate at a level that did not fail have the same node and element counts and the same kept node positions (SHA-256); otherwise the candidate is undecided",
+    "joints_order": {
+      "within": 1e-06,
+      "rule": "for every candidate, level and unit case, judged between the runs that did not fail: the travel of the bracket per unit load in the direction of its load (the displacement or the rotation of the bracket along the load, divided by the load: compliance in the record) under the face joint is at most 1.000001 times that under the washer joint, and that at most 1.000001 times that under the hole joint. On one mesh, holding the nodes of a joint and more cannot let the bracket move further under its own load, in the direction of that load.",
+      "otherwise": "the three runs of that candidate at that level are reported as out of order and the candidate is undecided"
+    },
+    "convergence": {
+      "compliance_change_below": 0.01,
+      "compliance_rule": "for every unit case and joint, from the coarse to the fine level, on the travel per unit load in the direction of the load. The travel of the bracket under a load case is converged when the travel per unit load of every unit case that the load case uses is converged under that joint.",
+      "station_stress_change_below": 0.05,
+      "station_rule": "the station value, the value of each region of the strip and the pad value with the value of each of its regions, from the coarse to the fine level; for a load case, the value of that same combination of signs",
+      "otherwise": "the value is reported as not converged and is not compared with a limit"
+    },
+    "bent_strip": {
+      "mean_inside_stress_within": 0.1,
+      "at_level": "fine",
+      "rule": "for each sheet thickness, at the bend size of the fine level: the mean von Mises stress over the nodes of the inside surface between 30 and 60 degrees of the bend, against the exact value at the inside radius",
+      "otherwise": "no stress in a bend is quoted for that thickness, and its four candidates are undecided"
+    },
+    "never_quoted": "a peak under a washer or in an idealised end joint (AGENTS.md; docs/AGENT_TOOL_GUIDE.md section 5)",
+    "screening_limits": "parts/993-eng-carrier-0001/evidence/acceptance-criteria.json, unchanged, applied to the load cases as in the earlier studies: 140 MPa for the service tier, 350 MPa for the abuse tier, 1.5 mm of travel of the bracket for the service tier; the retention case is reported without a limit. Meeting them is a screening result only."
+  },
+  "independent_checks": [
+    "support reactions and the holding moment of the bracket from statics, in every run",
+    "volume of the mesh before the bar is bent against the volume of the drawn solid",
+    "the order of the travel of the bracket under the three joints on one mesh (criteria.joints_order), which follows from the three sets of held nodes alone",
+    "the meshes of t4_h95 and t5_h95 and their runs under the washer joint against what the sizing study recorded for t4_d40 and t5_d40: node and element counts, SHA-256 of the kept node positions, travel of the bracket",
+    "the bent strip of the bend-radius study (strip_check.py, unchanged: 6 mm wide, two legs of 15 mm joined by a quarter turn, clamped at one end, a couple at the other, Poisson's ratio 0) against the exact solution for a curved bar in pure bending, for each sheet thickness with its inside radius and its two bend sizes"
+  ],
+  "seen_before_this_plan": [
+    "The results of the sizing study and of the buckling study, which are the reason for this plan. t4_h95 and t5_h95 under the washer joint repeat the candidates t4_d40 and t5_d40 of the sizing study, whose station values, verdicts and field are known: at the highest load 4/40 met the screening there with 135 MPa against 140.",
+    "A pilot with the shell model of the study of 30 December, outside the repository, on 31 December: 4 mm sheet with edges 40 mm deep and pads of 95, 105, 115 and 125 mm, the joint of the earlier studies. Against the pad of 95 mm the largest station value under 1 kN down fell by 5.4, 10.9 and 14.1 %; under 1 kN.m about the crank direction the value at the pad edge rose from 27.4 to 30.6, 33.4 and 33.0 MPa; under 1 kN front to back the station values rose by 1 to 6 %; the mass rose from 3.54 to 3.69, 3.84 and 3.98 kg as that model counts it. Two more shapes were tried and are not candidates here: a pad of 115 mm with a tip height of 60 mm (17.8 % less under 1 kN down), and 3 mm sheet with a pad of 115 mm (8.7 % less). The pad heights of this plan were chosen knowing these numbers.",
+    "Meshes of the eight candidates at both levels under a draft of this plan, without a solve: 168,000 to 213,000 nodes at the coarse level, 362,000 to 453,000 at the fine level. The meshes of t4_h95 and t5_h95 have the node and element counts and the volume of the runs of t4_d40 and t5_d40 of the sizing study at both levels, and their washer joint would hold the number of nodes that study held. Three meshes hold elements of poor quality: t4_h115 at the coarse level two (worst 0.017), t4_h125 at the coarse level five (0.019) and t4_h105 at the fine level one (0.049); the others have none below 0.14. Before the bar is bent the volume of every mesh is within 0.014 % of the drawn solid. The hole, washer and face joints would hold 360 to 472, 1,295 to 1,981 and 11,056 to 15,026 nodes at the coarse level and 496 to 688, 1,917 to 3,663 and 19,186 to 28,355 at the fine level, fewer as the pad gets taller. The drawn solids weigh 3.37, 3.52, 3.67 and 3.81 kg in 4 mm sheet and 4.17, 4.35, 4.54 and 4.72 kg in 5 mm sheet.",
+    "Two trials of the run script under a draft of this plan, at sizes that are not a level of it, read for the travel of the bracket and the balance of forces only. t4_h115 at 6 mm and 2.5 mm in the bends, under the hole, washer and face joints: 0.0382, 0.0369 and 0.0365 mm per kN down; 0.338, 0.328 and 0.319 mm per kN front to back; 0.00728, 0.00700 and 0.00679 mm per kN along the bar; 0.417, 0.350 and 0.324 mrad per kN.m. t5_h95 at 6 mm and 3 mm: 0.0405, 0.0390 and 0.0377; 0.255, 0.245 and 0.227; 0.00599, 0.00577 and 0.00557; 0.333, 0.293 and 0.280. Balance 3e-7 in the six runs, and the order that criteria.joints_order asks for held in all eight cases. The first trial was run again after the review named below, on the run script as frozen, with the same numbers. The stress fields of the trials were not opened and were deleted.",
+    "The bent strip for 4 and 5 mm sheet at these inside radii and bend sizes is that of the sizing study: mean inside-surface stress over the exact value 0.957 and 0.973 at the coarse level, 0.971 and 0.978 at the fine level. The limit of 10 % on the strip was kept knowing these numbers.",
+    "A review of a draft of this plan and of the run script by two readers, before the freeze. It found two places where the rules for a verdict gave more than one answer (a value that is not converged, and a failed run) and fifteen smaller points, among them a wrong sentence about the mesh at the bolts, four station values written for eight, the wording of the order of the three joints, and that the joints of t5_h95 hold a part of its bends. All were applied to this text. In the run script two things changed: an earlier record is removed before its files are overwritten, and a pass without a solve keeps one job per mesh."
+  ],
+  "limits": "No specimen was measured. The interfaces are assumptions and photo estimates. Sheet thickness, edge depth, pad height and inside radius are choices of the concept; whether the car leaves room for a taller pad is not known. The three joints are idealisations: no bolt, preload, contact or friction is modelled, what the face of the real bracket covers is not known, and the real joint need not lie between them in every respect. The zone around the bolted joint is left out in every run, so that under the two joints that leave the web between the bolts free, what that web carries is not read. A bend is modelled as drawn: no thinning, no residual stress and no work hardening from the bending; how an edge would be formed along a rounded outline is not examined. Buckling of these candidates is not examined; the buckling study covers a pad of 95 mm only. Joints at the ends are idealised: no weld, tube or contact is modelled. Linear statics only. Convergence is judged between two mesh levels. One support and the study values of the interfaces only. The screening limits are declared values on a placeholder yield, and the fatigue screening value of the criteria file is not applied. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}
