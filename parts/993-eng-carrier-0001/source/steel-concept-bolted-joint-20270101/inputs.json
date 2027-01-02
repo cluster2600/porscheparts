@@ -1,0 +1,152 @@
+{
+  "schema": "993-eng-carrier-bolted-joint-inputs/1",
+  "date": "2027-01-01",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "frozen: committed before joint.py was first run on it",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "follows": "the pad-height study and the concept drawing of 1 January 2027",
+  "question": "Under the load cases of the concept studies, which clamp load must each of the four bolts of the central joint keep so that the pad does not slip on the bracket, and can an M10 bolt give it?",
+  "what_this_is": "a screening by hand formulas on declared assumptions; not a verification of a bolted joint, and not a statement about the real joint",
+  "read_sha256": {
+    "loads-v2.json": "cbb37be7ff5fd3d10f088123a69a94f3de9955112c3c172e052ce8d113594b62",
+    "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
+    "study-inputs.json": "a1afdccd8e917e05c8b902367cb9ba99c646bbd35cd0306b14623c9b6239df59",
+    "runs.json": "3ca17c915b93b4c93439d1f1a041fba02ff0878597c6bf529b6afb4ea5d391d5",
+    "requirements.json": "8eeecc759ae3f3caba6a4f9b47ea91012f9fde5f9e2c9df89a312f0fbb23b291"
+  },
+  "registered": {
+    "what": "what the repository registers about the fasteners between carrier and bracket, as transcribed from the parts catalogue (PET) in pet-redo/requirements.json",
+    "bolts": {"position": 19, "quantity": 4, "designation": "M10 x 20"},
+    "nuts": {"position": 20, "quantity": 4, "designation": "M10"},
+    "washers": {"position": 6, "quantity": 8, "designation": "A 10.5"},
+    "washers_note": "that row calls them shared by the illustrated joints: whether they lie under these bolts and nuts is not registered",
+    "not_registered": [
+      "the tightening torque",
+      "the property class",
+      "the thread pitch",
+      "the length of the grip",
+      "thickness, material and face of the bracket",
+      "the state of the faces: coating, roughness, lubrication"
+    ]
+  },
+  "loads": {
+    "cases": "the twelve load cases of loads-v2.json, unchanged",
+    "bounds": ["nominal", "max"],
+    "bounds_note": "the two bounds the concept studies read; max is called the highest load",
+    "signs": "every combination of the signs a case asks for",
+    "tag": "ASSUMPTION (screening loads of the concept studies; none is measured)"
+  },
+  "joint_loads": {
+    "forces": "the force of a case acts on the bracket at the middle of the bolt group, as in the model of the studies",
+    "couple": "the moment MZ of a case turns the bracket about the normal of the pad",
+    "about_the_bar": "in that model the bracket cannot pitch, so it passes into the pad the moment about the bar that the mount points cannot hold: the load in the plane of the pad times the bow of the bar, and the load through the pad times the height of the bolt group above the mount points. This follows from statics and is exact in that model.",
+    "about_the_upright": "the bracket cannot yaw either. The moment it holds about the upright axis does not follow from statics: per unit load it is taken at the largest value in any of the 48 runs of the pad-height study, whatever the candidate, the joint and the mesh, and with the sign that loads a bolt most",
+    "which_face": "which face of the pad the bracket sits on is not established: both are taken",
+    "tag": "ASSUMPTION (the bracket of the model of the studies: one rigid body that engine and gearbox keep from pitching and yawing)"
+  },
+  "sharing": {
+    "in_the_plane": "pad and bracket are taken as rigid in their plane and the four bolts as alike: each takes a quarter of the force, and of the couple a share that grows with its distance from the middle of the group",
+    "along_the_bolts": "the pull and the two moments are spread over the four bolts as a plane through their positions. A bolt that is pulled loses that much clamp load; one that is pressed is credited with nothing",
+    "load_factor": "the whole pull on a bolt is taken off its clamp load (load factor 0)",
+    "criterion": "the joint is said to slip when the most loaded bolt needs more friction than its own clamp load gives. That the other bolts could take over is not examined",
+    "tag": "ASSUMPTION"
+  },
+  "fastener": {
+    "thread": {"d_mm": 10.0, "pitch_mm": 1.5},
+    "thread_tag": "ASSUMPTION (the parts list names M10 x 20 and no pitch; the coarse thread is taken)",
+    "pitch_diameter": "d - 0.649519 P",
+    "minor_diameter": "d - 1.226869 P",
+    "stress_area": "pi / 4 times the square of the mean of pitch and minor diameter",
+    "classes": {
+      "8.8": {"Rp02_MPa": 640.0, "Rm_MPa": 800.0, "shear_ratio": 0.65},
+      "10.9": {"Rp02_MPa": 940.0, "Rm_MPa": 1040.0, "shear_ratio": 0.62}
+    },
+    "classes_tag": "ASSUMPTION (no property class is registered; two common ones are taken side by side, with the minimum values of ISO 898-1 and the shear ratios commonly quoted from VDI 2230)",
+    "hole_mm": 11.0,
+    "hole_tag": "choice of the concept (bolt_hole of carrier_model.py; the medium clearance hole of ISO 273)",
+    "head_bearing_mm": 14.63,
+    "head_tag": "ASSUMPTION (hexagon head of 16 mm across flats bearing on the edge of the hole; smallest bearing face of ISO 4017, product grade A). Used for the tightening torque only",
+    "E_MPa": 210000.0,
+    "E_tag": "the modulus the concept studies take for steel"
+  },
+  "friction": {
+    "thread_and_head": {"low": 0.08, "high": 0.16},
+    "thread_and_head_tag": "ASSUMPTION (friction class B of VDI 2230; the state of the real threads and bearing faces is not registered)",
+    "faces": {"low": 0.10, "high": 0.23},
+    "faces_tag": "ASSUMPTION (the range commonly quoted from VDI 2230 for dry steel on steel; no public source was found for it. Neither the material of the bracket nor the state of the faces is registered, and paint or a coating on the faces is not covered)"
+  },
+  "tightening": {
+    "utilisation_of_yield": 0.9,
+    "aimed_at": "the permitted assembly preload of VDI 2230 at the lowest friction in the thread",
+    "scatter": {"low": 1.6, "high": 2.0},
+    "scatter_tag": "ASSUMPTION (tightening factor of VDI 2230 for a torque wrench with the friction estimated, friction class B)",
+    "torque_tag": "no tightening torque is registered for these bolts. The torque written down is the one that gives the permitted preload at the lowest friction; it is there for information"
+  },
+  "embedding": {
+    "loading": "shear",
+    "micrometres": {
+      "thread": 3.0,
+      "head_or_nut_face": {"low": 3.0, "high": 4.5},
+      "inner_face": {"low": 2.0, "high": 2.5}
+    },
+    "inner_faces": {"low": 1, "high": 3},
+    "roughness": "the two finer roughness classes of the guide values: Rz below 10 micrometres, and 10 to 40 micrometres",
+    "tag": "ASSUMPTION (guide values of VDI 2230 as one public source gives them; they do not cover paint or coatings)",
+    "grip_mm": {"low": 8.0, "high": 12.0},
+    "grip_tag": "ASSUMPTION (a bolt of 20 mm with a nut of 8 mm leaves 12 mm at most; 8 mm stands for a sheet of 4 mm on a bracket flange as thick, without washers. The flange is not registered)",
+    "bolt": "threaded over the whole grip: head 0.5 d on the shank area, grip on the minor area, engaged thread 0.5 d on the minor area, nut 0.4 d on the shank area",
+    "bolt_tag": "ASSUMPTION (substitution lengths commonly quoted from VDI 2230; no public source was found for them)",
+    "plates": "taken as rigid, which gives the largest loss"
+  },
+  "clamp_load": {
+    "most": "the permitted assembly preload divided by the low scatter, with nothing lost after tightening",
+    "least": "the permitted assembly preload divided by the high scatter, less the largest loss by embedding",
+    "not_applied": [
+      "a margin against slipping, which the guideline asks for",
+      "loss of preload by temperature, by creep of a coating or by relaxation",
+      "the load factor of the joint"
+    ]
+  },
+  "interface_estimates": {
+    "used": {
+      "bolt_upper": "upper_pair_apart",
+      "bolt_lower": "lower_pair_apart",
+      "bolt_rows": "rows_apart",
+      "group_up": "group_above_tube_middle",
+      "bow": "middle_to_tube_line"
+    },
+    "covered": "every combination of the ends of the ranges that study-inputs.json asks a study to cover, besides the study values",
+    "not_varied": "the moment about the upright axis, which is known from runs at the study values only",
+    "without_effect": "group_sideways and arms_lean_from_centre change nothing here: the loads act at the middle of the bolt group, and the bolts stay on the flat of the pad",
+    "tag": "estimates from photographs, allowed for concept studies only by decision 0026"
+  },
+  "states": {
+    "holds": "with the least clamp load and the lowest friction between the faces the most loaded bolt does not slip, over the covered ranges",
+    "does not hold": "with the most clamp load and the highest friction between the faces the most loaded bolt slips, or the pull uses up its clamp load, over the covered ranges",
+    "depends": "neither of the two: the answer depends on the assumptions",
+    "judged": ["reference", "service", "abuse"],
+    "not_judged": ["retention"],
+    "not_judged_note": "loads-v2.json has the retention case reported, not judged"
+  },
+  "if_it_slips": {
+    "what": "the pressure of a shank on the wall of its hole and the shear stress in the shank, if all four shanks bore alike; in holes 1 mm larger than the shank they need not",
+    "sheet_mm": [4.0, 5.0],
+    "sheet_tag": "the two sheets of the concept drawing",
+    "bearing_area": "bolt diameter times sheet thickness",
+    "shear_area": "the stress area of the thread",
+    "compared_with": "nothing: no limit for either is declared for the concept"
+  },
+  "reported": [
+    "per case and bound, at the study values: the force in the plane on the most loaded bolt, the largest pull on a bolt, and the clamp load needed at the lowest and at the highest friction between the faces",
+    "per property class: the permitted assembly preload, its torque, the preload after the low and the high scatter, the loss by embedding at its lowest and highest, and the most and the least clamp load",
+    "per case, bound and class: the friction needed between the faces with the most and with the least clamp load, at the study values and over the covered ranges, and the state",
+    "per case and bound: the bearing pressure for the two sheets and the shear stress in the shank, if all four bore alike",
+    "the moments the bracket holds in the runs of the pad-height study, beside those used here"
+  ],
+  "seen_before_these_inputs": "The author, an AI coding assistant, had before it the load cases, the bolt pattern, the run records of the pad-height study and the guide values. While these inputs were written it estimated by hand several of the results that follow: that an M10 of class 8.8 keeps roughly 4 to 19 kN under these assumptions, and that the highest rough-road load puts about 3 kN on a bolt in the plane of the pad. The guide ranges are as found; the range of the grip and the two ends of the clamp load were settled with those estimates in view; no input was chosen to reach a state. joint.py had not been run.",
+  "limits": "No specimen was measured, and of the real joint the repository registers three rows of the parts list and nothing else. Every input above is an assumption, a guide value or a choice of the concept. VDI 2230 itself was not read: its formulas and guide values are taken as public handbooks of fastener makers and one public website reproduce them, and some were found in no public source. Of its procedure these steps are not done: the load factor, the stress in the bolt under load, the alternating stress, the surface pressure under head and nut, the thread engagement, and the margin against slipping. Loosening, fretting, fatigue, temperature, prying of the thin pad and the stiffness of the bracket are not examined. The loads are the screening loads of the concept studies. Nothing here supports a claim of fit, strength, fatigue life or manufacture."
+}
