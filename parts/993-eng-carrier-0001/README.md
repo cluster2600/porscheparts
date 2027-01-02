@@ -48,6 +48,16 @@ the shell model, its plan frozen before the first production run. Its
 are reported with no limit: no buckling criterion is registered for this part. They
 support no claim of fit, strength or stability either.
 
+A [pad-height study](../../parts/993-eng-carrier-0001/source/steel-concept-pad-height-20270101/README.md)
+of 1 January 2027 runs eight combinations of sheet thickness and pad height of that
+section under three idealisations of the bolted joint, its plan frozen before the first
+production run. Its [results](../../parts/993-eng-carrier-0001/source/steel-concept-pad-height-20270101/RESULTS.md)
+also compare what the sheet carries in the bends beside the bolts with the screening
+limits; the sizing study printed that stress and used it in no verdict. Compared that
+way, the lightest combination the sizing study found to meet the limits at the highest
+load lies above the service limit under each of the three idealisations. The results
+support no claim of fit, strength or fatigue life either.
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)
