@@ -1,0 +1,190 @@
+{
+  "schema": "993-eng-carrier-steel-concept-sizing-plan/1",
+  "date": "2026-12-31",
+  "part_id": "993-ENG-CARRIER-0001",
+  "part_number": "993 115 021 53",
+  "safety_class": "safety_critical",
+  "catalogue_status": "concept",
+  "status": "frozen before the first production run and before any stress of a run of this study was read; concept study only",
+  "manufacturing_authorized": false,
+  "fills_measurement_plan_dimensions": [],
+  "follows": {
+    "study": "parts/993-eng-carrier-0001/source/steel-concept-bend-radius-20261231",
+    "plan_sha256": "d9a200de695cdd09b12a6c266bae35f73936eda12f41289ca4cac184c0a7a04d",
+    "why": "With the folds drawn as bends, the section of that study (3 mm sheet, edges 40 mm deep, outline G, inside radius 4.5 mm) comes out above a screening limit at the highest load in three load cases: rough road down (212 MPa against 140), launch in first gear (145 against 140) and 3 g fore and aft (354 against 350). That study does not say what thickness or depth would bring them below."
+  },
+  "question": "With the folds drawn as bends, which combinations of sheet thickness and edge depth bring every comparison with a screening limit below the limit, at the nominal and at the highest load, and at what mass?",
+  "interface_inputs": {
+    "source": "parts/993-eng-carrier-0001/source/web-geometry-20261223/study-inputs.json",
+    "decision": "docs/decisions/0026-engine-carrier-photo-estimates-in-concept-studies.md",
+    "use": "span, bolt pattern and start of the bend of the bar at the study values, through the model of the study of 30 December; their stated ranges are not covered again here",
+    "not_used": "no other length of the original part: sheet thickness, depth of the folded edges, bend radii, tube sizes and openings stay unknown"
+  },
+  "design_variables_are_not_readings": "Sheet thickness, depth of the folded edges, outline, joints and the inside radius of the bends are choices of this concept. None describes the original part.",
+  "reused_sources_sha256": {
+    "bend_model.py": "8e1c5324c81d2a98aa24a8460abbdd3001792e1fa9f92a9f2d7fe69984def523",
+    "strip_check.py": "3f3137a784bc93ec6aa4bc6e0d51b6f5f1afe86d77fb29f9b71bb4ac0c6bcce3",
+    "shellfe.py": "a0645dd87317a601de5e503ba63c497915e7377b77e3d07f086f8636f382983b",
+    "carrier_model.py": "cad3a64812e02d1d803dcdb5e3904461b41aee9136015d00a9401fac3e65aa49",
+    "solid_check.py": "0527ee24b7ce7f768db441ff669e9d11d19caeca9199cfc8bbd8250dde77245c"
+  },
+  "model": {
+    "element": "CalculiX C3D10 solid (ten-node tetrahedron), linear statics, one solver thread",
+    "material": {
+      "E_MPa": 210000,
+      "nu": 0.3,
+      "density_kg_m3": 7850,
+      "tag": "ASSUMPTION (handbook steel; grade not selected)"
+    },
+    "sheet": "the open folded section B of the study of 30 December with the outline G of its addendum (rounded over 30 mm either side of the pad end), in three sheet thicknesses and three edge depths",
+    "solid": "built by bend_model.py of the bend-radius study, unchanged: the web is the outline, as thick as the sheet about its mid-plane; each folded edge is a band of the sheet thickness whose mid-surface stands on the outline and which reaches from the edge depth below the mid-plane of the web to the top face of the web; web and edges are one solid; each fold is then rounded on the inside with the inside radius and on the outside with that radius plus the sheet thickness, about one axis, so that the bend keeps the thickness of the sheet",
+    "edge_depth": "measured from the mid-plane of the web to the free edge of the folded edge",
+    "bar": "the nodes are then moved by the bend of the bar, as in the two earlier studies",
+    "bracket": "the nodes of the web within a washer radius of the four bolt centres, through the thickness, move as one rigid body; it cannot pitch or yaw because engine and gearbox hold it; loads act on it",
+    "mounts": "the nodes of the last 8 mm of each arm move as one rigid body about a point on the tube axis; that point is supported in translation and free in rotation, and the right one is free along the bar (the support called roller in the study of 30 December)",
+    "unchanged": "outline, pad height, tip height, bolt pattern, washers, joints and supports are those of the bend-radius study for every candidate",
+    "unit_cases": {
+      "FY": "1 kN down, in the plane of the pad",
+      "FZ": "1 kN front to back, through the thickness of the pad",
+      "FX": "1 kN along the bar",
+      "MZ": "1 kN.m about the direction of the four bolts (crank direction)"
+    }
+  },
+  "candidates_tag": "ASSUMPTION (sheet of 3, 4 and 5 mm, edges 40, 50 and 60 mm deep: declared values of the concept, chosen from the beam estimate named under seen_before_this_plan)",
+  "inside_radius_tag": "ASSUMPTION (one and a half sheet thicknesses for every candidate: a declared value of the concept; no radius of the original part is known and none is used)",
+  "variants": {
+    "t3_d40": {
+      "t": 3.0,
+      "edge_depth": 40.0,
+      "inside_radius": 4.5,
+      "pad_blend": 30.0
+    },
+    "t3_d50": {
+      "t": 3.0,
+      "edge_depth": 50.0,
+      "inside_radius": 4.5,
+      "pad_blend": 30.0
+    },
+    "t3_d60": {
+      "t": 3.0,
+      "edge_depth": 60.0,
+      "inside_radius": 4.5,
+      "pad_blend": 30.0
+    },
+    "t4_d40": {
+      "t": 4.0,
+      "edge_depth": 40.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0
+    },
+    "t4_d50": {
+      "t": 4.0,
+      "edge_depth": 50.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0
+    },
+    "t4_d60": {
+      "t": 4.0,
+      "edge_depth": 60.0,
+      "inside_radius": 6.0,
+      "pad_blend": 30.0
+    },
+    "t5_d40": {
+      "t": 5.0,
+      "edge_depth": 40.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0
+    },
+    "t5_d50": {
+      "t": 5.0,
+      "edge_depth": 50.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0
+    },
+    "t5_d60": {
+      "t": 5.0,
+      "edge_depth": 60.0,
+      "inside_radius": 7.5,
+      "pad_blend": 30.0
+    }
+  },
+  "variant_notes": "t3_d40 is the run G_round30_r4p5 of the bend-radius study, repeated here by this study's run script. The other eight change the sheet thickness, the edge depth or both.",
+  "not_modelled": "Any other section, outline or pad height. Sheet thinner than 3 mm or thicker than 5 mm, edges shallower than 40 mm or deeper than 60 mm, and any value between the three of each.",
+  "mesh": {
+    "mesher": "Gmsh, ten-node tetrahedra, high-order optimisation on",
+    "levels": {
+      "coarse": {
+        "size_mm": 4.0,
+        "elements_through_the_sheet_in_a_bend": 2
+      },
+      "fine": {
+        "size_mm": 3.0,
+        "elements_through_the_sheet_in_a_bend": 3,
+        "solver_memory_kb": 22000000
+      }
+    },
+    "bend_size": "the sheet thickness divided by the number of elements through the sheet in a bend, to a thousandth of a millimetre: 1.5 and 1.0 mm for 3 mm sheet (the two levels of the bend-radius study), 2.0 and 1.333 mm for 4 mm, 2.5 and 1.667 mm for 5 mm; with the inside radius at one and a half thicknesses, the bends of the three thicknesses are meshed in the same proportions",
+    "grading": "the bend size holds on the 20 surfaces of the bends and up to 0.3 mm from them; from there the size grows in a straight line to the general size, reached at 0.3 mm plus three times the general size",
+    "quality": "the worst element quality (minimum SICN of Gmsh) of every mesh is recorded, with the nodes of every element below 0.1; a value read at such a node is marked"
+  },
+  "runs": {
+    "what": "every candidate at both levels: 18 runs, the coarse level first, one at a time",
+    "kept": "per run the deck and the result file of the solver with their SHA-256, the positions of the nodes before the bar is bent, and a record with the mesh, the travel of the bracket and the balance of forces",
+    "fingerprint": "SHA-256 over the hashes of the run script, of the five reused sources and of this plan, the versions of solver and mesher and the settings of the run",
+    "failed": "a run that fails is reported as failed and is not replaced by another size; its candidate is then undecided"
+  },
+  "reading": {
+    "by": "a separate script, written after this plan was frozen, from the kept result files; the run script reads the travel of the bracket and the balance of forces only",
+    "as_in": "the bend-radius study, with the points its plan left open settled here as its README settles them",
+    "left_out": "nodes within half a washer plus two sheet thicknesses of a bolt centre (16, 18 and 20 mm for 3, 4 and 5 mm sheet) and no deeper than one sheet thickness below the mid-plane of the web; nodes within 18 mm of an end of the sheet (the joint strip plus 10 mm). Nothing is left out at a fold.",
+    "stations": "the four stations of the earlier studies on each side (pad edge, lean start, arm middle, arm outer end: 100, 130, 244 and 318 mm from the middle of the bar), strips of 4 mm either side",
+    "station_value": "the largest von Mises stress at a node of the strip that is not left out",
+    "regions": "by the position of a node before the bar is bent. A bend turns about an axis that lies half a sheet thickness plus the inside radius inside the outline, measured across the outline in the plane of the web, and as far below the mid-plane of the web. A node further inside than that axis and not below it is in the flat web; a node below it is in a folded edge; the rest is the bend. A node within 0.01 mm of one of the two bounding lines counts as in the bend. For every station the largest value in each region is given as well, with its position.",
+    "field": "the largest von Mises stress at any node that is not left out, with its region, its position, its distance from the nearest bolt centre and its depth below the mid-plane of the web; reported, not compared with a limit. In the bend-radius study it sat beside the upper bolts in most cases, just outside the zone left out around a washer.",
+    "load_cases": "the load cases of the study of 30 December (its loads-v2.json, unchanged) from the stress fields of the unit cases: at every node the stress tensors are combined with the components of the case, then the von Mises stress is taken; every combination of signs the case asks for is read. For each station the value of a case is that of the combination of signs that gives the largest value at the fine level, and its change is that of the same combination from the coarse level. Nominal and highest load as in that study.",
+    "change": "a change between two levels is taken on the value of the finer level",
+    "mass": "the volume of the drawn solid times 7850 kg/m3; tubes, welds and fasteners are not in it"
+  },
+  "comparisons": {
+    "limits": "for every candidate, every load case of the service and abuse tiers and both load levels: the largest converged station value against the screening limit of the tier, and for the service tier the travel of the bracket against its limit, as in the two earlier studies",
+    "meets": "a candidate meets the screening at a load level when every one of those comparisons comes out below its limit. It is undecided at that level when no comparison comes out above a limit but, in at least one case, a station value that is not converged is larger than the limit, or a run of the candidate failed. Otherwise it does not meet it.",
+    "close": "a comparison whose value lies within 5 % of its limit, the change allowed between the two mesh levels, is listed as close to its limit, above or below. It does not change the verdict of its candidate; the candidates that meet the screening with a close comparison are named as such.",
+    "lightest": "among the candidates that meet the screening at a load level, the one with the smallest mass, for each of the two levels; a candidate that is undecided is named beside it",
+    "thickness_and_depth": "for every unit case and station, the converged station value of every candidate and its ratio to that of t3_d40; where the value sits (flat web, bend or folded edge); the travel of the bracket per unit load. Reported; no threshold is set on these ratios.",
+    "bend_radius_study": "t3_d40 is built with the settings of G_round30_r4p5 of the bend-radius study. Whether its two decks have the SHA-256 recorded for that run is reported. Its station values per unit load are set beside those of that study, and the largest difference is reported."
+  },
+  "criteria": {
+    "equilibrium_relative_residual_at_most": 1e-06,
+    "mesh_volume_within": 0.002,
+    "mesh_volume_rule": "volume of the mesh before the bar is bent against the volume of the drawn solid, every run",
+    "convergence": {
+      "compliance_change_below": 0.01,
+      "compliance_rule": "for every unit case, from the coarse to the fine level",
+      "station_stress_change_below": 0.05,
+      "station_rule": "the station value, and the value of each region of the strip, from the coarse to the fine level; for a load case, the station value of that same combination of signs",
+      "otherwise": "the value is reported as not converged and is not compared with a limit"
+    },
+    "bent_strip": {
+      "mean_inside_stress_within": 0.1,
+      "at_level": "fine",
+      "rule": "for each sheet thickness, at the bend size of the fine level: the mean von Mises stress over the nodes of the inside surface between 30 and 60 degrees of the bend, against the exact value at the inside radius",
+      "otherwise": "no stress in a bend is quoted for that thickness, and its three candidates are undecided"
+    },
+    "never_quoted": "a peak under a washer or in an idealised end joint (AGENTS.md; docs/AGENT_TOOL_GUIDE.md section 5)",
+    "screening_limits": "parts/993-eng-carrier-0001/evidence/acceptance-criteria.json, unchanged, applied to the load cases as in the two earlier studies: 140 MPa for the service tier, 350 MPa for the abuse tier, 1.5 mm of travel of the bracket for the service tier; the retention case is reported without a limit. Meeting them is a screening result only."
+  },
+  "independent_checks": [
+    "support reactions and the holding moment of the bracket from statics, in every run",
+    "volume of the mesh before the bar is bent against the volume of the drawn solid",
+    "the bent strip of the bend-radius study (strip_check.py, unchanged: 6 mm wide, two legs of 15 mm joined by a quarter turn, clamped at one end, a couple at the other, Poisson's ratio 0) against the exact solution for a curved bar in pure bending, for each sheet thickness with its inside radius and its two bend sizes"
+  ],
+  "seen_before_this_plan": [
+    "The results of the two earlier studies, including the load cases of every run of the bend-radius study. For the outline G with an inside radius of 4.5 mm (the candidate t3_d40 here), at the highest load: rough road down 212 MPa against 140, launch in first gear 145 against 140, 3 g fore and aft 354 against 350, braking 136 against 140; at the nominal load every comparison is below its limit. Also seen: the review of that study's first summary, which corrected one count of ratios and the wording about the largest value in the field.",
+    "A beam estimate of the section at the pad edge, made to choose the ranges: second moment of area of the web (95 mm high) and the two edges about the axis along the pad. By it the stress under the down load falls in proportion to the thickness, and by about a quarter when the edges go from 40 to 60 mm. Scaled from the 212 MPa above, t3_d50, t3_d60 and t4_d40 would stay above 140 MPa in the governing case (rough road down at the highest load), and t4_d50, t5_d40 and every thicker or deeper candidate would come out below. The three thicknesses and three depths were chosen so that the grid has candidates on both sides of that estimate.",
+    "Meshes of the nine candidates at both levels, without a solve: 168,000 to 279,000 nodes at the coarse level, 362,000 to 583,000 at the fine level. The two meshes of t3_d40 have the node and element counts of the two runs of G_round30_r4p5 of the bend-radius study. One mesh (t4_d60 at the fine level) holds one element of poor quality (0.005); the others have none below 0.11. Before the bar is bent the volume of every mesh is within 0.012 % of the drawn solid.",
+    "One trial of the run script for t5_d60 at 6 mm and 2 mm in the bends, read for the travel of the bracket and the balance of forces only: 0.0301 mm per kN down, 0.0908 mm per kN front to back, 0.0041 mm per kN along the bar, 0.257 mrad per kN.m; balance 3e-7. Its mesh holds one element of poor quality (0.018). Its stress field was not opened and was deleted.",
+    "The bent strip at the three thicknesses, run with the run script of this study to try it: mean inside-surface stress over the exact value 0.962, 0.957 and 0.973 at the coarse level and 0.976, 0.971 and 0.978 at the fine level, for 3, 4 and 5 mm sheet. The two values for 3 mm are those of the bend-radius study. The limit of 10 % on the strip was kept knowing these numbers.",
+    "A pilot for a later study of buckling, outside the repository, with the shell model of the study of 30 December: buckling factors per unit load of the 3 mm sheet with 40 mm edges, and a flat plate against its closed form. No stress was read in it."
+  ],
+  "limits": "No specimen was measured. The interfaces are assumptions and photo estimates. Sheet thickness, edge depth and inside radius are choices of the concept. A bend is modelled as drawn: no thinning, no residual stress and no work hardening from the bending; how a deeper edge would be formed along a rounded outline is not examined. A deeper or thinner edge is more slender: buckling is not examined. Joints are idealised: no weld, bolt, tube or contact is modelled. Linear statics only. Convergence is judged between two mesh levels. One support and the study values of the interfaces only. The screening limits are declared values on a placeholder yield, and the fatigue screening value of the criteria file is not applied. Nothing here establishes fit, strength, fatigue life or safety, and nothing may be manufactured from it."
+}

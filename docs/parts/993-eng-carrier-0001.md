@@ -34,6 +34,13 @@ radius, as a solid, with its plan frozen before the first production run. Its
 read the stress in the bends, which the study of 30 December leaves out. They support no
 claim of fit, strength or fatigue life either.
 
+A [sizing study](../../parts/993-eng-carrier-0001/source/steel-concept-sizing-20261231/README.md)
+of 31 December 2026 runs nine combinations of sheet thickness and edge depth of that
+section, with the bends drawn, and its plan frozen before the first production run. Its
+[results](../../parts/993-eng-carrier-0001/source/steel-concept-sizing-20261231/RESULTS.md)
+set each combination against the screening limits of the criteria file, which rest on a
+placeholder yield. They support no claim of fit, strength or fatigue life either.
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)
