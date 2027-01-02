@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "962_phase_ledger_independent_check",
+  "issue": "#540",
+  "review_issue": "#578",
+  "checked_on": "2027-01-02",
+  "repository_commit": "c2b4c204ecebfdbf816fabac7907036b8d77e7fd",
+  "checker_python": "3.10.11",
+  "base_ledger": {
+    "path": "twins/962-cylinder-head-f0/derived/phase-ledger-20261220/summary.json",
+    "sha256": "2964b319866b912dd5137621fae6a284ffd3f192390676a7d3c59ab9f629601d",
+    "prepared_on": "2026-12-20",
+    "repository_commit": "fc1453a686656111251544828275c86c369a5ee6"
+  },
+  "contract_sha256": "1d80c6faa37de73fccd5a7ed27220a0c2c311b6b6b74c03908bb7cce4987974d",
+  "checks": {
+    "recipe_source_hashes_matching": "46/46",
+    "phase_attempt_and_witness_references_matching": "45/45",
+    "recipe_files_changed_between_bound_commit_and_checked_commit": 0,
+    "phase_ids_match_contract_order": true,
+    "bound_plus_unbound_inputs_equal_required_inputs": true,
+    "fresh_materialized_plan_sha256": "6f089dc2e98cdbc031f31133510d7f1b6bfb4b747fbf0c49dbbcd2721e37b658",
+    "fresh_materialized_plan_matches_base_ledger": true,
+    "check_plan_exit_code": 0,
+    "require_ready_provenance_on_fresh_template_exit_code": 1,
+    "blocker_issues_still_open": [445, 446, 447, 448, 449, 450, 451, 540, 541, 542, 543, 544, 545, 546, 547, 561, 578],
+    "blocker_issues_closed_as_recorded": [560]
+  },
+  "private_artifacts_not_in_repository": {
+    "bound_plan_sha256_recorded_in_base_ledger": "5035297520ad6d619418e6bcaeee8438799c93eb2521dd8432972acf4880801c",
+    "provenance_runtime_receipt_sha256_recorded_in_base_ledger": "e1833e9805ff4e737025e4e0293117c5e64256ca7a2f03c72fc981199db6ab08",
+    "status": "Files were not present in this checkout; recorded hashes could not be re-verified against file contents. The one prepared phase (provenance) depends on these private artifacts."
+  },
+  "phase_states_unchanged": {
+    "prepared": ["provenance"],
+    "failed": ["volume", "coolant_cfd", "omni_conversion"],
+    "blocked": ["reconstruction", "picogk", "surface", "cht", "material_strength", "lpbf_melt_pool", "lpbf_build", "lpbf_release", "omni_preflight", "omni_assignment", "omni_conformance", "field_exchange", "omni_render", "physicsnemo", "delivery"],
+    "running": [],
+    "executed": [],
+    "accepted": [],
+    "not_applicable": []
+  },
+  "manufacturing_authorized": false,
+  "physical_qualification_granted": false,
+  "independent_review": null,
+  "verdict": "The 2026-12-20 ledger is byte-consistent with the repository at the checked commit: every in-repository hash, phase record and blocker reference verifies, and a freshly materialized plan is identical to the one the base ledger bound. No phase state changes. The owner's signed review under #578 remains outstanding, and the private bound plan and provenance runtime receipt recorded by hash in the base ledger were not available to re-verify."
+}
