@@ -8,16 +8,16 @@ this project**; "sourced" means declared by a citable local record, and
 official workshop-manual torques are classed `measured_source` (factory spec,
 never a fidelity promotion).
 
-## Totals
+## Totals as of 2026-12-29
 
 | Metric | Value |
 |---|---|
-| Part line items | 57 (≈177 units at nominal quantities) |
+| Part line items | 57 (157 at nominal quantities, counting sets as listed) |
 | Subsystems | 18, all mapped to program zones (`twins/m64-engine-system/program.json`) |
-| Lines with a Porsche part number | 16 / 57 (28 %) |
-| Lines with identity evidence (sourced) | 28 / 57 (49 %) |
-| Lines with sourced primary dimensions | 20 / 57 (35 %); 110 / 177 units (62 %, boosted by valve/hose/fastener multiples) |
-| Lines with zero local source at all | 5 (see gaps) |
+| Lines with a Porsche part number | 21 / 57 (37 %) |
+| Lines with identity evidence (sourced) | 32 / 57 (56 %) |
+| Lines with sourced primary dimensions | 18 / 57 (32 %) covering 50 / 157 nominal units (32 %) |
+| Lines with zero local source at all | 4 (see gaps) |
 | Verified fidelity | **F0_reference everywhere** — per program cross-zone rule, nothing exceeds F1_envelope before the common engine metrology frame exists |
 
 ## Per-subsystem coverage
@@ -26,8 +26,8 @@ never a fidelity promotion).
 |---|--:|--:|---|
 | turbos (K16 pair) | 3 | 100 % | Best-evidenced zone: PET identity, 4 PN suffixes, vendor envelopes, wheel/A/R data; compressor map still missing (M64-ACQ-0003) |
 | charge_air (intercoolers/plumbing) | 5 | 80 % | OE numbers come from aftermarket cross-refs (level C); needs PET line confirmation |
-| fasteners_gaskets | 3 | 66 % | Head studs 12×M8×22 and O-ring 102×2 are FACT_public; gasket thickness unknown |
-| valvetrain | 7 | 57 % | Valves F1-proxied with declared dims; spring installed lengths forum-declared; cam profile absent (M64-ACQ-0002) |
+| fasteners_gaskets | 3 | 33 % | Only the 102 × 2 O-ring has sourced dimensions. [ENGINE-D118](../../../catalog/reference/993-turbo-research-20261002/engine-facts.json) gives the retaining stud references and count. Stud dimensions and gasket thickness remain unknown. |
+| valvetrain | 7 | 43 % | Six intake and six exhaust valves with vendor dimensions. The twelve M64/60 spring sets lack installed lengths. Cam profile absent (M64-ACQ-0002) |
 | cylinders / pistons | 1 / 1 | 100 % (bore only) | Bore/stroke FACT_public; pitch, deck height, crown, skirt interface all missing (M64-ACQ-0004) |
 | intake | 2 | 50 % | Only an aftermarket funnel set; OEM tract unrecorded |
 | conrods | 2 | 50 % | Strong PAUTER aftermarket datum; **OEM rod dims absent** |
@@ -57,7 +57,7 @@ never a fidelity promotion).
 8. **Dry mass conflict** 232 kg vs 268 kg and **compression ratio conflict**
    9.5:1 vs 8.0:1 recorded in `m64-bom-v1.json.known_conflicts` — unresolved,
    left null at assembly level.
-9. Five lines with **no local source at all**: intermediate-shaft drive,
+9. Four lines with **no local source at all** include the
    throttle body (OBJ lead untriaged), oil cooler, clutch disc/release bearing,
    wiring harness.
 

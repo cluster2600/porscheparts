@@ -23,7 +23,7 @@ inference.
 | Dry mass | 232 kg | FACT_public | 993 Turbo brochure |
 | Firing order | 1-6-2-4-3-5 | FACT_public | Carrera M64/23-24 spec document (single shared distributor); cross-checked with a 964 Turbo 3.6 article |
 | Valve clearance | Hydraulic compensation (self-adjusting lifters) — no static specification | FACT_public | Parts Guide + Carrera spec document |
-| Cylinder-head studs | 12 × M8×22 per cylinder head | FACT_public | Parts Guide (parts/quantities) |
+| Head retaining studs | 24 per M64/60 engine, 993 101 170 51 or 53 | FACT_public | [PET 101-05, position 11](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=35), [ENGINE-D118](../../catalog/reference/993-turbo-research-20261002/engine-facts.json) |
 | Cylinder seal | 1 O-ring 102×2 per cylinder + 6 cylinder-head gaskets + 6 air-guide discs (quantities) | FACT_public | Parts Guide |
 | Fan drive | Toothed/V belt from the crankshaft, ratio ≈ 1:1.6 | FACT_public | 1996 OBD supplement "Engine Specifications" |
 | Cooling airflow | 1,010 l/s at 6,100 rpm | FACT_public | 1996 OBD supplement |
@@ -39,7 +39,9 @@ inference.
 - Bank designation (left/right) and variant part numbers: to be confirmed on the plate.
   - Review note 2026-09-27: deriving the stud pattern from "98.07/43.27" is REJECTED —
     these are camshaft sprocket dimensions ("Engine, Cylinder Head, Valve Drive", OCR not
-    proofread), not the bolt pattern. Studs acquired: 12× M8×22 per cylinder head (level A). Pattern,
+    proofread), not the bolt pattern. [AUDIT-009](../../catalog/reference/993-turbo-research-20261002/audit.json) corrects the earlier reading. The twelve M8 × 22 studs in
+    [PET 103-00, position 6](https://a.storyblok.com/f/332100/f97ce31af4/kat017-e-911-98-katalog.pdf#page=54) are a catalogue total for a separate exhaust-side fastening.
+    The [page check](../../catalog/manual/page-checked/993-workshop-manual-group15-cylinder-head.json) identifies the exhaust side on page 148. Retaining stud pattern,
     cylinder-head height, gasket thickness = physical metrology (ACQ-0001). ACQ-0004 bonus:
     crankshaft-to-intermediate-bearing centre distances 133.57 and 78.77 ±0.25 mm (p.177, to be re-read visually).
 - Cam profile: not public → M64-ACQ-0002.

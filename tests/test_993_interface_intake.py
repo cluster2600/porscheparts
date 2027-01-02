@@ -19,7 +19,13 @@ class InterfaceIntakeTests(unittest.TestCase):
         expected = []
         for issue, slug in TWINS.items():
             twin = json.loads((ROOT / f"catalog/twins/twin-993-{slug}-f0.json").read_text())
+            self.assertEqual(len(twin["interfaces"]), 3, slug)
             for interface in twin["interfaces"]:
+                # The v1 intake has no independent pass for any of these nine
+                # interfaces. Preserve partial evidence and failed observations.
+                with self.subTest(issue=issue, interface=interface["interface_id"]):
+                    self.assertNotEqual(interface["status"], "passed",
+                                        "A pass needs an independent verdict beyond the v1 intake")
                 for field in interface["required_measurements"]:
                     expected.append((issue, interface["interface_id"], field))
         with SHEET.open(newline="", encoding="utf-8") as stream:

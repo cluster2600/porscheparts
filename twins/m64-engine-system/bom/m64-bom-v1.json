@@ -194,28 +194,30 @@
     },
     {
       "bom_id_local": "M64B-HD-001",
-      "part_number": null,
+      "part_number": "993 104 033 52 / 993 104 053 52",
       "name": "Cylinder head, M64/60 (intake and exhaust ports, ports require CT)",
       "subsystem": "heads",
-      "quantity": 2,
+      "quantity": 6,
       "evidence": {"identity": "sourced", "dims": "missing", "interfaces": "missing", "loads": "measured_source"},
       "sources": [
+        "catalog/reference/993-turbo-research-20261002/engine-facts.json (ENGINE-D113, PET 103-00 position 1, p. 54)",
         "catalog/manual/993-workshop-manual-measurements.json (torque_spec p60: head bolts 20 Nm + 90 deg; camshaft housing to head M8 23 Nm)",
         "twins/m64-engine-system/program.json (zone M64-Z-HD; 3 blocking scale dimensions -> M64-ACQ-0001)"
       ],
       "fidelity": "F0",
       "twin_reference": "twins/reference-993-cylinder-head ; twins/reference-935-cylinder-head (proxy scan, not 993); twins/omniverse-engine-assembly",
       "redesign_interest": "med",
-      "notes": "993 Turbo head number not in local evidence; 935 scan is an identity proxy only."
+      "notes": "Six heads per engine across alternative references. Confirm the installed revision. Each scene marker represents a bank. The 935 scan is a proxy."
     },
     {
       "bom_id_local": "M64B-VT-001",
       "part_number": "993 105 409 02",
       "name": "Intake valve, 49 mm head / 8 mm stem",
       "subsystem": "valvetrain",
-      "quantity": 12,
+      "quantity": 6,
       "evidence": {"identity": "sourced", "dims": "sourced", "interfaces": "missing", "loads": "missing"},
       "sources": [
+        "catalog/reference/993-turbo-research-20261002/engine-facts.json (ENGINE-D114, PET 103-00 position 9, p. 54)",
         "catalog/parts/993-eng-intake-valve-f1-0001.json (F1 record)",
         "catalog/sources/src-fvd-993-inlet-valve-dimensions.json (head 49 mm, stem 8 mm, mass 120 g declared; functional length unknown)"
       ],
@@ -226,29 +228,32 @@
     },
     {
       "bom_id_local": "M64B-VT-002",
-      "part_number": "993 105 419 01",
-      "name": "Exhaust valve (number set incl. 993 105 419 84 / 52 / 53; Turbo variant 43.5 mm)",
+      "part_number": "993 105 419 52",
+      "name": "M64/60 exhaust valve",
       "subsystem": "valvetrain",
-      "quantity": 12,
+      "quantity": 6,
       "evidence": {"identity": "sourced", "dims": "sourced", "interfaces": "missing", "loads": "missing"},
-      "sources": ["catalog/parts/993-eng-exhaust-valve-f1-0001.json (F1 record, multiple suffix variants)"],
+      "sources": [
+        "catalog/reference/993-turbo-research-20261002/engine-facts.json (ENGINE-D115, PET 103-00 position 10, p. 55)",
+        "catalog/parts/993-eng-exhaust-valve-f1-0001.json (F1 record, vendor dimensions for Turbo)"
+      ],
       "fidelity": "F0",
       "twin_reference": "twins/omniverse-engine-assembly/assembly-f0.json (CarreraExhaust42_5, TurboExhaust43_5)",
       "redesign_interest": "high",
-      "notes": "Which suffix is the M64/60 Turbo valve is unresolved in local evidence; INCONEL 751 study variant exists."
+      "notes": "Vendor dimensions and the INCONEL 751 study do not establish installed geometry or material."
     },
     {
       "bom_id_local": "M64B-VT-003",
-      "part_number": null,
-      "name": "Valve springs (installed-length spec registered)",
+      "part_number": "993 105 901 51",
+      "name": "Valve spring set",
       "subsystem": "valvetrain",
-      "quantity": 24,
-      "evidence": {"identity": "missing", "dims": "sourced", "interfaces": "missing", "loads": "missing"},
-      "sources": ["catalog/sources/src-elferszene-993-valve-spring-installation-length.json (declared installed lengths M64.05/.06/.07/.08: intake A=36.7 +0.3 mm, exhaust A=35.7 +0.3 mm; forum index, no instrument)"],
+      "quantity": 12,
+      "evidence": {"identity": "sourced", "dims": "missing", "interfaces": "missing", "loads": "missing"},
+      "sources": ["catalog/reference/993-turbo-research-20261002/engine-facts.json (ENGINE-D116, PET 103-00 position 13, p. 55)"],
       "fidelity": "F0",
       "twin_reference": null,
       "redesign_interest": "low",
-      "notes": "Spring rates and fatigue data missing."
+      "notes": "Count sets. The M64.05/.06/.07/.08 installed lengths cannot establish M64/60 spring geometry. Rates and fatigue data remain missing."
     },
     {
       "bom_id_local": "M64B-VT-004",
@@ -704,19 +709,18 @@
     },
     {
       "bom_id_local": "M64B-FG-001",
-      "part_number": null,
-      "name": "Cylinder head studs, 12 x M8x22 per head",
+      "part_number": "993 101 170 51 / 53",
+      "name": "M64/60 cylinder head retaining studs",
       "subsystem": "fasteners_gaskets",
       "quantity": 24,
-      "evidence": {"identity": "sourced", "dims": "sourced", "interfaces": "sourced", "loads": "measured_source"},
+      "evidence": {"identity": "sourced", "dims": "missing", "interfaces": "missing", "loads": "missing"},
       "sources": [
-        "docs/research/m64-public-engine-data-2026-09-27.md (Parts Guide: 12x M8x22 per head, FACT_public)",
-        "catalog/manual/993-workshop-manual-measurements.json (torque_spec p60: head bolts 20 Nm + 90 deg)"
+        "catalog/reference/993-turbo-research-20261002/engine-facts.json (ENGINE-D118, SRC-PORSCHE-PET-993 p. 35, 101-05 position 11)"
       ],
       "fidelity": "F0",
       "twin_reference": null,
       "redesign_interest": "low",
-      "notes": ""
+      "notes": "24 per engine across alternative references. Confirm the installed revision. AUDIT-009 separates exhaust studs from head retention. A tightening instruction alone cannot establish clamp load."
     },
     {
       "bom_id_local": "M64B-FG-002",

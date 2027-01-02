@@ -21,7 +21,7 @@ namespace M64DigitalTwin
         // FACT_public — nomenclature 993
         // (SRC-PORSCHE-993-US-PARTS-GUIDE-ENGINE-CYLINDERS)
         public int nCylinders = 6;
-        public int nHeadStudsPerHead = 12;          // goujons M8x22 par culasse
+        public int? nHeadStudsPerHead = null;       // PET gives only the engine total (AUDIT-009).
         public float fHeadJointOringDiaMm = 102.0f; // O-ring pied de cylindre
 
         // ASSUMPTION provisoires (ordre de grandeur uniquement) ; a promouvoir

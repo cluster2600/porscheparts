@@ -15,7 +15,7 @@ the zone stays visually present without overclaiming.
 
 | Zone | Label | Real | Proxy | Env-unknown | Prims | BOM lines represented |
 |---|---|---:|---:|---:|---:|---|
-| M64-Z-CC | crankcase, cylinders, front covers, fasteners | 0 | 2 | 3 | 5 | CC-001, CC-004, FG-001, FG-002, FG-003 |
+| M64-Z-CC | crankcase, cylinders, front covers, fasteners | 0 | 1 | 4 | 5 | CC-001, CC-004, FG-001, FG-002, FG-003 |
 | M64-Z-HD | cylinder heads | 0 | 0 | 2 | 2 | HD-001 |
 | M64-Z-VT | camshafts, rockers, valves, springs, covers, timing drive | 0 | 0 | 8 | 8 | VT-001 … VT-007 |
 | M64-Z-TR | K16 turbochargers and thermal shields | 3 | 0 | 0 | 3 | TR-001, TR-002, TR-004 |
@@ -27,7 +27,7 @@ the zone stays visually present without overclaiming.
 | M64-Z-ASM | engine carrier, brackets, mounts | 1 | 0 | 2 | 3 | MT-001, MT-002, MT-003 |
 | M64-Z-FW | flywheel, drive plate, clutch | 0 | 0 | 4 | 4 | CT-001, CT-002, FW-001, FW-002 |
 | M64-Z-SN | engine sensors, ignition, harness | 1 | 0 | 7 | 8 | AS-001, SN-001 … SN-007 |
-| **Total (12 zones)** | | **11** | **7** | **44** | **62** | **56 / 57 BOM lines** |
+| **Total (12 zones)** | | **11** | **6** | **45** | **62** | **56 / 57 BOM lines** |
 
 BOM ids abbreviated: `M64B-` prefix omitted in the line lists.
 
@@ -52,6 +52,16 @@ M64B-CS-002 (intermediate shaft) gained a sourced evidence record on 2026-11-05,
 `993-intercooler-temperature-sensor.usda` — all under
 `twins/catalogue-parts/usd/`. Note: each referenced asset is itself an F0/F1
 documentary proxy mesh, not measured component geometry.
+
+## Relocation check (2026-12-29)
+
+OpenUSD 25.11 refused the previous layer at line 11. The generator now
+writes attributes inside each prim body. The old text check skipped items
+with parentheses in their citations. The [regression test](../../tests/test_m64_engine_scene.py)
+checks all 62 items. The rebuilt layer passed `usdchecker --strict` and
+opened after relocation with 11 references to 10 distinct assets.
+All 62 positions remain layout hypotheses. No component has a measured
+engine transform.
 
 ## Validation status (2026-09-29)
 

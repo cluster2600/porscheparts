@@ -11,7 +11,7 @@
   "units": "mm",
   "up_axis": "Z",
   "coordinate_frame": {
-    "description": "Engine-local frame hypothesis: origin at crankcase centre on the crankshaft axis; +X toward the flywheel/transmission face; +Y toward the right cylinder bank (cylinders along +/-Y); +Z up. Consistent with the manual Z-up convention of twins/catalogue-parts/usd/ assets.",
+    "description": "Engine-local frame hypothesis: origin at crankcase centre on the crankshaft axis; +X toward the flywheel/transmission face; +Y toward the left bank markers and +Z up. The display origin and Y sign differ from the provisional engine twin. No datum transform is established.",
     "layout_status": "layout-hypothesis-engine-local: no common engine metrology frame exists (BOM fidelity_note), so every position is an arrangement hypothesis for loadable visual review, not a measured or fitted position.",
     "source": "orientation convention derived from catalog/manual/993-workshop-manual-measurements.json layout references and twins/m64-engine-system/program.json zone M64-Z-CC gating statement"
   },
@@ -92,9 +92,9 @@
           "bom_lines": [
             "M64B-FG-001"
           ],
-          "asset_kind": "box_proxy",
+          "asset_kind": "envelope_unknown",
           "fidelity": "F0_reference",
-          "envelope_status": "bom-sourced",
+          "envelope_status": "envelope-unknown",
           "position_mm": [
             0,
             205,
@@ -105,9 +105,9 @@
             8,
             22
           ],
-          "source_citation": "docs/research/m64-public-engine-data-2026-09-27.md via BOM M64B-FG-001 (12x M8x22 per head, FACT_public)",
+          "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-FG-001 (ENGINE-D118, quantity only)",
           "redesign_interest": "low",
-          "note": "single representative of 24; box 8x8x22 envelopes the M8x22 stud"
+          "note": "marker_size_arbitrary, display only. Retaining stud dimensions and axes are unknown."
         },
         {
           "id": "FG-002",
@@ -189,7 +189,7 @@
           ],
           "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-HD-001 (dims missing; 3 blocking scale dims -> M64-ACQ-0001)",
           "redesign_interest": "med",
-          "note": "marker_size_arbitrary; left bank (negative-Y side mirrors at HeadRightMarker)"
+          "note": "marker_size_arbitrary, one marker for the left bank of three heads"
         },
         {
           "id": "HD-001-R",
@@ -212,7 +212,7 @@
           ],
           "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-HD-001",
           "redesign_interest": "med",
-          "note": "marker_size_arbitrary; 935 scan head is an identity proxy only, kept out of this scene"
+          "note": "marker_size_arbitrary, one marker for the right bank of three heads. The 935 scan stays outside this scene."
         }
       ]
     },
@@ -248,7 +248,7 @@
           ],
           "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-VT-001 (head 49 mm / stem 8 mm sourced; functional length unknown)",
           "redesign_interest": "high",
-          "note": "marker for 24 intake valves (12/engine side pair); head 49 mm sourced, length missing so no box claim"
+          "note": "marker for six intake valves, functional length unknown"
         },
         {
           "id": "VT-002",
@@ -269,9 +269,9 @@
             50,
             50
           ],
-          "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-VT-002 (dims sourced per suffix variant; Turbo suffix unresolved)",
+          "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-VT-002 (993 105 419 52, vendor dimensions only)",
           "redesign_interest": "high",
-          "note": "marker for 24 exhaust valves"
+          "note": "marker for six exhaust valves"
         },
         {
           "id": "VT-003",
@@ -292,9 +292,9 @@
             50,
             40
           ],
-          "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-VT-003 (installed lengths sourced, rates/O-D missing)",
+          "source_citation": "twins/m64-engine-system/bom/m64-bom-v1.json M64B-VT-003 (993 105 901 51, installed lengths and rates missing)",
           "redesign_interest": "low",
-          "note": "marker for 24 springs"
+          "note": "marker for twelve valve spring sets"
         },
         {
           "id": "VT-004-L",

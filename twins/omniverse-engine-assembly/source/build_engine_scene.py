@@ -206,7 +206,7 @@ def cube_mesh(item: dict[str, Any], zone: dict[str, Any], indent: str) -> list[s
         f"{indent}    int[] faceVertexIndices = [{', '.join(str(i) for i in CUBE_FACES)}]",
         f"{indent}    color3f[] primvars:displayColor = [("
         + ", ".join(fmt(c / 255.0) for c in color)
-        + ")] (interp = \"constant\")",
+        + ")] (interpolation = \"constant\")",
         f"{indent}    uniform token purpose = \"proxy\"",
         f"{indent}    uniform token subdivisionScheme = \"none\"",
         f"{indent}    point3f[] points = [",
@@ -233,7 +233,7 @@ def build(manifest: dict[str, Any], manifest_path: Path, out_path: Path) -> Path
     coverage = manifest["bom_coverage"]
     doc = (
         "M64/60 whole-engine research layout. Status: research layout, not fitment. "
-        "Every prim is a real documented asset reference or a labelled box proxy. "
+        "Each item is a documented asset reference, box proxy or arbitrary display marker. "
         "Positions are engine-local layout hypotheses, not measured or fitted positions. "
         "See " + manifest_path.name + " for BOM line references and citations."
     )
@@ -248,6 +248,8 @@ def build(manifest: dict[str, Any], manifest_path: Path, out_path: Path) -> Path
         "",
         'def Xform "EngineAssembly" (',
         '    kind = "assembly"',
+        ")",
+        "{",
         f'    custom string m64:status = "{manifest["status"]}"',
         f'    custom string m64:bomSource = "{manifest["bom_source"]}"',
         f'    custom string m64:coordinateFrame = "{frame["description"]}"',
@@ -265,7 +267,7 @@ def build(manifest: dict[str, Any], manifest_path: Path, out_path: Path) -> Path
     for i, lim in enumerate(manifest["limitations"]):
         comma = "," if i < len(manifest["limitations"]) - 1 else ""
         out.append(f'        "{lim}"{comma}')
-    out += ["    ]", ")", "{"]
+    out.append("    ]")
 
     pairs = {id(item): rel for item, rel in check_references(manifest, manifest_path, out_path)}
 
@@ -276,23 +278,22 @@ def build(manifest: dict[str, Any], manifest_path: Path, out_path: Path) -> Path
         out += [
             f'    def Scope "{zone_prim}" (',
             '        kind = "group"',
+            "    )",
+            "    {",
             f'        custom string m64:zoneId = "{zone["zone_id"]}"',
             f'        custom string m64:zoneCoverage = "{zone["coverage"]}"',
             f'        custom string m64:zoneLabel = "{zone["label"]}"',
-            "    )",
-            "    {",
         ]
         for item in zone["items"]:
             prim = item["prim"]
             if not PRIM_NAME.match(prim):
                 raise ValueError(f"invalid item prim name: {prim}")
-            meta = attr_lines(item, zone, "        ")
+            declaration = f'    def Xform "{prim}"'
             if item["asset_kind"] == "real_asset_reference":
-                meta.append(f'        references = @{pairs[id(item)]}@')
-            out.append(f'    def Xform "{prim}" (')
-            out += meta
-            out.append("    )")
+                declaration += f' (references = @{pairs[id(item)]}@)'
+            out.append(declaration)
             out.append("    {")
+            out += attr_lines(item, zone, "        ")
             out.append(f'        double3 xformOp:translate = {vec3(item["position_mm"])}')
             out.append('        uniform token[] xformOpOrder = ["xformOp:translate"]')
             if item["asset_kind"] != "real_asset_reference":
