@@ -58,6 +58,17 @@ way, the lightest combination the sizing study found to meet the limits at the h
 load lies above the service limit under each of the three idealisations. The results
 support no claim of fit, strength or fatigue life either.
 
+A [concept drawing](../../parts/993-eng-carrier-0001/source/steel-concept-drawing-20270101/README.md)
+of 1 January 2027 shows one candidate of the pad-height study on one sheet, marked not
+for manufacture: the lightest of those that study finds to meet its screening, with a
+verdict that study does not call settled. The earlier studies, the buckling study among
+them, ran a lower pad and not this geometry. Every length that dimensions the drawn part
+carries its origin: an assumption, an estimate from photographs under decision 0026, a
+choice of the concept, or two of these. The end tubes and their welds are not designed
+and not drawn. The sheet supports no claim of fit, strength, fatigue life or manufacture.
+
+![Concept drawing of one candidate of the steel concept of the engine carrier. Not for manufacture.](../../parts/993-eng-carrier-0001/source/steel-concept-drawing-20270101/concept-drawing.svg)
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)
