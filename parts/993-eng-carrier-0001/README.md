@@ -41,6 +41,13 @@ section, with the bends drawn, and its plan frozen before the first production r
 set each combination against the screening limits of the criteria file, which rest on a
 placeholder yield. They support no claim of fit, strength or fatigue life either.
 
+A [buckling study](../../parts/993-eng-carrier-0001/source/steel-concept-buckling-20261231/README.md)
+of 31 December 2026 computes linear buckling factors of the same nine combinations with
+the shell model, its plan frozen before the first production run. Its
+[results](../../parts/993-eng-carrier-0001/source/steel-concept-buckling-20261231/RESULTS.md)
+are reported with no limit: no buckling criterion is registered for this part. They
+support no claim of fit, strength or stability either.
+
 ## Mechanical refinement and CUDA validation — 22 October 2026
 
 The [English convergence report](../../docs/reports/carrier-convergence-20261022/README.md)
